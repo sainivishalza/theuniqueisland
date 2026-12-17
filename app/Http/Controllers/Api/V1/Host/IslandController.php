@@ -6,6 +6,7 @@ use App\Actions\Islands\ChangeIslandStatus;
 use App\Actions\Islands\IslandNotReady;
 use App\Actions\Islands\SubmitForReview;
 use App\Actions\Islands\UpdateIslandDetails;
+use App\Actions\Plans\PlanLimits;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\IslandResource;
 use App\Models\Island;
@@ -23,8 +24,9 @@ class IslandController extends Controller
     }
 
     /** Create a draft island. Only title, listing_type and country_code are required here; the rest can follow with PUT. */
-    public function store(Request $request)
+    public function store(Request $request, PlanLimits $limits)
     {
+        $limits->assertCanAdd($request->user()->host);
         $data = $this->validated($request, creating: true);
         $island = $request->user()->host->islands()->create($this->toAttributes($data) + ['status' => 'draft']);
 

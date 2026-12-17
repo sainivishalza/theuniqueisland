@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Islands\IllegalStatusChange;
+use App\Actions\Plans\PlanLimitReached;
 use App\Actions\Reviews\ReviewEligibility;
 use App\Actions\Reviews\ReviewNotAllowed;
 use App\Http\Middleware\ApiCacheHeaders;
@@ -52,6 +53,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         // Domain rules never pick HTTP statuses; this is the one place they are translated (website and API alike).
+        $exceptions->map(fn (PlanLimitReached $e) => new HttpException(403, $e->getMessage()));
         $exceptions->map(fn (IllegalStatusChange $e) => new HttpException(409, $e->getMessage()));
         $exceptions->map(fn (ReviewNotAllowed $e) => new HttpException($e->reason === ReviewEligibility::AlreadyReviewed ? 409 : 403, $e->getMessage()));
 

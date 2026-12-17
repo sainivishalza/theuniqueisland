@@ -10,6 +10,8 @@ use App\Actions\Islands\IslandReadiness;
 use App\Actions\Islands\OrderIslandPhotos;
 use App\Actions\Islands\SubmitForReview;
 use App\Actions\Islands\UpdateIslandDetails;
+use App\Actions\Plans\PlanLimitReached;
+use App\Actions\Plans\PlanLimits;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Island;
@@ -24,8 +26,14 @@ class IslandWizardController extends Controller
 
     public const MIN_PHOTOS = 5;
 
-    public function create(Request $request)
+    public function create(Request $request, PlanLimits $limits)
     {
+        try {
+            $limits->assertCanAdd($request->user()->host);
+        } catch (PlanLimitReached $e) {
+            return redirect()->route('host.plan')->withErrors(['plan' => $e->getMessage()]);
+        }
+
         $island = $request->user()->host->islands()->create([
             'title' => ['en' => 'Untitled island'], 'status' => 'draft', 'listing_type' => 'sale',
         ]);

@@ -145,10 +145,33 @@ class Island extends Model implements HasMedia
             ->whereColumn('new_price', '<', 'old_price')->where('created_at', '>=', $since)->orderByDesc('created_at')->orderByDesc('id')->limit(1)]);
     }
 
+    /** The hosts whose plan features their islands right now (a subquery returning 1). */
+    private static function planFeaturedQuery(): Builder
+    {
+        return Host::query()->selectRaw('1')->join('plans', 'plans.id', '=', 'hosts.plan_id')->whereColumn('hosts.id', 'islands.host_id')
+            ->where('plans.featured', true)->where(fn ($q) => $q->whereNull('hosts.plan_ends_at')->orWhere('hosts.plan_ends_at', '>', now()))->limit(1);
+    }
+
+    /** Adds `plan_featured` (1 or null): the host's plan puts this island first. */
+    public function scopeWithPlanFeatured(Builder $query): Builder
+    {
+        if (empty($query->getQuery()->columns)) {
+            $query->select('islands.*');
+        }
+
+        return $query->addSelect(['plan_featured' => self::planFeaturedQuery()]);
+    }
+
+    /** Islands an admin featured by hand, or whose host's plan features them. */
+    public function scopeFeaturedAnyWay(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q->where('is_featured', true)->orWhereExists(self::planFeaturedQuery()));
+    }
+
     /** Everything a listing card shows beyond the island's own columns, in the fewest queries: rating and price cut. */
     public function scopeForCards(Builder $query): Builder
     {
-        return $query->withRating()->withPriceDrop();
+        return $query->withRating()->withPriceDrop()->withPlanFeatured();
     }
 
     /** Sale price per hectare, or null when either number is missing. */

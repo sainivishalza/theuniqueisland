@@ -5,7 +5,6 @@ namespace App\Filament\Resources\ScamAlerts;
 use App\Filament\Resources\ScamAlerts\Pages\ManageScamAlerts;
 use App\Models\ScamAlert;
 use BackedEnum;
-use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
@@ -39,7 +38,7 @@ class ScamAlertResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->defaultSort('created_at', 'desc')->columns([TextColumn::make('title')->searchable(), IconColumn::make('is_published')->boolean()->label('Public'), TextColumn::make('created_at')->dateTime()])
-            ->recordActions([EditAction::make(), DeleteAction::make()])->headerActions([CreateAction::make()]);
+            ->recordActions([EditAction::make(), DeleteAction::make()]);
     }
 
     public static function getPages(): array

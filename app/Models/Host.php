@@ -25,7 +25,7 @@ class Host extends Model implements HasMedia
 
     protected function casts(): array
     {
-        return ['verified_at' => 'datetime'];
+        return ['verified_at' => 'datetime', 'plan_ends_at' => 'datetime', 'plan_warned_at' => 'datetime'];
     }
 
     public function registerMediaCollections(): void
@@ -38,6 +38,16 @@ class Host extends Model implements HasMedia
     public function referrals(): HasMany
     {
         return $this->hasMany(self::class, 'referred_by', 'user_id');
+    }
+
+    public function currentPlan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class, 'plan_id');
+    }
+
+    public function planRequests(): HasMany
+    {
+        return $this->hasMany(PlanRequest::class);
     }
 
     public function replyTemplates(): HasMany

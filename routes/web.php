@@ -7,6 +7,7 @@ use App\Http\Controllers\Host\DashboardController;
 use App\Http\Controllers\Host\EnquiryInboxController;
 use App\Http\Controllers\Host\ImportController;
 use App\Http\Controllers\Host\IslandWizardController;
+use App\Http\Controllers\Host\PlanController;
 use App\Http\Controllers\Host\RenewLinkController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CallbackController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Web\NewsController;
 use App\Http\Controllers\Web\NewsletterController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\PasswordResetController;
+use App\Http\Controllers\Web\PlansController;
 use App\Http\Controllers\Web\QuestionController;
 use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\SavedSearchController;
@@ -68,6 +70,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/cost-calculator', [PageController::class, 'costCalculator'])->name('cost-calculator');
     Route::post('/call-request', [CallbackController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('callback.store');
     Route::get('/scam-alerts', ScamAlertController::class)->name('scam-alerts');
+    Route::get('/plans', PlansController::class)->name('plans');
     Route::get('/how-we-verify', [PageController::class, 'howWeVerify'])->name('how-we-verify');
 });
 
@@ -185,6 +188,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/islands/{island}/feeds', [AvailabilityController::class, 'storeFeed'])->middleware('throttle:10,1')->name('feeds.store');
         Route::post('/islands/{island}/feeds/{feed}/sync', [AvailabilityController::class, 'syncFeed'])->middleware('throttle:10,1')->name('feeds.sync');
         Route::delete('/islands/{island}/feeds/{feed}', [AvailabilityController::class, 'destroyFeed'])->name('feeds.destroy');
+        Route::get('/plan', [PlanController::class, 'index'])->name('plan');
+        Route::post('/plan/request', [PlanController::class, 'request'])->middleware('throttle:10,1')->name('plan.request');
         Route::get('/enquiries', [EnquiryInboxController::class, 'index'])->name('enquiries');
         Route::patch('/enquiries/{enquiry}', [EnquiryInboxController::class, 'update'])->name('enquiries.update');
         Route::post('/enquiries/{enquiry}/reply', [EnquiryInboxController::class, 'reply'])->middleware('throttle:30,1')->name('enquiries.reply');

@@ -146,3 +146,12 @@ New migration `2026_12_28_100000`: `site_visited_on`, `guest_info`, `rent_price_
 - **Scam alerts:** admin-written warnings, public page `/scam-alerts` (only published ones).
 - **Needs a partner, content, account or decision and is therefore NOT built:** title-check and escrow partners, document vault, natural-language search, financing links, ownership-law comparison, weather data, satellite layer, group trip planner, team accounts, transfers, auto-translate, extra languages, share images, paid plans, Sentry, staging, Playwright, real-user accessibility audit.
 
+## Host plans (284 Pest tests pass)
+New migration `2026_12_29_100000`: `plans` (a default **Free** plan with 3 islands is inserted by the migration), `hosts.plan_id/plan_ends_at/plan_warned_at`, `plan_requests`. Run `php artisan migrate` on the server.
+- **Admin (Hosts group):** *Plans* (name, price, currency, length in days, most islands, feature switch, on offer, sort; the default plan cannot be deleted), *Plan requests* (Activate with an end date, or Decline), and a *Set plan* action on the Hosts list. Admins only.
+- **Hosts:** `/host/plan` shows the plan, island usage and the plans on offer, and sends a request (one open request per host). **No payment on the site**: the team invoices outside, then activates. Public page `/plans`.
+- **Rules** (`PlanLimits`): a limit only blocks ADDING islands (wizard, API, file import); rejected, sold and expired islands do not count; a plan whose end date has passed counts as the default plan; nobody's live island is switched off. `plans:expire` (daily 09:30) warns 7 days before and then moves the host back to the default plan.
+- **Featured placement:** a plan with the feature switch puts its host's live islands first in search and adds the Featured badge, until the plan ends (`plan_featured` column, `Island::featuredAnyWay()`).
+- **Seed values to review:** the Free plan allows 3 islands. Change it in the admin (Plans) before launch if you want a different limit. No paid plans are created: add yours in the admin.
+- **Later:** online card payments (needs a provider account).
+

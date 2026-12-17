@@ -1,7 +1,7 @@
 <x-app-layout title="Host dashboard">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <div class="flex flex-wrap items-end justify-between gap-4"><div><h1 class="text-4xl font-bold">Host dashboard</h1><div class="gold-rule mt-3"></div>
-            <p class="mt-2 text-sm">{{ $host->display_name }} <x-badge>{{ ucfirst($host->plan) }} plan</x-badge> @if ($host->verified_at)<x-badge class="!bg-teal-ink !text-white">Verified</x-badge>@endif</p></div>
+            <p class="mt-2 text-sm">{{ $host->display_name }} <x-badge>{{ app(\App\Actions\Plans\PlanLimits::class)->planFor($host)->name }} plan</x-badge> @if ($host->verified_at)<x-badge class="!bg-teal-ink !text-white">Verified</x-badge>@endif</p></div>
             <form method="POST" action="{{ route('host.islands.create') }}">@csrf<button class="btn-primary">Add an island</button></form></div>
         <div class="mt-6"><x-host-nav active="dashboard" /></div>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif

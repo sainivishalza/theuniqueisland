@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Host;
 
+use App\Actions\Plans\PlanLimitReached;
+use App\Actions\Plans\PlanLimits;
 use App\Http\Controllers\Controller;
 use App\Support\IslandImporter;
 use Illuminate\Http\Request;
@@ -46,6 +48,15 @@ class ImportController extends Controller
 
             if ($rows > self::MAX_ROWS) {
                 return back()->withErrors(['file' => 'A file can hold up to '.self::MAX_ROWS.' islands ('.$rows.' found). Split it and upload it in parts.']);
+            }
+
+            if (! $request->boolean('check_only')) {
+                try {
+                    // Only rows that would really be created count (duplicates and rows with problems do not).
+                    app(PlanLimits::class)->assertCanAdd($request->user()->host, $importer->run($full, true, $request->user()->host->id)['summary']['valid']);
+                } catch (PlanLimitReached $e) {
+                    return back()->withErrors(['file' => $e->getMessage()]);
+                }
             }
 
             $report = $importer->run($full, $request->boolean('check_only'), $request->user()->host->id);

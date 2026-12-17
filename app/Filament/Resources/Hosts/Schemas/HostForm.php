@@ -27,9 +27,8 @@ class HostForm
                 TextInput::make('status')
                     ->required()
                     ->default('pending'),
-                TextInput::make('plan')
-                    ->required()
-                    ->default('free'),
+                Select::make('plan_id')->label('Plan')->relationship('currentPlan', 'name')->placeholder('Default plan')->preload()
+                    ->helperText('To activate a plan with its end date and an email to the host, use the Set plan action on the list.'),
             ]);
     }
 }

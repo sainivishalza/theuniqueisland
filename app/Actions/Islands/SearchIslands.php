@@ -85,7 +85,7 @@ class SearchIslands
             'price_desc' => $query->orderByDesc($priceColumn),
             'size_desc' => $query->orderByDesc('area_ha'),
             'ppha_asc' => $query->whereNotNull('sale_price')->where('area_ha', '>', 0)->orderByRaw('sale_price / area_ha'),
-            default => $query->orderByDesc('is_featured')->latest('published_at'),
+            default => $query->orderByRaw('(is_featured = 1 or coalesce(plan_featured, 0) = 1) desc')->latest('published_at'),
         };
 
         return $query;
