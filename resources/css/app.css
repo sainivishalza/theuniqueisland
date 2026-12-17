@@ -1,11 +1,12 @@
-@import 'tailwindcss';
+/* Scan only our own templates and scripts. Automatic detection would also read the previous build in public/build (which is committed), making every build differ. */
+@import 'tailwindcss' source(none);
 @import '@fontsource-variable/inter';
 @import '@fontsource/playfair-display/600.css';
 @import '@fontsource/playfair-display/700.css';
 @import 'aos/dist/aos.css';
 
-@source '../../storage/framework/views/*.php';
 @source '../views';
+@source '../js';
 
 /* Brand colours come from admin settings (injected as CSS variables in the layout). Defaults below. */
 :root {
