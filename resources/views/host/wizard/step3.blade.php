@@ -3,7 +3,12 @@
     <p class="text-sm">Photos: <strong>{{ $photos->count() }}</strong> uploaded (minimum {{ \App\Http\Controllers\Host\IslandWizardController::MIN_PHOTOS }}).</p>
     <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">@foreach ($photos as $m)
         <figure class="relative"><img src="{{ $m->getUrl('thumb') ?: $m->getUrl() }}" alt="{{ $m->getCustomProperty('alt') }}" class="aspect-square w-full rounded-xl object-cover" loading="lazy">
-            <button type="submit" form="del-{{ $m->id }}" class="absolute right-1 top-1 rounded-full bg-white/90 px-2 text-xs" aria-label="Delete photo">✕</button></figure>@endforeach</div>
+            <button type="submit" form="del-{{ $m->id }}" class="absolute right-1 top-1 rounded-full bg-white/90 px-2 text-xs" aria-label="Delete photo">✕</button>
+            @if ($loop->first)<span class="absolute left-1 top-1 rounded-full bg-gold px-2 text-xs font-semibold">Cover</span>@endif
+            <div class="absolute inset-x-1 bottom-1 flex justify-between text-xs">
+                <button type="submit" form="ord-{{ $m->id }}-up" class="rounded-full bg-white/90 px-2" aria-label="Move photo earlier" @disabled($loop->first)>←</button>
+                @unless ($loop->first)<button type="submit" form="ord-{{ $m->id }}-cover" class="rounded-full bg-white/90 px-2">Make cover</button>@endunless
+                <button type="submit" form="ord-{{ $m->id }}-down" class="rounded-full bg-white/90 px-2" aria-label="Move photo later" @disabled($loop->last)>→</button></div></figure>@endforeach</div>
     <label x-data="{ over: false }" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="over = false; $refs.files.files = $event.dataTransfer.files"
            :class="over ? 'border-teal bg-teal/10' : 'border-navy/30'" class="block cursor-pointer rounded-2xl border-2 border-dashed p-8 text-center text-sm">
         Drag photos here or click to choose (JPG, PNG, WebP, max 10 MB each)
@@ -15,5 +20,6 @@
         <input type="file" name="documents[]" multiple accept=".pdf,.jpg,.jpeg,.png" class="w-full text-sm"></div>
 </x-wizard>
 @foreach ($island->media as $m)
+    @if ($m->collection_name === 'photos')@foreach (['up', 'down', 'cover'] as $mv)<form id="ord-{{ $m->id }}-{{ $mv }}" method="POST" action="{{ route('host.islands.media.order', [$island, $m, $mv]) }}" hidden>@csrf</form>@endforeach @endif
     <form id="del-{{ $m->id }}" method="POST" action="{{ route('host.islands.media.destroy', [$island, $m]) }}" hidden>@csrf @method('DELETE')</form>
 @endforeach

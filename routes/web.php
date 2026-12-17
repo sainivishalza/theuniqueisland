@@ -6,6 +6,7 @@ use App\Http\Controllers\Host\BecomeHostController;
 use App\Http\Controllers\Host\DashboardController;
 use App\Http\Controllers\Host\EnquiryInboxController;
 use App\Http\Controllers\Host\IslandWizardController;
+use App\Http\Controllers\Host\RenewLinkController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CompareController;
 use App\Http\Controllers\Web\CurrencyController;
@@ -39,6 +40,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/islands', [IslandController::class, 'index'])->name('islands.index');
     Route::get('/buy', [IslandController::class, 'index'])->defaults('listing', 'sale')->name('islands.buy');
     Route::get('/rent', [IslandController::class, 'index'])->defaults('listing', 'rent')->name('islands.rent');
+    Route::get('/island/{slug}/availability.ics', [IslandController::class, 'calendar'])->name('islands.calendar');
     Route::get('/islands/type/{type}', [IslandController::class, 'byType'])->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.type');
     Route::get('/buy/under/{amount}', [IslandController::class, 'underBudget'])->whereIn('amount', IslandController::BUDGETS)->name('islands.under');
     Route::get('/island/{slug}', [IslandController::class, 'show'])->name('islands.show');
@@ -100,6 +102,7 @@ Route::get('/locale/{code}', function (string $code) {
     return back();
 })->name('locale');
 
+Route::get('/host/renew/{island}', RenewLinkController::class)->middleware(['signed', 'throttle:20,1'])->name('host.renew-link');
 Route::get('/host/become', [BecomeHostController::class, 'show'])->name('host.become');
 
 Route::middleware('guest')->group(function () {
@@ -151,6 +154,10 @@ Route::middleware('auth')->group(function () {
         Route::delete('/islands/{island}/availability/{block}', [AvailabilityController::class, 'destroy'])->name('availability.destroy');
         Route::get('/enquiries', [EnquiryInboxController::class, 'index'])->name('enquiries');
         Route::patch('/enquiries/{enquiry}', [EnquiryInboxController::class, 'update'])->name('enquiries.update');
+        Route::post('/enquiries/{enquiry}/reply', [EnquiryInboxController::class, 'reply'])->middleware('throttle:30,1')->name('enquiries.reply');
+        Route::post('/reply-templates', [EnquiryInboxController::class, 'storeTemplate'])->name('templates.store');
+        Route::delete('/reply-templates/{template}', [EnquiryInboxController::class, 'destroyTemplate'])->name('templates.destroy');
+        Route::post('/islands/{island}/media/{media}/{move}', [IslandWizardController::class, 'orderPhoto'])->whereIn('move', ['up', 'down', 'cover'])->name('islands.media.order');
     });
 });
 

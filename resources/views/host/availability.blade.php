@@ -3,6 +3,7 @@
         <p class="mt-3 text-sm">{{ $island->getTranslation('title', 'en') }} · <a class="underline" href="{{ route('host.dashboard') }}">Back to dashboard</a></p>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         @if ($errors->any())<ul class="mt-4 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
+        @if ($island->status === 'live')<p class="mt-4 rounded-xl bg-sand p-3 text-xs">Show these dates in your own calendar (Google, Apple, Outlook): subscribe to <code class="break-all">{{ route('islands.calendar', $island->slug) }}</code>. It lists only the unavailable dates, no names.</p>@endif
         <form method="POST" action="{{ route('host.availability.store', $island) }}" class="mt-8 grid gap-3 sm:grid-cols-4" hx-boost="false">@csrf
             <input type="date" name="date_from" required class="field" aria-label="From"><input type="date" name="date_to" required class="field" aria-label="To">
             <select name="status" class="field"><option value="blocked">Blocked</option><option value="booked">Booked</option></select><button class="btn-primary">Block dates</button></form>

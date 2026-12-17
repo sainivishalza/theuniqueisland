@@ -7,6 +7,7 @@ use App\Actions\Islands\ChangeIslandStatus;
 use App\Actions\Islands\IllegalStatusChange;
 use App\Actions\Islands\IslandNotReady;
 use App\Actions\Islands\IslandReadiness;
+use App\Actions\Islands\OrderIslandPhotos;
 use App\Actions\Islands\SubmitForReview;
 use App\Actions\Islands\UpdateIslandDetails;
 use App\Http\Controllers\Controller;
@@ -85,6 +86,16 @@ class IslandWizardController extends Controller
         }
 
         return redirect()->route('host.dashboard')->with('status', 'Submitted for review. We will email you when it is approved.');
+    }
+
+    public function orderPhoto(Request $request, Island $island, Media $media, string $move, OrderIslandPhotos $order)
+    {
+        $this->authorize('update', $island);
+        abort_unless($media->model_type === Island::class && $media->model_id === $island->id, 404);
+
+        $order($island, $media->id, $move);
+
+        return back();
     }
 
     public function destroyMedia(Request $request, Island $island, Media $media)

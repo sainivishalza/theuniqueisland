@@ -63,6 +63,22 @@ class IslandController extends Controller
         ]);
     }
 
+    /** A calendar feed of the dates that are NOT available (no names, no enquiries), for hosts to show in their own calendar app. */
+    public function calendar(string $slug)
+    {
+        $island = Island::live()->where('slug', $slug)->firstOrFail();
+        $title = str_replace(['\\', ';', ',', "\n"], ['\\\\', '\\;', '\\,', ' '], $island->getTranslation('title', 'en'));
+
+        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Unique Island//Availability//EN', 'CALSCALE:GREGORIAN', "X-WR-CALNAME:{$title} (unavailable dates)"];
+        foreach ($island->availability()->orderBy('date_from')->get() as $block) {
+            array_push($lines, 'BEGIN:VEVENT', "UID:block-{$block->id}@".parse_url(config('app.url'), PHP_URL_HOST), 'DTSTAMP:'.now()->utc()->format('Ymd\THis\Z'),
+                'DTSTART;VALUE=DATE:'.$block->date_from->format('Ymd'), 'DTEND;VALUE=DATE:'.$block->date_to->copy()->addDay()->format('Ymd'), 'SUMMARY:Unavailable', 'TRANSP:OPAQUE', 'END:VEVENT');
+        }
+        $lines[] = 'END:VCALENDAR';
+
+        return response(implode("\r\n", $lines)."\r\n", 200, ['Content-Type' => 'text/calendar; charset=utf-8', 'Content-Disposition' => 'inline; filename="'.$island->slug.'.ics"', 'Cache-Control' => 'public, max-age=900']);
+    }
+
     public function show(string $slug)
     {
         $island = Island::live()->where('slug', $slug)

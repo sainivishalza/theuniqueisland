@@ -2,15 +2,28 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Enquiry extends Model
 {
     use HasFactory;
 
     protected $guarded = [];
+
+    /** What a host may see: not a report about their listing, not a message the scam screen is holding. */
+    public function scopeVisibleToHost(Builder $query): Builder
+    {
+        return $query->where('type', '!=', 'report')->where('status', '!=', 'flagged');
+    }
+
+    public function replies(): HasMany
+    {
+        return $this->hasMany(EnquiryReply::class)->oldest();
+    }
 
     protected function casts(): array
     {

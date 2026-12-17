@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Host;
 
 use App\Http\Controllers\Controller;
+use App\Support\ListingQuality;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -13,8 +14,19 @@ class DashboardController extends Controller
 
         $islands = $host->islands()->withCount(['enquiries', 'favouritedBy'])->with('media')->latest()->get();
 
+        $quality = app(ListingQuality::class);
+        $minPhotos = IslandWizardController::MIN_PHOTOS;
+
         return view('host.dashboard', [
             'host' => $host,
+            'quality' => $islands->mapWithKeys(fn ($i) => [$i->id => $quality->assess($i)]),
+            'checklist' => [
+                'Write a short bio on your host profile' => filled($host->bio),
+                'Add your first island' => $islands->isNotEmpty(),
+                "Upload at least {$minPhotos} photos" => $islands->contains(fn ($i) => $i->media->where('collection_name', 'photos')->count() >= $minPhotos),
+                'Upload ownership documents' => $islands->contains(fn ($i) => $i->media->where('collection_name', 'documents')->isNotEmpty()),
+                'Submit a listing for review' => $islands->contains(fn ($i) => in_array($i->status, ['pending', 'live', 'paused', 'sold', 'expired'], true)),
+            ],
             'islands' => $islands,
             'stats' => [
                 'views' => $islands->sum('views'),

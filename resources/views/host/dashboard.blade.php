@@ -6,6 +6,11 @@
         <div class="mt-6"><x-host-nav active="dashboard" /></div>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
 
+        @if (in_array(false, $checklist, true))
+            <section class="mt-8 card p-5" aria-label="Getting started"><h2 class="text-lg font-semibold">Getting started</h2>
+                <ul class="mt-2 space-y-1 text-sm">@foreach ($checklist as $step => $done)<li class="flex items-center gap-2"><span aria-hidden="true">{{ $done ? '✓' : '○' }}</span><span class="{{ $done ? 'text-navy/60 line-through' : 'font-medium' }}">{{ $step }}</span></li>@endforeach</ul></section>
+        @endif
+
         <dl class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
             @foreach (['Views' => $stats['views'], 'Enquiries' => $stats['enquiries'], 'New enquiries' => $stats['new_enquiries'], 'Favourites' => $stats['favourites']] as $k => $v)
                 <div class="rounded-2xl bg-sand p-5"><dt class="text-xs uppercase tracking-wide text-navy/70">{{ $k }}</dt><dd class="font-display text-3xl font-bold">{{ number_format($v) }}</dd></div>@endforeach
@@ -15,7 +20,9 @@
             <thead class="text-xs uppercase text-navy/70"><tr><th class="p-3">Island</th><th class="p-3">Status</th><th class="p-3">Views</th><th class="p-3">Enquiries</th><th class="p-3">Saved</th><th class="p-3"></th></tr></thead>
             <tbody class="[&_tr]:border-t [&_tr]:border-navy/10 [&_td]:p-3">
             @forelse ($islands as $i)
-                <tr><td class="font-semibold">{{ $i->getTranslation('title', 'en') }}</td>
+                <tr><td class="font-semibold">{{ $i->getTranslation('title', 'en') }}
+                    @php $q = $quality[$i->id]; @endphp
+                    <details class="mt-1 text-xs font-normal"><summary class="cursor-pointer text-navy/70">Listing quality: {{ $q['score'] }}/100</summary>@if ($q['tips'])<ul class="mt-1 list-disc pl-4">@foreach ($q['tips'] as $tip)<li>{{ $tip }}</li>@endforeach</ul>@else<p class="mt-1">Nothing to improve. Great listing.</p>@endif</details></td>
                     <td><x-badge>{{ ucfirst($i->status) }}</x-badge>@if ($i->status === 'rejected' && $i->rejection_reason)<span class="mt-1 block max-w-xs text-xs text-danger">Reason: {{ $i->rejection_reason }}</span>@endif @if ($i->expires_at && in_array($i->status, ['live', 'expired']))<span class="mt-1 block text-xs text-navy/70">{{ $i->status === 'expired' ? 'Expired' : 'Expires' }} {{ $i->expires_at->toFormattedDateString() }}</span>@endif</td><td>{{ $i->views }}</td><td>{{ $i->enquiries_count }}</td><td>{{ $i->favourited_by_count }}</td>
                     <td><div class="flex flex-wrap justify-end gap-2">
                         <a class="btn-ghost !py-1.5" href="{{ route('host.islands.wizard', [$i, 1]) }}">Edit</a>

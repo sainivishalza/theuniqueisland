@@ -13,11 +13,17 @@ class EnquiryPolicy extends AdminPolicy
 
     public function view(User $user, $model): bool
     {
-        return $this->isAdmin($user) || $this->ownsIsland($user, $model);
+        return $this->isAdmin($user) || $this->hostMaySee($user, $model);
     }
 
     public function update(User $user, $model): bool
     {
-        return $this->isAdmin($user) || $this->ownsIsland($user, $model);
+        return $this->isAdmin($user) || $this->hostMaySee($user, $model);
+    }
+
+    /** The owning host, but never for a report about their listing or a message held by the scam screen. */
+    private function hostMaySee(User $user, $enquiry): bool
+    {
+        return $this->ownsIsland($user, $enquiry) && $enquiry->type !== 'report' && $enquiry->status !== 'flagged';
     }
 }

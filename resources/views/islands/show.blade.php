@@ -96,7 +96,7 @@
 
                 @if ($island->host)
                     <section class="mt-8 rounded-2xl bg-sand p-6"><h2 class="text-xl font-semibold">Hosted by <a href="{{ route('hosts.show', $island->host) }}" class="underline decoration-gold">{{ $island->host->display_name }}</a></h2>
-                        @if ($island->host->verified_at)<x-badge class="mt-2 !bg-teal-ink !text-white">Verified host</x-badge>@endif
+                        @if ($island->host->verified_at)<x-badge class="mt-2 !bg-teal-ink !text-white">Verified host</x-badge>@endif @if ($replyLabel = $island->host->responseTimeLabel())<x-badge class="mt-2">{{ $replyLabel }}</x-badge>@endif
                         <p class="mt-2 text-sm">{{ \Illuminate\Support\Str::limit($island->host->bio, 220) }}</p></section>
                 @endif
 

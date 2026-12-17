@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\MediaLibrary\HasMedia;
@@ -31,6 +32,42 @@ class Host extends Model implements HasMedia
     {
         // Private ID/licence documents: stored on the local (non-public) disk.
         $this->addMediaCollection('id_document')->useDisk('local');
+    }
+
+    public function replyTemplates(): HasMany
+    {
+        return $this->hasMany(ReplyTemplate::class)->orderBy('title');
+    }
+
+    /** Needs at least this many answered enquiries (last 90 days) before a response time is claimed. */
+    public const RESPONSE_MIN_SAMPLE = 3;
+
+    /** Median minutes from an enquiry arriving to the host's first reply, or null when there is not enough history to say. */
+    public function medianReplyMinutes(): ?int
+    {
+        $minutes = Enquiry::query()->whereIn('enquiries.island_id', $this->islands()->select('id'))
+            ->where('enquiries.created_at', '>=', now()->subDays(90))
+            ->join('enquiry_replies', 'enquiry_replies.enquiry_id', '=', 'enquiries.id')
+            ->groupBy('enquiries.id', 'enquiries.created_at')->limit(200)
+            ->get(['enquiries.id', 'enquiries.created_at', \DB::raw('min(enquiry_replies.created_at) as first_reply')])
+            ->map(fn ($e) => max(0, Carbon::parse($e->created_at)->diffInMinutes(Carbon::parse($e->first_reply), true)))
+            ->sort()->values();
+
+        return $minutes->count() >= self::RESPONSE_MIN_SAMPLE ? (int) $minutes[intdiv($minutes->count(), 2)] : null;
+    }
+
+    /** "Usually replies within a day", or null (no claim) when slow or unknown. */
+    public function responseTimeLabel(): ?string
+    {
+        $m = $this->medianReplyMinutes();
+
+        return match (true) {
+            $m === null => null,
+            $m <= 60 => 'Usually replies within an hour',
+            $m <= 1440 => 'Usually replies within a day',
+            $m <= 4320 => 'Usually replies within 3 days',
+            default => null,
+        };
     }
 
     public function user(): BelongsTo
