@@ -28,6 +28,7 @@ if [ "$DRY_RUN" != "1" ]; then
 fi
 for tool in git npm php tar; do command -v "$tool" >/dev/null || die "$tool is required but not installed"; done
 # shellcheck disable=SC2086
+php -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' || die "PHP 8.4 or newer is required on this computer (found $(php -r 'echo PHP_VERSION;')); the packages need it."
 $COMPOSER_CMD --version >/dev/null 2>&1 || die "composer not found: set COMPOSER_CMD (see the top of this file)"
 [ "$DRY_RUN" = "1" ] || command -v ssh >/dev/null || die "ssh is required"
 
