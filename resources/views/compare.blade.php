@@ -1,0 +1,17 @@
+<x-app-layout title="Compare islands">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6"><h1 class="text-4xl font-bold">Compare islands</h1><div class="gold-rule mt-3"></div>
+        @if ($islands->isEmpty())<p class="mt-8">Pick up to three islands with the Compare button on any card.</p>
+        @else
+            <div class="mt-8 overflow-x-auto"><table class="w-full min-w-[40rem] text-left text-sm">
+                <thead><tr><th class="p-3"></th>@foreach ($islands as $i)<th class="p-3"><a href="{{ route('islands.show', $i->slug) }}" class="font-display text-lg underline decoration-gold">{{ $i->getTranslation('title', 'en') }}</a></th>@endforeach</tr></thead>
+                <tbody class="[&_tr]:border-t [&_tr]:border-navy/10 [&_td]:p-3 [&_th]:p-3">
+                    @foreach ([
+                        'Country' => fn ($i) => $i->country?->name, 'Listing' => fn ($i) => ucfirst($i->listing_type),
+                        'Sale price' => fn ($i) => \App\Support\Currency::format($i->sale_price ? (float) $i->sale_price : null, $i->sale_currency),
+                        'Per night' => fn ($i) => \App\Support\Currency::format($i->rent_price_night ? (float) $i->rent_price_night : null, $i->rent_currency),
+                        'Area (ha)' => fn ($i) => $i->area_ha, 'Type' => fn ($i) => ucfirst((string) $i->island_type),
+                        'Ownership' => fn ($i) => ucwords(str_replace('_', ' ', (string) $i->ownership_type)), 'Bedrooms' => fn ($i) => $i->bedrooms, 'Max guests' => fn ($i) => $i->max_guests,
+                    ] as $label => $fn)<tr><th scope="row">{{ $label }}</th>@foreach ($islands as $i)<td>{{ $fn($i) ?: '—' }}</td>@endforeach</tr>@endforeach
+                </tbody></table></div>
+        @endif</div>
+</x-app-layout>

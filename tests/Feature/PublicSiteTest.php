@@ -1,0 +1,112 @@
+<?php
+
+use App\Actions\Islands\SearchIslands;
+use App\Mail\EnquiryReceived;
+use App\Models\Enquiry;
+use App\Models\Host;
+use App\Models\Island;
+use App\Models\User;
+use Database\Seeders\CountrySeeder;
+use Database\Seeders\RolesSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+
+uses(RefreshDatabase::class);
+
+beforeEach(fn () => $this->seed([RolesSeeder::class, CountrySeeder::class]));
+
+it('filters islands by listing type, country, price and size', function () {
+    $host = Host::factory()->create();
+    $match = Island::factory()->create(['host_id' => $host->id, 'listing_type' => 'sale', 'country_code' => 'PH', 'sale_price' => 200000, 'area_ha' => 12]);
+    Island::factory()->create(['host_id' => $host->id, 'listing_type' => 'rent', 'sale_price' => null, 'rent_price_night' => 500, 'country_code' => 'PH']);
+    Island::factory()->create(['host_id' => $host->id, 'listing_type' => 'sale', 'country_code' => 'FJ', 'sale_price' => 200000, 'area_ha' => 12]);
+    Island::factory()->create(['host_id' => $host->id, 'listing_type' => 'sale', 'country_code' => 'PH', 'sale_price' => 900000, 'area_ha' => 12]);
+    Island::factory()->create(['host_id' => $host->id, 'listing_type' => 'sale', 'country_code' => 'PH', 'sale_price' => 200000, 'area_ha' => 1, 'status' => 'draft']);
+
+    $ids = (new SearchIslands)([
+        'listing' => 'sale', 'country' => 'PH', 'max_price' => 300000, 'min_ha' => 5,
+    ])->pluck('id')->all();
+
+    expect($ids)->toBe([$match->id]);
+});
+
+it('hides islands whose dates are blocked', function () {
+    $free = Island::factory()->create(['listing_type' => 'rent']);
+    $busy = Island::factory()->create(['listing_type' => 'rent']);
+    $busy->availability()->create(['date_from' => '2030-06-01', 'date_to' => '2030-06-10', 'status' => 'booked']);
+
+    $ids = (new SearchIslands)(['listing' => 'rent', 'check_in' => '2030-06-05', 'check_out' => '2030-06-08'])->pluck('id')->all();
+
+    expect($ids)->toBe([$free->id]);
+});
+
+it('serves the listing pages and island detail', function () {
+    $island = Island::factory()->create(['listing_type' => 'both']);
+
+    $this->get('/islands')->assertOk()->assertSee($island->getTranslation('title', 'en'));
+    $this->get('/buy?country=PH')->assertOk();
+    $this->get('/rent')->assertOk();
+    $this->get('/island/'.$island->slug)->assertOk()->assertSee('Make enquiry')->assertSee('Request to book')->assertSee('application/ld+json', false);
+    $this->get('/island/nope')->assertNotFound();
+});
+
+it('does not show non-live islands', function () {
+    $draft = Island::factory()->create(['status' => 'draft']);
+
+    $this->get('/island/'.$draft->slug)->assertNotFound();
+});
+
+it('saves an enquiry and queues emails to host and admin', function () {
+    Mail::fake();
+    $island = Island::factory()->create(['listing_type' => 'sale']);
+
+    $this->post(route('enquiries.store', $island->slug), [
+        'type' => 'buy', 'name' => 'Ana', 'email' => 'ana@example.test', 'message' => 'Is this still available please?',
+    ])->assertRedirect()->assertSessionHas('status');
+
+    expect(Enquiry::count())->toBe(1);
+    Mail::assertQueued(EnquiryReceived::class, 2);
+});
+
+it('requires dates for a rent request', function () {
+    $island = Island::factory()->create(['listing_type' => 'rent']);
+
+    $this->post(route('enquiries.store', $island->slug), ['type' => 'rent', 'name' => 'Ana', 'email' => 'a@example.test', 'message' => 'Looking to stay a week'])
+        ->assertSessionHasErrors(['check_in', 'check_out']);
+});
+
+it('toggles favourites for logged-in users only', function () {
+    $island = Island::factory()->create();
+    $user = User::factory()->create();
+
+    $this->post(route('favourites.toggle', $island->slug))->assertRedirect('/login');
+
+    $this->actingAs($user)->post(route('favourites.toggle', $island->slug))->assertOk();
+    expect($user->favourites()->count())->toBe(1);
+
+    $this->actingAs($user)->post(route('favourites.toggle', $island->slug));
+    expect($user->favourites()->count())->toBe(0);
+});
+
+it('converts prices with the chosen currency', function () {
+    $island = Island::factory()->create(['listing_type' => 'sale', 'sale_price' => 100000, 'sale_currency' => 'USD']);
+
+    $this->get('/currency/EUR')->assertRedirect();
+    $this->get('/island/'.$island->slug)->assertSee('EUR 92,000');
+    $this->get('/currency/XXX')->assertNotFound();
+});
+
+it('registers and logs in a visitor', function () {
+    $this->post('/register', ['name' => 'Ana', 'email' => 'ana@example.test', 'password' => 'correct-horse-battery', 'password_confirmation' => 'correct-horse-battery'])->assertRedirect('/');
+    expect(User::firstWhere('email', 'ana@example.test')->hasRole('user'))->toBeTrue();
+    $this->post('/logout');
+    $this->post('/login', ['email' => 'ana@example.test', 'password' => 'correct-horse-battery'])->assertRedirect('/');
+    $this->assertAuthenticated();
+});
+
+it('renders supporting pages and a 404', function () {
+    foreach (['/', '/hosts', '/faq', '/about', '/contact', '/terms', '/privacy', '/compare', '/login', '/register'] as $url) {
+        $this->get($url)->assertOk();
+    }
+    $this->get('/definitely-missing')->assertNotFound();
+});

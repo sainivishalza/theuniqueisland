@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Actions\Islands;
+
+use App\Models\Island;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+
+/** Single source of truth for island filtering; reused by the web UI and (Phase 4) the API. */
+class SearchIslands
+{
+    public const SORTS = ['featured', 'newest', 'price_asc', 'price_desc', 'size_desc'];
+
+    /** @param array<string, mixed> $f */
+    public function query(array $f): Builder
+    {
+        $rent = ($f['listing'] ?? null) === 'rent';
+        $priceColumn = $rent ? 'rent_price_night' : 'sale_price';
+
+        $query = Island::query()->live()->with(['host', 'country', 'media']);
+
+        if ($f['listing'] ?? null) {
+            $query->whereIn('listing_type', [$f['listing'], 'both']);
+        }
+
+        $query->when($f['q'] ?? null, fn (Builder $q, string $term) => $q->where(function (Builder $q) use ($term) {
+            $q->where('title', 'like', "%{$term}%")->orWhere('region', 'like', "%{$term}%")->orWhere('nearest_city', 'like', "%{$term}%");
+        }))
+            ->when($f['country'] ?? null, fn (Builder $q, string $c) => $q->where('country_code', strtoupper($c)))
+            ->when($f['min_price'] ?? null, fn (Builder $q, $v) => $q->where($priceColumn, '>=', $v))
+            ->when($f['max_price'] ?? null, fn (Builder $q, $v) => $q->where($priceColumn, '<=', $v))
+            ->when($f['min_ha'] ?? null, fn (Builder $q, $v) => $q->where('area_ha', '>=', $v))
+            ->when($f['max_ha'] ?? null, fn (Builder $q, $v) => $q->where('area_ha', '<=', $v))
+            ->when($f['island_type'] ?? null, fn (Builder $q, string $v) => $q->where('island_type', $v))
+            ->when($f['ownership_type'] ?? null, fn (Builder $q, string $v) => $q->where('ownership_type', $v))
+            ->when($f['guests'] ?? null, fn (Builder $q, $v) => $q->where('max_guests', '>=', $v));
+
+        foreach ((array) ($f['amenities'] ?? []) as $amenity) {
+            $query->whereJsonContains('amenities', $amenity);
+        }
+
+        if (($f['check_in'] ?? null) && ($f['check_out'] ?? null)) {
+            $query->whereDoesntHave('availability', fn (Builder $q) => $q
+                ->where('date_from', '<=', $f['check_out'])->where('date_to', '>=', $f['check_in']));
+        }
+
+        match ($f['sort'] ?? 'featured') {
+            'newest' => $query->latest('published_at'),
+            'price_asc' => $query->orderBy($priceColumn),
+            'price_desc' => $query->orderByDesc($priceColumn),
+            'size_desc' => $query->orderByDesc('area_ha'),
+            default => $query->orderByDesc('is_featured')->latest('published_at'),
+        };
+
+        return $query;
+    }
+
+    /** @param array<string, mixed> $filters */
+    public function __invoke(array $filters, int $perPage = 12): LengthAwarePaginator
+    {
+        return $this->query($filters)->paginate($perPage)->withQueryString();
+    }
+}

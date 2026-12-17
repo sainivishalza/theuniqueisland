@@ -38,6 +38,15 @@
     @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal;
 }
 
+@keyframes zoom { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+@layer base {
+    input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea {
+        @apply border bg-white px-3 py-2.5 text-navy focus:border-teal focus:ring-2 focus:ring-teal/30 focus:outline-none;
+    }
+    input[type=checkbox] { @apply accent-teal; }
+}
+
 @layer components {
     .btn-primary { @apply btn bg-teal text-white hover:bg-navy; }
     .btn-gold { @apply btn bg-gold text-navy hover:brightness-110; }

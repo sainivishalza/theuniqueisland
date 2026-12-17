@@ -1,13 +1,68 @@
-<x-app-layout title="Private islands for sale and rent" description="Buy or rent a private island anywhere in the world.">
-    <section class="relative flex min-h-screen items-center bg-gradient-to-br from-navy via-navy to-teal/70 text-white">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6">
-            <h1 class="max-w-3xl text-5xl font-bold leading-tight md:text-7xl" data-aos="fade-up">Find an island of your own.</h1>
-            <div class="gold-rule my-6" data-aos="fade-up" data-aos-delay="100"></div>
-            <p class="max-w-xl text-lg text-white/80" data-aos="fade-up" data-aos-delay="150">Buy or rent private islands worldwide, with honest ownership information.</p>
-            <div class="mt-8 flex gap-3" data-aos="fade-up" data-aos-delay="200">
-                <x-button variant="gold" href="#">Browse islands</x-button>
-                <x-button variant="ghost" href="#" class="!text-white !border-white/40">List your island</x-button>
-            </div>
-        </div>
-    </section>
+<x-app-layout title="Private islands for sale and rent" description="Buy or rent a private island anywhere in the world, with honest ownership information." :transparent="true">
+    @foreach ($sections as $section)
+        @switch($section)
+            @case('hero')
+                <section class="relative flex min-h-screen items-center overflow-hidden bg-navy text-white">
+                    <div class="absolute inset-0 animate-[zoom_30s_ease-in-out_infinite_alternate] bg-gradient-to-br from-navy via-navy to-teal/70"></div>
+                    <div class="relative mx-auto w-full max-w-7xl px-4 sm:px-6">
+                        <h1 class="max-w-3xl text-5xl font-bold leading-tight md:text-7xl" data-aos="fade-up">Find an island of your own.</h1>
+                        <div class="gold-rule my-6" data-aos="fade-up" data-aos-delay="100"></div>
+                        <p class="max-w-xl text-lg text-white/80" data-aos="fade-up" data-aos-delay="150">Buy or rent private islands worldwide, with honest ownership information.</p>
+                        <form action="{{ route('islands.buy') }}" method="GET" x-data="{ mode: 'buy' }" :action="mode === 'buy' ? '{{ route('islands.buy') }}' : '{{ route('islands.rent') }}'"
+                              class="mt-10 max-w-4xl rounded-3xl bg-white/15 p-4 shadow-2xl ring-1 ring-white/30 backdrop-blur-xl" data-aos="fade-up" data-aos-delay="250">
+                            <div class="mb-3 flex gap-2">
+                                <button type="button" class="rounded-full px-5 py-2 text-sm font-semibold" :class="mode==='buy' ? 'bg-gold text-navy' : 'text-white'" @click="mode='buy'">Buy</button>
+                                <button type="button" class="rounded-full px-5 py-2 text-sm font-semibold" :class="mode==='rent' ? 'bg-gold text-navy' : 'text-white'" @click="mode='rent'">Rent</button>
+                            </div>
+                            <div class="grid gap-2 md:grid-cols-[1fr_9rem_9rem_auto]">
+                                <input name="q" placeholder="Destination, region or island" class="rounded-xl border-0 text-navy" aria-label="Destination">
+                                <input name="max_price" type="number" min="0" placeholder="Max price" class="rounded-xl border-0 text-navy" aria-label="Max price">
+                                <input name="min_ha" type="number" min="0" step="any" placeholder="Min ha" class="rounded-xl border-0 text-navy" aria-label="Minimum size in hectares">
+                                <button class="btn-gold">Search</button>
+                            </div>
+                            <div class="mt-3 grid gap-2 md:grid-cols-3" x-show="mode==='rent'" x-cloak>
+                                <input name="check_in" type="date" class="rounded-xl border-0 text-navy" aria-label="Check in"><input name="check_out" type="date" class="rounded-xl border-0 text-navy" aria-label="Check out"><input name="guests" type="number" min="1" placeholder="Guests" class="rounded-xl border-0 text-navy" aria-label="Guests">
+                            </div>
+                        </form>
+                        <div class="mt-6 flex flex-wrap gap-2" data-aos="fade-up" data-aos-delay="300">
+                            @foreach (['Tropical' => ['island_type' => 'ocean'], 'Lake' => ['island_type' => 'lake'], 'Under $100k' => ['max_price' => 100000], 'Luxury' => ['min_price' => 1000000], 'Rent for a week' => 'rent'] as $label => $q)
+                                <a href="{{ $q === 'rent' ? route('islands.rent') : route('islands.buy', $q) }}" class="rounded-full border border-white/40 px-4 py-1.5 text-sm text-white hover:bg-white hover:text-navy">{{ $label }}</a>
+                            @endforeach
+                        </div>
+                    </div>
+                </section>
+                <section class="bg-sand py-12"><div class="mx-auto grid max-w-5xl grid-cols-3 gap-6 px-4 text-center">
+                    @foreach ($stats as $label => $n)<div x-data="counter({{ $n }})"><p class="font-display text-4xl font-bold text-teal md:text-5xl" x-text="value.toLocaleString()">0</p><p class="text-sm uppercase tracking-wide">{{ $label }}</p></div>@endforeach
+                </div></section>
+                @break
+            @case('featured')
+                @if ($featured->isNotEmpty())
+                    <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6"><h2 class="text-4xl font-bold" data-aos="fade-up">Featured islands</h2><div class="gold-rule mt-3"></div>
+                        <div class="-mx-4 mt-8 flex snap-x gap-6 overflow-x-auto px-4 pb-4">@foreach ($featured as $island)<div class="w-80 shrink-0 snap-start"><x-island-card :island="$island" /></div>@endforeach</div></section>
+                @endif
+                @break
+            @case('destinations')
+                @if ($destinations->isNotEmpty())
+                    <section class="bg-sand py-20"><div class="mx-auto max-w-7xl px-4 sm:px-6"><h2 class="text-4xl font-bold" data-aos="fade-up">Trending destinations</h2><div class="gold-rule mt-3"></div>
+                        <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">@foreach ($destinations as $c)
+                            <a href="{{ route('islands.index', ['country' => $c->code]) }}" class="card p-6 text-center" data-aos="zoom-in"><span class="text-4xl">{{ $c->flag }}</span><p class="mt-2 font-semibold">{{ $c->name }}</p><p class="text-xs text-navy/60">{{ $c->islands_count }} islands</p></a>@endforeach</div></div></section>
+                @endif
+                @break
+            @case('how_it_works')
+                <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6"><h2 class="text-4xl font-bold" data-aos="fade-up">How it works</h2><div class="gold-rule mt-3"></div>
+                    <ol class="mt-8 grid gap-6 md:grid-cols-3">@foreach (['Search' => 'Filter by country, price, size and ownership type.', 'Verify' => 'Review the ownership badge, documents and host verification.', 'Connect' => 'Send an enquiry or booking request. No payments are taken on this site.'] as $t => $d)
+                        <li class="card p-8" data-aos="fade-up"><p class="font-display text-5xl text-gold">{{ $loop->iteration }}</p><h3 class="mt-2 text-xl font-semibold">{{ $t }}</h3><p class="mt-2 text-sm text-navy/70">{{ $d }}</p></li>@endforeach</ol></section>
+                @break
+            @case('host_cta')
+                <section class="bg-navy py-20 text-center text-white"><h2 class="text-4xl font-bold" data-aos="fade-up">Own an island? List it with us.</h2><p class="mx-auto mt-4 max-w-xl text-white/80">Reach buyers and renters worldwide. Every listing is reviewed before it goes live.</p>
+                    <x-button variant="gold" :href="route('register')" class="mt-8">Become a host</x-button></section>
+                @break
+            @case('testimonials')
+                @if ($testimonials->isNotEmpty())
+                    <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6"><h2 class="text-4xl font-bold" data-aos="fade-up">What people say</h2><div class="gold-rule mt-3"></div>
+                        <div class="mt-8 grid gap-6 md:grid-cols-3">@foreach ($testimonials as $t)<figure class="card p-8" data-aos="fade-up"><blockquote>“{{ $t->quote }}”</blockquote><figcaption class="mt-4 text-sm font-semibold">{{ $t->author }} <span class="font-normal text-navy/60">{{ $t->role }}</span></figcaption></figure>@endforeach</div></section>
+                @endif
+                @break
+        @endswitch
+    @endforeach
 </x-app-layout>
