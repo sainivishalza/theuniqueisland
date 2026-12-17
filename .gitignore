@@ -32,3 +32,5 @@ Thumbs.db
 __pycache__/
 /scrapers/**/__pycache__
 
+
+/release-dry-run.tar.gz
