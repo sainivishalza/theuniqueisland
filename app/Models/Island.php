@@ -31,6 +31,8 @@ class Island extends Model implements HasMedia
             'amenities' => 'array',
             'is_featured' => 'boolean',
             'is_verified' => 'boolean',
+            'verification' => 'array',
+            'verified_at' => 'datetime',
             'is_demo' => 'boolean',
             'published_at' => 'datetime',
             'expiry_warned_at' => 'datetime',
@@ -42,8 +44,18 @@ class Island extends Model implements HasMedia
         ];
     }
 
+    /** The "Verified" badge is earned, never set by hand: the admin must have seen the documents AND spoken to the host. */
+    public const VERIFICATION_CHECKS = ['documents_seen' => 'Ownership documents seen and look genuine', 'host_called' => 'Spoke to the host (call or video)', 'site_visit' => 'Site visited or independently confirmed (optional extra)'];
+
     protected static function booted(): void
     {
+        static::saving(function (Island $island) {
+            $checks = (array) $island->verification;
+            $verified = in_array('documents_seen', $checks, true) && in_array('host_called', $checks, true); // a list of ticked check keys
+            $island->is_verified = $verified;
+            $island->verified_at = $verified ? ($island->verified_at ?? now()) : null;
+        });
+
         static::updated(function (Island $island) {
             if ($island->wasChanged('status') && in_array($island->status, ['live', 'rejected'], true) && $island->getOriginal('status') === 'pending') {
                 $island->host?->user?->notify(new IslandStatusChanged($island));

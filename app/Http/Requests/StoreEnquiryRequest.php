@@ -10,7 +10,7 @@ class StoreEnquiryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required', 'in:buy,rent,general'],
+            'type' => ['required', 'in:buy,rent,general,report'],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:160'],
             'phone' => ['nullable', 'string', 'max:40'],

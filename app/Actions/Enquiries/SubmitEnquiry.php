@@ -8,6 +8,7 @@ use App\Models\Enquiry;
 use App\Models\Island;
 use App\Models\User;
 use App\Settings\SiteSettings;
+use App\Support\EnquiryScreening;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -16,26 +17,47 @@ use Illuminate\Support\Facades\Mail;
  * Interface: `(island, validated data, optional signed-in user) -> Enquiry`.
  * Hidden inside: dropping the bot-check field, saving, emailing the host and the site admin (queued, de-duplicated),
  * and a receipt for signed-in visitors (never for anonymous ones: see the comment in the method). The website and the API both call this, so they cannot drift apart.
+ * Two kinds go to the admin only: a `report` about a listing (the host must not receive it) and a message the scam screen holds (status `flagged`, released to the host with `release()`).
  */
 class SubmitEnquiry
 {
-    public function __construct(private SiteSettings $site) {}
+    public function __construct(private SiteSettings $site, private EnquiryScreening $screening) {}
 
     /** @param array<string, mixed> $data */
     public function __invoke(Island $island, array $data, ?User $user = null): Enquiry
     {
         unset($data['cf-turnstile-response']);
 
-        $enquiry = $island->enquiries()->create($data + ['user_id' => $user?->id])->refresh();
+        $isReport = ($data['type'] ?? null) === 'report';
+        $held = ! $isReport && $this->screening->flagged((string) ($data['message'] ?? ''));
 
-        foreach (array_unique(array_filter([$island->host?->user?->email, $this->site->contact_email])) as $to) {
+        $enquiry = $island->enquiries()->create($data + ['user_id' => $user?->id, 'status' => $held ? 'flagged' : 'new'])->refresh();
+
+        $recipients = $isReport || $held ? [$this->site->contact_email] : [$island->host?->user?->email, $this->site->contact_email];
+        foreach (array_unique(array_filter($recipients)) as $to) {
             Mail::to($to)->queue(new EnquiryReceived($enquiry));
         }
 
         // A receipt goes ONLY to a signed-in person, at the address on their own account. Anonymous visitors could type
         // anybody's address, which would let the site be used to send mail to strangers; they see the on-page confirmation instead.
-        if ($user && strcasecmp($user->email, $enquiry->email) === 0 && ! $this->isOwnerOrAdmin($island, $user->email)) {
+        if (! $isReport && ! $held && $user && strcasecmp($user->email, $enquiry->email) === 0 && ! $this->isOwnerOrAdmin($island, $user->email)) {
             Mail::to($user->email)->queue(new EnquiryConfirmation($enquiry));
+        }
+
+        return $enquiry;
+    }
+
+    /** An admin decided a held enquiry is genuine: it now goes to the host like any other. */
+    public function release(Enquiry $enquiry): Enquiry
+    {
+        if ($enquiry->status !== 'flagged') {
+            return $enquiry;
+        }
+
+        $enquiry->update(['status' => 'new']);
+
+        if ($email = $enquiry->island->host?->user?->email) {
+            Mail::to($email)->queue(new EnquiryReceived($enquiry));
         }
 
         return $enquiry;

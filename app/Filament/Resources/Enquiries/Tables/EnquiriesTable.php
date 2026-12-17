@@ -2,10 +2,14 @@
 
 namespace App\Filament\Resources\Enquiries\Tables;
 
+use App\Actions\Enquiries\SubmitEnquiry;
+use App\Models\Enquiry;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class EnquiriesTable
@@ -36,8 +40,9 @@ class EnquiriesTable
                 TextColumn::make('guests')
                     ->numeric()
                     ->sortable(),
-                TextColumn::make('status')
+                TextColumn::make('status')->badge()->color(fn (string $state) => $state === 'flagged' ? 'danger' : 'gray')
                     ->searchable(),
+                TextColumn::make('message')->limit(60)->tooltip(fn (Enquiry $r) => $r->message)->toggleable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -48,9 +53,14 @@ class EnquiriesTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('type')->options(['buy' => 'Buy', 'rent' => 'Rent', 'general' => 'General', 'report' => 'Reports about a listing']),
+                SelectFilter::make('status')->options(['new' => 'New', 'flagged' => 'Held by the scam screen', 'contacted' => 'Contacted', 'completed' => 'Completed', 'closed' => 'Closed']),
             ])
             ->recordActions([
+                Action::make('release')->label('Release to host')->icon('heroicon-o-paper-airplane')->color('warning')
+                    ->visible(fn (Enquiry $r) => $r->status === 'flagged')->requiresConfirmation()
+                    ->modalDescription('The scam screen held this message. Release it only if it looks genuine: the host will receive it by email.')
+                    ->action(fn (Enquiry $r) => app(SubmitEnquiry::class)->release($r)),
                 EditAction::make(),
             ])
             ->toolbarActions([

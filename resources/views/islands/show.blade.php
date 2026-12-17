@@ -53,7 +53,7 @@
                 <h1 class="mt-1 text-4xl font-bold md:text-5xl">{{ $title }}</h1>
                 <p class="mt-2 text-lg text-navy/70">{{ $island->getTranslation('tagline', 'en') }}</p>
                 <div class="mt-4 flex flex-wrap items-center gap-3">
-                    @if ($island->is_verified)<x-badge class="!bg-teal-ink !text-white">Verified listing</x-badge>@endif
+                    @if ($island->is_verified)<a href="{{ route('how-we-verify') }}" title="What does Verified mean?"><x-badge class="!bg-teal-ink !text-white">Verified listing</x-badge></a>@endif
                     @auth @include('islands.partials.favourite', ['island' => $island, 'favourited' => auth()->user()->favourites()->whereKey($island->id)->exists()])
                     @else <a href="{{ route('login') }}" class="btn-ghost !py-2">Save</a> @endauth
                     <button x-data type="button" class="btn-ghost !py-2" @click="navigator.share ? navigator.share({ title: @js($title), url: location.href }) : navigator.clipboard.writeText(location.href)">Share</button>
@@ -156,8 +156,8 @@
                 </div>
                 <details class="mt-3 text-sm"><summary class="cursor-pointer text-navy/70">Report this listing</summary>
                     <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-2 space-y-2" hx-boost="false">@csrf <x-honeypot />
-                        <input type="hidden" name="type" value="general"><input name="name" placeholder="Your name" required class="field"><input name="email" type="email" placeholder="Email" required class="field">
-                        <textarea name="message" rows="2" required minlength="10" class="field">REPORT: </textarea><button class="btn-ghost !py-2 w-full">Send report</button></form></details>
+                        <input type="hidden" name="type" value="report"><input name="name" placeholder="Your name" required class="field"><input name="email" type="email" placeholder="Email" required class="field">
+                        <textarea name="message" rows="2" required minlength="10" placeholder="What is wrong with this listing?" class="field"></textarea><button class="btn-ghost !py-2 w-full">Send report</button></form></details>
             </aside>
         </div>
 

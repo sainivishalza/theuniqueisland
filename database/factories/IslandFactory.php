@@ -37,7 +37,7 @@ class IslandFactory extends Factory
             'bathrooms' => fake()->numberBetween(1, 6),
             'amenities' => fake()->randomElements(['power', 'solar', 'water', 'wifi', 'dock', 'airstrip', 'villa', 'staff', 'boat'], 4),
             'is_featured' => fake()->boolean(20),
-            'is_verified' => fake()->boolean(60),
+            'verification' => fake()->boolean(60) ? ['documents_seen', 'host_called'] : null, // is_verified follows the checklist
             'published_at' => now(),
         ];
     }

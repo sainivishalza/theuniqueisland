@@ -23,6 +23,11 @@ class PageController extends Controller
         return view("pages.{$slug}");
     }
 
+    public function howWeVerify()
+    {
+        return view('pages.how-we-verify');
+    }
+
     public function faq()
     {
         return view('pages.faq', ['faqs' => Faq::orderBy('sort')->get()]);

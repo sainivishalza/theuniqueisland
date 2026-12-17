@@ -44,6 +44,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/guides', [GuideController::class, 'index'])->name('guides.index');
     Route::get('/guides/{slug}', [GuideController::class, 'show'])->name('guides.show');
     Route::get('/faq', [PageController::class, 'faq'])->name('faq');
+    Route::get('/how-we-verify', [PageController::class, 'howWeVerify'])->name('how-we-verify');
 });
 
 // Counted by a small beacon (not on page load) so cached pages still register views.

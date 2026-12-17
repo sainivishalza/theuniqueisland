@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Islands\Schemas;
 
+use App\Models\Island;
 use App\Support\IslandVocab;
+use App\Support\ListingRisk;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -72,7 +74,11 @@ class IslandForm
                 ]),
                 Tab::make('Moderation')->schema([
                     Toggle::make('is_featured'),
-                    Toggle::make('is_verified')->label('Ownership verified'),
+                    CheckboxList::make('verification')->label('Verification checklist')->options(Island::VERIFICATION_CHECKS)->columns(1)
+                        ->helperText('The public "Verified" badge appears only when the first two are ticked. It is not a legal guarantee.'),
+                    Toggle::make('is_verified')->label('Verified badge (automatic)')->disabled()->dehydrated(false),
+                    Textarea::make('risk_flags')->label('Things to check before approving')->rows(3)->disabled()->dehydrated(false)->columnSpanFull()
+                        ->afterStateHydrated(fn ($component, ?Island $record) => $component->state($record ? (implode("\n", app(ListingRisk::class)->flags($record)) ?: 'Nothing unusual found.') : '')),
                     Toggle::make('is_demo')->label('Demo data')->disabled(),
                     DateTimePicker::make('published_at'),
                     DateTimePicker::make('expires_at'),
