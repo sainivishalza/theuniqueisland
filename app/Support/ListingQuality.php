@@ -11,6 +11,9 @@ use App\Models\Island;
  */
 class ListingQuality
 {
+    /** Photos narrower than this look soft on a large screen. */
+    public const SMALL_PHOTO_PX = 1000;
+
     /** @return array{score: int, tips: array<int, string>} */
     public function assess(Island $island): array
     {
@@ -32,6 +35,17 @@ class ListingQuality
         $score += $this->points(filled($island->video_url), false, 5, 0, $tips, 'Add a video link (a short drone or walk-through video helps).');
         $score += $this->points(filled($island->ownership_type), false, 5, 0, $tips, 'State the ownership type.');
         $score += $this->points(filled($island->nearest_city), false, 5, 0, $tips, 'Say which town or airport is nearest and how far.');
+
+        $photoMedia = $island->media->where('collection_name', 'photos');
+        $small = $photoMedia->filter(fn ($m) => ($w = (int) $m->getCustomProperty('width')) > 0 && $w < self::SMALL_PHOTO_PX)->count();
+        $copies = $photoMedia->pluck('custom_properties.sha1')->filter()->countBy()->filter(fn ($n) => $n > 1)->sum() - $photoMedia->pluck('custom_properties.sha1')->filter()->countBy()->filter(fn ($n) => $n > 1)->count();
+
+        if ($small > 0) {
+            $tips[] = "{$small} photo(s) are under ".self::SMALL_PHOTO_PX.' pixels wide and will look blurry on large screens. Upload the original from your camera.';
+        }
+        if ($copies > 0) {
+            $tips[] = "{$copies} photo(s) were uploaded more than once. Remove the repeats.";
+        }
 
         return ['score' => $score, 'tips' => $tips];
     }

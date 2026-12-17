@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 class SecurityHeaders
 {
     /** Pages that must never appear in search results: private areas, forms, utilities and the API. */
-    public const NOINDEX_PATHS = ['admin*', 'host', 'host/*', 'account*', 'login', 'register', 'forgot-password', 'reset-password/*', 'auth/*', 'api/*', 'docs/*', 'compare', 'currency/*', 'locale/*', 'islands-near', 'csp-report', 'island/*/view', 'logout', 'health', 'newsletter/*', 'island/*/availability.ics', 'shortlist/*', 'two-factor'];
+    public const NOINDEX_PATHS = ['admin*', 'host', 'host/*', 'account*', 'login', 'register', 'forgot-password', 'reset-password/*', 'auth/*', 'api/*', 'docs/*', 'compare', 'currency/*', 'locale/*', 'islands-near', 'csp-report', 'island/*/view', 'logout', 'health', 'newsletter/*', 'island/*/availability.ics', 'shortlist/*', 'two-factor', 'embed/*'];
 
     public static function isPrivatePath(Request $request): bool
     {
@@ -24,7 +24,9 @@ class SecurityHeaders
         $h = $response->headers;
 
         $h->set('X-Content-Type-Options', 'nosniff');
-        $h->set('X-Frame-Options', 'SAMEORIGIN');
+        // The embed card is meant to be shown inside other people's websites; everything else may only be framed by this site.
+        $embeddable = $request->is('embed/*');
+        $embeddable ? $h->remove('X-Frame-Options') : $h->set('X-Frame-Options', 'SAMEORIGIN');
         $h->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $h->set('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=()');
         $h->set('Cross-Origin-Opener-Policy', 'same-origin');
@@ -47,7 +49,7 @@ class SecurityHeaders
             "connect-src 'self' https://plausible.io",
             "media-src 'self' https:",
             'frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com',
-            "frame-ancestors 'self'",
+            $embeddable ? 'frame-ancestors *' : "frame-ancestors 'self'",
             "form-action 'self'",
             "base-uri 'self'",
             'report-uri /csp-report',

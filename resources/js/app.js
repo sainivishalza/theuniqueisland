@@ -29,6 +29,11 @@ Alpine.store('recent', {
     },
 });
 
+// Offline support: only public island pages seen while signed out are kept (see public/sw.js).
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+
 // Hero parallax (off for reduced motion).
 Alpine.data('parallax', () => ({
     y: 0,

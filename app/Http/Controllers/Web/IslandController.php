@@ -6,6 +6,7 @@ use App\Actions\Islands\SearchIslands;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Island;
+use App\Settings\SiteSettings;
 use App\Support\Currency;
 use App\Support\IslandVocab;
 use App\Support\Valuation;
@@ -64,6 +65,15 @@ class IslandController extends Controller
         ]);
     }
 
+    /** A small self-contained card of one island that a host or partner can put on their own website in an iframe. */
+    public function embed(string $slug)
+    {
+        $island = Island::live()->where('slug', $slug)->with(['country', 'host', 'media'])->firstOrFail();
+        $cover = $island->getFirstMedia('photos')?->getUrl('card') ?: null;
+
+        return response()->view('embed.island', ['island' => $island, 'cover' => $cover, 'siteName' => app(SiteSettings::class)->site_name]);
+    }
+
     /** A calendar feed of the dates that are NOT available (no names, no enquiries), for hosts to show in their own calendar app. */
     public function calendar(string $slug)
     {
@@ -91,6 +101,9 @@ class IslandController extends Controller
 
         $valuation = $island->sale_price ? app(Valuation::class)->estimate($island) : null;
 
-        return view('islands.show', compact('island', 'similar', 'valuation'));
+        $response = response()->view('islands.show', compact('island', 'similar', 'valuation'));
+
+        // Only a signed-out visitor's copy may be kept for offline use: a signed-in page contains that person's name and saved state.
+        return auth()->check() ? $response : $response->header('X-Offline-OK', '1');
     }
 }

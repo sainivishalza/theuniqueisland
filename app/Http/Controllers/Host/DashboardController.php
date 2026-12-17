@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Host;
 
 use App\Http\Controllers\Controller;
 use App\Support\ListingQuality;
+use App\Support\ViewCounter;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request)
+    public function __invoke(Request $request, ViewCounter $counter)
     {
         $host = $request->user()->host;
 
@@ -20,6 +21,8 @@ class DashboardController extends Controller
         return view('host.dashboard', [
             'host' => $host,
             'referral' => ['url' => route('host.become', ['ref' => $request->user()->referralCode()]), 'total' => $host->referrals()->count(), 'approved' => $host->referrals()->where('status', 'approved')->count()],
+            'series' => $counter->series($islands->pluck('id')->all()),
+            'counter' => $counter,
             'quality' => $islands->mapWithKeys(fn ($i) => [$i->id => $quality->assess($i)]),
             'checklist' => [
                 'Write a short bio on your host profile' => filled($host->bio),

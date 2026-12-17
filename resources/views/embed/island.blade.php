@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>{{ $island->getTranslation('title', 'en') }}</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0B1D2A;background:#fff}a{color:inherit;text-decoration:none}.card{display:block;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden}img{display:block;width:100%;height:200px;object-fit:cover;background:#F4EBDD}.b{padding:14px}h1{font:700 20px/1.2 'Playfair Display',Georgia,serif;margin:0 0 4px}p{margin:2px 0;font-size:14px}.price{font-weight:700;color:#0e7a89;margin-top:8px}.btn{display:inline-block;margin-top:10px;background:#0B1D2A;color:#fff;border-radius:999px;padding:8px 16px;font-size:14px}.s{font-size:11px;color:#667;margin-top:8px}</style></head>
+<body><a class="card" href="{{ route('islands.show', $island->slug) }}" target="_blank" rel="noopener">
+    @if ($cover)<img src="{{ $cover }}" alt="{{ $island->getTranslation('title', 'en') }}" loading="lazy">@else<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">@endif
+    <div class="b"><h1>{{ $island->getTranslation('title', 'en') }}</h1><p>{{ $island->country?->name }}@if ($island->area_ha) · {{ rtrim(rtrim(number_format((float) $island->area_ha, 1), '0'), '.') }} ha @endif</p>
+        @if ($island->sale_price)<p class="price">{{ \App\Support\Currency::format((float) $island->sale_price, $island->sale_currency ?? 'USD') }}</p>@endif
+        @if ($island->rent_price_night)<p class="price">{{ \App\Support\Currency::format((float) $island->rent_price_night, $island->rent_currency ?? 'USD') }} / night</p>@endif
+        <span class="btn">View on {{ $siteName }}</span><p class="s">Listing by {{ $island->host?->display_name ?? $siteName }}</p></div></a></body></html>

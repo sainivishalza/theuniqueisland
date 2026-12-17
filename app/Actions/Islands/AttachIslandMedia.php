@@ -45,7 +45,9 @@ class AttachIslandMedia
         $this->assertRoom($island, 'documents', count($documents), self::MAX_DOCUMENTS_PER_ISLAND, 'documents');
 
         foreach ($photos as $photo) {
-            $island->addMedia($photo)->withCustomProperties(['alt' => $alt])->toMediaCollection('photos');
+            // Size and a fingerprint are kept so the quality tips can point out photos that are small or uploaded twice.
+            $size = @getimagesize($photo->getRealPath()) ?: [0, 0];
+            $island->addMedia($photo)->withCustomProperties(['alt' => $alt, 'width' => $size[0], 'height' => $size[1], 'sha1' => sha1_file($photo->getRealPath())])->toMediaCollection('photos');
         }
         foreach ($documents as $document) {
             $island->addMedia($document)->toMediaCollection('documents');

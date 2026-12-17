@@ -57,8 +57,8 @@ it('defines the three token layers in the stylesheet', function () {
 
 it('keeps raw colours out of templates: no hex values and no raw Tailwind colour scales', function () {
     foreach (viewFiles() as $path => $html) {
-        if ($path === 'errors/brand.blade.php' || str_starts_with($path, 'admin/')) {
-            continue; // standalone error page (must work without CSS) and the Filament modal
+        if ($path === 'errors/brand.blade.php' || str_starts_with($path, 'admin/') || str_starts_with($path, 'embed/')) {
+            continue; // standalone error page and embeddable card (both must work without the site's CSS, the card inside other people's websites), and the Filament modal
         }
 
         expect(preg_match('/#[0-9A-Fa-f]{6}\b/', $html))->toBe(0, "{$path} contains a hex colour: use a token");

@@ -103,3 +103,12 @@
     main { padding-top: 0 !important; }
     a { text-decoration: none !important; }
 }
+
+/* High-contrast mode (footer switch): pure black and white, stronger borders, always-underlined links. */
+html.hc { --c-navy: #000000; --c-sand: #ffffff; --c-teal: #00505a; --c-gold: #000000; }
+html.hc body { background: #fff; color: #000; }
+html.hc [class*="text-navy/"], html.hc [class*="text-white/"] { color: inherit; opacity: 1; }
+html.hc footer [class*="text-white"] { color: #fff; }
+html.hc a { text-decoration: underline; }
+html.hc .card, html.hc .field, html.hc [class*="ring-navy"] { border: 2px solid #000; box-shadow: none; }
+html.hc :focus-visible { outline: 4px solid #000; outline-offset: 3px; }

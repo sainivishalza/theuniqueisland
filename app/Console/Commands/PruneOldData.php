@@ -24,6 +24,9 @@ class PruneOldData extends Command
         // Someone who typed an address but never clicked the confirmation link was never subscribed.
         $unconfirmed = NewsletterSubscriber::whereNull('confirmed_at')->whereNull('unsubscribed_at')->where('created_at', '<', now()->subDays($config['unconfirmed_newsletter_days']))->delete();
 
+        // Daily view counts older than 400 days are no longer shown.
+        DB::table('island_view_days')->where('day', '<', now()->subDays(400)->toDateString())->delete();
+
         // Shared comparison links are not meant to live forever.
         $shortlists = Shortlist::where('created_at', '<', now()->subYear())->delete();
 

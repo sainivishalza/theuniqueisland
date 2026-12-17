@@ -37,6 +37,7 @@
     <style>:root{--c-navy:{{ $site->color_navy }};--c-teal:{{ $site->color_teal }};--c-sand:{{ $site->color_sand }};--c-gold:{{ $site->color_gold }};}[x-cloak]{display:none!important}</style>
     @isset($preload)<link rel="preload" as="image" href="{{ $preload }}" @isset($preloadSrcset) imagesrcset="{{ $preloadSrcset }}" imagesizes="(min-width: 640px) 50vw, 100vw" @endisset fetchpriority="high">@endisset
     @if ($site->favicon)<link rel="icon" href="{{ $site->favicon }}">@else<link rel="icon" type="image/svg+xml" href="/favicon.svg">@endif
+    <script>try{if(localStorage.getItem('contrast')==='high')document.documentElement.classList.add('hc')}catch(e){}</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @isset($schema)<script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>@endisset
 </head>
@@ -113,7 +114,7 @@
                 <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="Your email" autocomplete="email" class="field !border-white/30 !bg-white/10 text-white"><x-turnstile /><button class="btn-gold">Subscribe</button></div>
                 <p class="mt-1 text-xs text-white/70">We email you a link to confirm. Unsubscribe any time.</p></form>
             <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="Legal">
-                <a href="{{ route('countries.index') }}">Countries</a><a href="{{ route('faq') }}">FAQ</a>@if (\Illuminate\Support\Facades\Cache::remember('has_news', 300, fn () => \App\Models\Page::where('kind', 'news')->where('is_published', true)->exists()))<a href="{{ route('news.index') }}">News</a>@endif<a href="{{ route('how-we-verify') }}">How we verify</a><a href="{{ route('page', 'terms') }}">Terms</a><a href="{{ route('page', 'privacy') }}">Privacy</a>
+                <a href="{{ route('countries.index') }}">Countries</a><a href="{{ route('faq') }}">FAQ</a>@if (\Illuminate\Support\Facades\Cache::remember('has_news', 300, fn () => \App\Models\Page::where('kind', 'news')->where('is_published', true)->exists()))<a href="{{ route('news.index') }}">News</a>@endif<a href="{{ route('how-we-verify') }}">How we verify</a><button type="button" class="flex min-h-11 items-center text-left" x-data="{ on: document.documentElement.classList.contains('hc') }" @click="on = !on; document.documentElement.classList.toggle('hc', on); try { localStorage.setItem('contrast', on ? 'high' : 'normal') } catch (e) {}" :aria-pressed="on.toString()">High contrast</button><a href="{{ route('page', 'terms') }}">Terms</a><a href="{{ route('page', 'privacy') }}">Privacy</a>
             </nav>
         </div>
         <p class="border-t border-white/10 py-4 text-center text-xs text-white/50">&copy; {{ date('Y') }} {{ $site->site_name }} · <a href="https://www.exchangerate-api.com" rel="noopener nofollow" class="underline">Exchange rates by ExchangeRate-API</a></p>

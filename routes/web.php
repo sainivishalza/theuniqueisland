@@ -31,6 +31,7 @@ use App\Http\Controllers\Web\TwoFactorController;
 use App\Models\Island;
 use App\Support\HealthCheck;
 use App\Support\IslandVocab;
+use App\Support\ViewCounter;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -48,6 +49,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::post('/island/{slug}/questions', [QuestionController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('islands.questions.store');
     Route::post('/compare/share', [CompareController::class, 'share'])->middleware('throttle:10,1')->name('shortlist.store');
     Route::get('/shortlist/{code}', [CompareController::class, 'show'])->where('code', '[a-z0-9]{10}')->name('shortlist.show');
+    Route::get('/embed/island/{slug}', [IslandController::class, 'embed'])->name('islands.embed');
     Route::get('/island/{slug}/availability.ics', [IslandController::class, 'calendar'])->name('islands.calendar');
     Route::get('/countries', [CountryController::class, 'index'])->name('countries.index');
     Route::get('/countries/{code}', [CountryController::class, 'show'])->where('code', '[A-Za-z]{2}')->name('countries.show');
@@ -67,7 +69,7 @@ Route::middleware(CacheResponse::class)->group(function () {
 // Counted by a small beacon (not on page load) so cached pages still register views.
 Route::post('/island/{island:slug}/view', function (Island $island) {
     if ($island->status === 'live') {
-        $island->increment('views');
+        app(ViewCounter::class)->hit($island);
     }
 
     return response()->noContent();
