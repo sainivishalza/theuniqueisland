@@ -4,6 +4,7 @@ import AOS from 'aos';
 
 window.Alpine = Alpine;
 window.htmx = htmx;
+htmx.config.globalViewTransitions = true; // smooth hx-boost navigations (CSS turns this off for reduced motion)
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 AOS.init({ duration: 700, once: true, offset: 40, disable: reduceMotion });
@@ -63,13 +64,17 @@ Alpine.data('counter', (target) => ({
     },
 }));
 
-// Leaflet map, loaded only when a page needs it.
+// Leaflet map: the ~150 KB library is fetched only when the map is about to be seen.
 Alpine.data('islandMap', (markers, single = false) => ({
     map: null,
-    async init() {
-        const L = (await import('leaflet')).default;
-        await import('leaflet/dist/leaflet.css');
-        this.$nextTick(() => this.draw(L));
+    init() {
+        const load = async () => {
+            const L = (await import('leaflet')).default;
+            await import('leaflet/dist/leaflet.css');
+            this.$nextTick(() => this.draw(L));
+        };
+        if (!('IntersectionObserver' in window)) { load(); return; }
+        new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); load(); } }, { rootMargin: '300px' }).observe(this.$el);
     },
     draw(L) {
         if (this.map) { this.map.remove(); }
@@ -102,12 +107,21 @@ Alpine.data('pinMap', (lat, lng) => ({
     },
 }));
 
-// Gallery lightbox.
+// Gallery lightbox: loaded on the first click, then opened at the clicked photo.
 Alpine.data('gallery', () => ({
-    async init() {
-        const GLightbox = (await import('glightbox')).default;
-        await import('glightbox/dist/css/glightbox.min.css');
-        GLightbox({ selector: '.glightbox', touchNavigation: true, loop: true });
+    lightbox: null,
+    init() {
+        this.$root.addEventListener('click', async (e) => {
+            const link = e.target.closest('.glightbox');
+            if (!link) return;
+            e.preventDefault();
+            if (!this.lightbox) {
+                const GLightbox = (await import('glightbox')).default;
+                await import('glightbox/dist/css/glightbox.min.css');
+                this.lightbox = GLightbox({ selector: '.glightbox', touchNavigation: true, loop: true });
+            }
+            this.lightbox.openAt([...this.$root.querySelectorAll('.glightbox')].indexOf(link));
+        });
     },
 }));
 
@@ -120,17 +134,24 @@ Alpine.data('rentCard', ({ nightly, currency, blocked, minNights }) => ({
     },
     get estimate() { return this.nights ? `${currency} ${(this.nights * nightly).toLocaleString(undefined, { maximumFractionDigits: 0 })}` : null; },
     get tooShort() { return this.nights > 0 && minNights && this.nights < minNights; },
-    async init() {
-        const flatpickr = (await import('flatpickr')).default;
-        await import('flatpickr/dist/flatpickr.min.css');
-        flatpickr(this.$refs.range, {
-            mode: 'range', minDate: 'today', disable: blocked, dateFormat: 'Y-m-d',
-            onChange: ([a, b]) => {
-                const fmt = (d) => d.toISOString().slice(0, 10);
-                this.checkIn = a ? fmt(new Date(a.getTime() - a.getTimezoneOffset() * 60000)) : '';
-                this.checkOut = b ? fmt(new Date(b.getTime() - b.getTimezoneOffset() * 60000)) : '';
-            },
-        });
+    picker: null,
+    init() {
+        const open = async () => {
+            if (this.picker) return;
+            const flatpickr = (await import('flatpickr')).default;
+            await import('flatpickr/dist/flatpickr.min.css');
+            this.picker = flatpickr(this.$refs.range, {
+                mode: 'range', minDate: 'today', disable: blocked, dateFormat: 'Y-m-d',
+                onChange: ([a, b]) => {
+                    const fmt = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+                    this.checkIn = a ? fmt(a) : '';
+                    this.checkOut = b ? fmt(b) : '';
+                },
+            });
+            this.picker.open();
+        };
+        this.$refs.range.addEventListener('focus', open, { once: true });
+        this.$refs.range.addEventListener('click', open, { once: true });
     },
 }));
 

@@ -70,7 +70,7 @@ class IslandForm
                 Tab::make('Media')->schema([
                     SpatieMediaLibraryFileUpload::make('photos')->collection('photos')->multiple()->reorderable()
                         ->image()->imageEditor()->maxSize(10240)->maxFiles(30)->columnSpanFull(),
-                    SpatieMediaLibraryFileUpload::make('documents')->collection('documents')->multiple()
+                    SpatieMediaLibraryFileUpload::make('documents')->collection('documents')->multiple()->downloadable()->visibility('private')
                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])->maxSize(10240)->columnSpanFull(),
                     TextInput::make('video_url')->url()->columnSpanFull(),
                 ]),

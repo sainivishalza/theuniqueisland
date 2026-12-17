@@ -1,6 +1,6 @@
 <x-app-layout title="login">
     <div class="mx-auto max-w-md px-4 py-16"><h1 class="text-4xl font-bold">{{ 'login' === 'login' ? 'Log in' : 'Create your account' }}</h1><div class="gold-rule mt-3"></div>
-        @if (session('status'))<p class="mt-6 rounded-xl bg-teal/10 p-3 text-sm text-teal">{{ session('status') }}</p>@endif
+        @if (session('status'))<p class="mt-6 rounded-xl bg-teal/10 p-3 text-sm text-teal-ink">{{ session('status') }}</p>@endif
         <form method="POST" action="{{ route('login') }}" hx-boost="false" class="mt-8 space-y-4">@csrf
             @if ($errors->any())<ul class="rounded-xl bg-red-50 p-3 text-sm text-red-700">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
             @if ('login' === 'register')<input name="name" value="{{ old('name') }}" placeholder="Name" required class="w-full rounded-xl border-navy/20">@endif

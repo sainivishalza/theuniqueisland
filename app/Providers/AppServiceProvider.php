@@ -2,12 +2,25 @@
 
 namespace App\Providers;
 
+use App\Models\Banner;
+use App\Models\Country;
+use App\Models\Faq;
+use App\Models\Host;
+use App\Models\Island;
+use App\Models\Menu;
+use App\Models\Page;
+use App\Models\Redirect;
+use App\Models\Review;
+use App\Models\Testimonial;
 use App\Models\User;
+use App\Support\PageCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Spatie\LaravelSettings\Events\SettingsSaved;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +49,14 @@ class AppServiceProvider extends ServiceProvider
                 ? Limit::perMinute(120)->by('user:'.$user->id)
                 : Limit::perMinute(60)->by('ip:'.$request->ip());
         });
+
+        // Any content change clears the guest page cache, so edits show up immediately.
+        $clear = fn () => PageCache::flush();
+        foreach ([Island::class, Page::class, Menu::class, Banner::class, Faq::class, Testimonial::class, Country::class, Host::class, Review::class, Redirect::class] as $model) {
+            $model::saved($clear);
+            $model::deleted($clear);
+        }
+        Event::listen(SettingsSaved::class, $clear);
 
         // API docs (/docs/api): open outside production, admins only in production.
         Gate::define('viewApiDocs', fn (?User $user = null) => ! app()->isProduction() || $user?->hasAnyRole(['super_admin', 'admin']));

@@ -11,5 +11,5 @@
         <input name="min_nights" type="number" min="1" value="{{ old('min_nights', $island->min_nights) }}" placeholder="Minimum nights" class="w-full rounded-xl border-navy/20">
         <p class="text-sm">Block dates you cannot rent on the <a class="underline" href="{{ route('host.availability', $island) }}">availability calendar</a>.</p>
     @else <input type="hidden" name="rent_currency" value="{{ $island->rent_currency }}"> @endif
-    <p class="text-xs text-navy/60">Prices are shown to visitors in their chosen currency. No payment is taken on this site.</p>
+    <p class="text-xs text-navy/70">Prices are shown to visitors in their chosen currency. No payment is taken on this site.</p>
 </x-wizard>

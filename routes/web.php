@@ -21,27 +21,51 @@ use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\SavedSearchController;
 use App\Http\Controllers\Web\SocialAuthController;
+use App\Models\Island;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Spatie\Honeypot\ProtectAgainstSpam;
+use Spatie\ResponseCache\Middlewares\CacheResponse;
 
-Route::get('/', HomeController::class)->name('home');
+// Public, read-only pages are cached for guests (see App\Support\GuestPageCache).
+Route::middleware(CacheResponse::class)->group(function () {
+    Route::get('/', HomeController::class)->name('home');
+    Route::get('/islands', [IslandController::class, 'index'])->name('islands.index');
+    Route::get('/buy', [IslandController::class, 'index'])->defaults('listing', 'sale')->name('islands.buy');
+    Route::get('/rent', [IslandController::class, 'index'])->defaults('listing', 'rent')->name('islands.rent');
+    Route::get('/island/{slug}', [IslandController::class, 'show'])->name('islands.show');
+    Route::get('/hosts', [HostController::class, 'index'])->name('hosts.index');
+    Route::get('/hosts/{host}', [HostController::class, 'show'])->name('hosts.show');
+    Route::get('/guides', [GuideController::class, 'index'])->name('guides.index');
+    Route::get('/guides/{slug}', [GuideController::class, 'show'])->name('guides.show');
+    Route::get('/faq', [PageController::class, 'faq'])->name('faq');
+});
 
-Route::get('/islands', [IslandController::class, 'index'])->name('islands.index');
-Route::get('/buy', [IslandController::class, 'index'])->defaults('listing', 'sale')->name('islands.buy');
-Route::get('/rent', [IslandController::class, 'index'])->defaults('listing', 'rent')->name('islands.rent');
-Route::get('/island/{slug}', [IslandController::class, 'show'])->name('islands.show');
+// Counted by a small beacon (not on page load) so cached pages still register views.
+Route::post('/island/{island:slug}/view', function (Island $island) {
+    if ($island->status === 'live') {
+        $island->increment('views');
+    }
+
+    return response()->noContent();
+})->middleware('throttle:30,1')->name('islands.view');
+
 Route::post('/island/{island:slug}/enquiry', [EnquiryController::class, 'store'])
     ->middleware(['throttle:6,1', ProtectAgainstSpam::class])->name('enquiries.store');
+
+// Browsers post Content-Security-Policy violation reports here (report-only mode); we just log them.
+Route::post('/csp-report', function (Request $request) {
+    Log::channel('single')->warning('CSP violation', ['report' => mb_substr($request->getContent(), 0, 2000)]);
+
+    return response()->noContent();
+})->middleware('throttle:20,1')->withoutMiddleware([PreventRequestForgery::class])->name('csp.report');
 
 Route::get('/compare', [CompareController::class, 'index'])->name('compare');
 Route::get('/currency/{code}', CurrencyController::class)->name('currency');
 
-Route::get('/hosts', [HostController::class, 'index'])->name('hosts.index');
-Route::get('/hosts/{host}', [HostController::class, 'show'])->name('hosts.show');
-
 Route::get('/islands-near', NearbyController::class)->name('islands.near');
-Route::get('/guides', [GuideController::class, 'index'])->name('guides.index');
-Route::get('/guides/{slug}', [GuideController::class, 'show'])->name('guides.show');
 Route::get('/locale/{code}', function (string $code) {
     abort_unless(in_array($code, config('app.supported_locales'), true), 404);
     session(['locale' => $code]);
@@ -50,8 +74,6 @@ Route::get('/locale/{code}', function (string $code) {
 })->name('locale');
 
 Route::get('/host/become', [BecomeHostController::class, 'show'])->name('host.become');
-
-Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'auth.login')->name('login');
@@ -81,6 +103,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/enquiries', [AccountController::class, 'enquiries'])->name('account.enquiries');
     Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
     Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
+    Route::get('/account/export', [AccountController::class, 'export'])->name('account.export');
     Route::delete('/account', [AccountController::class, 'destroy'])->name('account.destroy');
     Route::post('/island/{island:slug}/review', [ReviewController::class, 'store'])->name('reviews.store');
 
@@ -94,6 +117,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/islands/{island}/submit', [IslandWizardController::class, 'submit'])->name('islands.submit');
         Route::post('/islands/{island}/status', [IslandWizardController::class, 'status'])->name('islands.status');
         Route::delete('/islands/{island}/media/{media}', [IslandWizardController::class, 'destroyMedia'])->name('islands.media.destroy');
+        Route::get('/islands/{island}/documents/{media}', [IslandWizardController::class, 'document'])->name('islands.documents.download');
         Route::get('/islands/{island}/availability', [AvailabilityController::class, 'index'])->name('availability');
         Route::post('/islands/{island}/availability', [AvailabilityController::class, 'store'])->name('availability.store');
         Route::delete('/islands/{island}/availability/{block}', [AvailabilityController::class, 'destroy'])->name('availability.destroy');
@@ -103,4 +127,4 @@ Route::middleware('auth')->group(function () {
 });
 
 // Must stay last: any single-segment slug may be a CMS page; unknown ones 404 (or redirect via the redirects table).
-Route::get('/{slug}', [PageController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('page');
+Route::get('/{slug}', [PageController::class, 'show'])->where('slug', '[a-z0-9-]+')->middleware(CacheResponse::class)->name('page');

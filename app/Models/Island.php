@@ -62,7 +62,8 @@ class Island extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('photos');
-        $this->addMediaCollection('documents');
+        // Ownership documents are private: stored off the public disk and served only to the owner and admins.
+        $this->addMediaCollection('documents')->useDisk('local');
     }
 
     public function registerMediaConversions(?Media $media = null): void

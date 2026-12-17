@@ -1,7 +1,7 @@
 <x-app-layout title="Become a host" description="List your island for sale or rent.">
     <div class="mx-auto max-w-3xl px-4 py-10"><h1 class="text-4xl font-bold">List your island</h1><div class="gold-rule mt-3"></div>
         <p class="mt-4">Reach buyers and renters worldwide. Every host is reviewed, and every listing is checked before it goes live. We never take payments or deposits on this site.</p>
-        @if (session('status'))<p class="mt-6 rounded-xl bg-teal/10 p-3 text-sm text-teal">{{ session('status') }}</p>@endif
+        @if (session('status'))<p class="mt-6 rounded-xl bg-teal/10 p-3 text-sm text-teal-ink">{{ session('status') }}</p>@endif
         @guest
             <div class="mt-8 flex gap-3"><x-button :href="route('register')">Create an account</x-button><x-button variant="ghost" :href="route('login')">Log in</x-button></div>
         @elseif ($host && $host->status === 'approved')
@@ -16,7 +16,7 @@
                 <input name="licence_no" value="{{ old('licence_no') }}" placeholder="Broker licence number (optional)" class="w-full rounded-xl border-navy/20">
                 <textarea name="bio" rows="4" required minlength="30" placeholder="Tell buyers about yourself and your experience" class="w-full rounded-xl border-navy/20">{{ old('bio') }}</textarea>
                 <label class="block text-sm font-semibold">ID or business licence (PDF, JPG or PNG, max 10 MB)<input type="file" name="id_document" required accept=".pdf,.jpg,.jpeg,.png" class="mt-1 w-full"></label>
-                <p class="text-xs text-navy/60">Your document is stored privately and only seen by our review team.</p>
+                <p class="text-xs text-navy/70">Your document is stored privately and only seen by our review team.</p>
                 <button class="btn-primary">Submit application</button>
             </form>
         @endguest

@@ -16,7 +16,7 @@ class EnquiryController extends Controller
     public function store(StoreEnquiryRequest $request, string $slug, SiteSettings $site)
     {
         $island = Island::live()->where('slug', $slug)->firstOrFail();
-        $enquiry = $island->enquiries()->create($request->validated() + ['user_id' => $request->user('sanctum')?->id]);
+        $enquiry = $island->enquiries()->create(collect($request->validated())->except('cf-turnstile-response')->all() + ['user_id' => $request->user('sanctum')?->id]);
 
         foreach (array_unique(array_filter([$island->host?->user?->email, $site->contact_email])) as $to) {
             Mail::to($to)->queue(new EnquiryReceived($enquiry));

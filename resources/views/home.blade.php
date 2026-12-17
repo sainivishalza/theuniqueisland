@@ -6,9 +6,9 @@
                     <div class="absolute -inset-x-4 -top-10 bottom-0 animate-[zoom_30s_ease-in-out_infinite_alternate] bg-gradient-to-br from-navy via-navy to-teal/70" :style="`transform: translateY(${y}px)`"></div>
                     @if ($heroVideo)<video class="absolute inset-0 h-full w-full object-cover opacity-50" src="{{ $heroVideo }}" autoplay muted loop playsinline aria-hidden="true"></video>@endif
                     <div class="relative mx-auto w-full max-w-7xl px-4 sm:px-6">
-                        <h1 class="max-w-3xl text-5xl font-bold leading-tight md:text-7xl" data-aos="fade-up">Find an island of your own.</h1>
+                        <h1 class="hero-in max-w-3xl text-5xl font-bold leading-tight md:text-7xl">Find an island of your own.</h1>
                         <div class="gold-rule my-6" data-aos="fade-up" data-aos-delay="100"></div>
-                        <p class="max-w-xl text-lg text-white/80" data-aos="fade-up" data-aos-delay="150">Buy or rent private islands worldwide, with honest ownership information.</p>
+                        <p class="hero-in-2 max-w-xl text-lg text-white/80">Buy or rent private islands worldwide, with honest ownership information.</p>
                         <form action="{{ route('islands.buy') }}" method="GET" x-data="{ mode: 'buy' }" :action="mode === 'buy' ? '{{ route('islands.buy') }}' : '{{ route('islands.rent') }}'"
                               class="mt-10 max-w-4xl rounded-3xl bg-white/15 p-4 shadow-2xl ring-1 ring-white/30 backdrop-blur-xl" data-aos="fade-up" data-aos-delay="250">
                             <div class="mb-3 flex gap-2">
@@ -33,7 +33,7 @@
                     </div>
                 </section>
                 <section class="bg-sand py-12"><div class="mx-auto grid max-w-5xl grid-cols-3 gap-6 px-4 text-center">
-                    @foreach ($stats as $label => $n)<div x-data="counter({{ $n }})"><p class="font-display text-4xl font-bold text-teal md:text-5xl" x-text="value.toLocaleString()">0</p><p class="text-sm uppercase tracking-wide">{{ $label }}</p></div>@endforeach
+                    @foreach ($stats as $label => $n)<div x-data="counter({{ $n }})"><p class="font-display text-4xl font-bold text-teal-ink md:text-5xl" x-text="value.toLocaleString()">0</p><p class="text-sm uppercase tracking-wide">{{ $label }}</p></div>@endforeach
                 </div></section>
                 @break
             @case('featured')
@@ -61,7 +61,7 @@
                 @if ($destinations->isNotEmpty())
                     <section class="bg-sand py-20"><div class="mx-auto max-w-7xl px-4 sm:px-6"><h2 class="text-4xl font-bold" data-aos="fade-up">Trending destinations</h2><div class="gold-rule mt-3"></div>
                         <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">@foreach ($destinations as $c)
-                            <a href="{{ route('islands.index', ['country' => $c->code]) }}" class="card p-6 text-center" data-aos="zoom-in"><span class="text-4xl">{{ $c->flag }}</span><p class="mt-2 font-semibold">{{ $c->name }}</p><p class="text-xs text-navy/60">{{ $c->islands_count }} islands</p></a>@endforeach</div></div></section>
+                            <a href="{{ route('islands.index', ['country' => $c->code]) }}" class="card p-6 text-center" data-aos="zoom-in"><span class="text-4xl">{{ $c->flag }}</span><p class="mt-2 font-semibold">{{ $c->name }}</p><p class="text-xs text-navy/70">{{ $c->islands_count }} islands</p></a>@endforeach</div></div></section>
                 @endif
                 @break
             @case('blocks')
@@ -70,7 +70,7 @@
             @case('how_it_works')
                 <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6"><h2 class="text-4xl font-bold" data-aos="fade-up">How it works</h2><div class="gold-rule mt-3"></div>
                     <ol class="mt-8 grid gap-6 md:grid-cols-3">@foreach (['Search' => 'Filter by country, price, size and ownership type.', 'Verify' => 'Review the ownership badge, documents and host verification.', 'Connect' => 'Send an enquiry or booking request. No payments are taken on this site.'] as $t => $d)
-                        <li class="card p-8" data-aos="fade-up"><p class="font-display text-5xl text-gold">{{ $loop->iteration }}</p><h3 class="mt-2 text-xl font-semibold">{{ $t }}</h3><p class="mt-2 text-sm text-navy/70">{{ $d }}</p></li>@endforeach</ol></section>
+                        <li class="card p-8" data-aos="fade-up"><p class="font-display text-5xl text-gold-ink">{{ $loop->iteration }}</p><h3 class="mt-2 text-xl font-semibold">{{ $t }}</h3><p class="mt-2 text-sm text-navy/70">{{ $d }}</p></li>@endforeach</ol></section>
                 @break
             @case('host_cta')
                 <section class="bg-navy py-20 text-center text-white"><h2 class="text-4xl font-bold" data-aos="fade-up">Own an island? List it with us.</h2><p class="mx-auto mt-4 max-w-xl text-white/80">Reach buyers and renters worldwide. Every listing is reviewed before it goes live.</p>
@@ -79,7 +79,7 @@
             @case('testimonials')
                 @if ($testimonials->isNotEmpty())
                     <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6"><h2 class="text-4xl font-bold" data-aos="fade-up">What people say</h2><div class="gold-rule mt-3"></div>
-                        <div class="mt-8 grid gap-6 md:grid-cols-3">@foreach ($testimonials as $t)<figure class="card p-8" data-aos="fade-up"><blockquote>“{{ $t->quote }}”</blockquote><figcaption class="mt-4 text-sm font-semibold">{{ $t->author }} <span class="font-normal text-navy/60">{{ $t->role }}</span></figcaption></figure>@endforeach</div></section>
+                        <div class="mt-8 grid gap-6 md:grid-cols-3">@foreach ($testimonials as $t)<figure class="card p-8" data-aos="fade-up"><blockquote>“{{ $t->quote }}”</blockquote><figcaption class="mt-4 text-sm font-semibold">{{ $t->author }} <span class="font-normal text-navy/70">{{ $t->role }}</span></figcaption></figure>@endforeach</div></section>
                 @endif
                 @break
         @endswitch

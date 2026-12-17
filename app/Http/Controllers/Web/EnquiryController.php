@@ -15,7 +15,7 @@ class EnquiryController extends Controller
     {
         abort_unless($island->status === 'live', 404);
 
-        $enquiry = $island->enquiries()->create($request->validated() + ['user_id' => $request->user()?->id]);
+        $enquiry = $island->enquiries()->create(collect($request->validated())->except('cf-turnstile-response')->all() + ['user_id' => $request->user()?->id]);
 
         $recipients = array_filter([$island->host?->user?->email, $site->contact_email]);
         foreach (array_unique($recipients) as $to) {

@@ -1,6 +1,6 @@
 <x-app-layout :title="$host->display_name">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6"><h1 class="text-4xl font-bold">{{ $host->display_name }}</h1><div class="gold-rule mt-3"></div>
-        @if ($host->verified_at)<x-badge class="mt-3 !bg-teal !text-white">Verified host</x-badge>@endif
+        @if ($host->verified_at)<x-badge class="mt-3 !bg-teal-ink !text-white">Verified host</x-badge>@endif
         <p class="mt-4 max-w-2xl">{{ $host->bio }}</p>
-        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">@foreach ($islands as $i)<x-island-card :island="$i" />@endforeach</div></div>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">@foreach ($islands as $i)<x-island-card :island="$i" :level="2" />@endforeach</div></div>
 </x-app-layout>

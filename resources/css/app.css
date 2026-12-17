@@ -20,12 +20,19 @@
     --color-teal: var(--c-teal);
     --color-sand: var(--c-sand);
     --color-gold: var(--c-gold);
+    /* Darkened variants for TEXT and button fills on light backgrounds (the raw brand teal/gold fail WCAG AA there). */
+    --color-teal-ink: color-mix(in srgb, var(--c-teal) 68%, #000);
+    --color-gold-ink: color-mix(in srgb, var(--c-gold) 52%, #000);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --animate-heart-pop: heart-pop 450ms var(--ease-out);
     --font-display: 'Playfair Display', Georgia, serif;
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
     html { scroll-behavior: smooth; }
+    :focus-visible { outline: 3px solid var(--c-gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--c-navy); border-radius: 4px; }
+    ::placeholder { color: color-mix(in srgb, var(--c-navy) 70%, white); opacity: 1; }
     body { @apply bg-white text-navy font-sans antialiased; }
     h1, h2, h3 { @apply font-display; }
     @media (prefers-reduced-motion: reduce) {
@@ -35,9 +42,11 @@
 }
 
 @utility btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal;
+    @apply min-h-11 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 active:scale-95;
 }
 
+@keyframes heart-pop { 0% { transform: scale(0.6); } 55% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes zoom { from { transform: scale(1); } to { transform: scale(1.12); } }
 
 @layer base {
@@ -47,12 +56,23 @@
     input[type=checkbox] { @apply accent-teal; }
 }
 
+.hero-in { animation: fade-up 0.7s var(--ease-out) both; }
+.hero-in-2 { animation: fade-up 0.7s var(--ease-out) 0.12s both; }
+
 @layer components {
-    .btn-primary { @apply btn bg-teal text-white hover:bg-navy; }
+    .btn-primary { @apply btn bg-teal-ink text-white hover:bg-navy; }
     .btn-gold { @apply btn bg-gold text-navy hover:brightness-110; }
     .btn-ghost { @apply btn border border-navy/20 text-navy hover:bg-navy hover:text-white; }
-    .card { @apply overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-navy/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl; }
-    .badge { @apply inline-flex items-center rounded-full bg-sand px-3 py-1 text-xs font-semibold text-navy; }
+    .card { @apply overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-navy/5 transition duration-300 ease-(--ease-out) hover:-translate-y-1 hover:shadow-xl; }
+    .badge { @apply inline-flex min-h-6 items-center rounded-full bg-sand px-3 py-1 text-xs font-semibold text-navy; }
     .skeleton { @apply animate-pulse rounded-xl bg-navy/10; }
     .gold-rule { @apply h-px w-16 bg-gold; }
+}
+
+/* Page transitions from hx-boost (view transitions API); skipped for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

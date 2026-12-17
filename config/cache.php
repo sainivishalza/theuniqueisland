@@ -34,6 +34,13 @@ return [
 
     'stores' => [
 
+        // Dedicated store for the guest page cache so it can be flushed without touching menus/settings caches.
+        'pages' => [
+            'driver' => 'file',
+            'path' => storage_path('framework/cache/pages'),
+            'lock_path' => storage_path('framework/cache/pages'),
+        ],
+
         'array' => [
             'driver' => 'array',
             'serialize' => false,

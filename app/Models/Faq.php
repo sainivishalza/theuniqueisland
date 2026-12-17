@@ -3,13 +3,20 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 use Spatie\Translatable\HasTranslations;
 
 class Faq extends Model
 {
-    use HasTranslations;
+    use HasTranslations, LogsActivity;
 
     public array $translatable = ['question', 'answer'];
 
     protected $guarded = [];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logOnly(['sort'])->logOnlyDirty();
+    }
 }

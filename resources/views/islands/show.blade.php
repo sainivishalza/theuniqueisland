@@ -16,33 +16,43 @@
         'corporation' => ['Corporation', 'Held through a company. Foreigners often buy via a locally registered corporation; get legal advice.'],
         'other' => ['Other', 'Ownership structure varies. Ask the host for documents and verify them independently.'],
     ][$island->ownership_type] ?? null;
-    $schema = [
-        '@context' => 'https://schema.org', '@type' => 'Product', 'name' => $title,
+    $schema = array_filter([
+        '@context' => 'https://schema.org', '@type' => 'RealEstateListing', 'name' => $title, 'url' => route('islands.show', $island->slug),
         'description' => strip_tags((string) $island->getTranslation('description', 'en')),
-        'image' => $photos->map(fn ($m) => $m->getUrl())->all(),
-        'offers' => array_filter(['@type' => 'Offer', 'price' => $island->sale_price ?? $island->rent_price_night, 'priceCurrency' => $island->sale_price ? $island->sale_currency : $island->rent_currency, 'availability' => 'https://schema.org/InStock']),
-    ];
+        'image' => $photos->map(fn ($m) => url($m->getUrl('hero')))->all() ?: null,
+        'datePosted' => $island->published_at?->toDateString(),
+        'about' => array_filter(['@type' => 'Place', 'name' => $title,
+            'geo' => $island->lat ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $island->lat, 'longitude' => (float) $island->lng] : null,
+            'address' => array_filter(['@type' => 'PostalAddress', 'addressRegion' => $island->region, 'addressCountry' => $island->country_code]),
+            'containedInPlace' => $island->country ? ['@type' => 'Country', 'name' => $island->country->name] : null]),
+        'offers' => array_filter(['@type' => 'Offer', 'price' => $island->sale_price ?? $island->rent_price_night, 'priceCurrency' => $island->sale_price ? $island->sale_currency : $island->rent_currency, 'availability' => 'https://schema.org/InStock', 'url' => route('islands.show', $island->slug)]),
+        'breadcrumb' => ['@type' => 'BreadcrumbList', 'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $island->country?->name ?? 'Islands', 'item' => route('islands.index', ['country' => $island->country_code])],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $title],
+        ]],
+    ]);
 @endphp
-<x-app-layout :title="$island->meta_title ?: $title" :description="$island->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $island->getTranslation('description', 'en')), 155)" :schema="$schema" :image="$photos->first()?->getUrl('hero')">
-    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6" x-data="gallery">
-        <nav aria-label="Breadcrumb" class="text-xs text-navy/60">
+<x-app-layout :title="$island->meta_title ?: $title" :description="$island->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $island->getTranslation('description', 'en')), 155)" :schema="$schema" :image="$photos->first()?->getUrl('hero')" :preload="$photos->first()?->getUrl('card')" :preload-srcset="$photos->first() ? $photos->first()->getUrl('thumb').' 400w, '.$photos->first()->getUrl('card').' 800w, '.$photos->first()->getUrl('hero').' 1600w' : null">
+    <div class="mx-auto max-w-7xl px-4 py-8 pb-24 sm:px-6 lg:pb-8" x-data="gallery" x-init="navigator.sendBeacon('{{ route('islands.view', $island->slug) }}', new URLSearchParams({ _token: document.querySelector('meta[name=csrf-token]').content }))">
+        <nav aria-label="Breadcrumb" class="text-xs text-navy/70">
             <a href="{{ route('home') }}">Home</a> / <a href="{{ route('islands.index', ['country' => $island->country_code]) }}">{{ $island->country?->name }}</a> / {{ $title }}</nav>
 
         <div class="mt-4 grid gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2 sm:h-[28rem]">
             @forelse ($photos->take(5) as $i => $photo)
-                <a href="{{ $photo->getUrl('hero') }}" class="glightbox {{ $i === 0 ? 'sm:col-span-2 sm:row-span-2' : '' }} overflow-hidden"><img src="{{ $photo->getUrl('card') }}" alt="{{ $photo->getCustomProperty('alt') ?: $title }}" class="h-full w-full object-cover transition duration-700 hover:scale-105" {{ $i === 0 ? '' : 'loading=lazy' }}></a>
+                <a href="{{ $photo->getUrl('hero') }}" class="glightbox {{ $i === 0 ? 'sm:col-span-2 sm:row-span-2' : '' }} overflow-hidden"><img src="{{ $photo->getUrl('card') }}" srcset="{{ $photo->getUrl('thumb') }} 400w, {{ $photo->getUrl('card') }} 800w, {{ $photo->getUrl('hero') }} 1600w" sizes="{{ $i === 0 ? '(min-width: 640px) 50vw, 100vw' : '25vw' }}" alt="{{ $photo->getCustomProperty('alt') ?: $title }}" class="h-full w-full object-cover transition duration-700 hover:scale-105" decoding="async" {!! $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' !!}></a>
             @empty
-                <x-island-media :island="$island" conversion="hero" class="min-h-64 sm:col-span-4 sm:row-span-2 h-full w-full" />
+                <x-island-media :island="$island" conversion="hero" :priority="true" class="min-h-64 sm:col-span-4 sm:row-span-2 h-full w-full" />
             @endforelse
         </div>
 
         <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem]">
             <div>
-                <p class="text-sm font-semibold uppercase tracking-wide text-teal">{{ $island->country?->flag }} {{ $island->region }}{{ $island->region ? ', ' : '' }}{{ $island->country?->name }}</p>
+                <p class="text-sm font-semibold uppercase tracking-wide text-teal-ink">{{ $island->country?->flag }} {{ $island->region }}{{ $island->region ? ', ' : '' }}{{ $island->country?->name }}</p>
                 <h1 class="mt-1 text-4xl font-bold md:text-5xl">{{ $title }}</h1>
                 <p class="mt-2 text-lg text-navy/70">{{ $island->getTranslation('tagline', 'en') }}</p>
                 <div class="mt-4 flex flex-wrap items-center gap-3">
-                    @if ($island->is_verified)<x-badge class="!bg-teal !text-white">Verified listing</x-badge>@endif
+                    @if ($island->is_verified)<x-badge class="!bg-teal-ink !text-white">Verified listing</x-badge>@endif
                     @auth @include('islands.partials.favourite', ['island' => $island, 'favourited' => auth()->user()->favourites()->whereKey($island->id)->exists()])
                     @else <a href="{{ route('login') }}" class="btn-ghost !py-2">Save</a> @endauth
                     <button x-data type="button" class="btn-ghost !py-2" @click="navigator.share ? navigator.share({ title: @js($title), url: location.href }) : navigator.clipboard.writeText(location.href)">Share</button>
@@ -51,7 +61,7 @@
 
                 <dl class="mt-8 grid grid-cols-2 gap-4 rounded-2xl bg-sand p-6 sm:grid-cols-4">
                     @foreach ([['Area', $island->area_ha ? rtrim(rtrim(number_format((float) $island->area_ha, 1), '0'), '.').' ha' : null], ['Type', $island->island_type ? ucfirst($island->island_type) : null], ['Bedrooms', $island->bedrooms], ['Max guests', $island->max_guests], ['Nearest city', $island->nearest_city], ['Distance', $island->distance_to_city_km ? $island->distance_to_city_km.' km' : null]] as [$k, $v])
-                        @if ($v)<div><dt class="text-xs uppercase tracking-wide text-navy/60">{{ $k }}</dt><dd class="font-semibold">{{ $v }}</dd></div>@endif
+                        @if ($v)<div><dt class="text-xs uppercase tracking-wide text-navy/70">{{ $k }}</dt><dd class="font-semibold">{{ $v }}</dd></div>@endif
                     @endforeach
                 </dl>
 
@@ -68,7 +78,7 @@
 
                 @if ($island->amenities)
                     <section class="mt-8"><h2 class="text-2xl font-semibold">Amenities</h2><div class="gold-rule my-3"></div>
-                        <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3">@foreach ($island->amenities as $a)<li class="flex items-center gap-2 text-sm"><span class="h-2 w-2 rounded-full bg-teal"></span>{{ $labels[$a] ?? ucfirst($a) }}</li>@endforeach</ul></section>
+                        <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3">@foreach ($island->amenities as $a)<li class="flex items-center gap-2 text-sm"><span class="h-2 w-2 rounded-full bg-teal-ink"></span>{{ $labels[$a] ?? ucfirst($a) }}</li>@endforeach</ul></section>
                 @endif
 
                 @if ($island->lat && $island->lng)
@@ -83,13 +93,13 @@
 
                 @if ($island->host)
                     <section class="mt-8 rounded-2xl bg-sand p-6"><h2 class="text-xl font-semibold">Hosted by <a href="{{ route('hosts.show', $island->host) }}" class="underline decoration-gold">{{ $island->host->display_name }}</a></h2>
-                        @if ($island->host->verified_at)<x-badge class="mt-2 !bg-teal !text-white">Verified host</x-badge>@endif
+                        @if ($island->host->verified_at)<x-badge class="mt-2 !bg-teal-ink !text-white">Verified host</x-badge>@endif
                         <p class="mt-2 text-sm">{{ \Illuminate\Support\Str::limit($island->host->bio, 220) }}</p></section>
                 @endif
 
                 <section class="mt-8" id="reviews"><h2 class="text-2xl font-semibold">Reviews</h2><div class="gold-rule my-3"></div>
                     @forelse ($island->reviews as $r)<div class="mb-3 border-b border-navy/10 pb-3 text-sm"><p class="font-semibold">{{ str_repeat('★', $r->rating) }} {{ $r->user->name }}</p><p>{{ $r->body }}</p></div>
-                    @empty <p class="text-sm text-navy/60">No reviews yet.</p> @endforelse
+                    @empty <p class="text-sm text-navy/70">No reviews yet.</p> @endforelse
                     @auth
                         @php($canReview = $island->enquiries()->where('status', 'completed')->where(fn ($q) => $q->where('user_id', auth()->id())->orWhere('email', auth()->user()->email))->exists() && ! $island->reviews()->where('user_id', auth()->id())->exists())
                         @if ($canReview)
@@ -100,18 +110,18 @@
                     @endauth</section>
             </div>
 
-            <aside class="lg:sticky lg:top-24 lg:self-start">
+            <aside id="enquire" class="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
                 <div class="rounded-2xl bg-white p-6 shadow-xl ring-1 ring-navy/10" x-data="{ tab: '{{ $isSale ? 'buy' : 'rent' }}' }">
                     @if ($isSale && $isRent)
                         <div class="mb-4 flex gap-2"><button class="btn-ghost !py-2 flex-1" :class="tab==='buy' && '!bg-navy !text-white'" @click="tab='buy'">Buy</button><button class="btn-ghost !py-2 flex-1" :class="tab==='rent' && '!bg-navy !text-white'" @click="tab='rent'">Rent</button></div>
                     @endif
 
-                    @if (session('status'))<p class="mb-3 rounded-xl bg-teal/10 p-3 text-sm text-teal">{{ session('status') }}</p>@endif
+                    @if (session('status'))<p class="mb-3 rounded-xl bg-teal/10 p-3 text-sm text-teal-ink">{{ session('status') }}</p>@endif
                     @if ($errors->any())<ul class="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
 
                     @if ($isSale)
                         <div x-show="tab==='buy'">
-                            <p class="text-xs uppercase tracking-wide text-navy/60">Price</p>
+                            <p class="text-xs uppercase tracking-wide text-navy/70">Price</p>
                             <p class="font-display text-3xl font-bold">{{ Currency::format((float) $island->sale_price, $island->sale_currency) }}</p>
                             <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false">@csrf <x-honeypot />
                                 <input type="hidden" name="type" value="buy">
@@ -119,14 +129,14 @@
                                 <input name="email" type="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="Email" required class="w-full rounded-xl border-navy/20">
                                 <input name="phone" placeholder="Phone (optional)" class="w-full rounded-xl border-navy/20">
                                 <textarea name="message" rows="3" required minlength="10" placeholder="I am interested in {{ $title }}…" class="w-full rounded-xl border-navy/20">{{ old('message') }}</textarea>
-                                <button class="btn-primary w-full">Make enquiry</button>
+                                <x-turnstile /><button class="btn-primary w-full">Make enquiry</button>
                             </form>
                         </div>
                     @endif
 
                     @if ($isRent)
                         <div x-show="tab==='rent'" x-data="rentCard(@js(['nightly' => $nightly, 'currency' => Currency::current(), 'blocked' => $blocked->map(fn ($b) => ['from' => $b['from'], 'to' => $b['to']])->all(), 'minNights' => $island->min_nights]))">
-                            <p class="text-xs uppercase tracking-wide text-navy/60">From</p>
+                            <p class="text-xs uppercase tracking-wide text-navy/70">From</p>
                             <p class="font-display text-3xl font-bold">{{ Currency::format((float) $island->rent_price_night, $island->rent_currency) }}<span class="text-base font-normal"> / night</span></p>
                             <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false">@csrf <x-honeypot />
                                 <input type="hidden" name="type" value="rent"><input type="hidden" name="check_in" :value="checkIn"><input type="hidden" name="check_out" :value="checkOut">
@@ -137,18 +147,21 @@
                                 <input name="name" value="{{ old('name', auth()->user()?->name) }}" placeholder="Your name" required class="w-full rounded-xl border-navy/20">
                                 <input name="email" type="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="Email" required class="w-full rounded-xl border-navy/20">
                                 <textarea name="message" rows="3" required minlength="10" placeholder="Tell the host about your trip…" class="w-full rounded-xl border-navy/20">{{ old('message') }}</textarea>
-                                <button class="btn-primary w-full" :disabled="!nights || tooShort">Request to book</button>
-                                <p class="text-xs text-navy/50">No payment is taken on this site. The host will confirm availability.</p>
+                                <x-turnstile /><button class="btn-primary w-full" :disabled="!nights || tooShort">Request to book</button>
+                                <p class="text-xs text-navy/70">No payment is taken on this site. The host will confirm availability.</p>
                             </form>
                         </div>
                     @endif
                 </div>
-                <details class="mt-3 text-sm"><summary class="cursor-pointer text-navy/60">Report this listing</summary>
+                <details class="mt-3 text-sm"><summary class="cursor-pointer text-navy/70">Report this listing</summary>
                     <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-2 space-y-2" hx-boost="false">@csrf <x-honeypot />
                         <input type="hidden" name="type" value="general"><input name="name" placeholder="Your name" required class="w-full rounded-xl border-navy/20"><input name="email" type="email" placeholder="Email" required class="w-full rounded-xl border-navy/20">
                         <textarea name="message" rows="2" required minlength="10" class="w-full rounded-xl border-navy/20">REPORT: </textarea><button class="btn-ghost !py-2 w-full">Send report</button></form></details>
             </aside>
         </div>
+
+        <div class="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 p-3 shadow-2xl backdrop-blur lg:hidden">
+            <a href="#enquire" class="btn-primary w-full">{{ $isRent && ! $isSale ? 'Request to book' : 'Make enquiry' }}</a></div>
 
         @if ($similar->isNotEmpty())
             <section class="mt-16"><h2 class="text-2xl font-semibold">Similar islands</h2><div class="gold-rule my-3"></div>

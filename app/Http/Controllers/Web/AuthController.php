@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -28,7 +29,9 @@ class AuthController extends Controller
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:160|unique:users',
             'password' => 'required|string|min:10|confirmed',
+            'cf-turnstile-response' => [new Turnstile],
         ]);
+        unset($data['cf-turnstile-response']);
 
         $user = User::create($data);
         $user->assignRole('user');

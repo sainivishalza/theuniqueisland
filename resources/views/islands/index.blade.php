@@ -5,19 +5,19 @@
 @endphp
 <x-app-layout :title="$heading" :description="$heading.'. Filter by country, price, size, ownership and amenities.'">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6" x-data="{ view: 'grid', filters: false, addSaveFields(f, name, alerts, listing) { for (const [k, v] of Object.entries({ _token: '{{ csrf_token() }}', name, email_alerts: alerts ? 1 : 0, listing })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); } } }">
-        <nav aria-label="Breadcrumb" class="text-xs text-navy/60"><a href="{{ route('home') }}">Home</a> / {{ $heading }}</nav>
+        <nav aria-label="Breadcrumb" class="text-xs text-navy/70"><a href="{{ route('home') }}">Home</a> / {{ $heading }}</nav>
         <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div><h1 class="text-4xl font-bold">{{ $heading }}</h1><div class="gold-rule mt-3"></div>
-                <p class="mt-3 text-sm text-navy/60">{{ $islands->total() }} islands</p></div>
+                <p class="mt-3 text-sm text-navy/70">{{ $islands->total() }} islands</p></div>
             <div class="flex gap-2">
                 <button class="btn-ghost !py-2 lg:hidden" @click="filters = !filters">Filters</button>
-                <button class="btn-ghost !py-2" :class="view === 'grid' ? '!bg-navy !text-white' : ''" @click="view = 'grid'">Grid</button>
-                <button class="btn-ghost !py-2" :class="view === 'map' ? '!bg-navy !text-white' : ''" @click="view = 'map'; $dispatch('map-show')">Map</button>
+                <button class="btn-ghost !py-2" :class="view === 'grid' ? '!bg-navy !text-white' : ''" :aria-pressed="view === 'grid'" @click="view = 'grid'">Grid</button>
+                <button class="btn-ghost !py-2" :class="view === 'map' ? '!bg-navy !text-white' : ''" :aria-pressed="view === 'map'" @click="view = 'map'; $dispatch('map-show')">Map</button>
             </div>
         </div>
 
         <div class="mt-8 grid gap-8 lg:grid-cols-[18rem_1fr]">
-            <form method="GET" action="{{ $action }}" class="space-y-4 text-sm lg:sticky lg:top-24 lg:self-start" :class="filters ? '' : 'hidden lg:block'">
+            <form method="GET" action="{{ $action }}" aria-label="Filter islands" class="space-y-4 text-sm lg:sticky lg:top-24 lg:self-start" :class="filters ? '' : 'hidden lg:block'">
                 <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Search name, region, city" class="w-full rounded-xl border-navy/20">
                 <select name="country" class="w-full rounded-xl border-navy/20"><option value="">All countries</option>
                     @foreach ($countries as $c)<option value="{{ $c->code }}" @selected(($filters['country'] ?? '') === $c->code)>{{ $c->flag }} {{ $c->name }}</option>@endforeach</select>
@@ -40,7 +40,7 @@
                 @endif
                 <fieldset><legend class="mb-1 font-semibold">Amenities</legend>
                     <div class="grid grid-cols-2 gap-1">@foreach ($amenityLabels as $key => $label)
-                        <label class="flex items-center gap-2"><input type="checkbox" name="amenities[]" value="{{ $key }}" @checked(in_array($key, $filters['amenities'] ?? []))> {{ $label }}</label>@endforeach</div></fieldset>
+                        <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="amenities[]" value="{{ $key }}" @checked(in_array($key, $filters['amenities'] ?? []))> {{ $label }}</label>@endforeach</div></fieldset>
                 <select name="sort" class="w-full rounded-xl border-navy/20">
                     @foreach (['featured' => 'Featured first', 'newest' => 'Newest', 'price_asc' => 'Price low to high', 'price_desc' => 'Price high to low', 'size_desc' => 'Largest'] as $k => $l)
                         <option value="{{ $k }}" @selected(($filters['sort'] ?? 'featured') === $k)>{{ $l }}</option>@endforeach</select>
@@ -54,7 +54,7 @@
                                     @click="addSaveFields($el.form, name, $refs.alerts.checked, '{{ $listing }}')">Save</button>
                         </div></details>
                 @else
-                    <p class="text-xs text-navy/50"><a class="underline" href="{{ route('login') }}">Log in</a> to save this search and get email alerts.</p>
+                    <p class="text-xs text-navy/70"><a class="underline" href="{{ route('login') }}">Log in</a> to save this search and get email alerts.</p>
                 @endauth
             </form>
 

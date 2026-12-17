@@ -7,7 +7,7 @@
         @if ($problems)<ul class="mt-4 rounded-xl bg-gold/10 p-4 text-sm">@foreach ($problems as $p)<li>• {{ $p }}</li>@endforeach</ul>@endif
         <dl class="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-sand p-5 text-sm">
             @foreach (['Title' => $island->getTranslation('title', 'en'), 'Type' => ucfirst($island->listing_type), 'Country' => $island->country?->name, 'Area' => $island->area_ha ? $island->area_ha.' ha' : null, 'Ownership' => ucwords(str_replace('_', ' ', (string) $island->ownership_type)), 'Photos' => $island->getMedia('photos')->count(), 'Sale price' => $island->sale_price ? $island->sale_currency.' '.number_format((float) $island->sale_price) : null, 'Per night' => $island->rent_price_night ? $island->rent_currency.' '.number_format((float) $island->rent_price_night) : null] as $k => $v)
-                @if ($v !== null && $v !== '')<div><dt class="text-xs uppercase text-navy/60">{{ $k }}</dt><dd class="font-semibold">{{ $v }}</dd></div>@endif @endforeach
+                @if ($v !== null && $v !== '')<div><dt class="text-xs uppercase text-navy/70">{{ $k }}</dt><dd class="font-semibold">{{ $v }}</dd></div>@endif @endforeach
         </dl>
         <form method="POST" action="{{ route('host.islands.submit', $island) }}" class="mt-6 space-y-3" hx-boost="false">@csrf
             <div class="rounded-2xl border border-gold/50 bg-gold/10 p-5 text-sm"><p class="font-semibold">Before you submit</p>

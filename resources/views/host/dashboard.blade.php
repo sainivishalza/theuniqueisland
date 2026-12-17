@@ -1,18 +1,18 @@
 <x-app-layout title="Host dashboard">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <div class="flex flex-wrap items-end justify-between gap-4"><div><h1 class="text-4xl font-bold">Host dashboard</h1><div class="gold-rule mt-3"></div>
-            <p class="mt-2 text-sm">{{ $host->display_name }} <x-badge>{{ ucfirst($host->plan) }} plan</x-badge> @if ($host->verified_at)<x-badge class="!bg-teal !text-white">Verified</x-badge>@endif</p></div>
+            <p class="mt-2 text-sm">{{ $host->display_name }} <x-badge>{{ ucfirst($host->plan) }} plan</x-badge> @if ($host->verified_at)<x-badge class="!bg-teal-ink !text-white">Verified</x-badge>@endif</p></div>
             <form method="POST" action="{{ route('host.islands.create') }}">@csrf<button class="btn-primary">Add an island</button></form></div>
         <div class="mt-6"><x-host-nav active="dashboard" /></div>
-        @if (session('status'))<p class="mt-4 rounded-xl bg-teal/10 p-3 text-sm text-teal">{{ session('status') }}</p>@endif
+        @if (session('status'))<p class="mt-4 rounded-xl bg-teal/10 p-3 text-sm text-teal-ink">{{ session('status') }}</p>@endif
 
         <dl class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
             @foreach (['Views' => $stats['views'], 'Enquiries' => $stats['enquiries'], 'New enquiries' => $stats['new_enquiries'], 'Favourites' => $stats['favourites']] as $k => $v)
-                <div class="rounded-2xl bg-sand p-5"><dt class="text-xs uppercase tracking-wide text-navy/60">{{ $k }}</dt><dd class="font-display text-3xl font-bold">{{ number_format($v) }}</dd></div>@endforeach
+                <div class="rounded-2xl bg-sand p-5"><dt class="text-xs uppercase tracking-wide text-navy/70">{{ $k }}</dt><dd class="font-display text-3xl font-bold">{{ number_format($v) }}</dd></div>@endforeach
         </dl>
 
         <div class="mt-10 overflow-x-auto"><table class="w-full min-w-[44rem] text-left text-sm">
-            <thead class="text-xs uppercase text-navy/60"><tr><th class="p-3">Island</th><th class="p-3">Status</th><th class="p-3">Views</th><th class="p-3">Enquiries</th><th class="p-3">Saved</th><th class="p-3"></th></tr></thead>
+            <thead class="text-xs uppercase text-navy/70"><tr><th class="p-3">Island</th><th class="p-3">Status</th><th class="p-3">Views</th><th class="p-3">Enquiries</th><th class="p-3">Saved</th><th class="p-3"></th></tr></thead>
             <tbody class="[&_tr]:border-t [&_tr]:border-navy/10 [&_td]:p-3">
             @forelse ($islands as $i)
                 <tr><td class="font-semibold">{{ $i->getTranslation('title', 'en') }}</td>
@@ -26,7 +26,7 @@
                         @if ($i->status === 'live')<form method="POST" action="{{ route('host.islands.status', $i) }}">@csrf<input type="hidden" name="action" value="sold"><button class="btn-ghost !py-1.5">Mark sold</button></form>@endif
                     </div></td></tr>
             @empty
-                <tr><td colspan="6" class="py-10 text-center text-navy/60">No islands yet. Add your first one.</td></tr>
+                <tr><td colspan="6" class="py-10 text-center text-navy/70">No islands yet. Add your first one.</td></tr>
             @endforelse
             </tbody></table></div>
     </div>

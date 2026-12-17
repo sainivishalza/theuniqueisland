@@ -20,14 +20,15 @@ class IslandController extends Controller
             'ownership_type' => 'nullable|in:freehold,torrens_title,tax_declaration,leasehold,corporation,other',
             'amenities' => 'nullable|array', 'amenities.*' => 'string|max:20',
             'guests' => 'nullable|integer|min:1', 'check_in' => 'nullable|date', 'check_out' => 'nullable|date|after:check_in',
-            'sort' => 'nullable|in:'.implode(',', SearchIslands::SORTS),
+            'sort' => 'nullable|in:'.implode(',', SearchIslands::SORTS), 'partial' => 'nullable|boolean',
         ]);
         $filters['listing'] = $listing;
+        unset($filters['partial']);
 
         $islands = $search($filters);
 
         // htmx infinite scroll requests only need the next batch of cards.
-        if ($request->header('HX-Request') && $request->header('HX-Target') === 'results-more') {
+        if ($request->boolean('partial')) {
             return view('islands.partials.cards', compact('islands'));
         }
 
@@ -46,8 +47,6 @@ class IslandController extends Controller
         $island = Island::live()->where('slug', $slug)
             ->with(['host.user', 'country', 'media', 'availability', 'reviews' => fn ($q) => $q->where('status', 'approved')->with('user')])
             ->firstOrFail();
-
-        $island->increment('views');
 
         $similar = Island::live()->where('id', '!=', $island->id)
             ->where('country_code', $island->country_code)->with(['country', 'media'])->take(3)->get();

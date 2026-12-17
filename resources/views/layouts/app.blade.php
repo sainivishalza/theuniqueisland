@@ -21,14 +21,18 @@
     <title>{{ isset($title) && $title ? $title.' · ' : '' }}{{ $site->site_name }}</title>
     <meta name="description" content="{{ $description ?? 'Buy or rent a private island anywhere in the world.' }}">
     <link rel="canonical" href="{{ url()->current() }}">
+    @foreach (config('app.supported_locales') as $loc)<link rel="alternate" hreflang="{{ $loc }}" href="{{ url()->current() }}">@endforeach
+    <link rel="alternate" hreflang="x-default" href="{{ url()->current() }}">
     <meta property="og:site_name" content="{{ $site->site_name }}">
     <meta property="og:title" content="{{ $title ?? $site->site_name }}">
     <meta property="og:description" content="{{ $description ?? '' }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
-    @isset($image)<meta property="og:image" content="{{ $image }}">@endisset
+    @php($ogImage = ($image ?? null) ?: ($site->logo ?: null))
+    @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
     <meta name="twitter:card" content="summary_large_image">
     <style>:root{--c-navy:{{ $site->color_navy }};--c-teal:{{ $site->color_teal }};--c-sand:{{ $site->color_sand }};--c-gold:{{ $site->color_gold }};}[x-cloak]{display:none!important}</style>
+    @isset($preload)<link rel="preload" as="image" href="{{ $preload }}" @isset($preloadSrcset) imagesrcset="{{ $preloadSrcset }}" imagesizes="(min-width: 640px) 50vw, 100vw" @endisset fetchpriority="high">@endisset
     @if ($site->favicon)<link rel="icon" href="{{ $site->favicon }}">@endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @isset($schema)<script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>@endisset
@@ -62,12 +66,12 @@
                 @endauth
                 <a href="{{ route('host.become') }}" class="btn-gold !py-2">List your island</a>
             </nav>
-            <button class="text-white md:hidden" @click="menu = !menu" aria-label="Menu" :aria-expanded="menu">
+            <button class="grid min-h-11 min-w-11 place-items-center text-white md:hidden" @click="menu = !menu" aria-label="Menu" :aria-expanded="menu">
                 <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
         </div>
         <nav x-show="menu" x-cloak class="mt-3 grid gap-1 bg-navy px-4 pb-4 text-white md:hidden" aria-label="Mobile">
-            @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" class="py-2">{{ $item['label'] }}</a>@endforeach
+            @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" class="flex min-h-11 items-center">{{ $item['label'] }}</a>@endforeach
             @auth <a href="{{ route('account.index') }}" class="py-2">Account</a> @else <a href="{{ route('login') }}" class="py-2">Log in</a> @endauth
             <a href="{{ route('host.become') }}" class="btn-gold mt-2">List your island</a>
         </nav>
@@ -75,7 +79,7 @@
 
     @foreach ($banners->where('position', 'top') as $b)
         <div x-data="{ show: !localStorage.getItem('banner-{{ $b->id }}') }" x-show="show" x-cloak role="region" aria-label="Announcement"
-             class="relative z-30 mt-16 px-10 py-2 text-center text-sm {{ ['promo' => 'bg-gold text-navy', 'warning' => 'bg-red-600 text-white'][$b->style] ?? 'bg-teal text-white' }}">
+             class="relative z-30 mt-16 px-10 py-2 text-center text-sm {{ ['promo' => 'bg-gold text-navy', 'warning' => 'bg-red-600 text-white'][$b->style] ?? 'bg-teal-ink text-white' }}">
             <strong>{{ $b->title }}</strong> {{ $b->body }} @if ($b->link_url)<a href="{{ $b->link_url }}" class="underline">Learn more</a>@endif
             <button class="absolute right-3 top-1.5" aria-label="Dismiss" @click="localStorage.setItem('banner-{{ $b->id }}', 1); show = false">✕</button></div>
     @endforeach
@@ -86,7 +90,7 @@
     @endforeach
 
     @if (session('status'))
-        <div class="fixed inset-x-4 top-20 z-50 mx-auto max-w-xl rounded-xl bg-teal p-4 text-white shadow-xl" role="status" x-data="{ s: true }" x-show="s" x-init="setTimeout(() => s = false, 6000)">{{ session('status') }}</div>
+        <div class="fixed inset-x-4 top-20 z-50 mx-auto max-w-xl rounded-xl bg-teal-ink p-4 text-white shadow-xl" role="status" x-data="{ s: true }" x-show="s" x-init="setTimeout(() => s = false, 6000)">{{ session('status') }}</div>
     @endif
 
     <main id="main" class="{{ ($transparent ?? false) ? '' : 'pt-20' }}">{{ $slot }}</main>
@@ -98,15 +102,26 @@
                 <div class="gold-rule my-4"></div>
                 <p class="text-sm">{{ $site->footer_text }}</p>
             </div>
-            <nav class="grid gap-2 text-sm" aria-label="Footer">@foreach ($footerMenu as $item)<a href="{{ $item['url'] }}">{{ $item['label'] }}</a>@endforeach</nav>
-            <nav class="grid gap-2 text-sm" aria-label="Legal">
+            <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="Footer">@foreach ($footerMenu as $item)<a href="{{ $item['url'] }}">{{ $item['label'] }}</a>@endforeach</nav>
+            <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="Legal">
                 <a href="{{ route('faq') }}">FAQ</a><a href="{{ route('page', 'terms') }}">Terms</a><a href="{{ route('page', 'privacy') }}">Privacy</a>
             </nav>
         </div>
         <p class="border-t border-white/10 py-4 text-center text-xs text-white/50">&copy; {{ date('Y') }} {{ $site->site_name }}</p>
     </footer>
 
-    <div x-data="{ open: !localStorage.getItem('cookies') }" x-show="open" x-cloak
+    @if ($site->analytics_id)
+        {{-- Analytics is loaded only for visitors who accepted cookies (the choice is remembered in localStorage). --}}
+        <script>
+            if (localStorage.getItem('cookies') === 'accepted') {
+                const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id={{ $site->analytics_id }}'; document.head.appendChild(s);
+                window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+                gtag('js', new Date()); gtag('config', '{{ $site->analytics_id }}', { anonymize_ip: true });
+            }
+        </script>
+    @endif
+
+    <div x-data="{ open: !localStorage.getItem('cookies') }" x-show="open" x-cloak role="dialog" aria-label="Cookie consent"
          class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-navy/10">
         <p class="text-sm">{{ $site->cookie_text }}</p>
         <div class="mt-3 flex gap-3">

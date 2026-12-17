@@ -90,6 +90,15 @@ class IslandWizardController extends Controller
         return back();
     }
 
+    /** Ownership documents are private: only the owning host streams them. */
+    public function document(Request $request, Island $island, Media $media)
+    {
+        $this->authorize('view', $island);
+        abort_unless($media->model_type === Island::class && $media->model_id === $island->id && $media->collection_name === 'documents', 404);
+
+        return response()->download($media->getPath(), $media->file_name);
+    }
+
     public function status(Request $request, Island $island)
     {
         $this->authorize('update', $island);

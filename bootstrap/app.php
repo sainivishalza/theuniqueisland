@@ -3,6 +3,7 @@
 use App\Http\Middleware\ApiCacheHeaders;
 use App\Http\Middleware\ApiKeyAuth;
 use App\Http\Middleware\EnsureHost;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Models\Redirect;
 use App\Support\ApiError;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SetLocale::class]);
+        $middleware->append(SecurityHeaders::class);
         // The partner key must be resolved before throttling so the limiter can use the key's own limit.
         $middleware->prependToPriorityList(before: ThrottleRequests::class, prepend: ApiKeyAuth::class);
 

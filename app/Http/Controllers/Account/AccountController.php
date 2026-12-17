@@ -51,6 +51,29 @@ class AccountController extends Controller
         return back()->with('status', 'Profile updated.');
     }
 
+    /** Right of access and portability: everything we hold about the user as one JSON download. */
+    public function export(Request $request)
+    {
+        $user = $request->user();
+
+        $data = [
+            'exported_at' => now()->toIso8601String(),
+            'profile' => $user->only(['name', 'email', 'phone', 'country', 'locale', 'currency', 'created_at']),
+            'favourites' => $user->favourites()->get()->map(fn ($i) => ['slug' => $i->slug, 'title' => $i->getTranslation('title', 'en')])->values(),
+            'saved_searches' => $user->savedSearches()->get(['name', 'filters', 'email_alerts', 'created_at']),
+            'enquiries' => $user->enquiries()->with('island')->get()->map(fn ($e) => $e->only(['type', 'name', 'email', 'phone', 'message', 'check_in', 'check_out', 'guests', 'status', 'created_at']) + ['island' => $e->island?->slug]),
+            'reviews' => $user->reviews()->with('island')->get()->map(fn ($r) => $r->only(['rating', 'body', 'status', 'created_at']) + ['island' => $r->island?->slug]),
+            'host' => $user->host?->only(['display_name', 'company', 'licence_no', 'bio', 'status', 'plan', 'created_at']),
+            'islands' => $user->host?->islands()->get()->map(fn ($i) => ['slug' => $i->slug, 'title' => $i->getTranslation('title', 'en'), 'status' => $i->status]) ?? [],
+        ];
+
+        return response()->streamDownload(
+            fn () => print json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
+            'my-data-'.now()->format('Ymd').'.json',
+            ['Content-Type' => 'application/json'],
+        );
+    }
+
     /** Right to erasure: removes the account, its host profile and listings, and detaches enquiries. */
     public function destroy(Request $request)
     {
