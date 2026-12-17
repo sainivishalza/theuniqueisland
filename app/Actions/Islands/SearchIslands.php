@@ -29,6 +29,8 @@ class SearchIslands
             'ownership_type' => ['nullable', IslandVocab::in('OWNERSHIP_TYPES')],
             'amenities' => 'nullable|array', 'amenities.*' => ['string', IslandVocab::in('AMENITIES')],
             'guests' => 'nullable|integer|min:1',
+            'max_airport_km' => 'nullable|numeric|min:0|max:20000',
+            'bbox' => ['nullable', 'regex:/^-?\\d{1,3}(\\.\\d+)?(,-?\\d{1,3}(\\.\\d+)?){3}$/'], // south,west,north,east
             'check_in' => 'nullable|date', 'check_out' => 'nullable|date|after:check_in',
             'sort' => ['nullable', Rule::in(self::SORTS)],
         ];
@@ -56,7 +58,9 @@ class SearchIslands
             ->when($f['max_ha'] ?? null, fn (Builder $q, $v) => $q->where('area_ha', '<=', $v))
             ->when($f['island_type'] ?? null, fn (Builder $q, string $v) => $q->where('island_type', $v))
             ->when($f['ownership_type'] ?? null, fn (Builder $q, string $v) => $q->where('ownership_type', $v))
-            ->when($f['guests'] ?? null, fn (Builder $q, $v) => $q->where('max_guests', '>=', $v));
+            ->when($f['guests'] ?? null, fn (Builder $q, $v) => $q->where('max_guests', '>=', $v))
+            ->when($f['max_airport_km'] ?? null, fn (Builder $q, $v) => $q->whereNotNull('airport_distance_km')->where('airport_distance_km', '<=', $v))
+            ->when($this->box($f['bbox'] ?? null), fn (Builder $q, array $b) => $q->whereBetween('lat', [$b[0], $b[2]])->whereBetween('lng', [$b[1], $b[3]]));
 
         foreach ((array) ($f['amenities'] ?? []) as $amenity) {
             $query->whereJsonContains('amenities', $amenity);
@@ -85,6 +89,18 @@ class SearchIslands
         };
 
         return $query;
+    }
+
+    /** @return array{0: float, 1: float, 2: float, 3: float}|null south, west, north, east of a drawn area, or null when absent or impossible */
+    private function box(?string $bbox): ?array
+    {
+        if (! $bbox) {
+            return null;
+        }
+
+        [$s, $w, $n, $e] = array_map('floatval', explode(',', $bbox));
+
+        return ($s >= -90 && $n <= 90 && $s < $n && $w >= -180 && $e <= 180 && $w < $e) ? [$s, $w, $n, $e] : null;
     }
 
     /** @param array<string, mixed> $filters */

@@ -8,6 +8,7 @@ use App\Models\Country;
 use App\Models\Island;
 use App\Support\Currency;
 use App\Support\IslandVocab;
+use App\Support\Valuation;
 use Illuminate\Http\Request;
 
 class IslandController extends Controller
@@ -88,6 +89,8 @@ class IslandController extends Controller
         $similar = Island::live()->forCards()->where('id', '!=', $island->id)
             ->where('country_code', $island->country_code)->with(['country', 'media'])->take(3)->get();
 
-        return view('islands.show', compact('island', 'similar'));
+        $valuation = $island->sale_price ? app(Valuation::class)->estimate($island) : null;
+
+        return view('islands.show', compact('island', 'similar', 'valuation'));
     }
 }

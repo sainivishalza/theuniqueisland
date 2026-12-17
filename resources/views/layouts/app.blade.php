@@ -113,7 +113,7 @@
                 <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="Your email" autocomplete="email" class="field !border-white/30 !bg-white/10 text-white"><x-turnstile /><button class="btn-gold">Subscribe</button></div>
                 <p class="mt-1 text-xs text-white/70">We email you a link to confirm. Unsubscribe any time.</p></form>
             <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="Legal">
-                <a href="{{ route('faq') }}">FAQ</a>@if (\Illuminate\Support\Facades\Cache::remember('has_news', 300, fn () => \App\Models\Page::where('kind', 'news')->where('is_published', true)->exists()))<a href="{{ route('news.index') }}">News</a>@endif<a href="{{ route('how-we-verify') }}">How we verify</a><a href="{{ route('page', 'terms') }}">Terms</a><a href="{{ route('page', 'privacy') }}">Privacy</a>
+                <a href="{{ route('countries.index') }}">Countries</a><a href="{{ route('faq') }}">FAQ</a>@if (\Illuminate\Support\Facades\Cache::remember('has_news', 300, fn () => \App\Models\Page::where('kind', 'news')->where('is_published', true)->exists()))<a href="{{ route('news.index') }}">News</a>@endif<a href="{{ route('how-we-verify') }}">How we verify</a><a href="{{ route('page', 'terms') }}">Terms</a><a href="{{ route('page', 'privacy') }}">Privacy</a>
             </nav>
         </div>
         <p class="border-t border-white/10 py-4 text-center text-xs text-white/50">&copy; {{ date('Y') }} {{ $site->site_name }} · <a href="https://www.exchangerate-api.com" rel="noopener nofollow" class="underline">Exchange rates by ExchangeRate-API</a></p>

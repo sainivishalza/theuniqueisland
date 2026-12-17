@@ -5,6 +5,10 @@
             @foreach ([['Favourites', $favourites, route('favourites.index')], ['Saved searches', $searches, route('searches.index')], ['My enquiries', $enquiries, route('account.enquiries')], ['Profile and privacy', null, route('account.profile')]] as [$label, $n, $url])
                 <a href="{{ $url }}" class="card p-6"><p class="text-xl font-semibold">{{ $label }}</p>@if ($n !== null)<p class="font-display text-3xl text-teal-ink">{{ $n }}</p>@endif</a>@endforeach
         </div>
+        @if ($recommended->isNotEmpty())
+            <section class="mt-10" aria-label="Recommended islands"><h2 class="text-2xl font-semibold">Islands you might like</h2><p class="text-sm text-navy/70">Based on the islands you saved. Nothing else about you is tracked.</p>
+                <div class="mt-4 grid gap-6 sm:grid-cols-2">@foreach ($recommended as $island)<x-island-card :island="$island" :level="2" />@endforeach</div></section>
+        @endif
         @unless (auth()->user()->host)<p class="mt-8 text-sm">Own an island? <a class="underline" href="{{ route('host.become') }}">Become a host</a>.</p>@endunless
     </div>
 </x-app-layout>

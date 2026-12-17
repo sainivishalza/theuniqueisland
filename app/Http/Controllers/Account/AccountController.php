@@ -7,6 +7,7 @@ use App\Actions\Account\ExportAccountData;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Support\Currency;
+use App\Support\Recommendations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -20,6 +21,7 @@ class AccountController extends Controller
             'favourites' => $user->favourites()->count(),
             'searches' => $user->savedSearches()->count(),
             'enquiries' => $user->enquiries()->count(),
+            'recommended' => app(Recommendations::class)->for($user),
         ]);
     }
 

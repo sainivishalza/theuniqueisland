@@ -26,6 +26,8 @@
                     <input name="min_price" type="number" min="0" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min {{ $listing === 'rent' ? 'night' : 'price' }} (native)" class="field">
                     <input name="max_price" type="number" min="0" value="{{ $filters['max_price'] ?? '' }}" placeholder="Max" class="field">
                     <input name="min_ha" type="number" min="0" step="any" value="{{ $filters['min_ha'] ?? '' }}" placeholder="Min ha" class="field">
+                    <input name="max_airport_km" type="number" min="0" step="any" value="{{ $filters['max_airport_km'] ?? '' }}" placeholder="Max km to an airport" class="field" aria-label="Maximum distance to an airport in kilometres">
+                    @if (! empty($filters['bbox']))<input type="hidden" name="bbox" value="{{ $filters['bbox'] }}">@endif
                     <input name="max_ha" type="number" min="0" step="any" value="{{ $filters['max_ha'] ?? '' }}" placeholder="Max ha" class="field">
                 </div>
                 <select name="island_type" class="field"><option value="">Any island type</option>
@@ -68,7 +70,9 @@
                     @endif
                 </div>
                 <div x-show="view === 'map'" x-cloak x-data="islandMap(@js($markers))" @map-show.window="refresh()" class="h-[70vh] overflow-hidden rounded-2xl ring-1 ring-navy/10">
-                    <div x-ref="map" class="h-full w-full"></div>
+                    <div class="relative h-full w-full"><div x-ref="map" class="h-full w-full"></div>
+                        <div class="absolute left-3 top-3 z-[500] flex flex-wrap gap-2"><button type="button" @click="searchArea()" class="btn-primary !py-2 shadow">Search this area</button>
+                            @if (! empty($filters['bbox']))<a href="{{ request()->fullUrlWithoutQuery(['bbox', 'page']) }}" class="btn-ghost bg-white !py-2 shadow">Clear area</a>@endif</div></div>
                 </div>
             </div>
         </div>

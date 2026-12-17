@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Actions\Islands\SearchIslands;
+use App\Http\Controllers\Controller;
+use App\Models\Country;
+use App\Models\Island;
+use App\Support\IslandVocab;
+
+/** A page per country: how many islands, typical sizes and prices, and the best of them. Built from live data, no hand-written claims. */
+class CountryController extends Controller
+{
+    public function index()
+    {
+        $countries = Country::query()->whereHas('islands', fn ($q) => $q->where('status', 'live'))->withCount(['islands as live_count' => fn ($q) => $q->where('status', 'live')])->orderByDesc('live_count')->orderBy('name')->get();
+
+        return view('countries.index', compact('countries'));
+    }
+
+    public function show(SearchIslands $search, string $code)
+    {
+        $country = Country::where('code', strtoupper($code))->firstOrFail();
+        $live = Island::live()->where('country_code', $country->code);
+        abort_unless((clone $live)->exists(), 404);
+
+        $perHa = (clone $live)->where('sale_currency', 'USD')->where('sale_price', '>', 0)->where('area_ha', '>', 0)->get(['sale_price', 'area_ha'])->map(fn ($i) => (float) $i->sale_price / (float) $i->area_ha)->sort()->values();
+
+        return view('countries.show', [
+            'country' => $country,
+            'islands' => $search(['country' => $country->code], 12),
+            'stats' => [
+                'count' => (clone $live)->count(),
+                'sale' => (clone $live)->whereIn('listing_type', ['sale', 'both'])->count(),
+                'rent' => (clone $live)->whereIn('listing_type', ['rent', 'both'])->count(),
+                'min_price' => (clone $live)->where('sale_currency', 'USD')->where('sale_price', '>', 0)->min('sale_price'),
+                'max_price' => (clone $live)->where('sale_currency', 'USD')->where('sale_price', '>', 0)->max('sale_price'),
+                'median_per_ha' => $perHa->isEmpty() ? null : $perHa[intdiv($perHa->count(), 2)],
+                'types' => (clone $live)->whereNotNull('island_type')->selectRaw('island_type, count(*) as total')->groupBy('island_type')->pluck('total', 'island_type'),
+            ],
+            'typeLabels' => IslandVocab::ISLAND_TYPES,
+        ]);
+    }
+}

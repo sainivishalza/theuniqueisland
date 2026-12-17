@@ -25,13 +25,17 @@ class GenerateSitemap extends Command
         foreach (['/', '/islands', '/buy', '/rent', '/hosts', '/faq', '/about', '/contact', '/terms', '/privacy'] as $path) {
             $sitemap->add(Url::create(url($path)));
         }
+        $sitemap->add(Url::create(route('countries.index')));
         foreach (array_keys(IslandVocab::ISLAND_TYPES) as $type) {
             $sitemap->add(Url::create(route('islands.type', $type)));
         }
         foreach (IslandController::BUDGETS as $budget) {
             $sitemap->add(Url::create(route('islands.under', $budget)));
         }
-        Country::whereHas('islands', fn ($q) => $q->live())->each(fn ($c) => $sitemap->add(Url::create(route('islands.index', ['country' => $c->code]))));
+        Country::whereHas('islands', fn ($q) => $q->live())->each(function ($c) use ($sitemap) {
+            $sitemap->add(Url::create(route('countries.show', strtolower($c->code))));
+            $sitemap->add(Url::create(route('islands.index', ['country' => $c->code])));
+        });
         Page::where('kind', 'guide')->where('is_published', true)->each(fn ($g) => $sitemap->add(Url::create(route('guides.show', $g->slug))->setLastModificationDate($g->updated_at)));
         Page::where('kind', 'news')->where('is_published', true)->each(fn ($n) => $sitemap->add(Url::create(route('news.show', $n->slug))->setLastModificationDate($n->updated_at)));
         Page::where('kind', 'page')->where('is_published', true)->where('slug', '!=', 'home')->each(fn ($p) => $sitemap->add(Url::create(route('page', $p->slug))));

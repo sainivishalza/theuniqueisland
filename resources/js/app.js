@@ -123,6 +123,15 @@ Alpine.data('islandMap', (markers, single = false) => ({
                 .on('click', () => this.map.fitBounds(group.map((m) => [m.lat, m.lng]), { padding: [40, 40], maxZoom: 12 })).addTo(this.layer);
         });
     },
+    // Reload the list with only the islands inside the part of the world currently on screen.
+    searchArea() {
+        if (!this.map) return;
+        const b = this.map.getBounds();
+        const url = new URL(window.location.href);
+        url.searchParams.set('bbox', [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map((v) => v.toFixed(4)).join(','));
+        url.searchParams.delete('page');
+        window.location.href = url.toString();
+    },
     refresh() { this.$nextTick(() => this.map?.invalidateSize()); },
 }));
 

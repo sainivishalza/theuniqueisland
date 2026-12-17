@@ -10,6 +10,7 @@ use App\Http\Controllers\Host\IslandWizardController;
 use App\Http\Controllers\Host\RenewLinkController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CompareController;
+use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\CurrencyController;
 use App\Http\Controllers\Web\EnquiryController;
 use App\Http\Controllers\Web\FavouriteController;
@@ -48,6 +49,8 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::post('/compare/share', [CompareController::class, 'share'])->middleware('throttle:10,1')->name('shortlist.store');
     Route::get('/shortlist/{code}', [CompareController::class, 'show'])->where('code', '[a-z0-9]{10}')->name('shortlist.show');
     Route::get('/island/{slug}/availability.ics', [IslandController::class, 'calendar'])->name('islands.calendar');
+    Route::get('/countries', [CountryController::class, 'index'])->name('countries.index');
+    Route::get('/countries/{code}', [CountryController::class, 'show'])->where('code', '[A-Za-z]{2}')->name('countries.show');
     Route::get('/islands/type/{type}', [IslandController::class, 'byType'])->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.type');
     Route::get('/buy/under/{amount}', [IslandController::class, 'underBudget'])->whereIn('amount', IslandController::BUDGETS)->name('islands.under');
     Route::get('/island/{slug}', [IslandController::class, 'show'])->name('islands.show');
