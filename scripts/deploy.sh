@@ -45,8 +45,9 @@ say "Building front-end assets (local only)"
 npm ci --silent
 npm run build
 
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+TMP="$(mktemp -d)"      # the code being packaged
+OUT="$(mktemp -d)"      # where the archive is written (must be OUTSIDE $TMP, or tar reads its own output)
+trap 'rm -rf "$TMP" "$OUT"' EXIT
 say "Packaging the committed code into a temporary folder"
 git archive HEAD | tar -x -C "$TMP"
 rm -rf "$TMP/public/build" && cp -R public/build "$TMP/public/build"
@@ -55,8 +56,8 @@ rm -rf "$TMP/scrapers" "$TMP/prompts" "$TMP/tests" "$TMP/.claude" "$TMP/docs/ope
 say "Installing production PHP packages (no dev tools)"
 ( cd "$TMP" && $COMPOSER_CMD install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress )
 
-ARCHIVE="$TMP/release.tar.gz"
-tar -czf "$ARCHIVE" -C "$TMP" --exclude=release.tar.gz --exclude=.env --exclude='storage/logs' --exclude='storage/framework/cache' --exclude='storage/framework/sessions' --exclude='storage/framework/views' --exclude='database/*.sqlite' .
+ARCHIVE="$OUT/release.tar.gz"
+tar -czf "$ARCHIVE" -C "$TMP" --exclude=.env --exclude='storage/logs' --exclude='storage/framework/cache' --exclude='storage/framework/sessions' --exclude='storage/framework/views' --exclude='database/*.sqlite' .
 SIZE="$(du -h "$ARCHIVE" | cut -f1)"
 say "Release package ready ($SIZE)"
 
