@@ -1,0 +1,1 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:74:"v2-6372bf3d4f4e4b4f623407a6a8b69e9a06cf4a7d0bd142136245c1e6f3689e5c-8.4.28";s:4:"data";a:3:{s:7:"classes";a:1:{s:33:"illuminate\mail\mailables\headers";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

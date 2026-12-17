@@ -49,7 +49,8 @@ class ManageSite extends SettingsPage
                 TextInput::make('facebook')->url(),
                 TextInput::make('instagram')->url(),
                 TextInput::make('youtube')->url(),
-                TextInput::make('analytics_id'),
+                TextInput::make('analytics_id')->helperText('Google Analytics ID. Only loaded after a visitor accepts cookies.'),
+                TextInput::make('plausible_domain')->helperText('Cookie-free alternative: your domain as registered at plausible.io. Loads without a consent banner because it stores nothing on the visitor\'s device.')->regex('/^[a-z0-9.-]+\.[a-z]{2,}$/i')->maxLength(120),
             ])->columns(2),
             Section::make('Currency')->schema([
                 Select::make('default_currency')->options(['USD' => 'USD', 'EUR' => 'EUR', 'GBP' => 'GBP', 'PHP' => 'PHP', 'INR' => 'INR', 'AED' => 'AED', 'AUD' => 'AUD'])->required(),

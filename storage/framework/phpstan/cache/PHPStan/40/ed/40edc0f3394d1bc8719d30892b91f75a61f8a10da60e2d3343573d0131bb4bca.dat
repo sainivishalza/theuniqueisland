@@ -1,0 +1,1 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:74:"v2-0a40e4ba8cdf9479b67a0466025e73aa30b1fe0cb2d756138936d88435fe2db0-8.4.28";s:4:"data";a:3:{s:7:"classes";a:1:{s:48:"illuminate\foundation\bus\pendingclosuredispatch";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

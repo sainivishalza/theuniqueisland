@@ -120,3 +120,12 @@ New migrations: `2026_12_23_100000` (airport, access, climate, document dates), 
 - **Other:** `VideoEmbed` (click to load), `documents:remind`, shareable shortlists (`/shortlist/{code}`), referral codes (`users.referral_code`, `hosts.referred_by`), host bulk import (50 rows, drafts only), FAQ and breadcrumb JSON-LD.
 - **Not built, on purpose:** printable comparison PDF, share images per island (needs a font and image library), map clustering, blog, extra languages, country guides, paid plans, Sentry/Larastan/Playwright, staging, per-day view statistics.
 
+## Last open items (241 Pest tests pass, Larastan level 1 clean)
+- **Map clustering** in `resources/js/app.js` (`cluster()`): islands within 56 screen pixels become one numbered circle. Checked in the browser (30 islands: 8 clusters, 3 singles).
+- **Print or save as PDF** on comparisons (`@media print` in `app.css`).
+- **News:** CMS page kind `news` -> `/news`, `/news/{slug}` (NewsArticle data, sitemap, footer link when any exist).
+- **Plausible option:** `plausible_domain` setting; script loads with no banner. CSP (report-only) allows plausible.io.
+- **Admin Questions screen** for admins and moderators (take off the page, delete).
+- **Static analysis:** `phpstan.neon` (level 1), `composer analyse`, part of `composer check` and CI. Fixed the one real finding (return type on `Country::islands()`).
+- **Still open:** identity provider, paid plans, auto-translate, extra languages, country guides, per-island share image, draw-an-area search, Sentry, staging site, Playwright. All need a decision, an account, content or a new tool.
+

@@ -10,6 +10,8 @@
             <p>Enquiries and the replies to them are deleted automatically {{ config('marketplace.retention.enquiries_months') }} months after they were sent. Newsletter signups that are never confirmed are deleted after a week. If you unsubscribe we keep only your address, marked as unsubscribed, so we never email it again. You can ask us to delete your data sooner at any time.</p>
             <h2 class="text-2xl font-semibold">Newsletter</h2>
             <p>If you subscribe we store your email address and the date you confirmed it. We only email addresses that clicked the confirmation link, every email has an unsubscribe link, and you can ask us to delete your address at any time.</p>
+            <h2 class="text-2xl font-semibold">Visit statistics</h2>
+            <p>If the site owner has turned on cookie-free statistics, a privacy-friendly service counts page views without cookies and without storing anything on your device or following you between sites.</p>
             <h2 class="text-2xl font-semibold">Cookies</h2>
             <p>Essential cookies keep you signed in and protect forms. Analytics runs only if you accept cookies and the site owner has enabled it. You can change your choice by clearing this site's data in your browser.</p>
             <h2 class="text-2xl font-semibold">Your rights</h2>

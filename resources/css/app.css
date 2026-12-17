@@ -92,3 +92,14 @@
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* Clustered map pins: a numbered circle for several islands in one place. */
+.map-cluster { display: flex; align-items: center; justify-content: center; border-radius: 9999px; background: var(--c-teal); color: #fff; font-weight: 700; border: 3px solid var(--c-gold); box-shadow: 0 2px 8px rgb(0 0 0 / .3); }
+
+/* Printing (or saving as PDF) a comparison: only the content. */
+@media print {
+    header, footer, aside, .no-print, form, #cookie-banner { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    main { padding-top: 0 !important; }
+    a { text-decoration: none !important; }
+}

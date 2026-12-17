@@ -40,11 +40,11 @@ class SecurityHeaders
         // Alpine evaluates expressions at runtime, so script-src needs 'unsafe-eval' until the CSP build is adopted.
         $h->set('Content-Security-Policy-Report-Only', implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://plausible.io",
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: blob: https://*.tile.openstreetmap.org",
             "font-src 'self' data:",
-            "connect-src 'self'",
+            "connect-src 'self' https://plausible.io",
             "media-src 'self' https:",
             'frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com',
             "frame-ancestors 'self'",

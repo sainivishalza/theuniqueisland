@@ -20,7 +20,7 @@ class PageForm
             TextInput::make('title.en')->label('Title')->required()->maxLength(160),
             TextInput::make('slug')->required()->alphaDash()->unique(ignoreRecord: true)
                 ->helperText('Use "home" for the blocks shown on the home page. Public URL: /slug (guides: /guides/slug).'),
-            Select::make('kind')->options(['page' => 'Page', 'guide' => 'Guide'])->default('page')->required(),
+            Select::make('kind')->options(['page' => 'Page', 'guide' => 'Guide', 'news' => 'News post'])->default('page')->required(),
             Toggle::make('is_published')->default(true),
             TextInput::make('meta_title')->maxLength(70),
             Textarea::make('meta_description')->maxLength(170)->rows(2),

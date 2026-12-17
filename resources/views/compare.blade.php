@@ -1,6 +1,7 @@
 <x-app-layout title="Compare islands">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6"><h1 class="text-4xl font-bold">{{ ($shared ?? false) ? 'Shared shortlist' : 'Compare islands' }}</h1><div class="gold-rule mt-3"></div>
-        @if (! ($shared ?? false) && $islands->isNotEmpty())<form method="POST" action="{{ route('shortlist.store') }}" class="mt-3" hx-boost="false">@csrf @foreach ($shareSlugs as $s)<input type="hidden" name="i[]" value="{{ $s }}">@endforeach<button class="btn-ghost !py-2">Get a link to share this comparison</button></form>@endif
+        @if (! ($shared ?? false) && $islands->isNotEmpty())<form method="POST" action="{{ route('shortlist.store') }}" class="no-print mt-3 flex flex-wrap gap-2" hx-boost="false">@csrf @foreach ($shareSlugs as $s)<input type="hidden" name="i[]" value="{{ $s }}">@endforeach<button class="btn-ghost !py-2">Get a link to share this comparison</button><button type="button" class="btn-ghost !py-2" onclick="window.print()">Print or save as PDF</button></form>@endif
+        @if ($shared ?? false)<button type="button" class="no-print btn-ghost mt-3 !py-2" onclick="window.print()">Print or save as PDF</button>@endif
         @if ($shared ?? false)<p class="mt-3 text-sm text-navy/70">Someone shared these islands with you. Prices and availability can change: check the listing and have any title checked by an independent lawyer.</p>@endif
         @if ($islands->isEmpty())<p class="mt-8">Pick up to three islands with the Compare button on any card.</p>
         @else

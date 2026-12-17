@@ -89,12 +89,39 @@ Alpine.data('islandMap', (markers, single = false) => ({
         if (this.map) { this.map.remove(); }
         this.map = L.map(this.$refs.map, { scrollWheelZoom: false });
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 }).addTo(this.map);
-        const pts = markers.map((m) => {
-            const marker = L.circleMarker([m.lat, m.lng], { radius: 8, color: '#C9A24B', fillColor: '#1AA6B7', fillOpacity: 0.9 }).addTo(this.map);
-            if (!single) marker.bindPopup(`<a href="/island/${m.slug}">${m.title}</a>`);
-            return [m.lat, m.lng];
-        });
+        const pts = markers.map((m) => [m.lat, m.lng]);
+        if (single) {
+            markers.forEach((m) => L.circleMarker([m.lat, m.lng], { radius: 8, color: '#C9A24B', fillColor: '#1AA6B7', fillOpacity: 0.9 }).addTo(this.map));
+        } else {
+            // Many islands close together are shown as one numbered circle; zoom in and they separate. Grouping is done on screen position, so no library is needed.
+            this.layer = L.layerGroup().addTo(this.map);
+            const cluster = () => this.cluster(L, markers);
+            this.map.on('zoomend moveend', cluster);
+        }
         pts.length ? (single ? this.map.setView(pts[0], 9) : this.map.fitBounds(pts, { padding: [30, 30], maxZoom: 8 })) : this.map.setView([10, 120], 3);
+        if (!single) this.cluster(L, markers);
+    },
+    cluster(L, markers) {
+        const CELL = 56; // pixels: islands closer than this on screen are grouped
+        this.layer.clearLayers();
+        const cells = new Map();
+        markers.forEach((m) => {
+            const p = this.map.project([m.lat, m.lng]);
+            const key = Math.floor(p.x / CELL) + ':' + Math.floor(p.y / CELL);
+            (cells.get(key) ?? cells.set(key, []).get(key)).push(m);
+        });
+        cells.forEach((group) => {
+            if (group.length === 1) {
+                const m = group[0];
+                L.circleMarker([m.lat, m.lng], { radius: 8, color: '#C9A24B', fillColor: '#1AA6B7', fillOpacity: 0.9 }).bindPopup(`<a href="/island/${m.slug}">${m.title.replace(/[<>&"]/g, '')}</a>`).addTo(this.layer);
+                return;
+            }
+            const lat = group.reduce((s, m) => s + m.lat, 0) / group.length;
+            const lng = group.reduce((s, m) => s + m.lng, 0) / group.length;
+            const icon = L.divIcon({ html: `<span>${group.length}</span>`, className: 'map-cluster', iconSize: [38, 38] });
+            L.marker([lat, lng], { icon, keyboard: true, title: `${group.length} islands: zoom in` })
+                .on('click', () => this.map.fitBounds(group.map((m) => [m.lat, m.lng]), { padding: [40, 40], maxZoom: 12 })).addTo(this.layer);
+        });
     },
     refresh() { this.$nextTick(() => this.map?.invalidateSize()); },
 }));

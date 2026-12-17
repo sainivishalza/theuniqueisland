@@ -18,6 +18,7 @@ use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\HostController;
 use App\Http\Controllers\Web\IslandController;
 use App\Http\Controllers\Web\NearbyController;
+use App\Http\Controllers\Web\NewsController;
 use App\Http\Controllers\Web\NewsletterController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\PasswordResetController;
@@ -52,6 +53,8 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/island/{slug}', [IslandController::class, 'show'])->name('islands.show');
     Route::get('/hosts', [HostController::class, 'index'])->name('hosts.index');
     Route::get('/hosts/{host}', [HostController::class, 'show'])->name('hosts.show');
+    Route::get('/news', [NewsController::class, 'index'])->name('news.index');
+    Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
     Route::get('/guides', [GuideController::class, 'index'])->name('guides.index');
     Route::get('/guides/{slug}', [GuideController::class, 'show'])->name('guides.show');
     Route::get('/faq', [PageController::class, 'faq'])->name('faq');

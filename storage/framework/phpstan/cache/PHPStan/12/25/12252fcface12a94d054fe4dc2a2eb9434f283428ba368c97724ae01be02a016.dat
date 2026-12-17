@@ -1,0 +1,139 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:83:"v2-7b2894e10f36d43c14cb322eb60c166a63a08a59d34caf0fb5ce93a96eefbb06-8.4.28-6.75.0.6";s:4:"data";a:22:{s:13:"locatedSource";a:2:{s:5:"class";s:60:"PHPStan\BetterReflection\SourceLocator\Located\LocatedSource";s:4:"data";a:2:{s:4:"name";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:8:"filename";s:111:"C:/Users/user/Desktop/theuniqueisland/vendor/composer/../chillerlan/php-qrcode/src/Output/QROutputInterface.php";}}s:9:"namespace";s:24:"chillerlan\QRCode\Output";s:4:"name";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:9:"shortName";s:17:"QROutputInterface";s:11:"isInterface";b:1;s:7:"isTrait";b:0;s:6:"isEnum";b:0;s:12:"isBackedEnum";b:0;s:9:"modifiers";i:0;s:10:"docComment";s:56:"/**
+ * Converts the data matrix into readable output
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:18;s:7:"endLine";i:226;s:11:"startColumn";i:1;s:9:"endColumn";i:1;s:15:"parentClassName";N;s:20:"implementsClassNames";a:0:{}s:15:"traitClassNames";a:0:{}s:18:"immediateConstants";a:17:{s:11:"MARKUP_HTML";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:11:"MARKUP_HTML";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:6:"'html'";s:10:"attributes";a:6:{s:9:"startLine";i:25;s:7:"endLine";i:25;s:13:"startTokenPos";i:30;s:12:"startFilePos";i:493;s:11:"endTokenPos";i:30;s:10:"endFilePos";i:498;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:25;s:7:"endLine";i:25;s:11:"startColumn";i:2;s:9:"endColumn";i:36;}s:10:"MARKUP_SVG";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:10:"MARKUP_SVG";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:5:"'svg'";s:10:"attributes";a:6:{s:9:"startLine";i:32;s:7:"endLine";i:32;s:13:"startTokenPos";i:43;s:12:"startFilePos";i:657;s:11:"endTokenPos";i:43;s:10:"endFilePos";i:661;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:32;s:7:"endLine";i:32;s:11:"startColumn";i:2;s:9:"endColumn";i:35;}s:11:"GDIMAGE_BMP";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:11:"GDIMAGE_BMP";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:5:"'bmp'";s:10:"attributes";a:6:{s:9:"startLine";i:39;s:7:"endLine";i:39;s:13:"startTokenPos";i:56;s:12:"startFilePos";i:820;s:11:"endTokenPos";i:56;s:10:"endFilePos";i:824;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:39;s:7:"endLine";i:39;s:11:"startColumn";i:2;s:9:"endColumn";i:35;}s:11:"GDIMAGE_GIF";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:11:"GDIMAGE_GIF";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:5:"'gif'";s:10:"attributes";a:6:{s:9:"startLine";i:46;s:7:"endLine";i:46;s:13:"startTokenPos";i:69;s:12:"startFilePos";i:983;s:11:"endTokenPos";i:69;s:10:"endFilePos";i:987;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:46;s:7:"endLine";i:46;s:11:"startColumn";i:2;s:9:"endColumn";i:35;}s:11:"GDIMAGE_JPG";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:11:"GDIMAGE_JPG";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:5:"'jpg'";s:10:"attributes";a:6:{s:9:"startLine";i:53;s:7:"endLine";i:53;s:13:"startTokenPos";i:82;s:12:"startFilePos";i:1146;s:11:"endTokenPos";i:82;s:10:"endFilePos";i:1150;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:53;s:7:"endLine";i:53;s:11:"startColumn";i:2;s:9:"endColumn";i:35;}s:11:"GDIMAGE_PNG";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:11:"GDIMAGE_PNG";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:5:"'png'";s:10:"attributes";a:6:{s:9:"startLine";i:60;s:7:"endLine";i:60;s:13:"startTokenPos";i:95;s:12:"startFilePos";i:1309;s:11:"endTokenPos";i:95;s:10:"endFilePos";i:1313;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:60;s:7:"endLine";i:60;s:11:"startColumn";i:2;s:9:"endColumn";i:35;}s:12:"GDIMAGE_WEBP";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:12:"GDIMAGE_WEBP";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:6:"'webp'";s:10:"attributes";a:6:{s:9:"startLine";i:67;s:7:"endLine";i:67;s:13:"startTokenPos";i:108;s:12:"startFilePos";i:1472;s:11:"endTokenPos";i:108;s:10:"endFilePos";i:1477;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:67;s:7:"endLine";i:67;s:11:"startColumn";i:2;s:9:"endColumn";i:36;}s:11:"STRING_JSON";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:11:"STRING_JSON";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:6:"'json'";s:10:"attributes";a:6:{s:9:"startLine";i:74;s:7:"endLine";i:74;s:13:"startTokenPos";i:121;s:12:"startFilePos";i:1636;s:11:"endTokenPos";i:121;s:10:"endFilePos";i:1641;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:74;s:7:"endLine";i:74;s:11:"startColumn";i:2;s:9:"endColumn";i:36;}s:11:"STRING_TEXT";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:11:"STRING_TEXT";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:6:"'text'";s:10:"attributes";a:6:{s:9:"startLine";i:81;s:7:"endLine";i:81;s:13:"startTokenPos";i:134;s:12:"startFilePos";i:1800;s:11:"endTokenPos";i:134;s:10:"endFilePos";i:1805;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:81;s:7:"endLine";i:81;s:11:"startColumn";i:2;s:9:"endColumn";i:36;}s:7:"IMAGICK";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:7:"IMAGICK";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:9:"'imagick'";s:10:"attributes";a:6:{s:9:"startLine";i:88;s:7:"endLine";i:88;s:13:"startTokenPos";i:147;s:12:"startFilePos";i:1964;s:11:"endTokenPos";i:147;s:10:"endFilePos";i:1972;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:88;s:7:"endLine";i:88;s:11:"startColumn";i:2;s:9:"endColumn";i:39;}s:4:"FPDF";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:4:"FPDF";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:6:"'fpdf'";s:10:"attributes";a:6:{s:9:"startLine";i:95;s:7:"endLine";i:95;s:13:"startTokenPos";i:160;s:12:"startFilePos";i:2131;s:11:"endTokenPos";i:160;s:10:"endFilePos";i:2136;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:95;s:7:"endLine";i:95;s:11:"startColumn";i:2;s:9:"endColumn";i:36;}s:3:"EPS";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:3:"EPS";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:5:"'eps'";s:10:"attributes";a:6:{s:9:"startLine";i:102;s:7:"endLine";i:102;s:13:"startTokenPos";i:173;s:12:"startFilePos";i:2295;s:11:"endTokenPos";i:173;s:10:"endFilePos";i:2299;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:102;s:7:"endLine";i:102;s:11:"startColumn";i:2;s:9:"endColumn";i:35;}s:6:"CUSTOM";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:6:"CUSTOM";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:8:"'custom'";s:10:"attributes";a:6:{s:9:"startLine";i:109;s:7:"endLine";i:109;s:13:"startTokenPos";i:186;s:12:"startFilePos";i:2458;s:11:"endTokenPos";i:186;s:10:"endFilePos";i:2465;}}s:10:"docComment";s:120:"/**
+ * @var string
+ * @deprecated 5.0.0 <no replacement>
+ * @see https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:109;s:7:"endLine";i:109;s:11:"startColumn";i:2;s:9:"endColumn";i:38;}s:5:"MODES";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:5:"MODES";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:782:"[self::MARKUP_SVG => \chillerlan\QRCode\Output\QRMarkupSVG::class, self::MARKUP_HTML => \chillerlan\QRCode\Output\QRMarkupHTML::class, self::GDIMAGE_BMP => \chillerlan\QRCode\Output\QRGdImageBMP::class, self::GDIMAGE_GIF => \chillerlan\QRCode\Output\QRGdImageGIF::class, self::GDIMAGE_JPG => \chillerlan\QRCode\Output\QRGdImageJPEG::class, self::GDIMAGE_PNG => \chillerlan\QRCode\Output\QRGdImagePNG::class, self::GDIMAGE_WEBP => \chillerlan\QRCode\Output\QRGdImageWEBP::class, self::STRING_JSON => \chillerlan\QRCode\Output\QRStringJSON::class, self::STRING_TEXT => \chillerlan\QRCode\Output\QRStringText::class, self::IMAGICK => \chillerlan\QRCode\Output\QRImagick::class, self::FPDF => \chillerlan\QRCode\Output\QRFpdf::class, self::EPS => \chillerlan\QRCode\Output\QREps::class]";s:10:"attributes";a:6:{s:9:"startLine";i:118;s:7:"endLine";i:131;s:13:"startTokenPos";i:199;s:12:"startFilePos";i:2676;s:11:"endTokenPos";i:333;s:10:"endFilePos";i:3204;}}s:10:"docComment";s:177:"/**
+ * Map of built-in output modes => class FQN
+ *
+ * @var string[]
+ * @deprecated 5.0.0 <no replacement>
+ * @see        https://github.com/chillerlan/php-qrcode/issues/223
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:118;s:7:"endLine";i:131;s:11:"startColumn";i:2;s:9:"endColumn";i:3;}s:21:"DEFAULT_MODULE_VALUES";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:21:"DEFAULT_MODULE_VALUES";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:1411:"[
+    // light
+    \chillerlan\QRCode\Data\QRMatrix::M_NULL => false,
+    \chillerlan\QRCode\Data\QRMatrix::M_DARKMODULE_LIGHT => false,
+    \chillerlan\QRCode\Data\QRMatrix::M_DATA => false,
+    \chillerlan\QRCode\Data\QRMatrix::M_FINDER => false,
+    \chillerlan\QRCode\Data\QRMatrix::M_SEPARATOR => false,
+    \chillerlan\QRCode\Data\QRMatrix::M_ALIGNMENT => false,
+    \chillerlan\QRCode\Data\QRMatrix::M_TIMING => false,
+    \chillerlan\QRCode\Data\QRMatrix::M_FORMAT => false,
+    \chillerlan\QRCode\Data\QRMatrix::M_VERSION => false,
+    \chillerlan\QRCode\Data\QRMatrix::M_QUIETZONE => false,
+    \chillerlan\QRCode\Data\QRMatrix::M_LOGO => false,
+    \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DOT_LIGHT => false,
+    // dark
+    \chillerlan\QRCode\Data\QRMatrix::M_DARKMODULE => true,
+    \chillerlan\QRCode\Data\QRMatrix::M_DATA_DARK => true,
+    \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DARK => true,
+    \chillerlan\QRCode\Data\QRMatrix::M_SEPARATOR_DARK => true,
+    \chillerlan\QRCode\Data\QRMatrix::M_ALIGNMENT_DARK => true,
+    \chillerlan\QRCode\Data\QRMatrix::M_TIMING_DARK => true,
+    \chillerlan\QRCode\Data\QRMatrix::M_FORMAT_DARK => true,
+    \chillerlan\QRCode\Data\QRMatrix::M_VERSION_DARK => true,
+    \chillerlan\QRCode\Data\QRMatrix::M_QUIETZONE_DARK => true,
+    \chillerlan\QRCode\Data\QRMatrix::M_LOGO_DARK => true,
+    \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DOT => true,
+]";s:10:"attributes";a:6:{s:9:"startLine";i:138;s:7:"endLine";i:164;s:13:"startTokenPos";i:346;s:12:"startFilePos";i:3316;s:11:"endTokenPos";i:559;s:10:"endFilePos";i:4272;}}s:10:"docComment";s:64:"/**
+ * Map of module type => default value
+ *
+ * @var bool[]
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:138;s:7:"endLine";i:164;s:11:"startColumn";i:2;s:9:"endColumn";i:3;}s:10:"LAYERNAMES";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:10:"LAYERNAMES";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:1574:"[
+    // light
+    \chillerlan\QRCode\Data\QRMatrix::M_NULL => 'null',
+    \chillerlan\QRCode\Data\QRMatrix::M_DARKMODULE_LIGHT => 'darkmodule-light',
+    \chillerlan\QRCode\Data\QRMatrix::M_DATA => 'data',
+    \chillerlan\QRCode\Data\QRMatrix::M_FINDER => 'finder',
+    \chillerlan\QRCode\Data\QRMatrix::M_SEPARATOR => 'separator',
+    \chillerlan\QRCode\Data\QRMatrix::M_ALIGNMENT => 'alignment',
+    \chillerlan\QRCode\Data\QRMatrix::M_TIMING => 'timing',
+    \chillerlan\QRCode\Data\QRMatrix::M_FORMAT => 'format',
+    \chillerlan\QRCode\Data\QRMatrix::M_VERSION => 'version',
+    \chillerlan\QRCode\Data\QRMatrix::M_QUIETZONE => 'quietzone',
+    \chillerlan\QRCode\Data\QRMatrix::M_LOGO => 'logo',
+    \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DOT_LIGHT => 'finder-dot-light',
+    // dark
+    \chillerlan\QRCode\Data\QRMatrix::M_DARKMODULE => 'darkmodule',
+    \chillerlan\QRCode\Data\QRMatrix::M_DATA_DARK => 'data-dark',
+    \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DARK => 'finder-dark',
+    \chillerlan\QRCode\Data\QRMatrix::M_SEPARATOR_DARK => 'separator-dark',
+    \chillerlan\QRCode\Data\QRMatrix::M_ALIGNMENT_DARK => 'alignment-dark',
+    \chillerlan\QRCode\Data\QRMatrix::M_TIMING_DARK => 'timing-dark',
+    \chillerlan\QRCode\Data\QRMatrix::M_FORMAT_DARK => 'format-dark',
+    \chillerlan\QRCode\Data\QRMatrix::M_VERSION_DARK => 'version-dark',
+    \chillerlan\QRCode\Data\QRMatrix::M_QUIETZONE_DARK => 'quietzone-dark',
+    \chillerlan\QRCode\Data\QRMatrix::M_LOGO_DARK => 'logo-dark',
+    \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DOT => 'finder-dot',
+]";s:10:"attributes";a:6:{s:9:"startLine";i:171;s:7:"endLine";i:197;s:13:"startTokenPos";i:572;s:12:"startFilePos";i:4390;s:11:"endTokenPos";i:785;s:10:"endFilePos";i:5509;}}s:10:"docComment";s:81:"/**
+ * Map of module type => readable name (for CSS etc.)
+ *
+ * @var string[]
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:171;s:7:"endLine";i:197;s:11:"startColumn";i:2;s:9:"endColumn";i:3;}s:9:"MIME_TYPE";a:12:{s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:4:"name";s:9:"MIME_TYPE";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:2:"''";s:10:"attributes";a:6:{s:9:"startLine";i:204;s:7:"endLine";i:204;s:13:"startTokenPos";i:798;s:12:"startFilePos";i:5747;s:11:"endTokenPos";i:798;s:10:"endFilePos";i:5748;}}s:10:"docComment";s:202:"/**
+ * @var      string
+ * @see      \chillerlan\QRCode\Output\QROutputAbstract::toBase64DataURI()
+ * @internal do not call this constant from the interface, but rather from one of the child classes
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:204;s:7:"endLine";i:204;s:11:"startColumn";i:2;s:9:"endColumn";i:29;}}s:19:"immediateProperties";a:0:{}s:16:"immediateMethods";a:2:{s:18:"moduleValueIsValid";a:20:{s:4:"name";s:18:"moduleValueIsValid";s:10:"parameters";a:1:{s:5:"value";a:14:{s:4:"name";s:5:"value";s:7:"default";N;s:4:"type";N;s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:211;s:7:"endLine";i:211;s:11:"startColumn";i:44;s:9:"endColumn";i:49;s:14:"parameterIndex";i:0;s:10:"isOptional";b:0;}}s:16:"returnsReference";b:0;s:10:"returnType";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:4:"bool";s:12:"isIdentifier";b:1;}}s:10:"attributes";a:0:{}s:10:"docComment";s:80:"/**
+ * Determines whether the given value is valid
+ *
+ * @param mixed $value
+ */";s:9:"startLine";i:211;s:7:"endLine";i:211;s:11:"startColumn";i:2;s:9:"endColumn";i:56;s:10:"couldThrow";b:0;s:9:"isClosure";b:0;s:11:"isGenerator";b:0;s:10:"isVariadic";b:0;s:9:"modifiers";i:17;s:9:"namespace";s:24:"chillerlan\QRCode\Output";s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:16:"currentClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:9:"aliasName";N;}s:4:"dump";a:20:{s:4:"name";s:4:"dump";s:10:"parameters";a:1:{s:4:"file";a:14:{s:4:"name";s:4:"file";s:7:"default";a:2:{s:4:"code";s:4:"null";s:10:"attributes";a:6:{s:9:"startLine";i:224;s:7:"endLine";i:224;s:13:"startTokenPos";i:832;s:12:"startFilePos";i:6380;s:11:"endTokenPos";i:832;s:10:"endFilePos";i:6383;}}s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionUnionType";s:4:"data";a:1:{s:5:"types";a:2:{i:0;a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:6:"string";s:12:"isIdentifier";b:1;}}i:1;a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:4:"null";s:12:"isIdentifier";b:1;}}}}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:224;s:7:"endLine";i:224;s:11:"startColumn";i:23;s:9:"endColumn";i:42;s:14:"parameterIndex";i:0;s:10:"isOptional";b:1;}}s:16:"returnsReference";b:0;s:10:"returnType";N;s:10:"attributes";a:0:{}s:10:"docComment";s:434:"/**
+ * Generates the output, optionally dumps it to a file, and returns it
+ *
+ * please note that the value of QROptions::$cachefile is already evaluated at this point.
+ * if the output module is invoked manually, it has no effect at all.
+ * you need to supply the $file parameter here in that case (or handle the option value in your custom output module).
+ *
+ * @see \chillerlan\QRCode\QRCode::renderMatrix()
+ *
+ * @return mixed
+ */";s:9:"startLine";i:224;s:7:"endLine";i:224;s:11:"startColumn";i:2;s:9:"endColumn";i:44;s:10:"couldThrow";b:0;s:9:"isClosure";b:0;s:11:"isGenerator";b:0;s:10:"isVariadic";b:0;s:9:"modifiers";i:1;s:9:"namespace";s:24:"chillerlan\QRCode\Output";s:18:"declaringClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:21:"implementingClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:16:"currentClassName";s:42:"chillerlan\QRCode\Output\QROutputInterface";s:9:"aliasName";N;}}s:10:"traitsData";a:4:{s:7:"aliases";a:0:{}s:9:"modifiers";a:0:{}s:11:"precedences";a:0:{}s:6:"hashes";a:0:{}}}}
