@@ -15,6 +15,8 @@
         <input x-ref="files" type="file" name="photos[]" multiple accept="image/jpeg,image/png,image/webp" class="mt-3 block w-full"></label>
     <input name="alt" value="{{ old('alt') }}" placeholder="Describe the photos (alt text, required when uploading)" class="field">
     <input name="video_url" type="url" value="{{ old('video_url', $island->video_url) }}" placeholder="Video URL (optional)" class="field">
+    <div><label class="text-sm font-semibold" for="documents_expire_on">Lease or permit valid until (optional)</label>
+        <input id="documents_expire_on" name="documents_expire_on" type="date" value="{{ old('documents_expire_on', $island->documents_expire_on?->toDateString()) }}" class="field mt-1"><p class="mt-1 text-xs text-navy/70">We remind you a month before so the documents are renewed in time.</p></div>
     <div><p class="text-sm font-semibold">Ownership documents</p>
         <ul class="my-2 text-sm">@foreach ($island->getMedia('documents') as $d)<li class="flex items-center gap-2"><a class="underline" href="{{ route('host.islands.documents.download', [$island, $d]) }}">{{ $d->file_name }}</a> <button type="submit" form="del-{{ $d->id }}" class="underline">remove</button></li>@endforeach</ul>
         <input type="file" name="documents[]" multiple accept=".pdf,.jpg,.jpeg,.png" class="w-full text-sm"></div>

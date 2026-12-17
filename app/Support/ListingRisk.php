@@ -23,6 +23,10 @@ class ListingRisk
             $flags[] = 'No ownership documents uploaded';
         }
 
+        if ($island->documents_expire_on && $island->documents_expire_on->isPast()) {
+            $flags[] = 'The lease or permit date has passed ('.$island->documents_expire_on->toFormattedDateString().')';
+        }
+
         if ($low = $this->pricePerHectareFlag($island)) {
             $flags[] = $low;
         }

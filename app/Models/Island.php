@@ -37,6 +37,8 @@ class Island extends Model implements HasMedia
             'is_demo' => 'boolean',
             'published_at' => 'datetime',
             'expiry_warned_at' => 'datetime',
+            'documents_expire_on' => 'date',
+            'documents_reminder_sent_at' => 'datetime',
             'expires_at' => 'datetime',
             'sale_price' => 'decimal:2',
             'rent_price_night' => 'decimal:2',

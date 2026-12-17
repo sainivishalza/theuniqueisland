@@ -28,3 +28,4 @@ Schedule::command('queue:failed-digest')->dailyAt('08:30');
 Schedule::call(fn () => Cache::put(HealthCheck::HEARTBEAT_KEY, now()->timestamp, now()->addDay()))->everyMinute()->name('heartbeat');
 Schedule::command('rates:update')->dailyAt('04:00');
 Schedule::command('data:prune')->dailyAt('04:30');
+Schedule::command('documents:remind')->dailyAt('09:00');

@@ -13,7 +13,7 @@ class DuplicateIsland
     public function __invoke(Island $island): Island
     {
         $copy = $island->replicate([
-            'slug', 'status', 'is_featured', 'is_verified', 'verification', 'verified_at', 'is_demo', 'views', 'published_at', 'expires_at', 'expiry_warned_at', 'source_url',
+            'slug', 'status', 'is_featured', 'is_verified', 'verification', 'verified_at', 'documents_expire_on', 'documents_reminder_sent_at', 'is_demo', 'views', 'published_at', 'expires_at', 'expiry_warned_at', 'source_url',
         ]);
 
         $copy->slug = null; // regenerated from the title by the model

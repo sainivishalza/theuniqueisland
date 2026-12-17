@@ -4,6 +4,7 @@
     $photos = $island->getMedia('photos');
     $isRent = in_array($island->listing_type, ['rent', 'both']);
     $isSale = in_array($island->listing_type, ['sale', 'both']);
+    $embed = \App\Support\VideoEmbed::embedUrl($island->video_url);
     $cuts = $island->priceChanges->where('created_at', '>=', now()->subDays(\App\Models\Island::PRICE_DROP_DAYS))->filter(fn ($c) => (float) $c->new_price < (float) $c->old_price);
     $site = app(\App\Settings\SiteSettings::class);
     $blocked = $island->availability->map(fn ($a) => ['from' => $a->date_from->toDateString(), 'to' => $a->date_to->toDateString()])->values();
@@ -82,6 +83,23 @@
                 @if ($island->amenities)
                     <section class="mt-8"><h2 class="text-2xl font-semibold">Amenities</h2><div class="gold-rule my-3"></div>
                         <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3">@foreach ($island->amenities as $a)<li class="flex items-center gap-2 text-sm"><span class="h-2 w-2 rounded-full bg-teal-ink"></span>{{ $labels[$a] ?? ucfirst($a) }}</li>@endforeach</ul></section>
+                @endif
+
+                @if ($island->video_url)
+                    <section class="mt-8"><h2 class="text-2xl font-semibold">Video</h2><div class="gold-rule my-3"></div>
+                        @if ($embed)<div x-data="{ on: false }" class="aspect-video overflow-hidden rounded-2xl bg-navy">
+                            <button x-show="!on" type="button" @click="on = true" class="flex h-full w-full flex-col items-center justify-center gap-2 text-white"><span class="text-5xl" aria-hidden="true">▶</span><span class="font-semibold">Play the video</span><span class="text-xs text-white/70">Loads from YouTube or Vimeo only when you press play</span></button>
+                            <template x-if="on"><iframe src="{{ $embed }}" class="h-full w-full" title="Video of {{ $title }}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></template></div>
+                        @else<p class="text-sm"><a href="{{ $island->video_url }}" rel="noopener nofollow" target="_blank" class="underline decoration-gold">Watch the video (opens another site)</a></p>@endif</section>
+                @endif
+
+                @if ($island->nearest_airport || $island->boat_access || $island->climate || $island->nearest_city)
+                    <section class="mt-8"><h2 class="text-2xl font-semibold">Getting there and climate</h2><div class="gold-rule my-3"></div>
+                        <dl class="grid gap-3 text-sm sm:grid-cols-2">
+                            @if ($island->nearest_city)<div><dt class="font-semibold">Nearest town</dt><dd>{{ $island->nearest_city }}@if ($island->distance_to_city_km), {{ rtrim(rtrim(number_format((float) $island->distance_to_city_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
+                            @if ($island->nearest_airport)<div><dt class="font-semibold">Nearest airport</dt><dd>{{ $island->nearest_airport }}@if ($island->airport_distance_km), {{ rtrim(rtrim(number_format((float) $island->airport_distance_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
+                            @if ($island->boat_access)<div><dt class="font-semibold">How you get there</dt><dd>{{ $island->boat_access }}</dd></div>@endif
+                            @if ($island->climate)<div><dt class="font-semibold">Climate</dt><dd>{{ $island->climate }}</dd></div>@endif</dl></section>
                 @endif
 
                 @if ($island->lat && $island->lng)

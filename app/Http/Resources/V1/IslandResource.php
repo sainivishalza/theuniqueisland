@@ -38,6 +38,7 @@ class IslandResource extends JsonResource
             'bathrooms' => $this->bathrooms,
             'amenities' => $this->amenities ?? [],
             'video_url' => $this->video_url,
+            'access' => ['nearest_airport' => $this->nearest_airport, 'airport_distance_km' => $this->airport_distance_km !== null ? (float) $this->airport_distance_km : null, 'boat_access' => $this->boat_access, 'climate' => $this->climate],
             'is_featured' => $this->is_featured,
             'is_verified' => $this->is_verified,
             'photos' => $this->whenLoaded('media', fn () => $this->getMedia('photos')->map(fn ($m) => [

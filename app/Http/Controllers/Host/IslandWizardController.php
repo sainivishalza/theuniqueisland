@@ -166,6 +166,8 @@ class IslandWizardController extends Controller
             'bathrooms' => 'nullable|integer|min:0|max:100',
             'max_guests' => 'nullable|integer|min:1|max:500',
             'distance_to_city_km' => 'nullable|numeric|min:0',
+            'nearest_airport' => 'nullable|string|max:120', 'airport_distance_km' => 'nullable|numeric|min:0|max:20000',
+            'boat_access' => 'nullable|string|max:160', 'climate' => 'nullable|string|max:160',
             'amenities' => 'nullable|array',
             'amenities.*' => IslandVocab::in('AMENITIES'),
         ]) + ['amenities' => $request->input('amenities', [])];
@@ -173,9 +175,9 @@ class IslandWizardController extends Controller
 
     private function media(Request $request, Island $island, AttachIslandMedia $attach): void
     {
-        $request->validate(['video_url' => 'nullable|url|max:255'] + AttachIslandMedia::rules());
+        $request->validate(['video_url' => 'nullable|url|max:255', 'documents_expire_on' => 'nullable|date|after:today'] + AttachIslandMedia::rules());
 
-        $island->update(['video_url' => $request->input('video_url')]);
+        $island->update(['video_url' => $request->input('video_url'), 'documents_expire_on' => $request->input('documents_expire_on')]);
         $attach($island, $request->file('photos', []), $request->input('alt'), $request->file('documents', []));
     }
 

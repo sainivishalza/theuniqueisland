@@ -1,4 +1,4 @@
-<x-app-layout :title="$host->display_name">
+<x-app-layout :title="$host->display_name" :schema="['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')], ['@type' => 'ListItem', 'position' => 2, 'name' => 'Hosts', 'item' => route('hosts.index')], ['@type' => 'ListItem', 'position' => 3, 'name' => $host->display_name]]]">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6"><h1 class="text-4xl font-bold">{{ $host->display_name }}</h1><div class="gold-rule mt-3"></div>
         @if ($host->verified_at)<x-badge class="mt-3 !bg-teal-ink !text-white">Verified host</x-badge>@endif @if ($reply = $host->responseTimeLabel())<x-badge class="mt-3">{{ $reply }}</x-badge>@endif
         <p class="mt-4 max-w-2xl">{{ $host->bio }}</p>

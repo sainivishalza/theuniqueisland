@@ -97,7 +97,7 @@ class IslandController extends Controller
             'max_guests' => 'nullable|integer|min:1|max:500', 'amenities' => 'nullable|array', 'amenities.*' => IslandVocab::in('AMENITIES'),
             'sale_price' => 'nullable|numeric|min:1', 'sale_currency' => ['sometimes', Rule::in(Currency::SUPPORTED)],
             'rent_price_night' => 'nullable|numeric|min:1', 'rent_price_week' => 'nullable|numeric|min:1', 'rent_currency' => ['sometimes', Rule::in(Currency::SUPPORTED)],
-            'min_nights' => 'nullable|integer|min:1|max:365', 'video_url' => 'nullable|url|max:255', 'tagline' => 'nullable|string|max:200',
+            'min_nights' => 'nullable|integer|min:1|max:365', 'nearest_airport' => 'nullable|string|max:120', 'airport_distance_km' => 'nullable|numeric|min:0|max:20000', 'boat_access' => 'nullable|string|max:160', 'climate' => 'nullable|string|max:160', 'documents_expire_on' => 'nullable|date|after:today', 'video_url' => 'nullable|url|max:255', 'tagline' => 'nullable|string|max:200',
             'description' => 'nullable|string|max:8000', 'rules' => 'nullable|string|max:2000', 'cancellation_policy' => 'nullable|string|max:2000',
         ]);
     }

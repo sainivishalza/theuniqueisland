@@ -6,6 +6,7 @@ use App\Models\Island;
 use App\Support\IslandVocab;
 use App\Support\ListingRisk;
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
@@ -40,6 +41,11 @@ class IslandForm
                     TextInput::make('lng')->label('Longitude')->numeric()->minValue(-180)->maxValue(180),
                     TextInput::make('nearest_city'),
                     TextInput::make('distance_to_city_km')->numeric()->suffix('km'),
+                    TextInput::make('nearest_airport')->maxLength(120),
+                    TextInput::make('airport_distance_km')->numeric()->suffix('km'),
+                    TextInput::make('boat_access')->maxLength(160),
+                    TextInput::make('climate')->maxLength(160),
+                    DatePicker::make('documents_expire_on')->label('Documents valid until'),
                 ])->columns(2),
                 Tab::make('Pricing')->schema([
                     TextInput::make('sale_price')->numeric()->minValue(0),

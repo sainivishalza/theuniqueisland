@@ -46,7 +46,7 @@ class SecurityHeaders
             "font-src 'self' data:",
             "connect-src 'self'",
             "media-src 'self' https:",
-            'frame-src https://challenges.cloudflare.com',
+            'frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com',
             "frame-ancestors 'self'",
             "form-action 'self'",
             "base-uri 'self'",
