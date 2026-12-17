@@ -1,0 +1,1 @@
+<div class="mx-auto max-w-3xl space-y-4 px-4 py-4 leading-relaxed [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6">{!! \Illuminate\Support\Str::markdown($d['text'] ?? '', ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}</div>

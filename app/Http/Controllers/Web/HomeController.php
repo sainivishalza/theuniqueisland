@@ -17,6 +17,7 @@ class HomeController extends Controller
             'sections' => $site->home_sections,
             'featured' => Island::live()->where('is_featured', true)->with(['country', 'media'])->latest('published_at')->take(8)->get(),
             'destinations' => Country::withCount(['islands' => fn ($q) => $q->live()])->whereHas('islands', fn ($q) => $q->live())->orderByDesc('islands_count')->take(8)->get(),
+            'homeBlocks' => Page::where('slug', 'home')->where('is_published', true)->value('blocks'),
             'heroVideo' => $site->hero_video,
             'guides' => Page::where('kind', 'guide')->where('is_published', true)->latest()->take(3)->get(),
             'testimonials' => Testimonial::latest()->take(3)->get(),

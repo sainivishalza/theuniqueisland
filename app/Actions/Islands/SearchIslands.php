@@ -44,6 +44,14 @@ class SearchIslands
                 ->where('date_from', '<=', $f['check_out'])->where('date_to', '>=', $f['check_in']));
         }
 
+        if (isset($f['near_lat'], $f['near_lng'], $f['radius_km'])) {
+            // Bounding box (not exact circle), cheap and index-friendly.
+            $dLat = $f['radius_km'] / 111;
+            $dLng = $f['radius_km'] / (111 * max(0.1, cos(deg2rad((float) $f['near_lat']))));
+            $query->whereBetween('lat', [$f['near_lat'] - $dLat, $f['near_lat'] + $dLat])
+                ->whereBetween('lng', [$f['near_lng'] - $dLng, $f['near_lng'] + $dLng]);
+        }
+
         match ($f['sort'] ?? 'featured') {
             'newest' => $query->latest('published_at'),
             'price_asc' => $query->orderBy($priceColumn),

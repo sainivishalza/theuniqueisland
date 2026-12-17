@@ -13,6 +13,8 @@ class EnsureHost
         $host = $request->user()?->host;
 
         if (! $host || $host->status !== 'approved' || ! $request->user()->hasRole('host')) {
+            abort_if($request->expectsJson() || $request->is('api/*'), 403, 'An approved host account is required.');
+
             return redirect()->route('host.become');
         }
 

@@ -1,6 +1,16 @@
 @php
     $site = app(\App\Settings\SiteSettings::class);
     $cur = \App\Support\Currency::current();
+    $headerMenu = \App\Models\Menu::items('header', [
+        ['label' => 'Buy', 'url' => route('islands.buy')], ['label' => 'Rent', 'url' => route('islands.rent')], ['label' => 'Hosts', 'url' => route('hosts.index')],
+        ['label' => 'Guides', 'url' => route('guides.index')], ['label' => 'FAQ', 'url' => route('faq')],
+    ]);
+    $footerMenu = \App\Models\Menu::items('footer', [
+        ['label' => 'Islands for sale', 'url' => route('islands.buy')], ['label' => 'Islands to rent', 'url' => route('islands.rent')], ['label' => 'Hosts', 'url' => route('hosts.index')],
+        ['label' => 'Guides', 'url' => route('guides.index')], ['label' => 'About', 'url' => route('page', 'about')], ['label' => 'Contact', 'url' => route('page', 'contact')],
+    ]);
+    $path = '/'.ltrim(request()->path(), '/');
+    $banners = \App\Models\Banner::visibleOn($path === '//' ? '/' : $path)->get();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -19,6 +29,7 @@
     @isset($image)<meta property="og:image" content="{{ $image }}">@endisset
     <meta name="twitter:card" content="summary_large_image">
     <style>:root{--c-navy:{{ $site->color_navy }};--c-teal:{{ $site->color_teal }};--c-sand:{{ $site->color_sand }};--c-gold:{{ $site->color_gold }};}[x-cloak]{display:none!important}</style>
+    @if ($site->favicon)<link rel="icon" href="{{ $site->favicon }}">@endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @isset($schema)<script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>@endisset
 </head>
@@ -28,13 +39,9 @@
     <header class="fixed inset-x-0 top-0 z-40 transition-all duration-300"
             :class="{{ ($transparent ?? false) ? "scrolled ? 'bg-navy/95 py-2 shadow-lg backdrop-blur' : 'bg-transparent py-5'" : "'bg-navy py-3 shadow-lg'" }}">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6">
-            <a href="{{ route('home') }}" class="font-display text-xl font-bold text-white">{{ $site->site_name }}</a>
+            <a href="{{ route('home') }}" class="font-display text-xl font-bold text-white">@if ($site->logo)<img src="{{ $site->logo }}" alt="{{ $site->site_name }}" class="h-8 w-auto">@else{{ $site->site_name }}@endif</a>
             <nav class="hidden items-center gap-7 text-sm font-medium text-white/90 md:flex" aria-label="Main">
-                <a href="{{ route('islands.buy') }}" class="hover:text-gold">Buy</a>
-                <a href="{{ route('islands.rent') }}" class="hover:text-gold">Rent</a>
-                <a href="{{ route('hosts.index') }}" class="hover:text-gold">Hosts</a>
-                <a href="{{ route('guides.index') }}" class="hover:text-gold">Guides</a>
-                <a href="{{ route('faq') }}" class="hover:text-gold">FAQ</a>
+                @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" @if (! empty($item['new_tab'])) target="_blank" rel="noopener" @endif class="hover:text-gold">{{ $item['label'] }}</a>@endforeach
                 @if (count(config('app.supported_locales')) > 1)
                     <details class="relative"><summary class="cursor-pointer list-none hover:text-gold">{{ strtoupper(app()->getLocale()) }}</summary>
                         <div class="absolute right-0 mt-2 rounded-xl bg-white p-2 text-navy shadow-xl">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" hx-boost="false" class="block rounded-lg px-4 py-1.5 hover:bg-sand">{{ strtoupper($code) }}</a>@endforeach</div></details>
@@ -60,12 +67,23 @@
             </button>
         </div>
         <nav x-show="menu" x-cloak class="mt-3 grid gap-1 bg-navy px-4 pb-4 text-white md:hidden" aria-label="Mobile">
-            <a href="{{ route('islands.buy') }}" class="py-2">Buy</a><a href="{{ route('islands.rent') }}" class="py-2">Rent</a>
-            <a href="{{ route('hosts.index') }}" class="py-2">Hosts</a><a href="{{ route('faq') }}" class="py-2">FAQ</a>
+            @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" class="py-2">{{ $item['label'] }}</a>@endforeach
             @auth <a href="{{ route('account.index') }}" class="py-2">Account</a> @else <a href="{{ route('login') }}" class="py-2">Log in</a> @endauth
             <a href="{{ route('host.become') }}" class="btn-gold mt-2">List your island</a>
         </nav>
     </header>
+
+    @foreach ($banners->where('position', 'top') as $b)
+        <div x-data="{ show: !localStorage.getItem('banner-{{ $b->id }}') }" x-show="show" x-cloak role="region" aria-label="Announcement"
+             class="relative z-30 mt-16 px-10 py-2 text-center text-sm {{ ['promo' => 'bg-gold text-navy', 'warning' => 'bg-red-600 text-white'][$b->style] ?? 'bg-teal text-white' }}">
+            <strong>{{ $b->title }}</strong> {{ $b->body }} @if ($b->link_url)<a href="{{ $b->link_url }}" class="underline">Learn more</a>@endif
+            <button class="absolute right-3 top-1.5" aria-label="Dismiss" @click="localStorage.setItem('banner-{{ $b->id }}', 1); show = false">✕</button></div>
+    @endforeach
+    @foreach ($banners->where('position', 'popup') as $b)
+        <div x-data="{ show: !localStorage.getItem('banner-{{ $b->id }}') }" x-show="show" x-cloak class="fixed inset-0 z-50 grid place-items-center bg-navy/60 p-4" role="dialog" aria-modal="true" aria-label="{{ $b->title }}">
+            <div class="max-w-md rounded-2xl bg-white p-8 text-center shadow-2xl"><h2 class="text-2xl font-bold">{{ $b->title }}</h2><p class="mt-2 text-sm">{{ $b->body }}</p>
+                <div class="mt-5 flex justify-center gap-3">@if ($b->link_url)<a href="{{ $b->link_url }}" class="btn-primary">Learn more</a>@endif<button class="btn-ghost" @click="localStorage.setItem('banner-{{ $b->id }}', 1); show = false">Close</button></div></div></div>
+    @endforeach
 
     @if (session('status'))
         <div class="fixed inset-x-4 top-20 z-50 mx-auto max-w-xl rounded-xl bg-teal p-4 text-white shadow-xl" role="status" x-data="{ s: true }" x-show="s" x-init="setTimeout(() => s = false, 6000)">{{ session('status') }}</div>
@@ -80,10 +98,7 @@
                 <div class="gold-rule my-4"></div>
                 <p class="text-sm">{{ $site->footer_text }}</p>
             </div>
-            <nav class="grid gap-2 text-sm" aria-label="Footer">
-                <a href="{{ route('islands.buy') }}">Islands for sale</a><a href="{{ route('islands.rent') }}">Islands to rent</a>
-                <a href="{{ route('hosts.index') }}">Hosts</a><a href="{{ route('guides.index') }}">Guides</a><a href="{{ route('page', 'about') }}">About</a><a href="{{ route('page', 'contact') }}">Contact</a>
-            </nav>
+            <nav class="grid gap-2 text-sm" aria-label="Footer">@foreach ($footerMenu as $item)<a href="{{ $item['url'] }}">{{ $item['label'] }}</a>@endforeach</nav>
             <nav class="grid gap-2 text-sm" aria-label="Legal">
                 <a href="{{ route('faq') }}">FAQ</a><a href="{{ route('page', 'terms') }}">Terms</a><a href="{{ route('page', 'privacy') }}">Privacy</a>
             </nav>

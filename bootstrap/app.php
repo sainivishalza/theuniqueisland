@@ -1,11 +1,18 @@
 <?php
 
+use App\Http\Middleware\ApiCacheHeaders;
+use App\Http\Middleware\ApiKeyAuth;
 use App\Http\Middleware\EnsureHost;
 use App\Http\Middleware\SetLocale;
+use App\Models\Redirect;
+use App\Support\ApiError;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,9 +23,30 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SetLocale::class]);
-        $middleware->alias(['host' => EnsureHost::class]);
+        // The partner key must be resolved before throttling so the limiter can use the key's own limit.
+        $middleware->prependToPriorityList(before: ThrottleRequests::class, prepend: ApiKeyAuth::class);
+
+        $middleware->alias([
+            'host' => EnsureHost::class,
+            'role' => RoleMiddleware::class,
+            'api.key' => ApiKeyAuth::class,
+            'api.cache' => ApiCacheHeaders::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Admin-managed redirects: a 404 on a known old path sends visitors to the new URL.
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if ($request->is('api/*') || ! $request->isMethod('GET')) {
+                return null;
+            }
+
+            $redirect = Redirect::where('from_path', '/'.ltrim($request->path(), '/'))->first();
+
+            return $redirect ? redirect($redirect->to_url, $redirect->status_code) : null;
+        });
+
+        $exceptions->render(fn (Throwable $e, Request $request) => $request->is('api/*') ? ApiError::from($e) : null);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

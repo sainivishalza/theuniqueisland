@@ -12,9 +12,20 @@ class GuideSeeder extends Seeder
         foreach ($this->guides() as $guide) {
             Page::updateOrCreate(['slug' => $guide['slug']], [
                 'title' => ['en' => $guide['title']], 'kind' => 'guide', 'is_published' => true,
-                'meta_title' => $guide['title'], 'meta_description' => $guide['summary'], 'blocks' => $guide['blocks'],
+                'meta_title' => $guide['title'], 'meta_description' => $guide['summary'], 'blocks' => $this->toBuilder($guide['blocks']),
             ]);
         }
+    }
+
+    /** Converts the compact seed format to the Filament Builder shape: [type, data]. */
+    private function toBuilder(array $blocks): array
+    {
+        return array_map(function (array $b) {
+            $type = $b['type'];
+            unset($b['type']);
+
+            return ['type' => $type, 'data' => $b];
+        }, $blocks);
     }
 
     private function guides(): array

@@ -64,6 +64,9 @@
                             <a href="{{ route('islands.index', ['country' => $c->code]) }}" class="card p-6 text-center" data-aos="zoom-in"><span class="text-4xl">{{ $c->flag }}</span><p class="mt-2 font-semibold">{{ $c->name }}</p><p class="text-xs text-navy/60">{{ $c->islands_count }} islands</p></a>@endforeach</div></div></section>
                 @endif
                 @break
+            @case('blocks')
+                @if ($homeBlocks)@include('blocks.render', ['blocks' => $homeBlocks])@endif
+                @break
             @case('how_it_works')
                 <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6"><h2 class="text-4xl font-bold" data-aos="fade-up">How it works</h2><div class="gold-rule mt-3"></div>
                     <ol class="mt-8 grid gap-6 md:grid-cols-3">@foreach (['Search' => 'Filter by country, price, size and ownership type.', 'Verify' => 'Review the ownership badge, documents and host verification.', 'Connect' => 'Send an enquiry or booking request. No payments are taken on this site.'] as $t => $d)

@@ -4,16 +4,23 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Faq;
+use App\Models\Page;
 
 class PageController extends Controller
 {
     public const STATIC = ['about', 'contact', 'terms', 'privacy'];
 
-    public function show(string $page)
+    /** CMS pages win over the built-in static pages, so admins can override About, Terms and so on. */
+    public function show(string $slug)
     {
-        abort_unless(in_array($page, self::STATIC, true), 404);
+        $cms = Page::where('slug', $slug)->where('kind', 'page')->where('is_published', true)->first();
+        if ($cms) {
+            return view('pages.cms', ['page' => $cms]);
+        }
 
-        return view("pages.{$page}");
+        abort_unless(in_array($slug, self::STATIC, true), 404);
+
+        return view("pages.{$slug}");
     }
 
     public function faq()

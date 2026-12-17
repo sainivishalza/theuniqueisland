@@ -3,10 +3,24 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Menu extends Model
 {
     protected $guarded = [];
+
+    /** @return array<int, array{label: string, url: string, new_tab?: bool}> */
+    public static function items(string $location, array $fallback = []): array
+    {
+        return Cache::rememberForever("menu.{$location}", fn () => static::where('location', $location)->value('items') ?? null) ?: $fallback;
+    }
+
+    protected static function booted(): void
+    {
+        $flush = fn (Menu $m) => Cache::forget("menu.{$m->location}");
+        static::saved($flush);
+        static::deleted($flush);
+    }
 
     protected function casts(): array
     {

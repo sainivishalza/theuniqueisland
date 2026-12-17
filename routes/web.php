@@ -52,7 +52,6 @@ Route::get('/locale/{code}', function (string $code) {
 Route::get('/host/become', [BecomeHostController::class, 'show'])->name('host.become');
 
 Route::get('/faq', [PageController::class, 'faq'])->name('faq');
-Route::get('/{page}', [PageController::class, 'show'])->whereIn('page', PageController::STATIC)->name('page');
 
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'auth.login')->name('login');
@@ -102,3 +101,6 @@ Route::middleware('auth')->group(function () {
         Route::patch('/enquiries/{enquiry}', [EnquiryInboxController::class, 'update'])->name('enquiries.update');
     });
 });
+
+// Must stay last: any single-segment slug may be a CMS page; unknown ones 404 (or redirect via the redirects table).
+Route::get('/{slug}', [PageController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('page');
