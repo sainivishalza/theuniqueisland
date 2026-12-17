@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Deploy The Unique Island to Hostinger (or any SSH host) from your own computer.
+#
+#   export DEPLOY_HOST=1.2.3.4 DEPLOY_PORT=65002 DEPLOY_USER=u123456789
+#   export DEPLOY_PATH=/home/u123456789/domains/theuniqueisland.com/laravel
+#   # only for the "copy public/" layout (DEPLOY.md, option B):
+#   export DEPLOY_PUBLIC=/home/u123456789/domains/theuniqueisland.com/public_html
+#   bash scripts/deploy.sh            # DRY_RUN=1 builds the package but does not connect
+#
+# What it does: builds the CSS/JS locally (the server has no Node), installs production-only PHP packages into a temporary copy of
+# what is committed in git, packs it, uploads it, and on the server: maintenance mode -> replace code -> migrate -> rebuild caches
+# -> restart queue -> flush page cache -> back online. It never touches .env, storage/ (photos, documents, backups) or logs.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+ROOT="$(pwd)"
+: "${DEPLOY_PORT:=22}"
+DRY_RUN="${DRY_RUN:-0}"
+SKIP_TESTS="${SKIP_TESTS:-0}"
+
+say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
+die() { printf '\033[31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
+
+if [ "$DRY_RUN" != "1" ]; then
+  for v in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH; do [ -n "${!v:-}" ] || die "$v is not set (see the top of this file)"; done
+fi
+for tool in git npm composer php tar; do command -v "$tool" >/dev/null || die "$tool is required but not installed"; done
+[ "$DRY_RUN" = "1" ] || command -v ssh >/dev/null || die "ssh is required"
+
+if [ -n "$(git status --porcelain)" ]; then
+  die "You have uncommitted changes. Commit them first: only committed files are deployed."
+fi
+
+if [ "$SKIP_TESTS" != "1" ]; then
+  say "Running the tests (set SKIP_TESTS=1 to skip)"
+  php artisan test --compact
+fi
+
+say "Building front-end assets (local only)"
+npm ci --silent
+npm run build
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+say "Packaging the committed code into a temporary folder"
+git archive HEAD | tar -x -C "$TMP"
+rm -rf "$TMP/public/build" && cp -R public/build "$TMP/public/build"
+rm -rf "$TMP/scrapers" "$TMP/prompts" "$TMP/tests" "$TMP/.claude" "$TMP/docs/openapi.json.bak" 2>/dev/null || true
+
+say "Installing production PHP packages (no dev tools)"
+( cd "$TMP" && composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress )
+
+ARCHIVE="$TMP/release.tar.gz"
+tar -czf "$ARCHIVE" -C "$TMP" --exclude=release.tar.gz --exclude=.env --exclude='storage/logs' --exclude='storage/framework/cache' --exclude='storage/framework/sessions' --exclude='storage/framework/views' --exclude='database/*.sqlite' .
+SIZE="$(du -h "$ARCHIVE" | cut -f1)"
+say "Release package ready ($SIZE)"
+
+if [ "$DRY_RUN" = "1" ]; then
+  echo "DRY RUN: nothing was uploaded. The package contains:"
+  tar -tzf "$ARCHIVE" | awk -F/ 'NF>=2 {print $2}' | sort -u | head -30 | sed 's/^/  /'
+  cp "$ARCHIVE" "$ROOT/release-dry-run.tar.gz" && echo "A copy was saved as release-dry-run.tar.gz (delete it when done)."
+  exit 0
+fi
+
+SSH=(ssh -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST")
+REMOTE_TMP="/tmp/tui-release-$$.tar.gz"
+
+say "Uploading"
+scp -P "$DEPLOY_PORT" "$ARCHIVE" "$DEPLOY_USER@$DEPLOY_HOST:$REMOTE_TMP"
+
+say "Installing on the server"
+"${SSH[@]}" bash -s -- "$DEPLOY_PATH" "$REMOTE_TMP" "${DEPLOY_PUBLIC:-}" <<'REMOTE'
+set -euo pipefail
+APP="$1"; PKG="$2"; PUBLIC="$3"
+cd "$APP"
+[ -f .env ] || { echo "No .env in $APP. Do DEPLOY.md steps 6-7 first." >&2; exit 1; }
+php artisan down --retry=30 || true
+trap 'php artisan up || true' EXIT
+# Replace code folders (keeps .env, storage/ and everything else the site created).
+rm -rf app bootstrap/app.php bootstrap/providers.php config database/migrations database/seeders database/factories database/settings lang resources routes vendor public/build
+tar -xzf "$PKG" -C "$APP"
+rm -f "$PKG"
+mkdir -p storage/app/public storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
+php artisan migrate --force
+php artisan storage:link 2>/dev/null || true
+php artisan optimize:clear
+php artisan optimize
+php artisan filament:optimize
+php artisan queue:restart
+php artisan app:flush-page-cache
+if [ -n "$PUBLIC" ]; then
+  cp -R public/build/. "$PUBLIC/build/" 2>/dev/null || { mkdir -p "$PUBLIC/build" && cp -R public/build/. "$PUBLIC/build/"; }
+  cp public/.htaccess "$PUBLIC/.htaccess"
+  echo "Copied public/build and .htaccess to $PUBLIC"
+fi
+php artisan app:preflight || echo "(preflight reported items to fix, see above)"
+echo "Deployed."
+REMOTE
+
+say "Done. Open https://www.theuniqueisland.com and check the home page and /admin."

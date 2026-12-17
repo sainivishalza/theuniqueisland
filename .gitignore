@@ -27,3 +27,8 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/scrapers/.venv
+/scrapers/out/*.csv
+__pycache__/
+/scrapers/**/__pycache__
+

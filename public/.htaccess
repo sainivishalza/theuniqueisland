@@ -32,6 +32,12 @@
 
     RewriteEngine On
 
+    # Production only (matches the real domain, so local development is untouched): force HTTPS and the www host.
+    RewriteCond %{HTTP_HOST} ^(www\.)?theuniqueisland\.com$ [NC]
+    RewriteCond %{HTTPS} off [OR]
+    RewriteCond %{HTTP_HOST} ^theuniqueisland\.com$ [NC]
+    RewriteRule ^ https://www.theuniqueisland.com%{REQUEST_URI} [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

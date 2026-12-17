@@ -26,6 +26,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Honeypot\ProtectAgainstSpam;
 use Spatie\ResponseCache\Middlewares\CacheResponse;
 
@@ -61,6 +62,15 @@ Route::post('/csp-report', function (Request $request) {
 
     return response()->noContent();
 })->middleware('throttle:20,1')->withoutMiddleware([PreventRequestForgery::class])->name('csp.report');
+
+// Import reports are private downloads for admins, linked from the import notification (signed, one hour).
+Route::get('/admin/import-reports/{file}', function (string $file) {
+    abort_unless(auth()->user()?->hasAnyRole(['super_admin', 'admin']) && preg_match('/^[a-z0-9-]+\.csv$/', $file), 403);
+    $path = 'imports/reports/'.$file;
+    abort_unless(Storage::disk('local')->exists($path), 404);
+
+    return Storage::disk('local')->download($path);
+})->middleware(['auth', 'signed'])->name('admin.import-report');
 
 Route::get('/compare', [CompareController::class, 'index'])->name('compare');
 Route::get('/currency/{code}', CurrencyController::class)->name('currency');
