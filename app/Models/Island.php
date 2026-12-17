@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\IslandStatusChanged;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -42,6 +43,12 @@ class Island extends Model implements HasMedia
 
     protected static function booted(): void
     {
+        static::updated(function (Island $island) {
+            if ($island->wasChanged('status') && in_array($island->status, ['live', 'rejected'], true) && $island->getOriginal('status') === 'pending') {
+                $island->host?->user?->notify(new IslandStatusChanged($island));
+            }
+        });
+
         static::creating(function (Island $island) {
             $island->slug ??= Str::slug($island->getTranslation('title', 'en')).'-'.Str::lower(Str::random(5));
         });

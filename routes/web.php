@@ -1,5 +1,11 @@
 <?php
 
+use App\Http\Controllers\Account\AccountController;
+use App\Http\Controllers\Host\AvailabilityController;
+use App\Http\Controllers\Host\BecomeHostController;
+use App\Http\Controllers\Host\DashboardController;
+use App\Http\Controllers\Host\EnquiryInboxController;
+use App\Http\Controllers\Host\IslandWizardController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CompareController;
 use App\Http\Controllers\Web\CurrencyController;
@@ -12,6 +18,7 @@ use App\Http\Controllers\Web\IslandController;
 use App\Http\Controllers\Web\NearbyController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\PasswordResetController;
+use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\SavedSearchController;
 use App\Http\Controllers\Web\SocialAuthController;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +49,8 @@ Route::get('/locale/{code}', function (string $code) {
     return back();
 })->name('locale');
 
+Route::get('/host/become', [BecomeHostController::class, 'show'])->name('host.become');
+
 Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 Route::get('/{page}', [PageController::class, 'show'])->whereIn('page', PageController::STATIC)->name('page');
 
@@ -69,4 +78,27 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/searches', [SavedSearchController::class, 'store'])->name('searches.store');
     Route::delete('/account/searches/{id}', [SavedSearchController::class, 'destroy'])->name('searches.destroy');
     Route::post('/island/{island:slug}/favourite', [FavouriteController::class, 'toggle'])->name('favourites.toggle');
+    Route::get('/account', [AccountController::class, 'index'])->name('account.index');
+    Route::get('/account/enquiries', [AccountController::class, 'enquiries'])->name('account.enquiries');
+    Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
+    Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
+    Route::delete('/account', [AccountController::class, 'destroy'])->name('account.destroy');
+    Route::post('/island/{island:slug}/review', [ReviewController::class, 'store'])->name('reviews.store');
+
+    Route::post('/host/apply', [BecomeHostController::class, 'apply'])->name('host.apply');
+
+    Route::middleware('host')->prefix('host')->name('host.')->group(function () {
+        Route::get('/', DashboardController::class)->name('dashboard');
+        Route::post('/islands', [IslandWizardController::class, 'create'])->name('islands.create');
+        Route::get('/islands/{island}/wizard/{step}', [IslandWizardController::class, 'show'])->whereNumber('step')->name('islands.wizard');
+        Route::post('/islands/{island}/wizard/{step}', [IslandWizardController::class, 'save'])->whereNumber('step')->name('islands.wizard.save');
+        Route::post('/islands/{island}/submit', [IslandWizardController::class, 'submit'])->name('islands.submit');
+        Route::post('/islands/{island}/status', [IslandWizardController::class, 'status'])->name('islands.status');
+        Route::delete('/islands/{island}/media/{media}', [IslandWizardController::class, 'destroyMedia'])->name('islands.media.destroy');
+        Route::get('/islands/{island}/availability', [AvailabilityController::class, 'index'])->name('availability');
+        Route::post('/islands/{island}/availability', [AvailabilityController::class, 'store'])->name('availability.store');
+        Route::delete('/islands/{island}/availability/{block}', [AvailabilityController::class, 'destroy'])->name('availability.destroy');
+        Route::get('/enquiries', [EnquiryInboxController::class, 'index'])->name('enquiries');
+        Route::patch('/enquiries/{enquiry}', [EnquiryInboxController::class, 'update'])->name('enquiries.update');
+    });
 });

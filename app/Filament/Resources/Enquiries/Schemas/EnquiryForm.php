@@ -37,7 +37,7 @@ class EnquiryForm
                 DatePicker::make('check_out'),
                 TextInput::make('guests')
                     ->numeric(),
-                TextInput::make('status')
+                Select::make('status')->options(['new' => 'New', 'contacted' => 'Contacted', 'completed' => 'Completed', 'closed' => 'Closed'])
                     ->required()
                     ->default('new'),
             ]);

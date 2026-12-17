@@ -1,5 +1,5 @@
 # HANDOFF
-- Current phase: Phase 2 done (core slice), awaiting review. Next: Phase 3 (host & user dashboards).
+- Current phase: Phase 2 done (core slice), awaiting review. Next: Phase 4 (CMS & API).
 - Stack as built: Laravel 13.48, **Filament 5.12** (not 3: Filament 3's Spatie plugins don't support Laravel 13), **PHP 8.4** (spatie packages need it; confirm Hostinger plan offers 8.4), Livewire 4, Tailwind 4 (Vite), Pest 4. Translatable admin plugin = `lara-zeus/spatie-translatable` (installed, not yet wired into forms; Island form edits `title.en` etc).
 - Done: migrations (all data-model tables in `2026_12_17_120000_create_marketplace_tables.php`), models, policies (AdminPolicy base; IslandPolicy scopes hosts to own islands), factories, seeders (roles, admin, 10 countries, 30 demo islands, 3 hosts, 5 users, FAQs, testimonials), `php artisan demo:purge`, Filament panel `/admin` (Island/Host/User/Enquiry/Country resources, Island tabs + approve/reject/feature actions, SiteSettings page), forced password change for the seeded admin, base layout + Blade components + design system, cookie banner, 14 Pest tests passing.
 - Decisions: SQLite local, MySQL prod. Roles only (no granular permissions yet). Demo islands have no photos yet (gradient placeholders to come in Phase 2). `public/build` is committed (removed from .gitignore). Local PHP: `C:\Users\user\php84` on PATH.
@@ -11,3 +11,13 @@
 - Gap-fill (also done): password reset, Google login (routes appear only when GOOGLE_CLIENT_ID/SECRET set in .env), saved searches + daily email alerts (`searches:alert`, scheduled), "Near you" strip (geolocation on click), Guides (3 seeded incl. Philippines; legal text is general info, not advice), locale switcher (structure only: `config('app.supported_locales')` = ['en']; add codes + translations to enable), hero parallax + optional `hero_video` setting, map markers for all matches (cap 500), generated gradient demo photos with WebP conversions. 30 Pest tests pass.
 - Still open: no real translations; Terms/Privacy are draft text; demo photos are flat gradients (not real images); `public/storage` symlink must be created on each machine (`php artisan storage:link`); public disk URL is relative (`/storage`).
 - Notes: queue = database; run `php artisan queue:work` locally to send enquiry mail (mailer defaults to log).
+
+## Phase 3 (host & user dashboards) - done, 44 Pest tests pass
+- Become-a-host: `/host/become` application (ID/licence on the private `local` disk), pending -> admin approves in Filament Hosts (grants `host` role, emails host, sets verified). `EnsureHost` middleware (`host` alias) guards `/host/*`.
+- Host dashboard `/host`: stats, my islands with edit / pause / resume / mark sold, plan badge. Enquiry inbox `/host/enquiries` (new/contacted/completed/closed). Availability calendar per island (blocked dates hide the island from date searches).
+- Listing wizard (6 steps, one route each, draft saved per step): Basics + Leaflet pin, Details + amenities, Media (drag-drop, alt text required, min 5 photos, docs, video URL), Pricing, Description (+ template text), Review (checklist, readiness errors) -> status `pending`. Admin approve/reject (Filament table + bulk) notifies the host by queued mail.
+- User dashboard `/account`: favourites, saved searches, my enquiries, profile (country/currency/locale), delete-my-data (password confirmed; removes host + listings, keeps enquiries anonymised).
+- Reviews: only guests with a `completed` enquiry, once per island, land as `pending`; moderated in Filament Reviews.
+- Policies: IslandPolicy/EnquiryPolicy scope hosts to own records; every host route has an authz test.
+- Fixed along the way: base Controller uses AuthorizesRequests; delete-account order (log out first, otherwise logout re-saved and resurrected the user); Filament closure params must be named `$query`/`$search`.
+- Not done: no host reply-to-enquiry from the dashboard; plan is a label only; admin is not emailed when a listing is submitted (visible in Filament Islands, status filter); photo upload step not exercised in a real browser (covered by feature tests only).

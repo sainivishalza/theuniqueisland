@@ -71,7 +71,7 @@
                 @break
             @case('host_cta')
                 <section class="bg-navy py-20 text-center text-white"><h2 class="text-4xl font-bold" data-aos="fade-up">Own an island? List it with us.</h2><p class="mx-auto mt-4 max-w-xl text-white/80">Reach buyers and renters worldwide. Every listing is reviewed before it goes live.</p>
-                    <x-button variant="gold" :href="route('register')" class="mt-8">Become a host</x-button></section>
+                    <x-button variant="gold" :href="route('host.become')" class="mt-8">Become a host</x-button></section>
                 @break
             @case('testimonials')
                 @if ($testimonials->isNotEmpty())

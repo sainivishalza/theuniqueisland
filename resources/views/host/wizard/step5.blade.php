@@ -1,0 +1,9 @@
+<x-wizard :island="$island" :step="$step" :steps="$steps">
+    <input name="tagline" value="{{ old('tagline', $island->getTranslation('tagline', 'en')) }}" placeholder="One-line tagline" class="w-full rounded-xl border-navy/20">
+    <div x-data="{ text: @js(old('description', $island->getTranslation('description', 'en'))), tpl() { this.text = `Welcome to {{ addslashes($island->getTranslation('title', 'en')) }}, a ${'{{ $island->island_type }}'} island of about {{ $island->area_ha }} hectares near {{ addslashes($island->nearest_city ?? 'the mainland') }}.\n\nThe setting: describe the beaches, vegetation and views.\nAccess: how guests or owners reach the island and how long it takes.\nFacilities: power, water, buildings and staff.\nOwnership: the exact title type and what documents are available.`; } }">
+        <div class="mb-1 flex items-center justify-between"><label for="description" class="text-sm font-semibold">Description (100+ characters)</label><button type="button" class="text-xs underline" @click="tpl()">Insert template text</button></div>
+        <textarea id="description" name="description" x-model="text" rows="12" required minlength="100" class="w-full rounded-xl border-navy/20"></textarea>
+    </div>
+    <textarea name="rules" rows="3" placeholder="House rules (rent)" class="w-full rounded-xl border-navy/20">{{ old('rules', $island->rules) }}</textarea>
+    <textarea name="cancellation_policy" rows="3" placeholder="Cancellation policy (rent)" class="w-full rounded-xl border-navy/20">{{ old('cancellation_policy', $island->cancellation_policy) }}</textarea>
+</x-wizard>

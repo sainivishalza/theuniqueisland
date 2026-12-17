@@ -23,7 +23,7 @@ class IslandsTable
             ->modifyQueryUsing(fn ($query) => $query->with(['host', 'country']))
             ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('title')->state(fn (Island $r) => $r->getTranslation('title', 'en'))->searchable(query: fn ($q, $s) => $q->where('title', 'like', "%{$s}%")),
+                TextColumn::make('title')->state(fn (Island $r) => $r->getTranslation('title', 'en'))->searchable(query: fn ($query, $search) => $query->where('title', 'like', "%{$search}%")),
                 TextColumn::make('country.name')->label('Country')->sortable(),
                 TextColumn::make('listing_type')->badge(),
                 TextColumn::make('status')->badge()->color(fn (string $state) => match ($state) {

@@ -6,16 +6,24 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class Host extends Model
+class Host extends Model implements HasMedia
 {
-    use HasFactory;
+    use HasFactory, InteractsWithMedia;
 
     protected $guarded = [];
 
     protected function casts(): array
     {
         return ['verified_at' => 'datetime'];
+    }
+
+    public function registerMediaCollections(): void
+    {
+        // Private ID/licence documents: stored on the local (non-public) disk.
+        $this->addMediaCollection('id_document')->useDisk('local');
     }
 
     public function user(): BelongsTo

@@ -51,6 +51,16 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasOne(Host::class);
     }
 
+    public function enquiries(): HasMany
+    {
+        return $this->hasMany(Enquiry::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
     public function savedSearches(): HasMany
     {
         return $this->hasMany(SavedSearch::class);

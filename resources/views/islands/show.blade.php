@@ -87,9 +87,17 @@
                         <p class="mt-2 text-sm">{{ \Illuminate\Support\Str::limit($island->host->bio, 220) }}</p></section>
                 @endif
 
-                <section class="mt-8"><h2 class="text-2xl font-semibold">Reviews</h2><div class="gold-rule my-3"></div>
+                <section class="mt-8" id="reviews"><h2 class="text-2xl font-semibold">Reviews</h2><div class="gold-rule my-3"></div>
                     @forelse ($island->reviews as $r)<div class="mb-3 border-b border-navy/10 pb-3 text-sm"><p class="font-semibold">{{ str_repeat('★', $r->rating) }} {{ $r->user->name }}</p><p>{{ $r->body }}</p></div>
-                    @empty <p class="text-sm text-navy/60">No reviews yet.</p> @endforelse</section>
+                    @empty <p class="text-sm text-navy/60">No reviews yet.</p> @endforelse
+                    @auth
+                        @php($canReview = $island->enquiries()->where('status', 'completed')->where(fn ($q) => $q->where('user_id', auth()->id())->orWhere('email', auth()->user()->email))->exists() && ! $island->reviews()->where('user_id', auth()->id())->exists())
+                        @if ($canReview)
+                            <form method="POST" action="{{ route('reviews.store', $island->slug) }}" class="mt-4 space-y-2" hx-boost="false">@csrf
+                                <select name="rating" required class="rounded-xl border-navy/20"><option value="">Rating</option>@foreach (range(5, 1) as $r)<option value="{{ $r }}">{{ $r }} ★</option>@endforeach</select>
+                                <textarea name="body" rows="3" placeholder="Share your experience" class="w-full rounded-xl border-navy/20"></textarea><button class="btn-primary !py-2">Submit review</button></form>
+                        @endif
+                    @endauth</section>
             </div>
 
             <aside class="lg:sticky lg:top-24 lg:self-start">

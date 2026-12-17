@@ -1,0 +1,19 @@
+<x-app-layout title="Review and submit">
+    <div class="mx-auto max-w-3xl px-4 py-10">
+        <p class="text-sm"><a class="underline" href="{{ route('host.dashboard') }}">Dashboard</a> / {{ $island->getTranslation('title', 'en') }}</p>
+        <ol class="mt-4 flex flex-wrap gap-2 text-xs">@foreach ($steps as $n => $label)<li><a href="{{ route('host.islands.wizard', [$island, $n]) }}" class="rounded-full px-3 py-1.5 {{ $n === $step ? 'bg-navy text-white' : 'bg-sand' }}">{{ $n }}. {{ $label }}</a></li>@endforeach</ol>
+        <h1 class="mt-6 text-3xl font-bold">Review and submit</h1><div class="gold-rule mt-3"></div>
+        @if ($errors->has('submit'))<ul class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">@foreach ($errors->get('submit') as $e)@foreach ((array) $e as $m)<li>{{ $m }}</li>@endforeach @endforeach</ul>@endif
+        @if ($problems)<ul class="mt-4 rounded-xl bg-gold/10 p-4 text-sm">@foreach ($problems as $p)<li>• {{ $p }}</li>@endforeach</ul>@endif
+        <dl class="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-sand p-5 text-sm">
+            @foreach (['Title' => $island->getTranslation('title', 'en'), 'Type' => ucfirst($island->listing_type), 'Country' => $island->country?->name, 'Area' => $island->area_ha ? $island->area_ha.' ha' : null, 'Ownership' => ucwords(str_replace('_', ' ', (string) $island->ownership_type)), 'Photos' => $island->getMedia('photos')->count(), 'Sale price' => $island->sale_price ? $island->sale_currency.' '.number_format((float) $island->sale_price) : null, 'Per night' => $island->rent_price_night ? $island->rent_currency.' '.number_format((float) $island->rent_price_night) : null] as $k => $v)
+                @if ($v !== null && $v !== '')<div><dt class="text-xs uppercase text-navy/60">{{ $k }}</dt><dd class="font-semibold">{{ $v }}</dd></div>@endif @endforeach
+        </dl>
+        <form method="POST" action="{{ route('host.islands.submit', $island) }}" class="mt-6 space-y-3" hx-boost="false">@csrf
+            <div class="rounded-2xl border border-gold/50 bg-gold/10 p-5 text-sm"><p class="font-semibold">Before you submit</p>
+                <ul class="mt-2 list-disc pl-5"><li>Your ownership documents are real and you are entitled to sell or rent this island.</li><li>You will never ask a buyer for a deposit before they have verified your title.</li><li>Photos are yours or you have the right to use them.</li></ul></div>
+            <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm_ownership" value="1" required class="mt-1"> I confirm I am entitled to list this island and the details are accurate.</label>
+            <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm_no_deposit" value="1" required class="mt-1"> I will not request payments or deposits before the buyer has verified title.</label>
+            <button class="btn-primary" @disabled($problems)>Submit for review</button></form>
+    </div>
+</x-app-layout>

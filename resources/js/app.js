@@ -85,6 +85,23 @@ Alpine.data('islandMap', (markers, single = false) => ({
     refresh() { this.$nextTick(() => this.map?.invalidateSize()); },
 }));
 
+// Map pin picker for the listing wizard.
+Alpine.data('pinMap', (lat, lng) => ({
+    lat: lat ?? '', lng: lng ?? '', map: null, marker: null,
+    async init() {
+        const L = (await import('leaflet')).default;
+        await import('leaflet/dist/leaflet.css');
+        this.map = L.map(this.$refs.map).setView(lat !== null ? [lat, lng] : [10, 120], lat !== null ? 9 : 3);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 }).addTo(this.map);
+        const place = (la, ln) => {
+            this.marker ? this.marker.setLatLng([la, ln]) : (this.marker = L.circleMarker([la, ln], { radius: 9, color: '#C9A24B', fillColor: '#1AA6B7', fillOpacity: 0.9 }).addTo(this.map));
+            this.lat = la.toFixed(6); this.lng = ln.toFixed(6);
+        };
+        if (lat !== null) place(lat, lng);
+        this.map.on('click', (e) => place(e.latlng.lat, e.latlng.lng));
+    },
+}));
+
 // Gallery lightbox.
 Alpine.data('gallery', () => ({
     async init() {

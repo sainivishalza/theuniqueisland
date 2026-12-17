@@ -47,13 +47,13 @@
                     </div></details>
                 <a x-data x-show="$store.compare.slugs.length" x-cloak :href="$store.compare.url" class="hover:text-gold">Compare (<span x-text="$store.compare.slugs.length"></span>)</a>
                 @auth
-                    <a href="{{ route('favourites.index') }}" class="hover:text-gold">Favourites</a>
-                    <a href="{{ route('searches.index') }}" class="hover:text-gold">Searches</a>
+                    @if (auth()->user()->host?->status === 'approved')<a href="{{ route('host.dashboard') }}" class="hover:text-gold">Host</a>@endif
+                    <a href="{{ route('account.index') }}" class="hover:text-gold">Account</a>
                     <form method="POST" action="{{ route('logout') }}" hx-boost="false">@csrf<button class="hover:text-gold">Log out</button></form>
                 @else
                     <a href="{{ route('login') }}" class="hover:text-gold">Log in</a>
                 @endauth
-                <a href="{{ route('register') }}" class="btn-gold !py-2">List your island</a>
+                <a href="{{ route('host.become') }}" class="btn-gold !py-2">List your island</a>
             </nav>
             <button class="text-white md:hidden" @click="menu = !menu" aria-label="Menu" :aria-expanded="menu">
                 <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -62,8 +62,8 @@
         <nav x-show="menu" x-cloak class="mt-3 grid gap-1 bg-navy px-4 pb-4 text-white md:hidden" aria-label="Mobile">
             <a href="{{ route('islands.buy') }}" class="py-2">Buy</a><a href="{{ route('islands.rent') }}" class="py-2">Rent</a>
             <a href="{{ route('hosts.index') }}" class="py-2">Hosts</a><a href="{{ route('faq') }}" class="py-2">FAQ</a>
-            @auth <a href="{{ route('favourites.index') }}" class="py-2">Favourites</a> @else <a href="{{ route('login') }}" class="py-2">Log in</a> @endauth
-            <a href="{{ route('register') }}" class="btn-gold mt-2">List your island</a>
+            @auth <a href="{{ route('account.index') }}" class="py-2">Account</a> @else <a href="{{ route('login') }}" class="py-2">Log in</a> @endauth
+            <a href="{{ route('host.become') }}" class="btn-gold mt-2">List your island</a>
         </nav>
     </header>
 
