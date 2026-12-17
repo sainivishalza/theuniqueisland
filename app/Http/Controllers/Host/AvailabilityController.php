@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Host;
 use App\Http\Controllers\Controller;
 use App\Models\Island;
 use App\Models\IslandAvailability;
+use App\Models\IslandCalendarFeed;
+use App\Support\CalendarImporter;
 use Illuminate\Http\Request;
 
 class AvailabilityController extends Controller
@@ -13,7 +15,37 @@ class AvailabilityController extends Controller
     {
         $this->authorize('update', $island);
 
-        return view('host.availability', ['island' => $island, 'blocks' => $island->availability()->orderBy('date_from')->get()]);
+        return view('host.availability', ['island' => $island, 'blocks' => $island->availability()->orderBy('date_from')->get(), 'feeds' => IslandCalendarFeed::where('island_id', $island->id)->get()]);
+    }
+
+    public function storeFeed(Request $request, Island $island, CalendarImporter $importer)
+    {
+        $this->authorize('update', $island);
+        $data = $request->validate(['url' => ['required', 'string', 'max:500', fn ($attr, $value, $fail) => ($problem = $importer->problem($value)) ? $fail($problem) : null]]);
+        abort_if(IslandCalendarFeed::where('island_id', $island->id)->count() >= 3, 422, 'You can link up to 3 calendars per island.');
+
+        $feed = IslandCalendarFeed::create(['island_id' => $island->id, 'url' => $data['url']]);
+        $count = $importer->sync($feed);
+
+        return back()->with('status', $feed->fresh()->last_error ? 'Calendar saved, but: '.$feed->fresh()->last_error : "Calendar linked. {$count} booked period(s) imported.");
+    }
+
+    public function syncFeed(Island $island, IslandCalendarFeed $feed, CalendarImporter $importer)
+    {
+        $this->authorize('update', $island);
+        abort_unless($feed->island_id === $island->id, 404);
+        $importer->sync($feed);
+
+        return back()->with('status', $feed->fresh()->last_error ? 'Could not refresh: '.$feed->fresh()->last_error : 'Calendar refreshed.');
+    }
+
+    public function destroyFeed(Island $island, IslandCalendarFeed $feed)
+    {
+        $this->authorize('update', $island);
+        abort_unless($feed->island_id === $island->id, 404);
+        $feed->delete(); // its imported dates go with it
+
+        return back()->with('status', 'Calendar unlinked.');
     }
 
     public function store(Request $request, Island $island)

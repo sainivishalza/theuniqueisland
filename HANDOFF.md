@@ -112,3 +112,11 @@ New migrations: `2026_12_19_100000` (verification, verified_at), `2026_12_20_100
 - **Needs you:** none of these need accounts, but the rate feed is a third-party free service (open.er-api.com): check its terms still suit you and that Hostinger allows outgoing HTTPS requests (`php artisan rates:update` on the server).
 - **Skipped on purpose** (need a decision, an account, or legal text): lawyer/surveyor directory, per-country checklist PDFs, country guides beyond the three seeded, identity-check provider, paid plans, Sentry, Larastan/Playwright (new dev dependencies), auto-translate, extra languages, referral links, map clustering (needs a library), a staging site.
 
+## Possible-items round (235 Pest tests pass)
+New migrations: `2026_12_23_100000` (airport, access, climate, document dates), `2026_12_24_100000` (questions, shortlists, referral), `2026_12_24_110000` (calendar feeds). Run `php artisan migrate` elsewhere. `pragmarx/google2fa` and `chillerlan/php-qrcode` are now declared in composer.json (they were already installed through Filament).
+- **Host and account two-factor:** `TwoFactor` + `TwoFactorController` (`/account/security`, `/two-factor`). Same columns as the admin panel's app authentication. Password or Google sign-in parks the login in the session for ten minutes until a code is entered; codes cannot be replayed; recovery codes work once. Optional: nothing forces hosts to turn it on.
+- **Q&A:** `AskQuestion`: a question stays private until the host answers; links and scam wording are stored `hidden` silently. There is no admin screen for questions yet.
+- **Calendar import:** `CalendarImporter` fetches host-supplied https links, so it checks them hard (public IPs only, pinned connection, no redirects, 2 MB cap). Hourly `calendar:sync`. Imported dates are marked with `feed_id` and recreated on every sync.
+- **Other:** `VideoEmbed` (click to load), `documents:remind`, shareable shortlists (`/shortlist/{code}`), referral codes (`users.referral_code`, `hosts.referred_by`), host bulk import (50 rows, drafts only), FAQ and breadcrumb JSON-LD.
+- **Not built, on purpose:** printable comparison PDF, share images per island (needs a font and image library), map clustering, blog, extra languages, country guides, paid plans, Sentry/Larastan/Playwright, staging, per-day view statistics.
+

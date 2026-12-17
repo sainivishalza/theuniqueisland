@@ -25,6 +25,7 @@ use App\Http\Controllers\Web\QuestionController;
 use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\SavedSearchController;
 use App\Http\Controllers\Web\SocialAuthController;
+use App\Http\Controllers\Web\TwoFactorController;
 use App\Models\Island;
 use App\Support\HealthCheck;
 use App\Support\IslandVocab;
@@ -110,6 +111,9 @@ Route::get('/locale/{code}', function (string $code) {
 Route::get('/host/renew/{island}', RenewLinkController::class)->middleware(['signed', 'throttle:20,1'])->name('host.renew-link');
 Route::get('/host/become', [BecomeHostController::class, 'show'])->name('host.become');
 
+Route::get('/two-factor', [TwoFactorController::class, 'challenge'])->name('two-factor');
+Route::post('/two-factor', [TwoFactorController::class, 'verify'])->middleware('throttle:5,1')->name('two-factor.verify');
+
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'auth.login')->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -128,6 +132,10 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/account/security', [TwoFactorController::class, 'show'])->name('security.show');
+    Route::post('/account/security/start', [TwoFactorController::class, 'start'])->name('security.start');
+    Route::post('/account/security/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('security.confirm');
+    Route::post('/account/security/disable', [TwoFactorController::class, 'disable'])->middleware('throttle:5,1')->name('security.disable');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/account/favourites', [FavouriteController::class, 'index'])->name('favourites.index');
     Route::get('/account/searches', [SavedSearchController::class, 'index'])->name('searches.index');
@@ -157,6 +165,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/islands/{island}/availability', [AvailabilityController::class, 'index'])->name('availability');
         Route::post('/islands/{island}/availability', [AvailabilityController::class, 'store'])->name('availability.store');
         Route::delete('/islands/{island}/availability/{block}', [AvailabilityController::class, 'destroy'])->name('availability.destroy');
+        Route::post('/islands/{island}/feeds', [AvailabilityController::class, 'storeFeed'])->middleware('throttle:10,1')->name('feeds.store');
+        Route::post('/islands/{island}/feeds/{feed}/sync', [AvailabilityController::class, 'syncFeed'])->middleware('throttle:10,1')->name('feeds.sync');
+        Route::delete('/islands/{island}/feeds/{feed}', [AvailabilityController::class, 'destroyFeed'])->name('feeds.destroy');
         Route::get('/enquiries', [EnquiryInboxController::class, 'index'])->name('enquiries');
         Route::patch('/enquiries/{enquiry}', [EnquiryInboxController::class, 'update'])->name('enquiries.update');
         Route::post('/enquiries/{enquiry}/reply', [EnquiryInboxController::class, 'reply'])->middleware('throttle:30,1')->name('enquiries.reply');

@@ -29,3 +29,4 @@ Schedule::call(fn () => Cache::put(HealthCheck::HEARTBEAT_KEY, now()->timestamp,
 Schedule::command('rates:update')->dailyAt('04:00');
 Schedule::command('data:prune')->dailyAt('04:30');
 Schedule::command('documents:remind')->dailyAt('09:00');
+Schedule::command('calendar:sync')->hourly();

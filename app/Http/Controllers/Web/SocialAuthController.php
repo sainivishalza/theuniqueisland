@@ -30,6 +30,10 @@ class SocialAuthController extends Controller
             $user->assignRole('user');
         }
 
+        if ($user->getAppAuthenticationSecret()) {
+            return TwoFactorController::begin(request(), $user, true);
+        }
+
         Auth::login($user, true);
 
         return redirect()->intended('/');
