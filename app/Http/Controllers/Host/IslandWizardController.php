@@ -192,6 +192,7 @@ class IslandWizardController extends Controller
             'sale_currency' => 'required|string|size:3|in:'.implode(',', Currency::SUPPORTED),
             'rent_price_night' => [$needsRent ? 'required' : 'nullable', 'numeric', 'min:1'],
             'rent_price_week' => 'nullable|numeric|min:1',
+            'rent_price_month' => 'nullable|numeric|min:1',
             'rent_currency' => 'required|string|size:3|in:'.implode(',', Currency::SUPPORTED),
             'min_nights' => 'nullable|integer|min:1|max:365',
         ]);
@@ -205,6 +206,7 @@ class IslandWizardController extends Controller
             'description' => 'required|string|min:100|max:8000',
             'rules' => 'nullable|string|max:2000',
             'cancellation_policy' => 'nullable|string|max:2000',
+            'guest_info' => 'nullable|string|max:3000',
         ]);
         $d['tagline'] = ['en' => $d['tagline'] ?? ''];
         $d['description'] = ['en' => $d['description']];

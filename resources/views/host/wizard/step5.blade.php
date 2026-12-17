@@ -5,5 +5,6 @@
         <textarea id="description" name="description" x-model="text" rows="12" required minlength="100" class="field"></textarea>
     </div>
     <textarea name="rules" rows="3" placeholder="House rules (rent)" class="field">{{ old('rules', $island->rules) }}</textarea>
+    <textarea name="guest_info" rows="4" maxlength="3000" placeholder="Before you go (rent): supplies to bring, how transfers work, nearest clinic, emergency contacts" class="field">{{ old('guest_info', $island->guest_info) }}</textarea>
     <textarea name="cancellation_policy" rows="3" placeholder="Cancellation policy (rent)" class="field">{{ old('cancellation_policy', $island->cancellation_policy) }}</textarea>
 </x-wizard>

@@ -23,6 +23,11 @@ class PageController extends Controller
         return view("pages.{$slug}");
     }
 
+    public function costCalculator()
+    {
+        return view('pages.cost-calculator');
+    }
+
     public function howWeVerify()
     {
         return view('pages.how-we-verify');

@@ -1,0 +1,12 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class CallbackRequest extends Model
+{
+    public const TOPICS = ['buying' => 'Buying an island', 'renting' => 'Renting an island', 'listing' => 'Listing my island', 'other' => 'Something else'];
+
+    protected $guarded = [];
+}

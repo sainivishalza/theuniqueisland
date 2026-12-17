@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Island;
 use App\Models\IslandAvailability;
 use App\Models\IslandCalendarFeed;
+use App\Models\IslandSeasonalPrice;
 use App\Support\CalendarImporter;
 use Illuminate\Http\Request;
 
@@ -15,7 +16,27 @@ class AvailabilityController extends Controller
     {
         $this->authorize('update', $island);
 
-        return view('host.availability', ['island' => $island, 'blocks' => $island->availability()->orderBy('date_from')->get(), 'feeds' => IslandCalendarFeed::where('island_id', $island->id)->get()]);
+        return view('host.availability', ['island' => $island, 'blocks' => $island->availability()->orderBy('date_from')->get(), 'feeds' => IslandCalendarFeed::where('island_id', $island->id)->get(), 'seasons' => $island->seasonalPrices]);
+    }
+
+    public function storeSeason(Request $request, Island $island)
+    {
+        $this->authorize('update', $island);
+        $data = $request->validate(['label' => 'required|string|max:60', 'date_from' => 'required|date', 'date_to' => 'required|date|after_or_equal:date_from', 'price_night' => 'required|numeric|min:1|max:10000000']);
+        abort_if($island->seasonalPrices()->count() >= 12, 422, 'You can set up to 12 seasonal prices.');
+
+        $island->seasonalPrices()->create($data);
+
+        return back()->with('status', 'Seasonal price added.');
+    }
+
+    public function destroySeason(Island $island, IslandSeasonalPrice $season)
+    {
+        $this->authorize('update', $island);
+        abort_unless($season->island_id === $island->id, 404);
+        $season->delete();
+
+        return back()->with('status', 'Seasonal price removed.');
     }
 
     public function storeFeed(Request $request, Island $island, CalendarImporter $importer)

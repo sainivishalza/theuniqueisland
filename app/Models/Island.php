@@ -39,6 +39,8 @@ class Island extends Model implements HasMedia
             'published_at' => 'datetime',
             'expiry_warned_at' => 'datetime',
             'documents_expire_on' => 'date',
+            'site_visited_on' => 'date',
+            'rent_price_month' => 'decimal:2',
             'documents_reminder_sent_at' => 'datetime',
             'expires_at' => 'datetime',
             'sale_price' => 'decimal:2',
@@ -110,6 +112,11 @@ class Island extends Model implements HasMedia
         $approved = fn ($q) => $q->where('status', 'approved');
 
         return $query->withAvg(['reviews as rating_avg' => $approved], 'rating')->withCount(['reviews as rating_count' => $approved]);
+    }
+
+    public function seasonalPrices(): HasMany
+    {
+        return $this->hasMany(IslandSeasonalPrice::class)->orderBy('date_from');
     }
 
     public function questions(): HasMany

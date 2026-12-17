@@ -137,3 +137,12 @@ New migrations: `2026_12_26_100000` (favourite notes and price-alert stamp, `use
 - **Site:** high-contrast switch (footer; `html.hc`, set before paint), service worker `public/sw.js` + `public/offline.html`: only pages the server marks `X-Offline-OK` (public island pages seen signed out) are kept.
 - **Not built (need a partner, content, a decision or new tooling):** title-check and escrow partners, document vault, scam database, natural-language search, financing links, ownership-law comparison, weather data, group trip planner, team accounts, per-date prices, transfers, auto-translate, more languages, paid plans, share images, Sentry, staging, Playwright.
 
+## Final round (272 Pest tests pass)
+New migration `2026_12_28_100000`: `site_visited_on`, `guest_info`, `rent_price_month` on islands; `chased_at`, `escalated_at` on enquiries; tables `callback_requests`, `island_seasonal_prices`, `scam_alerts`.
+- **Site-visit badge** (admin sets the date), **"verified" label on reviews**, host **guest notes** ("Before you go"), **monthly price**, **seasonal prices** (host manages them on the availability page; shown on the island page), **price hint** in the pricing step (`Valuation`).
+- **`/cost-calculator`:** client-side only, no country data and no claims; the price can be passed as `?price=`. Users type the fees their lawyer gives them.
+- **`enquiries:chase`** (daily 10:00): host reminded after 3 days without a reply, our team told after 7 (once each).
+- **Call-back requests:** form on `/contact`, admin list (admins only), email to the contact address. Nothing is sent to the visitor automatically.
+- **Scam alerts:** admin-written warnings, public page `/scam-alerts` (only published ones).
+- **Needs a partner, content, account or decision and is therefore NOT built:** title-check and escrow partners, document vault, natural-language search, financing links, ownership-law comparison, weather data, satellite layer, group trip planner, team accounts, transfers, auto-translate, extra languages, share images, paid plans, Sentry, staging, Playwright, real-user accessibility audit.
+

@@ -52,6 +52,7 @@ class IslandForm
                     TextInput::make('sale_currency')->default('USD')->maxLength(3),
                     TextInput::make('rent_price_night')->numeric()->minValue(0),
                     TextInput::make('rent_price_week')->numeric()->minValue(0),
+                    TextInput::make('rent_price_month')->numeric()->minValue(0),
                     TextInput::make('rent_currency')->default('USD')->maxLength(3),
                     TextInput::make('min_nights')->numeric()->minValue(1),
                 ])->columns(2),
@@ -82,6 +83,7 @@ class IslandForm
                     Toggle::make('is_featured'),
                     CheckboxList::make('verification')->label('Verification checklist')->options(Island::VERIFICATION_CHECKS)->columns(1)
                         ->helperText('The public "Verified" badge appears only when the first two are ticked. It is not a legal guarantee.'),
+                    DatePicker::make('site_visited_on')->label('Site visited on')->helperText('Fill in only after our team visited, or independently confirmed the island. Shown as a badge.'),
                     Toggle::make('is_verified')->label('Verified badge (automatic)')->disabled()->dehydrated(false),
                     Textarea::make('risk_flags')->label('Things to check before approving')->rows(3)->disabled()->dehydrated(false)->columnSpanFull()
                         ->afterStateHydrated(fn ($component, ?Island $record) => $component->state($record ? (implode("\n", app(ListingRisk::class)->flags($record)) ?: 'Nothing unusual found.') : '')),

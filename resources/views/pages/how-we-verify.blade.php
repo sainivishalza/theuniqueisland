@@ -10,6 +10,7 @@
             <h2 class="text-2xl font-semibold">Protect yourself</h2>
             <ul class="list-disc space-y-1 pl-5"><li>Be wary of anyone who asks for a deposit, a "processing fee", gift cards, cryptocurrency or a money transfer before you have seen the island and had the title checked.</li>
                 <li>Be wary of a price far below similar islands, and of pressure to decide quickly.</li>
+                <li>Read our <a class="underline" href="{{ route('scam-alerts') }}">scam alerts</a>.</li>
                 <li>Use the <em>Report this listing</em> link on any island page. Reports go to our team, not to the host.</li></ul>
             <p>We hold messages that look like scams for review before they reach a host. If yours was held by mistake, a team member releases it after a check.</p>
         </div></div>

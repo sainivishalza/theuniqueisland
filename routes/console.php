@@ -30,3 +30,4 @@ Schedule::command('rates:update')->dailyAt('04:00');
 Schedule::command('data:prune')->dailyAt('04:30');
 Schedule::command('documents:remind')->dailyAt('09:00');
 Schedule::command('calendar:sync')->hourly();
+Schedule::command('enquiries:chase')->dailyAt('10:00');

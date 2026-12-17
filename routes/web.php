@@ -9,6 +9,7 @@ use App\Http\Controllers\Host\ImportController;
 use App\Http\Controllers\Host\IslandWizardController;
 use App\Http\Controllers\Host\RenewLinkController;
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\CallbackController;
 use App\Http\Controllers\Web\CompareController;
 use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\CurrencyController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\QuestionController;
 use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\SavedSearchController;
+use App\Http\Controllers\Web\ScamAlertController;
 use App\Http\Controllers\Web\SocialAuthController;
 use App\Http\Controllers\Web\TwoFactorController;
 use App\Models\Island;
@@ -63,6 +65,9 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/guides', [GuideController::class, 'index'])->name('guides.index');
     Route::get('/guides/{slug}', [GuideController::class, 'show'])->name('guides.show');
     Route::get('/faq', [PageController::class, 'faq'])->name('faq');
+    Route::get('/cost-calculator', [PageController::class, 'costCalculator'])->name('cost-calculator');
+    Route::post('/call-request', [CallbackController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('callback.store');
+    Route::get('/scam-alerts', ScamAlertController::class)->name('scam-alerts');
     Route::get('/how-we-verify', [PageController::class, 'howWeVerify'])->name('how-we-verify');
 });
 
@@ -175,6 +180,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/islands/{island}/availability', [AvailabilityController::class, 'index'])->name('availability');
         Route::post('/islands/{island}/availability', [AvailabilityController::class, 'store'])->name('availability.store');
         Route::delete('/islands/{island}/availability/{block}', [AvailabilityController::class, 'destroy'])->name('availability.destroy');
+        Route::post('/islands/{island}/seasons', [AvailabilityController::class, 'storeSeason'])->name('seasons.store');
+        Route::delete('/islands/{island}/seasons/{season}', [AvailabilityController::class, 'destroySeason'])->name('seasons.destroy');
         Route::post('/islands/{island}/feeds', [AvailabilityController::class, 'storeFeed'])->middleware('throttle:10,1')->name('feeds.store');
         Route::post('/islands/{island}/feeds/{feed}/sync', [AvailabilityController::class, 'syncFeed'])->middleware('throttle:10,1')->name('feeds.sync');
         Route::delete('/islands/{island}/feeds/{feed}', [AvailabilityController::class, 'destroyFeed'])->name('feeds.destroy');

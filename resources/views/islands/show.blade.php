@@ -56,6 +56,7 @@
                 <h1 class="mt-1 text-4xl font-bold md:text-5xl">{{ $title }}</h1>
                 <p class="mt-2 text-lg text-navy/70">{{ $island->getTranslation('tagline', 'en') }}</p>
                 <div class="mt-4 flex flex-wrap items-center gap-3">
+                    @if ($island->site_visited_on)<x-badge class="!bg-teal-ink !text-white" title="Our team visited or independently confirmed the island on this date">Site visited {{ $island->site_visited_on->format('M Y') }}</x-badge>@endif
                     @if ($island->is_verified)<a href="{{ route('how-we-verify') }}" title="What does Verified mean?"><x-badge class="!bg-teal-ink !text-white">Verified listing</x-badge></a>@endif
                     @auth @include('islands.partials.favourite', ['island' => $island, 'favourited' => auth()->user()->favourites()->whereKey($island->id)->exists()])
                     @else <a href="{{ route('login') }}" class="btn-ghost !py-2">Save</a> @endauth
@@ -93,6 +94,8 @@
                         @else<p class="text-sm"><a href="{{ $island->video_url }}" rel="noopener nofollow" target="_blank" class="underline decoration-gold">Watch the video (opens another site)</a></p>@endif</section>
                 @endif
 
+                @if ($island->guest_info)<section class="mt-8"><h2 class="text-2xl font-semibold">Before you go</h2><div class="gold-rule my-3"></div><p class="whitespace-pre-line text-sm">{{ $island->guest_info }}</p></section>@endif
+
                 @if ($island->nearest_airport || $island->boat_access || $island->climate || $island->nearest_city)
                     <section class="mt-8"><h2 class="text-2xl font-semibold">Getting there and climate</h2><div class="gold-rule my-3"></div>
                         <dl class="grid gap-3 text-sm sm:grid-cols-2">
@@ -128,7 +131,7 @@
                 @endif
 
                 <section class="mt-8" id="reviews"><h2 class="text-2xl font-semibold">Reviews</h2><div class="gold-rule my-3"></div>
-                    @forelse ($island->reviews as $r)<div class="mb-3 border-b border-navy/10 pb-3 text-sm"><p class="font-semibold">{{ str_repeat('★', $r->rating) }} {{ $r->user->name }}</p><p>{{ $r->body }}</p></div>
+                    @forelse ($island->reviews as $r)<div class="mb-3 border-b border-navy/10 pb-3 text-sm"><p class="font-semibold">{{ str_repeat('★', $r->rating) }} {{ $r->user->name }} <span class="text-xs font-normal text-navy/70">· verified: completed an enquiry with the host</span></p><p>{{ $r->body }}</p></div>
                     @empty <p class="text-sm text-navy/70">No reviews yet.</p> @endforelse
                     @auth
                         @php($canReview = app(\App\Actions\Reviews\SubmitReview::class)->eligibility($island, auth()->user())->allowed())
@@ -155,6 +158,7 @@
                             <p class="font-display text-3xl font-bold">{{ Currency::format((float) $island->sale_price, $island->sale_currency) }}</p>
                             @if ($island->pricePerHectare())<p class="text-sm text-navy/70">about {{ Currency::format($island->pricePerHectare(), $island->sale_currency) }} per hectare</p>@endif
                             @if ($cuts->isNotEmpty())<p class="mt-1 text-sm font-semibold text-success">Price reduced from {{ Currency::format((float) $cuts->first()->old_price, $island->sale_currency) }} on {{ $cuts->first()->created_at->format('j M Y') }}</p>@endif
+                            <p class="mt-1 text-xs"><a class="underline" href="{{ route('cost-calculator', ['price' => (int) $island->sale_price]) }}">Estimate the total cost of owning it</a></p>
                             @if ($valuation)<p class="mt-2 rounded-xl bg-sand p-3 text-xs" data-valuation>Similar listings suggest about <strong>{{ Currency::format($valuation['low'], $valuation['currency']) }} to {{ Currency::format($valuation['high'], $valuation['currency']) }}</strong> for an island this size ({{ $valuation['count'] }} {{ $valuation['scope'] }}).
                                 @if ($valuation['position'])This asking price is <strong>{{ $valuation['position'] }}</strong> that range.@endif <span class="text-navy/70">Based only on asking prices on this site: not an appraisal. Get an independent valuation before you buy.</span></p>@endif
                             @if ($island->priceChanges->isNotEmpty())<details class="mt-1 text-xs text-navy/70"><summary class="cursor-pointer">Price history</summary><ul class="mt-1">@foreach ($island->priceChanges->take(5) as $c)<li>{{ $c->created_at->format('j M Y') }}: {{ Currency::format((float) $c->old_price, $island->sale_currency) }} to {{ Currency::format((float) $c->new_price, $island->sale_currency) }}</li>@endforeach</ul></details>@endif
@@ -180,6 +184,8 @@
                         <div x-show="tab==='rent'" x-data="rentCard(@js(['nightly' => $nightly, 'currency' => Currency::current(), 'blocked' => $blocked->map(fn ($b) => ['from' => $b['from'], 'to' => $b['to']])->all(), 'minNights' => $island->min_nights]))">
                             <p class="text-xs uppercase tracking-wide text-navy/70">From</p>
                             <p class="font-display text-3xl font-bold">{{ Currency::format((float) $island->rent_price_night, $island->rent_currency) }}<span class="text-base font-normal"> / night</span></p>
+                            @if ($island->rent_price_month)<p class="text-sm text-navy/70">Long stay: {{ Currency::format((float) $island->rent_price_month, $island->rent_currency) }} per month</p>@endif
+                            @if ($island->seasonalPrices->isNotEmpty())<details class="mt-1 text-xs text-navy/70"><summary class="cursor-pointer">Seasonal prices</summary><ul class="mt-1">@foreach ($island->seasonalPrices as $sp)<li>{{ $sp->label }}: {{ $sp->date_from->format('j M Y') }} to {{ $sp->date_to->format('j M Y') }}, {{ Currency::format((float) $sp->price_night, $island->rent_currency) }} / night</li>@endforeach</ul></details>@endif
                             <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false">@csrf <x-honeypot />
                                 <input type="hidden" name="type" value="rent"><input type="hidden" name="check_in" :value="checkIn"><input type="hidden" name="check_out" :value="checkOut">
                                 <input x-ref="range" placeholder="Select dates" readonly class="field" aria-label="Dates">
