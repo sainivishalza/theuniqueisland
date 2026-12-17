@@ -27,7 +27,7 @@ class Enquiry extends Model
 
     protected function casts(): array
     {
-        return ['check_in' => 'date', 'check_out' => 'date'];
+        return ['check_in' => 'date', 'check_out' => 'date', 'offer_amount' => 'decimal:2'];
     }
 
     public function island(): BelongsTo

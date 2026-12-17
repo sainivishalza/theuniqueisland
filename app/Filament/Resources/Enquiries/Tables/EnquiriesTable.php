@@ -42,6 +42,7 @@ class EnquiriesTable
                     ->sortable(),
                 TextColumn::make('status')->badge()->color(fn (string $state) => $state === 'flagged' ? 'danger' : 'gray')
                     ->searchable(),
+                TextColumn::make('offer_amount')->label('Offer')->state(fn (Enquiry $r) => $r->offer_amount ? $r->offer_currency.' '.number_format((float) $r->offer_amount) : null)->placeholder('')->toggleable(),
                 TextColumn::make('message')->limit(60)->tooltip(fn (Enquiry $r) => $r->message)->toggleable(),
                 TextColumn::make('created_at')
                     ->dateTime()
@@ -53,7 +54,7 @@ class EnquiriesTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('type')->options(['buy' => 'Buy', 'rent' => 'Rent', 'general' => 'General', 'report' => 'Reports about a listing']),
+                SelectFilter::make('type')->options(['buy' => 'Buy', 'rent' => 'Rent', 'general' => 'General', 'offer' => 'Offers', 'report' => 'Reports about a listing']),
                 SelectFilter::make('status')->options(['new' => 'New', 'flagged' => 'Held by the scam screen', 'contacted' => 'Contacted', 'completed' => 'Completed', 'closed' => 'Closed']),
             ])
             ->recordActions([

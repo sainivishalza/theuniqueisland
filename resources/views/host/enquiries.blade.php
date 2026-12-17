@@ -6,6 +6,7 @@
             <article class="card p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div>
                 <p class="font-semibold">{{ $e->name }} <span class="font-normal text-navy/70">{{ $e->email }}{{ $e->phone ? ' · '.$e->phone : '' }}</span></p>
                 <p class="text-xs text-navy/70">{{ ucfirst($e->type) }} · {{ $e->island->getTranslation('title', 'en') }} · {{ $e->created_at->diffForHumans() }}</p>
+                @if ($e->offer_amount)<p class="mt-1 text-sm font-semibold text-teal-ink">Offer: {{ $e->offer_currency }} {{ number_format((float) $e->offer_amount) }}@if ($e->island->sale_price && $e->island->sale_currency === $e->offer_currency) ({{ round((float) $e->offer_amount / (float) $e->island->sale_price * 100) }}% of the asking price)@endif</p>@endif
                 @if ($e->check_in)<p class="text-xs">Dates: {{ $e->check_in->toFormattedDateString() }} to {{ $e->check_out?->toFormattedDateString() }}, {{ $e->guests }} guests</p>@endif</div>
                 <form method="POST" action="{{ route('host.enquiries.update', $e) }}" class="flex gap-2">@csrf @method('PATCH')
                     <select name="status" class="field text-sm">@foreach (['new', 'contacted', 'completed', 'closed'] as $s)<option value="{{ $s }}" @selected($e->status === $s)>{{ ucfirst($s) }}</option>@endforeach</select>

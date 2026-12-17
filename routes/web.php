@@ -148,6 +148,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/searches', [SavedSearchController::class, 'store'])->name('searches.store');
     Route::patch('/account/searches/{id}', [SavedSearchController::class, 'frequency'])->name('searches.frequency');
     Route::delete('/account/searches/{id}', [SavedSearchController::class, 'destroy'])->name('searches.destroy');
+    Route::patch('/account/favourites/{island:slug}/note', [FavouriteController::class, 'note'])->name('favourites.note');
+    Route::patch('/account/price-alerts', [FavouriteController::class, 'priceAlerts'])->name('favourites.alerts');
     Route::post('/island/{island:slug}/favourite', [FavouriteController::class, 'toggle'])->name('favourites.toggle');
     Route::get('/account', [AccountController::class, 'index'])->name('account.index');
     Route::get('/account/enquiries', [AccountController::class, 'enquiries'])->name('account.enquiries');

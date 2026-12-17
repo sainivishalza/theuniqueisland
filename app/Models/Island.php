@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Jobs\NotifyInstantSearchMatches;
+use App\Jobs\NotifyPriceDrop;
 use App\Notifications\IslandStatusChanged;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -63,6 +64,10 @@ class Island extends Model implements HasMedia
             // Remember every change of the asking price, so visitors can see "price reduced" and history.
             if ($island->wasChanged('sale_price') && (float) $island->getOriginal('sale_price') > 0 && (float) $island->sale_price > 0) {
                 $island->priceChanges()->create(['old_price' => $island->getOriginal('sale_price'), 'new_price' => $island->sale_price, 'currency' => $island->sale_currency ?? 'USD']);
+
+                if ((float) $island->sale_price < (float) $island->getOriginal('sale_price')) {
+                    dispatch(new NotifyPriceDrop($island->id, (float) $island->getOriginal('sale_price'), (float) $island->sale_price))->afterCommit();
+                }
             }
 
             // A listing that just went live is matched against saved searches that want an instant email.
