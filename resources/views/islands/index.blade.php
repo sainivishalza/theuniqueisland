@@ -1,11 +1,12 @@
 @php
-    $heading = match ($listing) { 'sale' => 'Private islands for sale', 'rent' => 'Private islands to rent', default => 'All private islands' };
+    $heading = $landingHeading ?? match ($listing) { 'sale' => 'Private islands for sale', 'rent' => 'Private islands to rent', default => 'All private islands' };
     $amenityLabels = \App\Support\IslandVocab::AMENITIES;
     $action = match ($listing) { 'sale' => route('islands.buy'), 'rent' => route('islands.rent'), default => route('islands.index') };
 @endphp
-<x-app-layout :title="$heading" :description="$heading.'. Filter by country, price, size, ownership and amenities.'">
+<x-app-layout :title="$heading" :description="$landingIntro ?? $heading.'. Filter by country, price, size, ownership and amenities.'">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6" x-data="{ view: 'grid', filters: false, addSaveFields(f, name, alerts, listing) { for (const [k, v] of Object.entries({ _token: '{{ csrf_token() }}', name, email_alerts: alerts ? 1 : 0, listing })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); } } }">
         <nav aria-label="Breadcrumb" class="text-xs text-navy/70"><a href="{{ route('home') }}">Home</a> / {{ $heading }}</nav>
+        <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>Browse by:</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="underline">{{ $l }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="underline">Under ${{ number_format((int) $b) }}</a>@endforeach</p>
         <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div><h1 class="text-4xl font-bold">{{ $heading }}</h1><div class="gold-rule mt-3"></div>
                 <p class="mt-3 text-sm text-navy/70">{{ $islands->total() }} islands</p></div>
@@ -42,7 +43,7 @@
                     <div class="grid grid-cols-2 gap-1">@foreach ($amenityLabels as $key => $label)
                         <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="amenities[]" value="{{ $key }}" @checked(in_array($key, $filters['amenities'] ?? []))> {{ $label }}</label>@endforeach</div></fieldset>
                 <select name="sort" class="field">
-                    @foreach (['featured' => 'Featured first', 'newest' => 'Newest', 'price_asc' => 'Price low to high', 'price_desc' => 'Price high to low', 'size_desc' => 'Largest'] as $k => $l)
+                    @foreach (['featured' => 'Featured first', 'newest' => 'Newest', 'price_asc' => 'Price low to high', 'price_desc' => 'Price high to low', 'size_desc' => 'Largest', 'ppha_asc' => 'Price per hectare, lowest'] as $k => $l)
                         <option value="{{ $k }}" @selected(($filters['sort'] ?? 'featured') === $k)>{{ $l }}</option>@endforeach</select>
                 <button class="btn-primary w-full">Apply filters</button>
                 @auth

@@ -10,7 +10,7 @@ class CompareController extends Controller
 {
     public function index(Request $request)
     {
-        $slugs = array_slice(array_filter((array) $request->query('i')), 0, 3);
+        $slugs = array_slice(array_filter((array) $request->query('i')), 0, 4);
 
         return view('compare', ['islands' => Island::live()->whereIn('slug', $slugs)->with(['country', 'media'])->get()]);
     }

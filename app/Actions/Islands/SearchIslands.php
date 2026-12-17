@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 /** Single source of truth for island filtering; reused by the web UI and (Phase 4) the API. */
 class SearchIslands
 {
-    public const SORTS = ['featured', 'newest', 'price_asc', 'price_desc', 'size_desc'];
+    public const SORTS = ['featured', 'newest', 'price_asc', 'price_desc', 'size_desc', 'ppha_asc'];
 
     /**
      * Validation rules for the filter parameters, shared by the website and the API so the two cannot disagree.
@@ -40,7 +40,7 @@ class SearchIslands
         $rent = ($f['listing'] ?? null) === 'rent';
         $priceColumn = $rent ? 'rent_price_night' : 'sale_price';
 
-        $query = Island::query()->live()->withRating()->with(['host', 'country', 'media']);
+        $query = Island::query()->live()->forCards()->with(['host', 'country', 'media']);
 
         if ($f['listing'] ?? null) {
             $query->whereIn('listing_type', [$f['listing'], 'both']);
@@ -80,6 +80,7 @@ class SearchIslands
             'price_asc' => $query->orderBy($priceColumn),
             'price_desc' => $query->orderByDesc($priceColumn),
             'size_desc' => $query->orderByDesc('area_ha'),
+            'ppha_asc' => $query->whereNotNull('sale_price')->where('area_ha', '>', 0)->orderByRaw('sale_price / area_ha'),
             default => $query->orderByDesc('is_featured')->latest('published_at'),
         };
 

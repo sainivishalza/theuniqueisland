@@ -98,6 +98,8 @@
 
     <main id="main" class="{{ ($transparent ?? false) ? '' : 'pt-20' }}">{{ $slot }}</main>
 
+    <aside x-data x-show="$store.recent.items.length" x-cloak class="border-t border-navy/10 bg-white py-4" aria-label="Recently viewed islands"><div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 text-sm sm:px-6"><span class="font-semibold">Recently viewed</span>
+        <template x-for="i in $store.recent.items" :key="i.slug"><a :href="'/island/' + i.slug" class="underline decoration-gold" x-text="i.title"></a></template></div></aside>
     <footer class="bg-navy text-white/80">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
             <div>

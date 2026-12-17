@@ -14,10 +14,19 @@ Alpine.store('compare', {
     slugs: JSON.parse(localStorage.getItem('compare') || '[]'),
     has(slug) { return this.slugs.includes(slug); },
     toggle(slug) {
-        this.slugs = this.has(slug) ? this.slugs.filter((s) => s !== slug) : [...this.slugs, slug].slice(-3);
+        this.slugs = this.has(slug) ? this.slugs.filter((s) => s !== slug) : [...this.slugs, slug].slice(-4);
         localStorage.setItem('compare', JSON.stringify(this.slugs));
     },
     get url() { return '/compare?' + this.slugs.map((s) => 'i[]=' + encodeURIComponent(s)).join('&'); },
+});
+
+// Recently viewed islands live in this browser only (nothing is sent to the server).
+Alpine.store('recent', {
+    items: JSON.parse(localStorage.getItem('recent') || '[]'),
+    add(item) {
+        this.items = [item, ...this.items.filter((i) => i.slug !== item.slug)].slice(0, 6);
+        localStorage.setItem('recent', JSON.stringify(this.items));
+    },
 });
 
 // Hero parallax (off for reduced motion).

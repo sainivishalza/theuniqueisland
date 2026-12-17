@@ -17,7 +17,7 @@ class SendSearchAlerts extends Command
     {
         $sent = 0;
 
-        SavedSearch::where('email_alerts', true)->with('user')->each(function (SavedSearch $saved) use ($search, &$sent) {
+        SavedSearch::where('email_alerts', true)->where('alert_frequency', 'daily')->with('user')->each(function (SavedSearch $saved) use ($search, &$sent) {
             $since = $saved->last_alerted_at ?? $saved->created_at;
             $matches = $search->query($saved->filters)->where('published_at', '>', $since)->limit(10)->get();
 

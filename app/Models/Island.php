@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Jobs\NotifyInstantSearchMatches;
 use App\Notifications\IslandStatusChanged;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -57,6 +58,16 @@ class Island extends Model implements HasMedia
         });
 
         static::updated(function (Island $island) {
+            // Remember every change of the asking price, so visitors can see "price reduced" and history.
+            if ($island->wasChanged('sale_price') && (float) $island->getOriginal('sale_price') > 0 && (float) $island->sale_price > 0) {
+                $island->priceChanges()->create(['old_price' => $island->getOriginal('sale_price'), 'new_price' => $island->sale_price, 'currency' => $island->sale_currency ?? 'USD']);
+            }
+
+            // A listing that just went live is matched against saved searches that want an instant email.
+            if ($island->wasChanged('status') && $island->status === 'live') {
+                dispatch(new NotifyInstantSearchMatches($island->id))->afterCommit();
+            }
+
             if ($island->wasChanged('status') && in_array($island->status, ['live', 'rejected'], true) && $island->getOriginal('status') === 'pending') {
                 $island->host?->user?->notify(new IslandStatusChanged($island));
             }
@@ -92,6 +103,39 @@ class Island extends Model implements HasMedia
         $approved = fn ($q) => $q->where('status', 'approved');
 
         return $query->withAvg(['reviews as rating_avg' => $approved], 'rating')->withCount(['reviews as rating_count' => $approved]);
+    }
+
+    public function priceChanges(): HasMany
+    {
+        return $this->hasMany(IslandPriceChange::class)->latest('created_at')->latest('id');
+    }
+
+    /** Days a price cut stays advertised as "Price reduced". */
+    public const PRICE_DROP_DAYS = 60;
+
+    /** Adds `dropped_from` (the price before the latest cut in the last 60 days, or null) so cards need no extra query per island. */
+    public function scopeWithPriceDrop(Builder $query): Builder
+    {
+        $since = now()->subDays(self::PRICE_DROP_DAYS)->toDateTimeString();
+
+        if (empty($query->getQuery()->columns)) {
+            $query->select('islands.*');
+        }
+
+        return $query->addSelect(['dropped_from' => IslandPriceChange::select('old_price')->whereColumn('island_id', 'islands.id')
+            ->whereColumn('new_price', '<', 'old_price')->where('created_at', '>=', $since)->orderByDesc('created_at')->orderByDesc('id')->limit(1)]);
+    }
+
+    /** Everything a listing card shows beyond the island's own columns, in the fewest queries: rating and price cut. */
+    public function scopeForCards(Builder $query): Builder
+    {
+        return $query->withRating()->withPriceDrop();
+    }
+
+    /** Sale price per hectare, or null when either number is missing. */
+    public function pricePerHectare(): ?float
+    {
+        return $this->sale_price && (float) $this->area_ha > 0 ? (float) $this->sale_price / (float) $this->area_ha : null;
     }
 
     public function scopeLive(Builder $query): Builder

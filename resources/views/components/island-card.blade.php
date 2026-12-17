@@ -17,6 +17,7 @@
                 <span class="text-navy/70">{{ rtrim(rtrim(number_format((float) $island->area_ha, 1), '0'), '.') }} ha</span>
                 <span class="text-right font-semibold">
                     @if ($island->sale_price){{ \App\Support\Currency::format((float) $island->sale_price, $island->sale_currency) }}@endif
+                    @if (! empty($island->dropped_from))<span class="block text-xs font-semibold text-success">Price reduced from {{ \App\Support\Currency::format((float) $island->dropped_from, $island->sale_currency) }}</span>@endif
                     @if ($island->rent_price_night)<span class="block text-xs font-normal text-navy/70">{{ \App\Support\Currency::format((float) $island->rent_price_night, $island->rent_currency) }} / night</span>@endif
                 </span>
             </div>

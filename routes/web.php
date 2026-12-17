@@ -24,6 +24,7 @@ use App\Http\Controllers\Web\SavedSearchController;
 use App\Http\Controllers\Web\SocialAuthController;
 use App\Models\Island;
 use App\Support\HealthCheck;
+use App\Support\IslandVocab;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -38,6 +39,8 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/islands', [IslandController::class, 'index'])->name('islands.index');
     Route::get('/buy', [IslandController::class, 'index'])->defaults('listing', 'sale')->name('islands.buy');
     Route::get('/rent', [IslandController::class, 'index'])->defaults('listing', 'rent')->name('islands.rent');
+    Route::get('/islands/type/{type}', [IslandController::class, 'byType'])->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.type');
+    Route::get('/buy/under/{amount}', [IslandController::class, 'underBudget'])->whereIn('amount', IslandController::BUDGETS)->name('islands.under');
     Route::get('/island/{slug}', [IslandController::class, 'show'])->name('islands.show');
     Route::get('/hosts', [HostController::class, 'index'])->name('hosts.index');
     Route::get('/hosts/{host}', [HostController::class, 'show'])->name('hosts.show');
@@ -121,6 +124,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/favourites', [FavouriteController::class, 'index'])->name('favourites.index');
     Route::get('/account/searches', [SavedSearchController::class, 'index'])->name('searches.index');
     Route::post('/account/searches', [SavedSearchController::class, 'store'])->name('searches.store');
+    Route::patch('/account/searches/{id}', [SavedSearchController::class, 'frequency'])->name('searches.frequency');
     Route::delete('/account/searches/{id}', [SavedSearchController::class, 'destroy'])->name('searches.destroy');
     Route::post('/island/{island:slug}/favourite', [FavouriteController::class, 'toggle'])->name('favourites.toggle');
     Route::get('/account', [AccountController::class, 'index'])->name('account.index');

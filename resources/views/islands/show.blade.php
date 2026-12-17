@@ -4,6 +4,7 @@
     $photos = $island->getMedia('photos');
     $isRent = in_array($island->listing_type, ['rent', 'both']);
     $isSale = in_array($island->listing_type, ['sale', 'both']);
+    $cuts = $island->priceChanges->where('created_at', '>=', now()->subDays(\App\Models\Island::PRICE_DROP_DAYS))->filter(fn ($c) => (float) $c->new_price < (float) $c->old_price);
     $site = app(\App\Settings\SiteSettings::class);
     $blocked = $island->availability->map(fn ($a) => ['from' => $a->date_from->toDateString(), 'to' => $a->date_to->toDateString()])->values();
     $nightly = $island->rent_price_night ? round(Currency::convert((float) $island->rent_price_night, $island->rent_currency)) : 0;
@@ -35,6 +36,7 @@
     ]);
 @endphp
 <x-app-layout :title="$island->meta_title ?: $title" :description="$island->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $island->getTranslation('description', 'en')), 155)" :schema="$schema" :image="$photos->first()?->getUrl('hero')" :preload="$photos->first()?->getUrl('card')" :preload-srcset="$photos->first() ? $photos->first()->getUrl('thumb').' 400w, '.$photos->first()->getUrl('card').' 800w, '.$photos->first()->getUrl('hero').' 1600w' : null">
+    <div x-data x-init="$store.recent.add({ slug: '{{ $island->slug }}', title: @js($island->getTranslation('title', 'en')) })" hidden></div>
     <div class="mx-auto max-w-7xl px-4 py-8 pb-24 sm:px-6 lg:pb-8" x-data="gallery" x-init="navigator.sendBeacon('{{ route('islands.view', $island->slug) }}', new URLSearchParams({ _token: document.querySelector('meta[name=csrf-token]').content }))">
         <nav aria-label="Breadcrumb" class="text-xs text-navy/70">
             <a href="{{ route('home') }}">Home</a> / <a href="{{ route('islands.index', ['country' => $island->country_code]) }}">{{ $island->country?->name }}</a> / {{ $title }}</nav>
@@ -124,6 +126,9 @@
                         <div x-show="tab==='buy'">
                             <p class="text-xs uppercase tracking-wide text-navy/70">Price</p>
                             <p class="font-display text-3xl font-bold">{{ Currency::format((float) $island->sale_price, $island->sale_currency) }}</p>
+                            @if ($island->pricePerHectare())<p class="text-sm text-navy/70">about {{ Currency::format($island->pricePerHectare(), $island->sale_currency) }} per hectare</p>@endif
+                            @if ($cuts->isNotEmpty())<p class="mt-1 text-sm font-semibold text-success">Price reduced from {{ Currency::format((float) $cuts->first()->old_price, $island->sale_currency) }} on {{ $cuts->first()->created_at->format('j M Y') }}</p>@endif
+                            @if ($island->priceChanges->isNotEmpty())<details class="mt-1 text-xs text-navy/70"><summary class="cursor-pointer">Price history</summary><ul class="mt-1">@foreach ($island->priceChanges->take(5) as $c)<li>{{ $c->created_at->format('j M Y') }}: {{ Currency::format((float) $c->old_price, $island->sale_currency) }} to {{ Currency::format((float) $c->new_price, $island->sale_currency) }}</li>@endforeach</ul></details>@endif
                             <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false">@csrf <x-honeypot />
                                 <input type="hidden" name="type" value="buy">
                                 <input name="name" value="{{ old('name', auth()->user()?->name) }}" placeholder="Your name" required class="field">

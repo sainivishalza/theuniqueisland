@@ -30,6 +30,15 @@ class SavedSearchController extends Controller
         return redirect()->route('searches.index')->with('status', 'Search saved. We will email you about new matches.');
     }
 
+    /** Switch a saved search between the daily digest and an instant email for each new match. */
+    public function frequency(Request $request, int $id)
+    {
+        $data = $request->validate(['alert_frequency' => 'required|in:daily,instant']);
+        $request->user()->savedSearches()->whereKey($id)->firstOrFail()->update($data);
+
+        return back()->with('status', 'Alert frequency updated.');
+    }
+
     public function destroy(Request $request, int $id)
     {
         $request->user()->savedSearches()->whereKey($id)->delete();
