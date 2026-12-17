@@ -19,6 +19,7 @@ class DashboardController extends Controller
 
         return view('host.dashboard', [
             'host' => $host,
+            'referral' => ['url' => route('host.become', ['ref' => $request->user()->referralCode()]), 'total' => $host->referrals()->count(), 'approved' => $host->referrals()->where('status', 'approved')->count()],
             'quality' => $islands->mapWithKeys(fn ($i) => [$i->id => $quality->assess($i)]),
             'checklist' => [
                 'Write a short bio on your host profile' => filled($host->bio),

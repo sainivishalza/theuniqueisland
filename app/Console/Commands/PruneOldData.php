@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Enquiry;
 use App\Models\NewsletterSubscriber;
+use App\Models\Shortlist;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -23,9 +24,12 @@ class PruneOldData extends Command
         // Someone who typed an address but never clicked the confirmation link was never subscribed.
         $unconfirmed = NewsletterSubscriber::whereNull('confirmed_at')->whereNull('unsubscribed_at')->where('created_at', '<', now()->subDays($config['unconfirmed_newsletter_days']))->delete();
 
+        // Shared comparison links are not meant to live forever.
+        $shortlists = Shortlist::where('created_at', '<', now()->subYear())->delete();
+
         $failed = DB::table('failed_jobs')->where('failed_at', '<', now()->subDays($config['failed_jobs_days']))->delete();
 
-        $this->info("Deleted {$enquiries} old enquiries, {$unconfirmed} unconfirmed signups, {$failed} old failed jobs.");
+        $this->info("Deleted {$enquiries} old enquiries, {$unconfirmed} unconfirmed signups, {$failed} old failed jobs, {$shortlists} old shared shortlists.");
 
         return self::SUCCESS;
     }

@@ -223,7 +223,7 @@ it('deletes old enquiries with their replies, unconfirmed signups and old failed
         DB::table('failed_jobs')->insert(['uuid' => (string) Str::uuid(), 'connection' => 'database', 'queue' => 'default', 'payload' => '{}', 'exception' => 'x', 'failed_at' => now()->subDays($days)]);
     }
 
-    $this->artisan('data:prune')->expectsOutputToContain('Deleted 1 old enquiries, 1 unconfirmed signups, 1 old failed jobs.')->assertSuccessful();
+    $this->artisan('data:prune')->expectsOutputToContain('Deleted 1 old enquiries, 1 unconfirmed signups, 1 old failed jobs, 0 old shared shortlists.')->assertSuccessful();
 
     expect(Enquiry::find($old->id))->toBeNull()->and(Enquiry::find($recent->id))->not->toBeNull()->and(EnquiryReply::count())->toBe(0);
     expect(NewsletterSubscriber::pluck('email')->sort()->values()->all())->toBe(['fresh@example.test', 'keep@example.test', 'unsub@example.test']);

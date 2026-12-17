@@ -107,6 +107,15 @@
                         <div x-data="islandMap(@js([['slug' => $island->slug, 'title' => $title, 'lat' => (float) $island->lat, 'lng' => (float) $island->lng]]), true)" class="h-80 overflow-hidden rounded-2xl ring-1 ring-navy/10"><div x-ref="map" class="h-full w-full"></div></div></section>
                 @endif
 
+                <section class="mt-8" id="questions"><h2 class="text-2xl font-semibold">Questions and answers</h2><div class="gold-rule my-3"></div>
+                    @forelse ($island->questions->where('status', 'published')->whereNotNull('answer')->sortByDesc('answered_at')->take(10) as $q)
+                        <div class="mb-4"><p class="font-semibold">{{ $q->question }}</p><p class="mt-1 whitespace-pre-line text-sm">{{ $q->answer }}</p><p class="mt-1 text-xs text-navy/70">Answered by the host · {{ $q->answered_at?->format('j M Y') }}</p></div>
+                    @empty<p class="text-sm text-navy/70">No questions yet. Be the first to ask.</p>@endforelse
+                    <details class="mt-2 text-sm"><summary class="cursor-pointer font-semibold underline decoration-gold">Ask a question</summary>
+                        <form method="POST" action="{{ route('islands.questions.store', $island->slug) }}" class="mt-3 space-y-2" hx-boost="false">@csrf <x-honeypot />
+                            <input name="asker_name" maxlength="80" placeholder="Your first name (optional)" class="field"><textarea name="question" rows="3" required minlength="10" maxlength="500" placeholder="Your question about this island (no personal details, please)" class="field"></textarea>
+                            <x-turnstile /><button class="btn-ghost !py-2">Send question</button><p class="text-xs text-navy/70">It is shown here only if the host answers it. For a private conversation, send an enquiry instead.</p></form></details></section>
+
                 @if ($isRent && $blocked->isNotEmpty())
                     <section class="mt-8"><h2 class="text-2xl font-semibold">Unavailable dates</h2><div class="gold-rule my-3"></div>
                         <ul class="text-sm">@foreach ($island->availability as $a)<li>{{ $a->date_from->toFormattedDateString() }} to {{ $a->date_to->toFormattedDateString() }} ({{ $a->status }})</li>@endforeach</ul></section>

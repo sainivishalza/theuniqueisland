@@ -107,6 +107,11 @@ class Island extends Model implements HasMedia
         return $query->withAvg(['reviews as rating_avg' => $approved], 'rating')->withCount(['reviews as rating_count' => $approved]);
     }
 
+    public function questions(): HasMany
+    {
+        return $this->hasMany(IslandQuestion::class);
+    }
+
     public function priceChanges(): HasMany
     {
         return $this->hasMany(IslandPriceChange::class)->latest('created_at')->latest('id');

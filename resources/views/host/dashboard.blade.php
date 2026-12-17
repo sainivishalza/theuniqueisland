@@ -11,6 +11,10 @@
                 <ul class="mt-2 space-y-1 text-sm">@foreach ($checklist as $step => $done)<li class="flex items-center gap-2"><span aria-hidden="true">{{ $done ? '✓' : '○' }}</span><span class="{{ $done ? 'text-navy/60 line-through' : 'font-medium' }}">{{ $step }}</span></li>@endforeach</ul></section>
         @endif
 
+        <section class="mt-8 card p-5 text-sm" aria-label="Invite other hosts"><h2 class="text-lg font-semibold">Invite another island owner</h2>
+            <p class="mt-1 text-navy/70">Share this link. When they apply through it we note that you sent them ({{ $referral['total'] }} so far, {{ $referral['approved'] }} approved).</p>
+            <p class="mt-2 break-all rounded-xl bg-sand p-3"><code>{{ $referral['url'] }}</code></p></section>
+
         <dl class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
             @foreach (['Views' => $stats['views'], 'Enquiries' => $stats['enquiries'], 'New enquiries' => $stats['new_enquiries'], 'Favourites' => $stats['favourites']] as $k => $v)
                 <div class="rounded-2xl bg-sand p-5"><dt class="text-xs uppercase tracking-wide text-navy/70">{{ $k }}</dt><dd class="font-display text-3xl font-bold">{{ number_format($v) }}</dd></div>@endforeach

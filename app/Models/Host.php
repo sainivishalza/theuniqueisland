@@ -34,6 +34,12 @@ class Host extends Model implements HasMedia
         $this->addMediaCollection('id_document')->useDisk('local');
     }
 
+    /** Host applications that came through this host's referral link. */
+    public function referrals(): HasMany
+    {
+        return $this->hasMany(self::class, 'referred_by', 'user_id');
+    }
+
     public function replyTemplates(): HasMany
     {
         return $this->hasMany(ReplyTemplate::class)->orderBy('title');
