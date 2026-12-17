@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php artisan *)",
+      "Bash(composer *)",
+      "Bash(npm run *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git status)",
+      "Read(*)",
+      "Write(app/**)",
+      "Write(resources/**)",
+      "Write(database/**)",
+      "Write(routes/**)"
+    ],
+    "ask": [
+      "Bash(php artisan migrate:reset*)",
+      "Bash(git push*)",
+      "Write(.env*)"
+    ],
+    "deny": [
+      "Read(./vendor/**)",
+      "Read(./node_modules/**)",
+      "Read(./storage/logs/**)",
+      "Read(./storage/framework/**)",
+      "Read(./public/build/**)",
+      "Read(./bootstrap/cache/**)",
+      "Read(*.log)",
+      "Read(./.env)"
+    ]
+  }
+}
