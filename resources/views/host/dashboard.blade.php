@@ -16,10 +16,11 @@
             <tbody class="[&_tr]:border-t [&_tr]:border-navy/10 [&_td]:p-3">
             @forelse ($islands as $i)
                 <tr><td class="font-semibold">{{ $i->getTranslation('title', 'en') }}</td>
-                    <td><x-badge>{{ ucfirst($i->status) }}</x-badge></td><td>{{ $i->views }}</td><td>{{ $i->enquiries_count }}</td><td>{{ $i->favourited_by_count }}</td>
+                    <td><x-badge>{{ ucfirst($i->status) }}</x-badge>@if ($i->expires_at && in_array($i->status, ['live', 'expired']))<span class="mt-1 block text-xs text-navy/70">{{ $i->status === 'expired' ? 'Expired' : 'Expires' }} {{ $i->expires_at->toFormattedDateString() }}</span>@endif</td><td>{{ $i->views }}</td><td>{{ $i->enquiries_count }}</td><td>{{ $i->favourited_by_count }}</td>
                     <td><div class="flex flex-wrap justify-end gap-2">
                         <a class="btn-ghost !py-1.5" href="{{ route('host.islands.wizard', [$i, 1]) }}">Edit</a>
                         <a class="btn-ghost !py-1.5" href="{{ route('host.availability', $i) }}">Calendar</a>
+                        @if (app(\App\Actions\Islands\ChangeIslandStatus::class)->canRenew($i))<form method="POST" action="{{ route('host.islands.status', $i) }}">@csrf<input type="hidden" name="action" value="renew"><button class="btn-gold !py-1.5">Renew</button></form>@endif
                         @foreach (['live' => [['pause', 'Pause']], 'paused' => [['resume', 'Resume'], ['sold', 'Mark sold']]] as $st => $acts)
                             @if ($i->status === $st) @foreach ($acts as [$a, $l])<form method="POST" action="{{ route('host.islands.status', $i) }}">@csrf<input type="hidden" name="action" value="{{ $a }}"><button class="btn-ghost !py-1.5">{{ $l }}</button></form>@endforeach @endif
                         @endforeach

@@ -19,3 +19,4 @@ Schedule::command('activitylog:clean')->weekly();
 
 // One cron line (schedule:run every minute) also drains the queue: emails, notifications. Hostinger shared hosting has no daemons.
 Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping(5)->runInBackground();
+Schedule::command('islands:expire')->dailyAt('03:00');

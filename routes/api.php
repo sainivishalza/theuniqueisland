@@ -35,6 +35,8 @@ Route::prefix('v1')->middleware(['api.key', 'throttle:v1'])->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [V1\MeController::class, 'show']);
         Route::put('/me', [V1\MeController::class, 'update']);
+        Route::get('/me/export', [V1\MeController::class, 'export']);
+        Route::delete('/me', [V1\MeController::class, 'destroy'])->middleware('throttle:5,1');
 
         Route::get('/favourites', [V1\AccountController::class, 'favourites']);
         Route::put('/favourites/{slug}', [V1\AccountController::class, 'addFavourite']);

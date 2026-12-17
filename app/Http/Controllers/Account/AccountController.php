@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Actions\Account\DeleteAccount;
+use App\Actions\Account\ExportAccountData;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Support\Currency;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class AccountController extends Controller
 {
@@ -52,20 +53,9 @@ class AccountController extends Controller
     }
 
     /** Right of access and portability: everything we hold about the user as one JSON download. */
-    public function export(Request $request)
+    public function export(Request $request, ExportAccountData $export)
     {
-        $user = $request->user();
-
-        $data = [
-            'exported_at' => now()->toIso8601String(),
-            'profile' => $user->only(['name', 'email', 'phone', 'country', 'locale', 'currency', 'created_at']),
-            'favourites' => $user->favourites()->get()->map(fn ($i) => ['slug' => $i->slug, 'title' => $i->getTranslation('title', 'en')])->values(),
-            'saved_searches' => $user->savedSearches()->get(['name', 'filters', 'email_alerts', 'created_at']),
-            'enquiries' => $user->enquiries()->with('island')->get()->map(fn ($e) => $e->only(['type', 'name', 'email', 'phone', 'message', 'check_in', 'check_out', 'guests', 'status', 'created_at']) + ['island' => $e->island?->slug]),
-            'reviews' => $user->reviews()->with('island')->get()->map(fn ($r) => $r->only(['rating', 'body', 'status', 'created_at']) + ['island' => $r->island?->slug]),
-            'host' => $user->host?->only(['display_name', 'company', 'licence_no', 'bio', 'status', 'plan', 'created_at']),
-            'islands' => $user->host?->islands()->get()->map(fn ($i) => ['slug' => $i->slug, 'title' => $i->getTranslation('title', 'en'), 'status' => $i->status]) ?? [],
-        ];
+        $data = $export($request->user());
 
         return response()->streamDownload(
             fn () => print json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
@@ -75,7 +65,7 @@ class AccountController extends Controller
     }
 
     /** Right to erasure: removes the account, its host profile and listings, and detaches enquiries. */
-    public function destroy(Request $request)
+    public function destroy(Request $request, DeleteAccount $delete)
     {
         $request->validate(['password' => 'required|current_password']);
         $user = $request->user();
@@ -85,12 +75,7 @@ class AccountController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        DB::transaction(function () use ($user) {
-            $user->host?->islands()->get()->each->delete();
-            $user->host?->delete();
-            $user->tokens()->delete();
-            $user->delete();
-        });
+        $delete($user);
 
         return redirect()->route('home')->with('status', 'Your account and personal data have been deleted.');
     }

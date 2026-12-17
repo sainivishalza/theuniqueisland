@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Host;
 
+use App\Actions\Islands\AttachIslandMedia;
 use App\Actions\Islands\ChangeIslandStatus;
 use App\Actions\Islands\IllegalStatusChange;
 use App\Actions\Islands\IslandNotReady;
@@ -42,7 +43,7 @@ class IslandWizardController extends Controller
         ]);
     }
 
-    public function save(Request $request, Island $island, int $step)
+    public function save(Request $request, Island $island, int $step, AttachIslandMedia $attachMedia)
     {
         $this->authorize('update', $island);
         abort_unless(isset(self::STEPS[$step]), 404);
@@ -51,7 +52,7 @@ class IslandWizardController extends Controller
         match ($step) {
             1 => $island->update($this->basics($request)),
             2 => $island->update($this->details($request)),
-            3 => $this->media($request, $island),
+            3 => $this->media($request, $island, $attachMedia),
             4 => $island->update($this->pricing($request, $island)),
             5 => $island->update($this->description($request)),
             6 => null,
@@ -101,7 +102,7 @@ class IslandWizardController extends Controller
     public function status(Request $request, Island $island, ChangeIslandStatus $changeStatus)
     {
         $this->authorize('update', $island);
-        $action = $request->validate(['action' => 'required|in:pause,resume,sold'])['action'];
+        $action = $request->validate(['action' => 'required|in:pause,resume,sold,renew'])['action'];
 
         try {
             $changeStatus->host($island, $action);
@@ -152,25 +153,12 @@ class IslandWizardController extends Controller
         ]) + ['amenities' => $request->input('amenities', [])];
     }
 
-    private function media(Request $request, Island $island): void
+    private function media(Request $request, Island $island, AttachIslandMedia $attach): void
     {
-        $request->validate([
-            'video_url' => 'nullable|url|max:255',
-            'photos' => 'nullable|array|max:30',
-            'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
-            'alt' => 'required_with:photos|nullable|string|max:160',
-            'documents' => 'nullable|array|max:10',
-            'documents.*' => 'file|mimes:pdf,jpg,jpeg,png|max:10240',
-        ]);
+        $request->validate(['video_url' => 'nullable|url|max:255'] + AttachIslandMedia::rules());
 
         $island->update(['video_url' => $request->input('video_url')]);
-
-        foreach ($request->file('photos', []) as $photo) {
-            $island->addMedia($photo)->withCustomProperties(['alt' => $request->input('alt')])->toMediaCollection('photos');
-        }
-        foreach ($request->file('documents', []) as $doc) {
-            $island->addMedia($doc)->toMediaCollection('documents');
-        }
+        $attach($island, $request->file('photos', []), $request->input('alt'), $request->file('documents', []));
     }
 
     /** @return array<string, mixed> */

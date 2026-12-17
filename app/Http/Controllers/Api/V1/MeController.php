@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Account\DeleteAccount;
+use App\Actions\Account\ExportAccountData;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\UserResource;
 use App\Support\Currency;
@@ -25,5 +27,21 @@ class MeController extends Controller
         $request->user()->update($data);
 
         return new UserResource($request->user()->fresh('host'));
+    }
+
+    /** Everything the site holds about you, as JSON (right of access and portability). */
+    public function export(Request $request, ExportAccountData $export)
+    {
+        return response()->json(['data' => $export($request->user())]);
+    }
+
+    /** Permanently delete your account, your host profile and listings, and all your tokens. Needs your password. */
+    public function destroy(Request $request, DeleteAccount $delete)
+    {
+        $request->validate(['password' => 'required|current_password']);
+
+        $delete($request->user());
+
+        return response()->noContent();
     }
 }

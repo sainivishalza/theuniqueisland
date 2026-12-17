@@ -76,7 +76,7 @@ class IslandController extends Controller
     public function status(Request $request, Island $island, ChangeIslandStatus $changeStatus)
     {
         $this->authorize('update', $island);
-        $action = $request->validate(['action' => 'required|in:pause,resume,sold'])['action'];
+        $action = $request->validate(['action' => 'required|in:pause,resume,sold,renew'])['action'];
 
         try {
             $changeStatus->host($island, $action);
