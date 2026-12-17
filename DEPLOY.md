@@ -233,6 +233,34 @@ A free Cloudflare account puts a cache and firewall in front of the site and spe
 2. In *Sitemaps* submit `https://www.theuniqueisland.com/sitemap.xml`. The file is regenerated every day by the cron job. To create it now: `php artisan sitemap:generate`.
 3. Use *URL inspection* on the home page and one island page and click *Request indexing*.
 
+## 12b. Backups: off-server copy and restore drill
+
+A backup on the same server dies with the server, so the nightly backup (01:30, database + uploaded photos and ownership documents; **not** `.env`, code or `vendor/`) is also copied to an S3-compatible bucket. Any of these work: Backblaze B2 (cheap, has a free tier), Cloudflare R2, Wasabi, AWS S3.
+
+1. Create a **private** bucket and a key that can only read and write that bucket.
+2. Put this in the server's `.env` (template in `.env.example`):
+   ```
+   BACKUP_OFFSITE=true
+   BACKUP_S3_KEY=...
+   BACKUP_S3_SECRET=...
+   BACKUP_S3_BUCKET=...
+   BACKUP_S3_ENDPOINT=https://s3.<region>.backblazeb2.com   # leave empty for AWS S3
+   BACKUP_S3_REGION=<region, or auto>
+   BACKUP_ARCHIVE_PASSWORD=<long random password>
+   ```
+   The zip holds ownership documents and personal data, so **always set the password**. Store it in your password manager: without it a backup cannot be opened.
+3. `php artisan config:clear && php artisan backup:run`, then `php artisan backup:list`. You should see one row for `local` and one for `offsite`, both healthy.
+4. `php artisan app:preflight` now checks that backups leave the server and are encrypted. `/health` turns red (503) when the newest copy on **either** destination is older than 36 hours. Failures are also emailed to `BACKUP_NOTIFY_EMAIL`.
+5. If the cloud is down on a given night, the local copy is still made and you get an email (`continue_on_failure`).
+
+**Restore drill (do it once before launch, then every few months).** An untested backup is a hope, not a backup.
+1. Download the newest zip from the bucket and open it with the password. It contains `db-dumps/*.sql` and `storage/app/...`.
+2. On a spare folder or a staging site: create an empty database, import the SQL (`mysql -u USER -p DB < db-dumps/mysql-*.sql`), copy `storage/app/*` into the new `storage/app/`, point `.env` at the new database and run `php artisan storage:link`.
+3. Open the site, log in to `/admin` and open one listing with photos and one ownership document.
+4. Write down how long it took. That is your real recovery time.
+
+Retention is set in `config/backup.php` (7 days of every backup, then thinner, capped at 5 GB). Set a lifecycle rule on the bucket as well if you want it to delete old files itself.
+
 ## 13. Go-live checklist
 
 Tick every line before telling anyone about the site.
@@ -246,7 +274,7 @@ Tick every line before telling anyone about the site.
 - [ ] Terms and Privacy pages replaced by text reviewed by a lawyer (Admin → Pages: create pages with the slugs `terms` and `privacy`, they override the drafts).
 - [ ] Cron job added; after two minutes `php artisan schedule:list` shows recent runs and a test email arrived.
 - [ ] A test host account applied, was approved, listed an island with 5 photos, and the admin approved it. An enquiry reached the host by email.
-- [ ] Backups: `php artisan backup:run` works and a zip appears in `storage/app/<site name>/`. **Copy backups off the server** (see README *Backups*).
+- [ ] Backups: `php artisan backup:run` works, `backup:list` shows `local` **and** `offsite` healthy, `BACKUP_ARCHIVE_PASSWORD` is set and saved in your password manager, and you did the restore drill (section 12b).
 - [ ] Sitemap submitted in Search Console; `https://www.theuniqueisland.com/robots.txt` and `/sitemap.xml` open.
 - [ ] Lighthouse (Chrome DevTools → Lighthouse, mobile) run on home and an island page; scores noted.
 

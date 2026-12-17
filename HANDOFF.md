@@ -95,3 +95,11 @@ Built from the backlog (before-launch items 14, 15, 16, 47) plus a newsletter:
 - New migration `2026_12_18_090000` (rejection_reason, newsletter_subscribers). Run `php artisan migrate` on any other machine.
 - `docs/roadmap.md` holds 50 new product ideas (4 marked done). Only backlog item 34 (off-server backups) is left from the before-launch group.
 
+## Off-server backups - 171 Pest tests pass
+- Added `league/flysystem-aws-s3-v3` (the only way to talk to S3-compatible storage; needed for this feature). New disk `offsite` in `config/filesystems.php`, env vars `BACKUP_S3_*`, switch `BACKUP_OFFSITE`, archive password `BACKUP_ARCHIVE_PASSWORD` (see `.env.example`).
+- `config/backup.php`: destination and monitor disks are `local` + `offsite` when enabled; `continue_on_failure` is now true. Backups include `storage/app` only (photos, private ownership documents), never `.env`.
+- `HealthCheck` has a `backup` check on every destination (36 h; missing is a failure only in production, so run `php artisan backup:run` once after deploying). `app:preflight` fails until backups go offsite and are encrypted.
+- **Verified here:** a files-only backup creates a zip and `backup:list` is healthy; `/health` reports it; 7 new tests (`tests/Feature/BackupTest.php`).
+- **Not verified:** an actual upload to a bucket (no credentials), and a database dump: `sqlite3` is not installed on this PC, and on Hostinger `mysqldump` must exist (check with `which mysqldump` over SSH; if missing, set `dump.dump_binary_path` in `config/database.php`).
+- DEPLOY.md section 12b has the setup steps and the restore drill. Every before-launch backlog item is now done in code.
+

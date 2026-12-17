@@ -31,6 +31,8 @@ class Preflight extends Command
         // The seeded admin gets a random password, but a weak or known password is still worth flagging.
         $weak = User::role(['super_admin', 'admin'])->get()->filter(fn (User $u) => Hash::check('password', $u->password))->isNotEmpty();
         $checks['No admin uses the password "password"'] = ! $weak;
+        $checks['Backups are copied off the server (BACKUP_OFFSITE=true and bucket set)'] = in_array('offsite', (array) config('backup.backup.destination.disks'), true) && filled(config('filesystems.disks.offsite.bucket')) && filled(config('filesystems.disks.offsite.key'));
+        $checks['Backup archives are encrypted (BACKUP_ARCHIVE_PASSWORD)'] = filled(config('backup.backup.password'));
         unset($checks['Admin password is not the seeded default shape']);
 
         $failed = 0;

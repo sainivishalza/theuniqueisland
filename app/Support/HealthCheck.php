@@ -5,6 +5,7 @@ namespace App\Support;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Backup\BackupDestination\BackupDestination;
 use Throwable;
 
 /**
@@ -24,6 +25,9 @@ class HealthCheck
 
     /** Queued jobs waiting longer than this mean the queue is not being processed. */
     public const QUEUE_MAX_AGE_SECONDS = 900;
+
+    /** Backups run daily at 01:30; a newest copy older than this means they stopped. */
+    public const BACKUP_MAX_AGE_HOURS = 36;
 
     /** @return array{ok: bool, checks: array<string, array{ok: bool, detail: string}>} */
     public function run(): array
@@ -45,6 +49,7 @@ class HealthCheck
             }),
             'scheduler' => $this->guard(fn () => $this->scheduler()),
             'queue' => $this->guard(fn () => $this->queue()),
+            'backup' => $this->guard(fn () => $this->backup()),
         ];
 
         return ['ok' => ! in_array(false, array_column($checks, 'ok'), true), 'checks' => $checks];
@@ -63,6 +68,37 @@ class HealthCheck
         $age = now()->timestamp - (int) $last;
 
         return [$age <= self::HEARTBEAT_MAX_AGE_SECONDS, $age <= self::HEARTBEAT_MAX_AGE_SECONDS ? "ran {$age}s ago" : "last ran {$age}s ago: is the cron job running?"];
+    }
+
+    /**
+     * The newest backup on every configured destination (the server and, when enabled, the off-server copy) must be recent.
+     * Locally a missing backup is fine; in production it is a failure (run `php artisan backup:run` once after deploying).
+     *
+     * @return array{0: bool, 1: string}
+     */
+    private function backup(): array
+    {
+        $problems = [];
+        $notes = [];
+
+        foreach ((array) config('backup.backup.destination.disks') as $disk) {
+            $newest = BackupDestination::create($disk, config('backup.backup.name'))->newestBackup();
+
+            if ($newest === null) {
+                if (app()->isProduction()) {
+                    $problems[] = "{$disk}: no backup found";
+                } else {
+                    $notes[] = "{$disk}: none yet";
+                }
+
+                continue;
+            }
+
+            $hours = (int) $newest->date()->diffInHours(now(), true);
+            $hours > self::BACKUP_MAX_AGE_HOURS ? $problems[] = "{$disk}: newest is {$hours}h old" : $notes[] = "{$disk}: {$hours}h old";
+        }
+
+        return $problems === [] ? [true, implode('; ', $notes) ?: 'no destination configured'] : [false, implode('; ', $problems).': is the cron job running?'];
     }
 
     /** @return array{0: bool, 1: string} */

@@ -70,7 +70,7 @@ Status: **Done** (built and tested), Open.
 |---|---|---|---|
 | 41 | Health endpoint with cron heartbeat | S | **Done** |
 | 42 | Admin dashboard with work queue and charts | M | **Done** |
-| 43 | Off-server backups (S3 or Backblaze) and a restore drill | M | Open (before launch) |
+| 43 | Off-server backups (S3 or Backblaze) and a restore drill | M | **Done** in code; needs your bucket |
 | 44 | Error monitoring (Sentry or Flare) | S | Open, decision |
 | 45 | Staging environment and a deploy that runs migrations with a maintenance window | M | Open |
 | 46 | Browser end-to-end tests and automated accessibility checks | M | Open |

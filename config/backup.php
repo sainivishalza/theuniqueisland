@@ -162,14 +162,12 @@ return [
             /*
              * The disk names on which the backups will be stored.
              */
-            'disks' => [
-                'local',
-            ],
+            'disks' => array_values(array_filter(['local', env('BACKUP_OFFSITE', false) ? 'offsite' : null])),
 
             /*
-             * Determines whether to allow backups to continue when some targets fail instead of failing completely.
+             * One failing target (say the cloud is down) must not lose the copy that can still be made; the failure is still emailed.
              */
-            'continue_on_failure' => false,
+            'continue_on_failure' => true,
         ],
 
         /*
@@ -296,7 +294,7 @@ return [
     'monitor_backups' => [
         [
             'name' => env('APP_NAME', 'laravel-backup'),
-            'disks' => ['local'],
+            'disks' => array_values(array_filter(['local', env('BACKUP_OFFSITE', false) ? 'offsite' : null])),
             'health_checks' => [
                 MaximumAgeInDays::class => 1,
                 MaximumStorageInMegabytes::class => 5000,

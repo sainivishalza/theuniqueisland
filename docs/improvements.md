@@ -55,7 +55,7 @@ Written after a design review of the whole codebase using the deep-module lens: 
 | 31 | Favicon, web manifest and theme colour | **Done** | |
 | 32 | Enforce the Content Security Policy (it only reports today) | Open (Med) | Needs Alpine's CSP build first, then a week of reports. |
 | 33 | Two-factor login for hosts | Open (Med) | Admins have it. |
-| 34 | Off-server backups (S3 or Backblaze, from `.env`) | Open (**High**) | Backups sit on the same server as the site. |
+| 34 | Off-server backups (S3 or Backblaze, from `.env`) | **Done** (code and tests; the upload itself needs your bucket) | `BACKUP_OFFSITE=true` adds an S3-compatible `offsite` disk to the nightly run and the monitor; one failing target does not lose the other; `/health` and `app:preflight` check both copies and the archive password. Restore drill in `DEPLOY.md` 12b. Not verified: an actual upload (no bucket credentials here) and `mysqldump` on Hostinger. |
 | 35 | Lock out an account after repeated failed logins and alert the admin | Open (Med) | Only per-address throttling today. |
 | 36 | Export the activity log to CSV | Open (Low) | |
 | 37 | Image entries in the sitemap and accurate `lastmod` | Open (Low) | |
@@ -80,6 +80,6 @@ Written after a design review of the whole codebase using the deep-module lens: 
 
 ## Suggested order
 
-1. **Before launch:** 34 (off-server backups) is the only one left from this group; 14, 15, 16 and 47 are done.
+1. **Before launch:** all done in code (14, 15, 16, 34, 47). What is left is your side: create the bucket, set the `.env` values and do the restore drill.
 2. **Soon after:** 17, 18, 20, 32, 33, 35, 46, 49, 50.
 3. **When there is time:** the rest.
