@@ -1,5 +1,8 @@
 <?php
 
+use App\Actions\Islands\IllegalStatusChange;
+use App\Actions\Reviews\ReviewEligibility;
+use App\Actions\Reviews\ReviewNotAllowed;
 use App\Http\Middleware\ApiCacheHeaders;
 use App\Http\Middleware\ApiKeyAuth;
 use App\Http\Middleware\EnsureHost;
@@ -13,6 +16,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Spatie\Permission\Middleware\RoleMiddleware;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -46,6 +50,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return $redirect ? redirect($redirect->to_url, $redirect->status_code) : null;
         });
+
+        // Domain rules never pick HTTP statuses; this is the one place they are translated (website and API alike).
+        $exceptions->map(fn (IllegalStatusChange $e) => new HttpException(409, $e->getMessage()));
+        $exceptions->map(fn (ReviewNotAllowed $e) => new HttpException($e->reason === ReviewEligibility::AlreadyReviewed ? 409 : 403, $e->getMessage()));
 
         $exceptions->render(fn (Throwable $e, Request $request) => $request->is('api/*') ? ApiError::from($e) : null);
 

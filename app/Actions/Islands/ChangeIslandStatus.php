@@ -11,8 +11,9 @@ use Illuminate\Support\Carbon;
  * Interface:
  *   host($island, 'pause'|'resume'|'sold'|'renew')   what the owner may do to a published listing
  *   approve($island) / reject($island)       what an admin may do to a listing waiting for review
- * Anything else throws IllegalStatusChange. Used by the host dashboard, the host API, the admin table (row and bulk) and the admin API,
- * so a listing can never reach "live" except by an admin approving a pending one.
+ * Anything else throws IllegalStatusChange. Used by the host dashboard, the host API, the admin table (row and bulk) and the admin API.
+ * A listing first goes live only through approve(); the admin edit form no longer has a free Status field, so nothing bypasses it
+ * (approve() is also what sets the expiry date). Pausing, resuming, selling and renewing go through host().
  */
 class ChangeIslandStatus
 {
@@ -29,6 +30,14 @@ class ChangeIslandStatus
 
         if (! in_array($island->status, $from, true)) {
             throw new IllegalStatusChange("A {$island->status} listing cannot be changed with \"{$action}\".");
+        }
+
+        if ($action === 'renew' && ! $this->canRenew($island)) {
+            throw new IllegalStatusChange('This listing is not close enough to its expiry date to renew yet.');
+        }
+
+        if ($action === 'resume' && $island->expires_at?->isPast()) {
+            throw new IllegalStatusChange('This listing has passed its expiry date. Renew it instead.');
         }
 
         $changes = ['status' => $to];
@@ -54,6 +63,24 @@ class ChangeIslandStatus
         $island->update(['status' => 'rejected']);
 
         return $island;
+    }
+
+    /**
+     * The host actions that make sense for this listing right now, as action => label (for menus).
+     *
+     * @return array<string, string>
+     */
+    public function hostActionsFor(Island $island): array
+    {
+        $labels = ['pause' => 'Pause', 'resume' => 'Resume', 'sold' => 'Mark sold', 'renew' => 'Renew'];
+
+        return array_filter($labels, function (string $label, string $action) use ($island) {
+            [$from] = self::HOST_RULES[$action];
+
+            return in_array($island->status, $from, true)
+                && ($action !== 'renew' || $this->canRenew($island))
+                && ($action !== 'resume' || ! $island->expires_at?->isPast());
+        }, ARRAY_FILTER_USE_BOTH);
     }
 
     /** True when the owner can renew: live listings close to their date, and expired ones. */

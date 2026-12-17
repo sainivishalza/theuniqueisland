@@ -4,12 +4,14 @@ namespace App\Filament\Resources\Islands\Tables;
 
 use App\Actions\Islands\ChangeIslandStatus;
 use App\Actions\Islands\DuplicateIsland;
+use App\Actions\Islands\IllegalStatusChange;
 use App\Models\Island;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -68,6 +70,16 @@ class IslandsTable
                 Action::make('feature')->icon('heroicon-o-star')->color('warning')
                     ->label(fn (Island $r) => $r->is_featured ? 'Unfeature' : 'Feature')
                     ->action(fn (Island $r) => $r->update(['is_featured' => ! $r->is_featured])),
+                Action::make('change_status')->label('Change status')->icon('heroicon-o-arrows-right-left')
+                    ->visible(fn (Island $r) => app(ChangeIslandStatus::class)->hostActionsFor($r) !== [])
+                    ->schema(fn (Island $r) => [Select::make('action')->options(app(ChangeIslandStatus::class)->hostActionsFor($r))->required()])
+                    ->action(function (Island $r, array $data) {
+                        try {
+                            app(ChangeIslandStatus::class)->host($r, $data['action']);
+                        } catch (IllegalStatusChange $e) {
+                            Notification::make()->title($e->getMessage())->danger()->send();
+                        }
+                    }),
                 Action::make('duplicate')->icon('heroicon-o-document-duplicate')
                     ->modalDescription('Creates a draft copy without photos, documents, reviews or enquiries.')->requiresConfirmation()
                     ->action(function (Island $r) {

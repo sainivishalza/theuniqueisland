@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Actions\Hosts\ReviewHostApplication;
 use App\Actions\Islands\ChangeIslandStatus;
-use App\Actions\Islands\IllegalStatusChange;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\HostResource;
 use App\Http\Resources\V1\IslandResource;
@@ -22,14 +21,14 @@ class ModerationController extends Controller
 
     public function approveIsland(Island $island, ChangeIslandStatus $changeStatus)
     {
-        $this->moderate(fn () => $changeStatus->approve($island));
+        $changeStatus->approve($island);
 
         return new IslandResource($island->fresh(['country', 'host', 'media']));
     }
 
     public function rejectIsland(Island $island, ChangeIslandStatus $changeStatus)
     {
-        $this->moderate(fn () => $changeStatus->reject($island));
+        $changeStatus->reject($island);
 
         return new IslandResource($island->fresh(['country', 'host', 'media']));
     }
@@ -48,15 +47,5 @@ class ModerationController extends Controller
     public function rejectHost(Host $host, ReviewHostApplication $applications)
     {
         return new HostResource($applications->reject($host));
-    }
-
-    /** Turns a refused status change into a 409. */
-    private function moderate(callable $change): void
-    {
-        try {
-            $change();
-        } catch (IllegalStatusChange $e) {
-            abort(409, $e->getMessage());
-        }
     }
 }

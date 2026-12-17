@@ -17,6 +17,6 @@ class FavouriteController extends Controller
 
     public function index(Request $request)
     {
-        return view('account.favourites', ['islands' => $request->user()->favourites()->live()->with(['country', 'media'])->get()]);
+        return view('account.favourites', ['islands' => $request->user()->favourites()->live()->withRating()->with(['country', 'media'])->get()]);
     }
 }

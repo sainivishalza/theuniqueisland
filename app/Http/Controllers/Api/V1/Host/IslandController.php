@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1\Host;
 
 use App\Actions\Islands\ChangeIslandStatus;
-use App\Actions\Islands\IllegalStatusChange;
 use App\Actions\Islands\IslandNotReady;
 use App\Actions\Islands\SubmitForReview;
 use App\Http\Controllers\Controller;
@@ -63,8 +62,6 @@ class IslandController extends Controller
 
         try {
             $submitForReview($island);
-        } catch (IllegalStatusChange $e) {
-            abort(409, $e->getMessage());
         } catch (IslandNotReady $e) {
             return response()->json(['error' => ['code' => 'not_ready', 'message' => $e->getMessage(), 'details' => ['missing' => $e->problems]]], 422);
         }
@@ -78,11 +75,7 @@ class IslandController extends Controller
         $this->authorize('update', $island);
         $action = $request->validate(['action' => 'required|in:pause,resume,sold,renew'])['action'];
 
-        try {
-            $changeStatus->host($island, $action);
-        } catch (IllegalStatusChange $e) {
-            abort(409, $e->getMessage());
-        }
+        $changeStatus->host($island, $action); // a refused change becomes a 409 (see bootstrap/app.php)
 
         return new IslandResource($island->fresh(['country', 'host', 'media']));
     }

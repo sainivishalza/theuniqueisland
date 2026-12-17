@@ -8,6 +8,6 @@ class ReviewNotAllowed extends DomainException
 {
     public function __construct(public readonly ReviewEligibility $reason)
     {
-        parent::__construct($reason->message(), $reason->httpStatus());
+        parent::__construct($reason->message());
     }
 }

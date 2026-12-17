@@ -9,10 +9,14 @@ in place. The test of a module: delete it and see whether the complexity vanishe
 | Module | Interface | What it hides | Callers |
 |---|---|---|---|
 | `SearchIslands` | `__invoke(filters, perPage)`, `query(filters)`, `rules()` | Every filter (price by listing type, availability overlap, amenities, near-a-point box), sorting, eager loading, validation rules | Website list, API list, saved-search alerts |
-| `SubmitEnquiry` | `(island, data, ?user) -> Enquiry` | Saving, bot-field removal, emailing host and admin once each, visitor receipt | Website form, API |
+| `SubmitEnquiry` | `(island, data, ?user) -> Enquiry` | Saving, bot-field removal, emailing host and admin once each, a receipt only for a signed-in person at their own address | Website form, API |
 | `SubmitReview` | `eligibility(island, user)`, `(island, user, data) -> Review` | "Completed enquiry, once, starts pending" | Website, API, island page |
-| `ChangeIslandStatus` | `host(island, action)`, `approve`, `reject`, `canModerate` | The whole status state machine; throws `IllegalStatusChange` | Host dashboard, host API, admin table (row and bulk), admin API |
+| `ChangeIslandStatus` | `host(island, 'pause'\|'resume'\|'sold'\|'renew')`, `approve`, `reject`, `canModerate`, `canRenew`, `hostActionsFor` | The whole status state machine, including expiry dates and the renewal window; throws `IllegalStatusChange` | Host dashboard, host API, admin table (row, bulk, Change status), admin API |
 | `SubmitForReview` | `(island) -> Island` | Readiness, real slug, pending, notifying admins; throws `IslandNotReady` | Host wizard, host API |
+| `AttachIslandMedia` | `rules()`, `(island, photos, alt, documents) -> totals` | Alt text, private disk for documents, per-island limits (40 photos, 15 documents) | Host wizard, host API |
+| `ExportAccountData` / `DeleteAccount` | `(user) -> array` / `(user)` | Everything held about a person; erasure of the person, host profile, listings and tokens (does not sign out: callers end the session first) | Website, API (`/me/export`, `DELETE /me`) |
+| `DuplicateIsland` | `(island) -> Island` | What a draft copy keeps and drops | Admin table |
+| `ExpireListings` (command) | `islands:expire` | Warning, expiring in batches without skipping rows | Scheduler |
 | `IslandReadiness` | `(island) -> list of problems` | What "ready" means in plain words | `SubmitForReview`, wizard review step |
 | `ReviewHostApplication` | `approve(host)`, `reject(host)` | Role, verification, one email | Admin table, admin API |
 | `IslandImporter` / `LeadImporter` | `run(path, ...) -> report` | CSV/Excel parsing, validation, duplicate rules, allowed source sites | Admin screens |
@@ -20,6 +24,8 @@ in place. The test of a module: delete it and see whether the complexity vanishe
 | `Currency` | `current()`, `convert()`, `format()` | Rates, rounding, session currency | Views, enquiries, API |
 | `IslandVocab` | constants, `in(set)` | The allowed values of fixed-choice fields | Validation, admin form, filters |
 | `ApiError` | `from(throwable)` | The one error shape of the API | Exception handler |
+
+**One place turns domain refusals into HTTP.** Modules throw `IllegalStatusChange`, `ReviewNotAllowed` or `IslandNotReady`; `bootstrap/app.php` maps the first two to 409/403 for the website and the API alike (`ApiError` then shapes the JSON). Controllers only catch an exception when they want a friendlier reaction than an error page (the host wizard redirects with a message).
 
 Controllers are thin adapters: they translate HTTP (or a Filament action) into a call on one of these modules and translate its result or
 exception back (a 409, a redirect with a message, a notification). Rules live in the module, not in the adapter.
@@ -32,8 +38,8 @@ exception back (a 409, a redirect with a message, a notification). Rules live in
 
 ## Places that are still shallow (see `docs/improvements.md`)
 
-* Host wizard validation and host API validation are written twice (items 10, 11).
-* Account deletion and export exist only on the website (item 12).
+* Host wizard validation and host API validation are still written twice (item 10).
+* Statuses are plain strings; a status enum would remove the repeated literals (new idea, not yet on the backlog).
 * `Currency` and `SiteSettings` are used through static helpers, which makes some tests heavier than they need to be (item 13).
 
 ## Rules for new code

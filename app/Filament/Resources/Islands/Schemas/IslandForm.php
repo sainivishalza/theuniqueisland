@@ -27,7 +27,7 @@ class IslandForm
                     TextInput::make('tagline.en')->label('Tagline (English)')->maxLength(200),
                     Textarea::make('description.en')->label('Description (English)')->rows(8),
                     Select::make('listing_type')->options(IslandVocab::LISTING_TYPES)->required()->default('sale'),
-                    Select::make('status')->options(IslandVocab::STATUSES)->required()->default('draft'),
+                    Select::make('status')->options(IslandVocab::STATUSES)->disabled()->dehydrated(false)->helperText('Change it with the Approve, Reject and Change status actions in the list, so approval and expiry rules always apply.'),
                     Select::make('host_id')->relationship('host', 'display_name')->searchable()->preload(),
                     TextInput::make('slug')->helperText('Leave empty to generate from the title.')->unique(ignoreRecord: true),
                 ])->columns(2),

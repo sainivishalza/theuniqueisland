@@ -73,3 +73,15 @@
 - Not done (listed in the doc): semantic surface/text tokens to replace `bg-white`/`text-navy` before any dark mode, a living style-guide page, aligning the Filament admin theme.
 - Review findings from the two-axis code review (standards + spec vs v1.0.0) are NOT fixed yet: receipt email abuse vector, admin Status dropdown bypassing approval/expiry, `each()` in ExpireListings, review module calling abort(), missing tests for AttachIslandMedia and /me endpoints, stale docs/architecture.md.
 
+## Code-review fixes - 147 Pest tests pass
+Fixed from the two-axis review of v1.0.0..HEAD:
+- Receipt email: only to a signed-in person at their own address (case-insensitive), no quoting of their message; anonymous visitors get none (was a way to mail strangers).
+- Admin edit form: Status is read-only; Approve / Reject / **Change status** (host rules) are the only ways, so approval and expiry always apply. Docblock now true.
+- `ExpireListings` uses `chunkById` (was `each()`, which skips rows past 1000 when the filtered column changes); tested with 440 rows.
+- `ChangeIslandStatus`: `renew` enforces the window for the API too; a paused listing past its date cannot be resumed; new `hostActionsFor()`.
+- Modules no longer call `abort()`: `ReviewEligibility::orFail()` throws `ReviewNotAllowed`; `bootstrap/app.php` maps `IllegalStatusChange` (409) and `ReviewNotAllowed` (403/409) once; API controllers lost their own try/catch.
+- Tests added for AttachIslandMedia (limits, alt rules), `/me/export` (no-store, only my data), `DELETE /me` (password, tokens, host data), renew window, admin Change status, ratings on all card sources.
+- Ratings now also on host profile, favourites and island-grid blocks. `public/sitemap.xml` is generated and no longer tracked (gitignored).
+- `docs/architecture.md` and `docs/improvements.md` brought up to date. Social-login users must set a password (forgot-password flow) before `DELETE /me`.
+- Not done from the review: a status enum for the repeated status strings, the wizard's leftover `readiness()` wrapper, return types on older controller methods, `Island::ownerUser()` helper for the `host?->user?->` chain, inline comments vs doc blocks (minor).
+

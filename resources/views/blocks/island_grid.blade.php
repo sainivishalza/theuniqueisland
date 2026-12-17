@@ -1,5 +1,5 @@
 @php
-    $q = \App\Models\Island::live()->with(['country', 'media']);
+    $q = \App\Models\Island::live()->withRating()->with(['country', 'media']);
     if (! empty($d['featured_only'])) { $q->where('is_featured', true); }
     if (! empty($d['country'])) { $q->where('country_code', strtoupper($d['country'])); }
     $islands = $q->latest('published_at')->take(max(1, min((int) ($d['count'] ?? 6), 24)))->get();

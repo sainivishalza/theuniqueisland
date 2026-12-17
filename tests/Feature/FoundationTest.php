@@ -90,11 +90,12 @@ it('lets an admin run island CRUD through Filament', function () {
     expect(Island::latest('id')->first()->getTranslation('title', 'en'))->toBe('Coral Key');
 
     Livewire::test(EditIsland::class, ['record' => $island->getRouteKey()])
-        ->fillForm(['status' => 'live'])
+        ->fillForm(['region' => 'Palawan'])
         ->call('save')
         ->assertHasNoFormErrors();
 
-    expect($island->fresh()->status)->toBe('live');
+    // Status is changed only through the approve/reject/change-status actions, never by editing the form.
+    expect($island->fresh()->region)->toBe('Palawan')->and($island->fresh()->status)->toBe('pending');
 });
 
 it('approves a pending island from the table', function () {

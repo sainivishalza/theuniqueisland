@@ -12,7 +12,7 @@ class ReviewController extends Controller
     public function store(Request $request, Island $island, SubmitReview $review)
     {
         // Not allowed? Stop before looking at the input, so strangers learn nothing about validation.
-        $review->eligibility($island, $request->user())->orAbort();
+        $review->eligibility($island, $request->user())->orFail();
 
         $data = $request->validate(['rating' => 'required|integer|between:1,5', 'body' => 'nullable|string|max:2000']);
         $review($island, $request->user(), $data);

@@ -13,15 +13,6 @@ enum ReviewEligibility: string
         return $this === self::Allowed;
     }
 
-    public function httpStatus(): int
-    {
-        return match ($this) {
-            self::Allowed => 200,
-            self::NotEligible => 403,
-            self::AlreadyReviewed => 409,
-        };
-    }
-
     public function message(): string
     {
         return match ($this) {
@@ -31,13 +22,7 @@ enum ReviewEligibility: string
         };
     }
 
-    /** For HTTP callers: stop the request with the right status. */
-    public function orAbort(): void
-    {
-        abort_unless($this->allowed(), $this->httpStatus(), $this->message());
-    }
-
-    /** For non-HTTP callers. */
+    /** Throws ReviewNotAllowed unless allowed. How that becomes an HTTP status is decided once, in bootstrap/app.php. */
     public function orFail(): void
     {
         if (! $this->allowed()) {

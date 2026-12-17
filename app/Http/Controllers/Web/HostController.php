@@ -16,6 +16,6 @@ class HostController extends Controller
     {
         abort_unless($host->status === 'approved', 404);
 
-        return view('hosts.show', ['host' => $host, 'islands' => $host->islands()->live()->with(['country', 'media'])->get()]);
+        return view('hosts.show', ['host' => $host, 'islands' => $host->islands()->live()->withRating()->with(['country', 'media'])->get()]);
     }
 }

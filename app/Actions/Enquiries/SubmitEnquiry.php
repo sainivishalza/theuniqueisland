@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Mail;
  *
  * Interface: `(island, validated data, optional signed-in user) -> Enquiry`.
  * Hidden inside: dropping the bot-check field, saving, emailing the host and the site admin (queued, de-duplicated),
- * and a confirmation to the visitor. The website and the API both call this, so they cannot drift apart.
+ * and a receipt for signed-in visitors (never for anonymous ones: see the comment in the method). The website and the API both call this, so they cannot drift apart.
  */
 class SubmitEnquiry
 {
@@ -32,11 +32,23 @@ class SubmitEnquiry
             Mail::to($to)->queue(new EnquiryReceived($enquiry));
         }
 
-        // A short receipt for the visitor, unless they are the host or the admin themselves.
-        if (! in_array($enquiry->email, [$island->host?->user?->email, $this->site->contact_email], true)) {
-            Mail::to($enquiry->email)->queue(new EnquiryConfirmation($enquiry));
+        // A receipt goes ONLY to a signed-in person, at the address on their own account. Anonymous visitors could type
+        // anybody's address, which would let the site be used to send mail to strangers; they see the on-page confirmation instead.
+        if ($user && strcasecmp($user->email, $enquiry->email) === 0 && ! $this->isOwnerOrAdmin($island, $user->email)) {
+            Mail::to($user->email)->queue(new EnquiryConfirmation($enquiry));
         }
 
         return $enquiry;
+    }
+
+    private function isOwnerOrAdmin(Island $island, string $email): bool
+    {
+        foreach (array_filter([$island->host?->user?->email, $this->site->contact_email]) as $own) {
+            if (strcasecmp($own, $email) === 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

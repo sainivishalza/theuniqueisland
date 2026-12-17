@@ -70,7 +70,7 @@ class AccountController extends Controller
     public function storeReview(Request $request, string $slug, SubmitReview $review)
     {
         $island = Island::live()->where('slug', $slug)->firstOrFail();
-        $review->eligibility($island, $request->user())->orAbort();
+        $review->eligibility($island, $request->user())->orFail();
 
         $data = $request->validate(['rating' => 'required|integer|between:1,5', 'body' => 'nullable|string|max:2000']);
 

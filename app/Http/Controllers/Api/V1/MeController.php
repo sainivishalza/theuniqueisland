@@ -32,10 +32,14 @@ class MeController extends Controller
     /** Everything the site holds about you, as JSON (right of access and portability). */
     public function export(Request $request, ExportAccountData $export)
     {
-        return response()->json(['data' => $export($request->user())]);
+        // Personal data: browsers and proxies must not keep a copy.
+        return response()->json(['data' => $export($request->user())])->header('Cache-Control', 'no-store, private');
     }
 
-    /** Permanently delete your account, your host profile and listings, and all your tokens. Needs your password. */
+    /**
+     * Permanently delete your account, your host profile and listings, and all your tokens. Needs your password.
+     * Accounts created with Google sign-in have no known password: set one first with POST /auth/forgot-password and /auth/reset-password.
+     */
     public function destroy(Request $request, DeleteAccount $delete)
     {
         $request->validate(['password' => 'required|current_password']);
