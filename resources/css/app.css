@@ -14,6 +14,10 @@
     --c-teal: #1AA6B7;
     --c-sand: #F4EBDD;
     --c-gold: #C9A24B;
+
+    /* Feedback colours are not brand colours, so the admin cannot change them: they must always read as "good" and "bad". */
+    --c-danger: #B42318;
+    --c-danger-surface: #FEF3F2;
 }
 
 @theme inline {
@@ -24,6 +28,11 @@
     /* Darkened variants for TEXT and button fills on light backgrounds (the raw brand teal/gold fail WCAG AA there). */
     --color-teal-ink: color-mix(in srgb, var(--c-teal) 68%, #000);
     --color-gold-ink: color-mix(in srgb, var(--c-gold) 52%, #000);
+    /* Semantic tokens: name the PURPOSE, not the colour. Use these in templates (text-success, bg-danger-surface), not raw red/green. */
+    --color-success: var(--color-teal-ink);
+    --color-success-surface: color-mix(in srgb, var(--c-teal) 10%, white);
+    --color-danger: var(--c-danger);
+    --color-danger-surface: var(--c-danger-surface);
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --animate-heart-pop: heart-pop 450ms var(--ease-out);
     --font-display: 'Playfair Display', Georgia, serif;
@@ -61,6 +70,12 @@
 .hero-in-2 { animation: fade-up 0.7s var(--ease-out) 0.12s both; }
 
 @layer components {
+    /* Component tokens. A form control, and the two message styles. */
+    .field { @apply w-full rounded-xl border-navy/20; }
+    .alert { @apply rounded-xl p-3 text-sm; }
+    .alert-success { @apply bg-success-surface text-success; }
+    .alert-error { @apply bg-danger-surface text-danger; }
+
     .btn-primary { @apply btn bg-teal-ink text-white hover:bg-navy; }
     .btn-gold { @apply btn bg-gold text-navy hover:brightness-110; }
     .btn-ghost { @apply btn border border-navy/20 text-navy hover:bg-navy hover:text-white; }

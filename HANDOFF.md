@@ -66,3 +66,10 @@
 - Gotchas: `getMedia()` caches the media list on the model, so count media with a query right after adding files; `replicate()` leaves excluded fields null in memory, `refresh()` to load DB defaults; Carbon 3 `diffInDays` is signed (call it on the earlier date).
 - Existing data: listings approved before this round have no `expires_at` and never expire. Set it in the admin or with a one-off query if you want them to.
 
+## Design system pass - 136 Pest tests pass
+- `docs/design-system.md`: three token layers (primitive in `:root`, semantic in `@theme inline`, component classes in `@layer components`), rules for templates, how to add tokens, what dark mode would need, known gaps.
+- Replaced ~129 pasted input styles with `.field` and ~19 pasted message styles with `.alert .alert-success/.alert-error`; red is now the semantic `danger` token (`text-danger`, `bg-danger-surface`) and success is `success`/`success-surface`. No raw Tailwind colour scales or hex values remain in views (admin modal and the standalone error page are exempt).
+- `tests/Feature/DesignSystemTest.php` enforces it: tokens exist, no raw colours in templates, component classes used instead of repeated utilities, feedback colours pass contrast, the doc matches the CSS.
+- Not done (listed in the doc): semantic surface/text tokens to replace `bg-white`/`text-navy` before any dark mode, a living style-guide page, aligning the Filament admin theme.
+- Review findings from the two-axis code review (standards + spec vs v1.0.0) are NOT fixed yet: receipt email abuse vector, admin Status dropdown bypassing approval/expiry, `each()` in ExpireListings, review module calling abort(), missing tests for AttachIslandMedia and /me endpoints, stale docs/architecture.md.
+

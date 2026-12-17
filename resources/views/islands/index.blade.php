@@ -18,37 +18,37 @@
 
         <div class="mt-8 grid gap-8 lg:grid-cols-[18rem_1fr]">
             <form method="GET" action="{{ $action }}" aria-label="Filter islands" class="space-y-4 text-sm lg:sticky lg:top-24 lg:self-start" :class="filters ? '' : 'hidden lg:block'">
-                <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Search name, region, city" class="w-full rounded-xl border-navy/20">
-                <select name="country" class="w-full rounded-xl border-navy/20"><option value="">All countries</option>
+                <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Search name, region, city" class="field">
+                <select name="country" class="field"><option value="">All countries</option>
                     @foreach ($countries as $c)<option value="{{ $c->code }}" @selected(($filters['country'] ?? '') === $c->code)>{{ $c->flag }} {{ $c->name }}</option>@endforeach</select>
                 <div class="grid grid-cols-2 gap-2">
-                    <input name="min_price" type="number" min="0" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min {{ $listing === 'rent' ? 'night' : 'price' }} (native)" class="rounded-xl border-navy/20">
-                    <input name="max_price" type="number" min="0" value="{{ $filters['max_price'] ?? '' }}" placeholder="Max" class="rounded-xl border-navy/20">
-                    <input name="min_ha" type="number" min="0" step="any" value="{{ $filters['min_ha'] ?? '' }}" placeholder="Min ha" class="rounded-xl border-navy/20">
-                    <input name="max_ha" type="number" min="0" step="any" value="{{ $filters['max_ha'] ?? '' }}" placeholder="Max ha" class="rounded-xl border-navy/20">
+                    <input name="min_price" type="number" min="0" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min {{ $listing === 'rent' ? 'night' : 'price' }} (native)" class="field">
+                    <input name="max_price" type="number" min="0" value="{{ $filters['max_price'] ?? '' }}" placeholder="Max" class="field">
+                    <input name="min_ha" type="number" min="0" step="any" value="{{ $filters['min_ha'] ?? '' }}" placeholder="Min ha" class="field">
+                    <input name="max_ha" type="number" min="0" step="any" value="{{ $filters['max_ha'] ?? '' }}" placeholder="Max ha" class="field">
                 </div>
-                <select name="island_type" class="w-full rounded-xl border-navy/20"><option value="">Any island type</option>
+                <select name="island_type" class="field"><option value="">Any island type</option>
                     @foreach (array_keys(\App\Support\IslandVocab::ISLAND_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['island_type'] ?? '') === $t)>{{ ucfirst($t) }}</option>@endforeach</select>
-                <select name="ownership_type" class="w-full rounded-xl border-navy/20"><option value="">Any ownership</option>
+                <select name="ownership_type" class="field"><option value="">Any ownership</option>
                     @foreach (array_keys(\App\Support\IslandVocab::OWNERSHIP_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['ownership_type'] ?? '') === $t)>{{ ucwords(str_replace('_', ' ', $t)) }}</option>@endforeach</select>
                 @if ($listing === 'rent')
                     <div class="grid grid-cols-2 gap-2">
-                        <input name="check_in" type="date" value="{{ $filters['check_in'] ?? '' }}" class="rounded-xl border-navy/20" aria-label="Check in">
-                        <input name="check_out" type="date" value="{{ $filters['check_out'] ?? '' }}" class="rounded-xl border-navy/20" aria-label="Check out">
+                        <input name="check_in" type="date" value="{{ $filters['check_in'] ?? '' }}" class="field" aria-label="Check in">
+                        <input name="check_out" type="date" value="{{ $filters['check_out'] ?? '' }}" class="field" aria-label="Check out">
                     </div>
-                    <input name="guests" type="number" min="1" value="{{ $filters['guests'] ?? '' }}" placeholder="Guests" class="w-full rounded-xl border-navy/20">
+                    <input name="guests" type="number" min="1" value="{{ $filters['guests'] ?? '' }}" placeholder="Guests" class="field">
                 @endif
                 <fieldset><legend class="mb-1 font-semibold">Amenities</legend>
                     <div class="grid grid-cols-2 gap-1">@foreach ($amenityLabels as $key => $label)
                         <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="amenities[]" value="{{ $key }}" @checked(in_array($key, $filters['amenities'] ?? []))> {{ $label }}</label>@endforeach</div></fieldset>
-                <select name="sort" class="w-full rounded-xl border-navy/20">
+                <select name="sort" class="field">
                     @foreach (['featured' => 'Featured first', 'newest' => 'Newest', 'price_asc' => 'Price low to high', 'price_desc' => 'Price high to low', 'size_desc' => 'Largest'] as $k => $l)
                         <option value="{{ $k }}" @selected(($filters['sort'] ?? 'featured') === $k)>{{ $l }}</option>@endforeach</select>
                 <button class="btn-primary w-full">Apply filters</button>
                 @auth
                     <details class="rounded-xl bg-sand p-3"><summary class="cursor-pointer font-semibold">Save this search</summary>
                         <div class="mt-3 space-y-2" x-data="{ name: '' }">
-                            <input x-model="name" placeholder="Name this search" class="w-full rounded-xl border-navy/20">
+                            <input x-model="name" placeholder="Name this search" class="field">
                             <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-ref="alerts" checked> Email me new matches</label>
                             <button type="submit" class="btn-ghost !py-2 w-full" formmethod="POST" formaction="{{ route('searches.store') }}" hx-boost="false"
                                     @click="addSaveFields($el.form, name, $refs.alerts.checked, '{{ $listing }}')">Save</button>

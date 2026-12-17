@@ -4,7 +4,7 @@
             <p class="mt-2 text-sm">{{ $host->display_name }} <x-badge>{{ ucfirst($host->plan) }} plan</x-badge> @if ($host->verified_at)<x-badge class="!bg-teal-ink !text-white">Verified</x-badge>@endif</p></div>
             <form method="POST" action="{{ route('host.islands.create') }}">@csrf<button class="btn-primary">Add an island</button></form></div>
         <div class="mt-6"><x-host-nav active="dashboard" /></div>
-        @if (session('status'))<p class="mt-4 rounded-xl bg-teal/10 p-3 text-sm text-teal-ink">{{ session('status') }}</p>@endif
+        @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
 
         <dl class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
             @foreach (['Views' => $stats['views'], 'Enquiries' => $stats['enquiries'], 'New enquiries' => $stats['new_enquiries'], 'Favourites' => $stats['favourites']] as $k => $v)

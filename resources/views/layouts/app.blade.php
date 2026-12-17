@@ -82,7 +82,7 @@
 
     @foreach ($banners->where('position', 'top') as $b)
         <div x-data="{ show: !localStorage.getItem('banner-{{ $b->id }}') }" x-show="show" x-cloak role="region" aria-label="Announcement"
-             class="relative z-30 mt-16 px-10 py-2 text-center text-sm {{ ['promo' => 'bg-gold text-navy', 'warning' => 'bg-red-600 text-white'][$b->style] ?? 'bg-teal-ink text-white' }}">
+             class="relative z-30 mt-16 px-10 py-2 text-center text-sm {{ ['promo' => 'bg-gold text-navy', 'warning' => 'bg-danger text-white'][$b->style] ?? 'bg-teal-ink text-white' }}">
             <strong>{{ $b->title }}</strong> {{ $b->body }} @if ($b->link_url)<a href="{{ $b->link_url }}" class="underline">Learn more</a>@endif
             <button class="absolute right-3 top-1.5" aria-label="Dismiss" @click="localStorage.setItem('banner-{{ $b->id }}', 1); show = false">✕</button></div>
     @endforeach

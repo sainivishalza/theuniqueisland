@@ -105,8 +105,8 @@
                         @php($canReview = app(\App\Actions\Reviews\SubmitReview::class)->eligibility($island, auth()->user())->allowed())
                         @if ($canReview)
                             <form method="POST" action="{{ route('reviews.store', $island->slug) }}" class="mt-4 space-y-2" hx-boost="false">@csrf
-                                <select name="rating" required class="rounded-xl border-navy/20"><option value="">Rating</option>@foreach (range(5, 1) as $r)<option value="{{ $r }}">{{ $r }} ★</option>@endforeach</select>
-                                <textarea name="body" rows="3" placeholder="Share your experience" class="w-full rounded-xl border-navy/20"></textarea><button class="btn-primary !py-2">Submit review</button></form>
+                                <select name="rating" required class="field"><option value="">Rating</option>@foreach (range(5, 1) as $r)<option value="{{ $r }}">{{ $r }} ★</option>@endforeach</select>
+                                <textarea name="body" rows="3" placeholder="Share your experience" class="field"></textarea><button class="btn-primary !py-2">Submit review</button></form>
                         @endif
                     @endauth</section>
             </div>
@@ -117,8 +117,8 @@
                         <div class="mb-4 flex gap-2"><button class="btn-ghost !py-2 flex-1" :class="tab==='buy' && '!bg-navy !text-white'" @click="tab='buy'">Buy</button><button class="btn-ghost !py-2 flex-1" :class="tab==='rent' && '!bg-navy !text-white'" @click="tab='rent'">Rent</button></div>
                     @endif
 
-                    @if (session('status'))<p class="mb-3 rounded-xl bg-teal/10 p-3 text-sm text-teal-ink">{{ session('status') }}</p>@endif
-                    @if ($errors->any())<ul class="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
+                    @if (session('status'))<p class="mb-3 alert alert-success">{{ session('status') }}</p>@endif
+                    @if ($errors->any())<ul class="mb-3 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
 
                     @if ($isSale)
                         <div x-show="tab==='buy'">
@@ -126,10 +126,10 @@
                             <p class="font-display text-3xl font-bold">{{ Currency::format((float) $island->sale_price, $island->sale_currency) }}</p>
                             <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false">@csrf <x-honeypot />
                                 <input type="hidden" name="type" value="buy">
-                                <input name="name" value="{{ old('name', auth()->user()?->name) }}" placeholder="Your name" required class="w-full rounded-xl border-navy/20">
-                                <input name="email" type="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="Email" required class="w-full rounded-xl border-navy/20">
-                                <input name="phone" placeholder="Phone (optional)" class="w-full rounded-xl border-navy/20">
-                                <textarea name="message" rows="3" required minlength="10" placeholder="I am interested in {{ $title }}…" class="w-full rounded-xl border-navy/20">{{ old('message') }}</textarea>
+                                <input name="name" value="{{ old('name', auth()->user()?->name) }}" placeholder="Your name" required class="field">
+                                <input name="email" type="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="Email" required class="field">
+                                <input name="phone" placeholder="Phone (optional)" class="field">
+                                <textarea name="message" rows="3" required minlength="10" placeholder="I am interested in {{ $title }}…" class="field">{{ old('message') }}</textarea>
                                 <x-turnstile /><button class="btn-primary w-full">Make enquiry</button>
                             </form>
                         </div>
@@ -141,13 +141,13 @@
                             <p class="font-display text-3xl font-bold">{{ Currency::format((float) $island->rent_price_night, $island->rent_currency) }}<span class="text-base font-normal"> / night</span></p>
                             <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false">@csrf <x-honeypot />
                                 <input type="hidden" name="type" value="rent"><input type="hidden" name="check_in" :value="checkIn"><input type="hidden" name="check_out" :value="checkOut">
-                                <input x-ref="range" placeholder="Select dates" readonly class="w-full rounded-xl border-navy/20" aria-label="Dates">
-                                <input name="guests" type="number" x-model="guests" min="1" max="{{ $island->max_guests ?? 100 }}" class="w-full rounded-xl border-navy/20" aria-label="Guests">
+                                <input x-ref="range" placeholder="Select dates" readonly class="field" aria-label="Dates">
+                                <input name="guests" type="number" x-model="guests" min="1" max="{{ $island->max_guests ?? 100 }}" class="field" aria-label="Guests">
                                 <p x-show="estimate" x-cloak class="rounded-xl bg-sand p-3 text-sm">Estimate: <strong x-text="estimate"></strong> for <span x-text="nights"></span> nights</p>
-                                <p x-show="tooShort" x-cloak class="text-sm text-red-700">Minimum stay is {{ $island->min_nights }} nights.</p>
-                                <input name="name" value="{{ old('name', auth()->user()?->name) }}" placeholder="Your name" required class="w-full rounded-xl border-navy/20">
-                                <input name="email" type="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="Email" required class="w-full rounded-xl border-navy/20">
-                                <textarea name="message" rows="3" required minlength="10" placeholder="Tell the host about your trip…" class="w-full rounded-xl border-navy/20">{{ old('message') }}</textarea>
+                                <p x-show="tooShort" x-cloak class="text-sm text-danger">Minimum stay is {{ $island->min_nights }} nights.</p>
+                                <input name="name" value="{{ old('name', auth()->user()?->name) }}" placeholder="Your name" required class="field">
+                                <input name="email" type="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="Email" required class="field">
+                                <textarea name="message" rows="3" required minlength="10" placeholder="Tell the host about your trip…" class="field">{{ old('message') }}</textarea>
                                 <x-turnstile /><button class="btn-primary w-full" :disabled="!nights || tooShort">Request to book</button>
                                 <p class="text-xs text-navy/70">No payment is taken on this site. The host will confirm availability.</p>
                             </form>
@@ -156,8 +156,8 @@
                 </div>
                 <details class="mt-3 text-sm"><summary class="cursor-pointer text-navy/70">Report this listing</summary>
                     <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-2 space-y-2" hx-boost="false">@csrf <x-honeypot />
-                        <input type="hidden" name="type" value="general"><input name="name" placeholder="Your name" required class="w-full rounded-xl border-navy/20"><input name="email" type="email" placeholder="Email" required class="w-full rounded-xl border-navy/20">
-                        <textarea name="message" rows="2" required minlength="10" class="w-full rounded-xl border-navy/20">REPORT: </textarea><button class="btn-ghost !py-2 w-full">Send report</button></form></details>
+                        <input type="hidden" name="type" value="general"><input name="name" placeholder="Your name" required class="field"><input name="email" type="email" placeholder="Email" required class="field">
+                        <textarea name="message" rows="2" required minlength="10" class="field">REPORT: </textarea><button class="btn-ghost !py-2 w-full">Send report</button></form></details>
             </aside>
         </div>
 

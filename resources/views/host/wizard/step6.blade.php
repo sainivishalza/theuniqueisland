@@ -3,7 +3,7 @@
         <p class="text-sm"><a class="underline" href="{{ route('host.dashboard') }}">Dashboard</a> / {{ $island->getTranslation('title', 'en') }}</p>
         <ol class="mt-4 flex flex-wrap gap-2 text-xs">@foreach ($steps as $n => $label)<li><a href="{{ route('host.islands.wizard', [$island, $n]) }}" class="rounded-full px-3 py-1.5 {{ $n === $step ? 'bg-navy text-white' : 'bg-sand' }}">{{ $n }}. {{ $label }}</a></li>@endforeach</ol>
         <h1 class="mt-6 text-3xl font-bold">Review and submit</h1><div class="gold-rule mt-3"></div>
-        @if ($errors->has('submit'))<ul class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">@foreach ($errors->get('submit') as $e)@foreach ((array) $e as $m)<li>{{ $m }}</li>@endforeach @endforeach</ul>@endif
+        @if ($errors->has('submit'))<ul class="mt-4 alert alert-error">@foreach ($errors->get('submit') as $e)@foreach ((array) $e as $m)<li>{{ $m }}</li>@endforeach @endforeach</ul>@endif
         @if ($problems)<ul class="mt-4 rounded-xl bg-gold/10 p-4 text-sm">@foreach ($problems as $p)<li>• {{ $p }}</li>@endforeach</ul>@endif
         <dl class="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-sand p-5 text-sm">
             @foreach (['Title' => $island->getTranslation('title', 'en'), 'Type' => ucfirst($island->listing_type), 'Country' => $island->country?->name, 'Area' => $island->area_ha ? $island->area_ha.' ha' : null, 'Ownership' => ucwords(str_replace('_', ' ', (string) $island->ownership_type)), 'Photos' => $island->getMedia('photos')->count(), 'Sale price' => $island->sale_price ? $island->sale_currency.' '.number_format((float) $island->sale_price) : null, 'Per night' => $island->rent_price_night ? $island->rent_currency.' '.number_format((float) $island->rent_price_night) : null] as $k => $v)
