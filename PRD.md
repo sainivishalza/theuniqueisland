@@ -36,9 +36,9 @@ Build our own island-listing website that combines the best of: The Luxe Guide, 
 ## 3. Tech stack (no Node.js, minimal code)
 | Layer | Choice | Why |
 |---|---|---|
-| Language | **PHP 8.3** | Runs on any cheap host, no build step |
+| Language | **PHP 8.4** | Runs on any cheap host, no build step |
 | Framework | **Laravel 13** (or Slim 4 if you want even lighter) | Auth, API, validation, queue built in = less code |
-| Admin panel | **Filament 3** (Laravel plugin) | Full admin CRUD, roles, media, settings auto-generated; saves ~70% of code |
+| Admin panel | **Filament 5** (Laravel plugin) | Full admin CRUD, roles, media, settings auto-generated; saves ~70% of code |
 | DB | **MySQL/MariaDB** (SQLite for dev) | |
 | Front end | Blade + **Alpine.js** + **Tailwind CSS (CDN/compiled once)** + **htmx** | Light, no Node runtime needed in production; animations via **AOS** + CSS |
 | Gallery/Maps | **GLightbox**, **Leaflet** + OpenStreetMap (free) | Light; no Google Maps cost |
@@ -54,7 +54,7 @@ Build our own island-listing website that combines the best of: The Luxe Guide, 
 ## 4. Plugins / packages to install
 ```
 # (already scaffolded in this folder with Laravel 13 — skip create-project)
-composer require filament/filament:"^3.3.54"                 # admin panel
+composer require filament/filament:"^5.12"                 # admin panel
 composer require laravel/sanctum                          # API tokens
 composer require spatie/laravel-permission                # roles: admin/dealer/user
 composer require spatie/laravel-medialibrary              # image upload + WebP
@@ -68,7 +68,7 @@ composer require laravel/socialite                        # Google login (option
 composer require maatwebsite/excel                        # CSV/Excel import/export
 composer require spatie/laravel-honeypot                  # spam protection
 composer require awcodes/filament-curator  (optional)     # media picker
-composer require filament/spatie-laravel-translatable-plugin  # multi-language
+composer require lara-zeus/spatie-translatable  # multi-language
 ```
 Front-end libs (via CDN or vendored files): Tailwind, Alpine.js, htmx, AOS, GLightbox, Leaflet, Swiper (hero slider).
 
@@ -129,7 +129,7 @@ Standards: OpenAPI docs at `/docs/api` (Scramble), consistent error format, pagi
 HTTPS + HSTS; password hashing (bcrypt/argon); 2FA for admin/dealers (Filament plugin); CSRF, XSS escaping, SQL via Eloquent; honeypot + reCAPTCHA/Turnstile; file upload whitelist; rate limiting; daily DB + media backup; GDPR/Philippine **Data Privacy Act** consent + delete-my-data; dealer KYC; "Report listing" + scam warning banner; **never take payments/deposits for islands on-site** (v1).
 
 ## 12. Deployment
-- Hosting: any PHP 8.3 host / VPS (2 GB RAM is enough), Nginx + PHP-FPM + MariaDB, **Cloudflare** free CDN, Let's Encrypt.
+- Hosting: any PHP 8.4 host / VPS (2 GB RAM is enough), Nginx + PHP-FPM + MariaDB, **Cloudflare** free CDN, Let's Encrypt.
 - Folder: `app/ routes/ resources/views/ public/ database/ storage/ scrapers/` (Python scripts + cron).
 - Cron: `schedule:run` each minute (expiry, alerts, sitemap, backups); scraper weekly.
 - CI: simple `git pull && composer install --no-dev && php artisan migrate --force && php artisan optimize`.

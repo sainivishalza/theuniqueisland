@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Settings;
+
+use Spatie\LaravelSettings\Settings;
+
+class SiteSettings extends Settings
+{
+    public string $site_name;
+
+    public ?string $logo;
+
+    public ?string $favicon;
+
+    public string $color_navy;
+
+    public string $color_teal;
+
+    public string $color_sand;
+
+    public string $color_gold;
+
+    public ?string $contact_email;
+
+    public ?string $whatsapp;
+
+    public ?string $facebook;
+
+    public ?string $instagram;
+
+    public ?string $youtube;
+
+    public string $default_currency;
+
+    /** @var array<string, float> currency code => units per 1 USD */
+    public array $fx_rates;
+
+    public ?string $analytics_id;
+
+    /** @var array<int, string> */
+    public array $home_sections;
+
+    public ?string $footer_text;
+
+    public ?string $cookie_text;
+
+    public static function group(): string
+    {
+        return 'site';
+    }
+}

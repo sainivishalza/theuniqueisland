@@ -25,15 +25,15 @@ Worldwide, all countries. Launch focus: Philippines (near Manila), then Asia, Ca
 6. Must work on Hostinger shared hosting: no long-running daemons, no Redis requirement (use file/database cache + database queue run by cron), no Docker.
 
 ## STACK (install exactly)
-- Laravel 13 (already scaffolded — do not run composer create-project), PHP 8.3, MySQL (SQLite for local dev)
-- **Filament 3** admin panel at `/admin` — install `filament/filament:^3.3.54`
+- Laravel 13 (already scaffolded — do not run composer create-project), PHP 8.4, MySQL (SQLite for local dev)
+- **Filament 5** admin panel at `/admin` (`filament/filament:^5.12`; Filament 3 plugins do not support Laravel 13)
 - Front end: Blade, **Tailwind CSS**, **Alpine.js**, **htmx**, **AOS** (scroll animation), **Swiper** (sliders), **GLightbox** (gallery), **Leaflet + OpenStreetMap** (maps, free), **Flatpickr** (date range), self-hosted fonts **Playfair Display** + **Inter**
 
 Composer packages:
 ```
 laravel/sanctum  spatie/laravel-permission  spatie/laravel-medialibrary
 filament/spatie-laravel-media-library-plugin  filament/spatie-laravel-settings-plugin
-filament/spatie-laravel-translatable-plugin  spatie/laravel-translatable
+lara-zeus/spatie-translatable  spatie/laravel-translatable
 spatie/laravel-responsecache  spatie/laravel-sitemap  spatie/laravel-activitylog
 spatie/laravel-backup  spatie/laravel-honeypot  spatie/laravel-query-builder
 dedoc/scramble  laravel/socialite  maatwebsite/excel  intervention/image
@@ -133,4 +133,4 @@ Seed 30 demo islands across 10 countries (Philippines incl. Laguna/Batangas/Pala
 - Every first-run command documented; no TODO placeholders left
 
 ## START NOW
-Begin Phase 1: the Laravel 13 project is already scaffolded in this folder — skip `composer create-project`, install all packages above (Filament at `^3.3.54` or newer), configure Filament + roles + media library, create migrations/models/factories/seeders from the data model, build the base layout and design system, and then show me the file tree and run `php artisan serve` instructions. Ask me nothing unless blocked.
+Begin Phase 1: the Laravel 13 project is already scaffolded in this folder — skip `composer create-project`, install all packages above (Filament 5), configure Filament + roles + media library, create migrations/models/factories/seeders from the data model, build the base layout and design system, and then show me the file tree and run `php artisan serve` instructions. Ask me nothing unless blocked.

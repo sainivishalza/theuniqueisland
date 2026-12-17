@@ -6,7 +6,7 @@
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "dedoc/scramble": "^0.13.55",
         "filament/filament": "^5.12.6",
         "filament/spatie-laravel-media-library-plugin": "^5.12.6",
@@ -14,7 +14,7 @@
         "intervention/image": "^4.4",
         "lara-zeus/spatie-translatable": "^2.2",
         "laravel/framework": "^13.17",
-        "laravel/sanctum": "^4.5",
+        "laravel/sanctum": "^4.0",
         "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.0",
         "maatwebsite/excel": "^4.0",
@@ -72,7 +72,8 @@
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"

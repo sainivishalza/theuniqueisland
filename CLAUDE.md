@@ -1,11 +1,11 @@
 # The Unique Island (theuniqueisland.com)
-# Stack: Laravel 13 + Filament 3 (^3.3.54) + Blade/Tailwind/Alpine/htmx · MySQL (SQLite dev) · PHP 8.3 · No Node on server
+# Stack: Laravel 13 + Filament 5 + Blade/Tailwind/Alpine/htmx · MySQL (SQLite dev) · PHP 8.4 · No Node on server
 
 Worldwide island marketplace: buy, rent, hosts list their own island. Spec: `PRD.md` + `CLAUDE_CODE_MASTER_PROMPT.md`. Phase briefs: `prompts/phase-N.md` (run with `/phase N`). State: `HANDOFF.md` — read at session start, update after every accepted phase.
 Laravel is already scaffolded in this folder; never run `composer create-project`.
 
 ## Stack
-Filament 3 at /admin · Blade + Tailwind + Alpine.js + htmx + AOS + Swiper + GLightbox + Leaflet · Sanctum API at /api/v1 (docs: Scramble) · Roles via spatie/permission: super_admin, admin, host, user.
+Filament 5 at /admin · Blade + Tailwind + Alpine.js + htmx + AOS + Swiper + GLightbox + Leaflet · Sanctum API at /api/v1 (docs: Scramble) · Roles via spatie/permission: super_admin, admin, host, user.
 
 ## Commands
 - Dev: `composer dev` or `php artisan serve` (+ `npm run dev`, local only) · Test: `php artisan test --compact` · Format: `vendor/bin/pint --dirty`

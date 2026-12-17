@@ -1,7 +1,7 @@
 # HANDOFF
-- Current phase: Phase 1
-- Done:
-- Decisions:
-- Known issues:
-- Next:
-- Files changed this phase:
+- Current phase: Phase 1 done, awaiting review. Next: Phase 2 (public site).
+- Stack as built: Laravel 13.48, **Filament 5.12** (not 3: Filament 3's Spatie plugins don't support Laravel 13), **PHP 8.4** (spatie packages need it; confirm Hostinger plan offers 8.4), Livewire 4, Tailwind 4 (Vite), Pest 4. Translatable admin plugin = `lara-zeus/spatie-translatable` (installed, not yet wired into forms; Island form edits `title.en` etc).
+- Done: migrations (all data-model tables in `2026_12_17_120000_create_marketplace_tables.php`), models, policies (AdminPolicy base; IslandPolicy scopes hosts to own islands), factories, seeders (roles, admin, 10 countries, 30 demo islands, 3 hosts, 5 users, FAQs, testimonials), `php artisan demo:purge`, Filament panel `/admin` (Island/Host/User/Enquiry/Country resources, Island tabs + approve/reject/feature actions, SiteSettings page), forced password change for the seeded admin, base layout + Blade components + design system, cookie banner, 14 Pest tests passing.
+- Decisions: SQLite local, MySQL prod. Roles only (no granular permissions yet). Demo islands have no photos yet (gradient placeholders to come in Phase 2). `public/build` is committed (removed from .gitignore). Local PHP: `C:\Users\user\php84` on PATH.
+- Known gaps / next: wire lara-zeus translatable switcher; Pages/Menus/Banners/Faqs/Testimonials/Reviews/Redirects/ScrapeQueue admin resources are Phase 4/6; FX rates in SiteSettings are placeholder values; Boost + 12 wshobson plugins + caveman installed (user scope).
+- Admin login: admin@theuniqueisland.com — password printed once by `php artisan migrate:fresh --seed`; must change on first login.

@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Settings\SiteSettings;
+use BackedEnum;
+use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Pages\SettingsPage;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+
+class ManageSite extends SettingsPage
+{
+    protected static string $settings = SiteSettings::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static ?string $navigationLabel = 'Site settings';
+
+    protected static ?string $title = 'Site settings';
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false;
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make('Brand')->schema([
+                TextInput::make('site_name')->required(),
+                TextInput::make('logo')->helperText('Path or URL'),
+                TextInput::make('favicon')->helperText('Path or URL'),
+                ColorPicker::make('color_navy'),
+                ColorPicker::make('color_teal'),
+                ColorPicker::make('color_sand'),
+                ColorPicker::make('color_gold'),
+            ])->columns(2),
+            Section::make('Contact and social')->schema([
+                TextInput::make('contact_email')->email(),
+                TextInput::make('whatsapp'),
+                TextInput::make('facebook')->url(),
+                TextInput::make('instagram')->url(),
+                TextInput::make('youtube')->url(),
+                TextInput::make('analytics_id'),
+            ])->columns(2),
+            Section::make('Currency')->schema([
+                Select::make('default_currency')->options(['USD' => 'USD', 'EUR' => 'EUR', 'GBP' => 'GBP', 'PHP' => 'PHP', 'INR' => 'INR', 'AED' => 'AED', 'AUD' => 'AUD'])->required(),
+                KeyValue::make('fx_rates')->keyLabel('Currency')->valueLabel('Units per 1 USD'),
+            ]),
+            Section::make('Home page and footer')->schema([
+                TagsInput::make('home_sections')->helperText('Order of home page sections'),
+                Textarea::make('footer_text'),
+                Textarea::make('cookie_text'),
+            ]),
+        ]);
+    }
+}

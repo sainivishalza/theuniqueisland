@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Spatie\Translatable\HasTranslations;
+
+class Island extends Model implements HasMedia
+{
+    use HasFactory, HasTranslations, InteractsWithMedia, LogsActivity;
+
+    public array $translatable = ['title', 'tagline', 'description'];
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'amenities' => 'array',
+            'is_featured' => 'boolean',
+            'is_verified' => 'boolean',
+            'is_demo' => 'boolean',
+            'published_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'sale_price' => 'decimal:2',
+            'rent_price_night' => 'decimal:2',
+            'rent_price_week' => 'decimal:2',
+            'area_ha' => 'decimal:2',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Island $island) {
+            $island->slug ??= Str::slug($island->getTranslation('title', 'en')).'-'.Str::lower(Str::random(5));
+        });
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logOnly(['status', 'is_featured', 'is_verified'])->logOnlyDirty();
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('photos');
+        $this->addMediaCollection('documents');
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('thumb')->width(400)->format('webp')->performOnCollections('photos')->nonQueued();
+        $this->addMediaConversion('card')->width(800)->format('webp')->performOnCollections('photos')->nonQueued();
+        $this->addMediaConversion('hero')->width(1600)->format('webp')->performOnCollections('photos')->nonQueued();
+    }
+
+    public function scopeLive(Builder $query): Builder
+    {
+        return $query->where('status', 'live');
+    }
+
+    public function host(): BelongsTo
+    {
+        return $this->belongsTo(Host::class);
+    }
+
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class, 'country_code', 'code');
+    }
+
+    public function enquiries(): HasMany
+    {
+        return $this->hasMany(Enquiry::class);
+    }
+
+    public function availability(): HasMany
+    {
+        return $this->hasMany(IslandAvailability::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function favouritedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'favourites')->withTimestamps();
+    }
+}
