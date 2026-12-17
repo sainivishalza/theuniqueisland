@@ -17,8 +17,8 @@ ROOT="$(pwd)"
 : "${DEPLOY_PORT:=22}"
 DRY_RUN="${DRY_RUN:-0}"
 SKIP_TESTS="${SKIP_TESTS:-0}"
-# Composer command. On Windows (Git Bash) composer is often a .bat file: set COMPOSER="php /c/path/to/composer.phar"
-COMPOSER="${COMPOSER:-composer}"
+# Composer command. On Windows (Git Bash) composer is often a .bat file: set COMPOSER_CMD="php /c/path/to/composer.phar"
+COMPOSER_CMD="${COMPOSER_CMD:-composer}"
 
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 die() { printf '\033[31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
@@ -28,7 +28,7 @@ if [ "$DRY_RUN" != "1" ]; then
 fi
 for tool in git npm php tar; do command -v "$tool" >/dev/null || die "$tool is required but not installed"; done
 # shellcheck disable=SC2086
-$COMPOSER --version >/dev/null 2>&1 || die "composer not found: set COMPOSER (see the top of this file)"
+$COMPOSER_CMD --version >/dev/null 2>&1 || die "composer not found: set COMPOSER_CMD (see the top of this file)"
 [ "$DRY_RUN" = "1" ] || command -v ssh >/dev/null || die "ssh is required"
 
 if [ -n "$(git status --porcelain)" ]; then
@@ -52,7 +52,7 @@ rm -rf "$TMP/public/build" && cp -R public/build "$TMP/public/build"
 rm -rf "$TMP/scrapers" "$TMP/prompts" "$TMP/tests" "$TMP/.claude" "$TMP/docs/openapi.json.bak" 2>/dev/null || true
 
 say "Installing production PHP packages (no dev tools)"
-( cd "$TMP" && $COMPOSER install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress )
+( cd "$TMP" && $COMPOSER_CMD install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress )
 
 ARCHIVE="$TMP/release.tar.gz"
 tar -czf "$ARCHIVE" -C "$TMP" --exclude=release.tar.gz --exclude=.env --exclude='storage/logs' --exclude='storage/framework/cache' --exclude='storage/framework/sessions' --exclude='storage/framework/views' --exclude='database/*.sqlite' .

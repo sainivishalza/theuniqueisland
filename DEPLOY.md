@@ -94,7 +94,7 @@ export DEPLOY_PATH=/home/USER/domains/theuniqueisland.com/laravel
 bash scripts/deploy.sh
 ```
 
-It builds the site, packs it, uploads it and runs the update commands. (On Windows, if it says composer is missing, add `export COMPOSER="php /c/path/to/composer.phar"`.) Try `DRY_RUN=1 bash scripts/deploy.sh` first: it builds the
+It builds the site, packs it, uploads it and runs the update commands. (On Windows, if it says composer is missing, add `export COMPOSER_CMD="php /c/path/to/composer.phar"`.) Try `DRY_RUN=1 bash scripts/deploy.sh` first: it builds the
 package and shows what it would upload without connecting. Set up SSH keys (`ssh-copy-id -p 65002 USER@IP`) so it does not ask for the password each time.
 The first time, do Steps 6 to 9 once by hand; after that every update is one command (Step 14).
 
