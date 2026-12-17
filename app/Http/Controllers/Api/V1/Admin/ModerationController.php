@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Actions\Hosts\ReviewHostApplication;
+use App\Actions\Islands\ChangeIslandStatus;
+use App\Actions\Islands\IllegalStatusChange;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\HostResource;
 use App\Http\Resources\V1\IslandResource;
 use App\Models\Host;
 use App\Models\Island;
-use App\Notifications\HostApproved;
 use Illuminate\Http\Request;
 
 class ModerationController extends Controller
@@ -18,18 +20,16 @@ class ModerationController extends Controller
         return IslandResource::collection(Island::where('status', $request->query('status', 'pending'))->with(['country', 'host', 'media'])->latest()->paginate(20));
     }
 
-    public function approveIsland(Island $island)
+    public function approveIsland(Island $island, ChangeIslandStatus $changeStatus)
     {
-        abort_unless($island->status === 'pending', 409, 'Only pending listings can be approved.');
-        $island->update(['status' => 'live', 'published_at' => now()]);
+        $this->moderate(fn () => $changeStatus->approve($island));
 
         return new IslandResource($island->fresh(['country', 'host', 'media']));
     }
 
-    public function rejectIsland(Island $island)
+    public function rejectIsland(Island $island, ChangeIslandStatus $changeStatus)
     {
-        abort_unless($island->status === 'pending', 409, 'Only pending listings can be rejected.');
-        $island->update(['status' => 'rejected']);
+        $this->moderate(fn () => $changeStatus->reject($island));
 
         return new IslandResource($island->fresh(['country', 'host', 'media']));
     }
@@ -40,19 +40,23 @@ class ModerationController extends Controller
         return HostResource::collection(Host::where('status', $request->query('status', 'pending'))->latest()->paginate(20));
     }
 
-    public function approveHost(Host $host)
+    public function approveHost(Host $host, ReviewHostApplication $applications)
     {
-        $host->update(['status' => 'approved', 'verified_at' => $host->verified_at ?? now()]);
-        $host->user->assignRole('host');
-        $host->user->notify(new HostApproved);
-
-        return new HostResource($host);
+        return new HostResource($applications->approve($host));
     }
 
-    public function rejectHost(Host $host)
+    public function rejectHost(Host $host, ReviewHostApplication $applications)
     {
-        $host->update(['status' => 'rejected']);
+        return new HostResource($applications->reject($host));
+    }
 
-        return new HostResource($host);
+    /** Turns a refused status change into a 409. */
+    private function moderate(callable $change): void
+    {
+        try {
+            $change();
+        } catch (IllegalStatusChange $e) {
+            abort(409, $e->getMessage());
+        }
     }
 }

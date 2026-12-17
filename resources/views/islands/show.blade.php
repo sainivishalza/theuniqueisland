@@ -7,7 +7,7 @@
     $site = app(\App\Settings\SiteSettings::class);
     $blocked = $island->availability->map(fn ($a) => ['from' => $a->date_from->toDateString(), 'to' => $a->date_to->toDateString()])->values();
     $nightly = $island->rent_price_night ? round(Currency::convert((float) $island->rent_price_night, $island->rent_currency)) : 0;
-    $labels = \App\Filament\Resources\Islands\Schemas\IslandForm::AMENITIES;
+    $labels = \App\Support\IslandVocab::AMENITIES;
     $ownership = [
         'freehold' => ['Freehold', 'You can own the land outright. Check the title with an independent local lawyer.'],
         'torrens_title' => ['Torrens title', 'A government-guaranteed title. Foreign ownership may still be restricted: verify before paying anything.'],
@@ -101,7 +101,7 @@
                     @forelse ($island->reviews as $r)<div class="mb-3 border-b border-navy/10 pb-3 text-sm"><p class="font-semibold">{{ str_repeat('★', $r->rating) }} {{ $r->user->name }}</p><p>{{ $r->body }}</p></div>
                     @empty <p class="text-sm text-navy/70">No reviews yet.</p> @endforelse
                     @auth
-                        @php($canReview = $island->enquiries()->where('status', 'completed')->where(fn ($q) => $q->where('user_id', auth()->id())->orWhere('email', auth()->user()->email))->exists() && ! $island->reviews()->where('user_id', auth()->id())->exists())
+                        @php($canReview = app(\App\Actions\Reviews\SubmitReview::class)->eligibility($island, auth()->user())->allowed())
                         @if ($canReview)
                             <form method="POST" action="{{ route('reviews.store', $island->slug) }}" class="mt-4 space-y-2" hx-boost="false">@csrf
                                 <select name="rating" required class="rounded-xl border-navy/20"><option value="">Rating</option>@foreach (range(5, 1) as $r)<option value="{{ $r }}">{{ $r }} ★</option>@endforeach</select>

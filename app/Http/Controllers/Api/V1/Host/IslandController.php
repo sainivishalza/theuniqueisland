@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Api\V1\Host;
 
-use App\Actions\Islands\IslandReadiness;
-use App\Filament\Resources\Islands\Schemas\IslandForm;
+use App\Actions\Islands\ChangeIslandStatus;
+use App\Actions\Islands\IllegalStatusChange;
+use App\Actions\Islands\IslandNotReady;
+use App\Actions\Islands\SubmitForReview;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\IslandResource;
 use App\Models\Island;
 use App\Support\Currency;
+use App\Support\IslandVocab;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class IslandController extends Controller
@@ -54,35 +56,33 @@ class IslandController extends Controller
     }
 
     /** Submit a draft for admin review. Fails with 422 and a list of what is missing. */
-    public function submit(Request $request, Island $island)
+    public function submit(Request $request, Island $island, SubmitForReview $submitForReview)
     {
         $this->authorize('update', $island);
         $request->validate(['confirm_ownership' => 'accepted', 'confirm_no_deposit' => 'accepted']);
-        abort_unless(in_array($island->status, ['draft', 'rejected'], true), 409, 'Only drafts and rejected listings can be submitted.');
 
-        if ($problems = app(IslandReadiness::class)($island->load('media'))) {
-            return response()->json(['error' => ['code' => 'not_ready', 'message' => 'The listing is not ready to submit.', 'details' => ['missing' => $problems]]], 422);
+        try {
+            $submitForReview($island);
+        } catch (IllegalStatusChange $e) {
+            abort(409, $e->getMessage());
+        } catch (IslandNotReady $e) {
+            return response()->json(['error' => ['code' => 'not_ready', 'message' => $e->getMessage(), 'details' => ['missing' => $e->problems]]], 422);
         }
-
-        if (Str::startsWith($island->slug, 'untitled-island-')) {
-            $island->slug = Str::slug($island->getTranslation('title', 'en')).'-'.Str::lower(Str::random(5));
-        }
-        $island->update(['status' => 'pending']);
 
         return new IslandResource($island->fresh(['country', 'host', 'media']));
     }
 
     /** Pause, resume or mark sold. */
-    public function status(Request $request, Island $island)
+    public function status(Request $request, Island $island, ChangeIslandStatus $changeStatus)
     {
         $this->authorize('update', $island);
         $action = $request->validate(['action' => 'required|in:pause,resume,sold'])['action'];
 
-        $allowed = ['pause' => ['live', 'paused'], 'resume' => ['paused', 'live'], 'sold' => [null, 'sold']];
-        $from = ['pause' => 'live', 'resume' => 'paused'][$action] ?? null;
-        abort_unless($action === 'sold' ? in_array($island->status, ['live', 'paused'], true) : $island->status === $from, 409, 'That status change is not allowed from the current status.');
-
-        $island->update(['status' => $allowed[$action][1]]);
+        try {
+            $changeStatus->host($island, $action);
+        } catch (IllegalStatusChange $e) {
+            abort(409, $e->getMessage());
+        }
 
         return new IslandResource($island->fresh(['country', 'host', 'media']));
     }
@@ -93,13 +93,13 @@ class IslandController extends Controller
         $req = $creating ? 'required' : 'sometimes';
 
         return $request->validate([
-            'title' => [$req, 'string', 'max:160'], 'listing_type' => [$req, Rule::in(['sale', 'rent', 'both'])],
+            'title' => [$req, 'string', 'max:160'], 'listing_type' => [$req, IslandVocab::in('LISTING_TYPES')],
             'country_code' => [$req, 'exists:countries,code'], 'region' => 'nullable|string|max:120', 'nearest_city' => 'nullable|string|max:120',
             'lat' => 'nullable|numeric|between:-90,90', 'lng' => 'nullable|numeric|between:-180,180', 'distance_to_city_km' => 'nullable|numeric|min:0',
-            'area_ha' => 'nullable|numeric|min:0.01|max:1000000', 'island_type' => ['nullable', Rule::in(['ocean', 'lake', 'river', 'atoll', 'coastal'])],
-            'ownership_type' => ['nullable', Rule::in(['freehold', 'torrens_title', 'tax_declaration', 'leasehold', 'corporation', 'other'])],
+            'area_ha' => 'nullable|numeric|min:0.01|max:1000000', 'island_type' => ['nullable', IslandVocab::in('ISLAND_TYPES')],
+            'ownership_type' => ['nullable', IslandVocab::in('OWNERSHIP_TYPES')],
             'lease_years' => 'nullable|integer|min:1|max:999', 'bedrooms' => 'nullable|integer|min:0|max:100', 'bathrooms' => 'nullable|integer|min:0|max:100',
-            'max_guests' => 'nullable|integer|min:1|max:500', 'amenities' => 'nullable|array', 'amenities.*' => Rule::in(array_keys(IslandForm::AMENITIES)),
+            'max_guests' => 'nullable|integer|min:1|max:500', 'amenities' => 'nullable|array', 'amenities.*' => IslandVocab::in('AMENITIES'),
             'sale_price' => 'nullable|numeric|min:1', 'sale_currency' => ['sometimes', Rule::in(Currency::SUPPORTED)],
             'rent_price_night' => 'nullable|numeric|min:1', 'rent_price_week' => 'nullable|numeric|min:1', 'rent_currency' => ['sometimes', Rule::in(Currency::SUPPORTED)],
             'min_nights' => 'nullable|integer|min:1|max:365', 'video_url' => 'nullable|url|max:255', 'tagline' => 'nullable|string|max:200',

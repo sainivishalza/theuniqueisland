@@ -12,16 +12,7 @@ class IslandController extends Controller
 {
     public function index(Request $request, SearchIslands $search, ?string $listing = null)
     {
-        $filters = $request->validate([
-            'q' => 'nullable|string|max:80', 'country' => 'nullable|string|size:2',
-            'min_price' => 'nullable|numeric|min:0', 'max_price' => 'nullable|numeric|min:0',
-            'min_ha' => 'nullable|numeric|min:0', 'max_ha' => 'nullable|numeric|min:0',
-            'island_type' => 'nullable|in:ocean,lake,river,atoll,coastal',
-            'ownership_type' => 'nullable|in:freehold,torrens_title,tax_declaration,leasehold,corporation,other',
-            'amenities' => 'nullable|array', 'amenities.*' => 'string|max:20',
-            'guests' => 'nullable|integer|min:1', 'check_in' => 'nullable|date', 'check_out' => 'nullable|date|after:check_in',
-            'sort' => 'nullable|in:'.implode(',', SearchIslands::SORTS), 'partial' => 'nullable|boolean',
-        ]);
+        $filters = $request->validate(SearchIslands::rules() + ['partial' => 'nullable|boolean']);
         $filters['listing'] = $listing;
         unset($filters['partial']);
 

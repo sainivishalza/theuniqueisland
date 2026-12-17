@@ -18,17 +18,11 @@ class IslandController extends Controller
      */
     public function index(Request $request, SearchIslands $search)
     {
-        $filters = $request->validate([
-            'listing' => 'nullable|in:sale,rent', 'q' => 'nullable|string|max:80', 'country' => 'nullable|string|size:2',
-            'min_price' => 'nullable|numeric|min:0', 'max_price' => 'nullable|numeric|min:0', 'min_ha' => 'nullable|numeric|min:0', 'max_ha' => 'nullable|numeric|min:0',
-            'island_type' => 'nullable|in:ocean,lake,river,atoll,coastal',
-            'ownership_type' => 'nullable|in:freehold,torrens_title,tax_declaration,leasehold,corporation,other',
-            'amenities' => 'nullable|array', 'amenities.*' => 'string|max:20', 'guests' => 'nullable|integer|min:1',
-            'check_in' => 'nullable|date', 'check_out' => 'nullable|date|after:check_in',
+        $filters = $request->validate(SearchIslands::rules() + [
             'available_from' => 'nullable|date', 'available_to' => 'nullable|date|after:available_from',
             'near_lat' => 'nullable|numeric|between:-90,90|required_with:near_lng,radius_km', 'near_lng' => 'nullable|numeric|between:-180,180|required_with:near_lat,radius_km',
             'radius_km' => 'nullable|numeric|min:1|max:5000|required_with:near_lat,near_lng',
-            'sort' => 'nullable|in:'.implode(',', SearchIslands::SORTS), 'per_page' => 'nullable|integer|min:1|max:50',
+            'per_page' => 'nullable|integer|min:1|max:50',
         ]);
 
         $filters['check_in'] ??= $filters['available_from'] ?? null;

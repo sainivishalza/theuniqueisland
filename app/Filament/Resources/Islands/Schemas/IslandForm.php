@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Islands\Schemas;
 
+use App\Support\IslandVocab;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -15,10 +16,7 @@ use Filament\Schemas\Schema;
 
 class IslandForm
 {
-    public const AMENITIES = [
-        'power' => 'Power', 'solar' => 'Solar', 'water' => 'Fresh water', 'wifi' => 'Wi-Fi', 'dock' => 'Dock',
-        'airstrip' => 'Airstrip', 'villa' => 'Villa', 'staff' => 'Staff quarters', 'boat' => 'Boat',
-    ];
+    public const AMENITIES = IslandVocab::AMENITIES;
 
     public static function configure(Schema $schema): Schema
     {
@@ -28,11 +26,8 @@ class IslandForm
                     TextInput::make('title.en')->label('Title (English)')->required()->maxLength(160),
                     TextInput::make('tagline.en')->label('Tagline (English)')->maxLength(200),
                     Textarea::make('description.en')->label('Description (English)')->rows(8),
-                    Select::make('listing_type')->options(['sale' => 'For sale', 'rent' => 'For rent', 'both' => 'Sale and rent'])->required()->default('sale'),
-                    Select::make('status')->options([
-                        'draft' => 'Draft', 'pending' => 'Pending review', 'live' => 'Live', 'paused' => 'Paused',
-                        'sold' => 'Sold', 'expired' => 'Expired', 'rejected' => 'Rejected',
-                    ])->required()->default('draft'),
+                    Select::make('listing_type')->options(IslandVocab::LISTING_TYPES)->required()->default('sale'),
+                    Select::make('status')->options(IslandVocab::STATUSES)->required()->default('draft'),
                     Select::make('host_id')->relationship('host', 'display_name')->searchable()->preload(),
                     TextInput::make('slug')->helperText('Leave empty to generate from the title.')->unique(ignoreRecord: true),
                 ])->columns(2),
@@ -54,11 +49,8 @@ class IslandForm
                 ])->columns(2),
                 Tab::make('Details')->schema([
                     TextInput::make('area_ha')->label('Area')->numeric()->suffix('ha'),
-                    Select::make('island_type')->options(['ocean' => 'Ocean', 'lake' => 'Lake', 'river' => 'River', 'atoll' => 'Atoll', 'coastal' => 'Coastal']),
-                    Select::make('ownership_type')->options([
-                        'freehold' => 'Freehold', 'torrens_title' => 'Torrens title', 'tax_declaration' => 'Tax declaration',
-                        'leasehold' => 'Leasehold', 'corporation' => 'Corporation', 'other' => 'Other',
-                    ]),
+                    Select::make('island_type')->options(IslandVocab::ISLAND_TYPES),
+                    Select::make('ownership_type')->options(IslandVocab::OWNERSHIP_TYPES),
                     TextInput::make('lease_years')->numeric()->minValue(1),
                     TextInput::make('max_guests')->numeric()->minValue(1),
                     TextInput::make('bedrooms')->numeric()->minValue(0),

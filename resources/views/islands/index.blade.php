@@ -1,6 +1,6 @@
 @php
     $heading = match ($listing) { 'sale' => 'Private islands for sale', 'rent' => 'Private islands to rent', default => 'All private islands' };
-    $amenityLabels = \App\Filament\Resources\Islands\Schemas\IslandForm::AMENITIES;
+    $amenityLabels = \App\Support\IslandVocab::AMENITIES;
     $action = match ($listing) { 'sale' => route('islands.buy'), 'rent' => route('islands.rent'), default => route('islands.index') };
 @endphp
 <x-app-layout :title="$heading" :description="$heading.'. Filter by country, price, size, ownership and amenities.'">
@@ -28,9 +28,9 @@
                     <input name="max_ha" type="number" min="0" step="any" value="{{ $filters['max_ha'] ?? '' }}" placeholder="Max ha" class="rounded-xl border-navy/20">
                 </div>
                 <select name="island_type" class="w-full rounded-xl border-navy/20"><option value="">Any island type</option>
-                    @foreach (['ocean', 'lake', 'river', 'atoll', 'coastal'] as $t)<option value="{{ $t }}" @selected(($filters['island_type'] ?? '') === $t)>{{ ucfirst($t) }}</option>@endforeach</select>
+                    @foreach (array_keys(\App\Support\IslandVocab::ISLAND_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['island_type'] ?? '') === $t)>{{ ucfirst($t) }}</option>@endforeach</select>
                 <select name="ownership_type" class="w-full rounded-xl border-navy/20"><option value="">Any ownership</option>
-                    @foreach (['freehold', 'torrens_title', 'tax_declaration', 'leasehold', 'corporation', 'other'] as $t)<option value="{{ $t }}" @selected(($filters['ownership_type'] ?? '') === $t)>{{ ucwords(str_replace('_', ' ', $t)) }}</option>@endforeach</select>
+                    @foreach (array_keys(\App\Support\IslandVocab::OWNERSHIP_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['ownership_type'] ?? '') === $t)>{{ ucwords(str_replace('_', ' ', $t)) }}</option>@endforeach</select>
                 @if ($listing === 'rent')
                     <div class="grid grid-cols-2 gap-2">
                         <input name="check_in" type="date" value="{{ $filters['check_in'] ?? '' }}" class="rounded-xl border-navy/20" aria-label="Check in">

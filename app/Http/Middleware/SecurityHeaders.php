@@ -9,6 +9,15 @@ use Symfony\Component\HttpFoundation\Response;
 /** Baseline browser hardening. The CSP is report-only first: it logs violations without breaking pages. */
 class SecurityHeaders
 {
+    /** Pages that must never appear in search results: private areas, forms, utilities and the API. */
+    public const NOINDEX_PATHS = ['admin*', 'host', 'host/*', 'account*', 'login', 'register', 'forgot-password', 'reset-password/*', 'auth/*', 'api/*', 'docs/*', 'compare', 'currency/*', 'locale/*', 'islands-near', 'csp-report', 'island/*/view', 'logout'];
+
+    public static function isPrivatePath(Request $request): bool
+    {
+        // The public "become a host" landing page is the one /host/... page that should be found.
+        return ! $request->is('host/become') && $request->is(...self::NOINDEX_PATHS);
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
@@ -19,6 +28,10 @@ class SecurityHeaders
         $h->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $h->set('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=()');
         $h->set('Cross-Origin-Opener-Policy', 'same-origin');
+
+        if (self::isPrivatePath($request)) {
+            $h->set('X-Robots-Tag', 'noindex, nofollow');
+        }
 
         if ($request->isSecure() && app()->isProduction()) {
             $h->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

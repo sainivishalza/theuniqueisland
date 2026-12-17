@@ -214,7 +214,7 @@ it('flushes the page cache and queues work from the scheduler', function () {
 });
 
 it('ships a production env template that is safe by default', function () {
-    $env = file_get_contents(base_path('.env.production.example'));
+    $env = str_replace("\r", '', file_get_contents(base_path('.env.production.example'))); // Windows checkouts may have CRLF
 
     expect($env)->toContain('APP_ENV=production')->toContain('APP_DEBUG=false')->toContain('APP_URL=https://www.theuniqueisland.com')
         ->toContain('SESSION_SECURE_COOKIE=true')->toContain('CACHE_STORE=file')->toContain('QUEUE_CONNECTION=database')->toContain('DB_CONNECTION=mysql')

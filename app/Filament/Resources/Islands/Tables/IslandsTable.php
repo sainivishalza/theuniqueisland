@@ -2,12 +2,14 @@
 
 namespace App\Filament\Resources\Islands\Tables;
 
+use App\Actions\Islands\ChangeIslandStatus;
 use App\Models\Island;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -17,6 +19,17 @@ use Illuminate\Database\Eloquent\Collection;
 
 class IslandsTable
 {
+    /** Applies approve/reject to the pending listings in a selection and tells the admin how many were skipped. */
+    private static function moderateMany(Collection $records, string $verb): void
+    {
+        $changeStatus = app(ChangeIslandStatus::class);
+        $done = $records->filter(fn (Island $i) => $changeStatus->canModerate($i))->each(fn (Island $i) => $changeStatus->{$verb}($i))->count();
+        $skipped = $records->count() - $done;
+
+        Notification::make()->title(ucfirst($verb).'d '.$done.' listing'.($done === 1 ? '' : 's').($skipped ? ", skipped {$skipped} that were not pending" : ''))
+            ->color($skipped ? 'warning' : 'success')->send();
+    }
+
     public static function configure(Table $table): Table
     {
         return $table
@@ -46,11 +59,11 @@ class IslandsTable
             ])
             ->recordActions([
                 Action::make('approve')->icon('heroicon-o-check-circle')->color('success')
-                    ->visible(fn (Island $r) => $r->status === 'pending')
-                    ->action(fn (Island $r) => $r->update(['status' => 'live', 'published_at' => now()])),
+                    ->visible(fn (Island $r) => app(ChangeIslandStatus::class)->canModerate($r))
+                    ->action(fn (Island $r) => app(ChangeIslandStatus::class)->approve($r)),
                 Action::make('reject')->icon('heroicon-o-x-circle')->color('danger')
-                    ->visible(fn (Island $r) => $r->status === 'pending')->requiresConfirmation()
-                    ->action(fn (Island $r) => $r->update(['status' => 'rejected'])),
+                    ->visible(fn (Island $r) => app(ChangeIslandStatus::class)->canModerate($r))->requiresConfirmation()
+                    ->action(fn (Island $r) => app(ChangeIslandStatus::class)->reject($r)),
                 Action::make('feature')->icon('heroicon-o-star')->color('warning')
                     ->label(fn (Island $r) => $r->is_featured ? 'Unfeature' : 'Feature')
                     ->action(fn (Island $r) => $r->update(['is_featured' => ! $r->is_featured])),
@@ -59,9 +72,11 @@ class IslandsTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('approve')->icon('heroicon-o-check-circle')->requiresConfirmation()
-                        ->action(fn (Collection $records) => $records->each->update(['status' => 'live', 'published_at' => now()])),
+                        ->modalDescription('Only listings that are pending review are approved; others are skipped.')
+                        ->action(fn (Collection $records) => self::moderateMany($records, 'approve')),
                     BulkAction::make('reject')->icon('heroicon-o-x-circle')->requiresConfirmation()
-                        ->action(fn (Collection $records) => $records->each->update(['status' => 'rejected'])),
+                        ->modalDescription('Only listings that are pending review are rejected; others are skipped.')
+                        ->action(fn (Collection $records) => self::moderateMany($records, 'reject')),
                     DeleteBulkAction::make(),
                 ]),
             ]);

@@ -21,6 +21,9 @@
     <title>{{ isset($title) && $title ? $title.' · ' : '' }}{{ $site->site_name }}</title>
     <meta name="description" content="{{ $description ?? 'Buy or rent a private island anywhere in the world.' }}">
     <link rel="canonical" href="{{ url()->current() }}">
+    @if (\App\Http\Middleware\SecurityHeaders::isPrivatePath(request()))<meta name="robots" content="noindex, nofollow">@endif
+    <meta name="theme-color" content="{{ $site->color_navy }}">
+    <link rel="manifest" href="/site.webmanifest">
     @foreach (config('app.supported_locales') as $loc)<link rel="alternate" hreflang="{{ $loc }}" href="{{ url()->current() }}">@endforeach
     <link rel="alternate" hreflang="x-default" href="{{ url()->current() }}">
     <meta property="og:site_name" content="{{ $site->site_name }}">
@@ -33,7 +36,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <style>:root{--c-navy:{{ $site->color_navy }};--c-teal:{{ $site->color_teal }};--c-sand:{{ $site->color_sand }};--c-gold:{{ $site->color_gold }};}[x-cloak]{display:none!important}</style>
     @isset($preload)<link rel="preload" as="image" href="{{ $preload }}" @isset($preloadSrcset) imagesrcset="{{ $preloadSrcset }}" imagesizes="(min-width: 640px) 50vw, 100vw" @endisset fetchpriority="high">@endisset
-    @if ($site->favicon)<link rel="icon" href="{{ $site->favicon }}">@endif
+    @if ($site->favicon)<link rel="icon" href="{{ $site->favicon }}">@else<link rel="icon" type="image/svg+xml" href="/favicon.svg">@endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @isset($schema)<script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>@endisset
 </head>

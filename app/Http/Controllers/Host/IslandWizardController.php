@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers\Host;
 
+use App\Actions\Islands\ChangeIslandStatus;
+use App\Actions\Islands\IllegalStatusChange;
+use App\Actions\Islands\IslandNotReady;
 use App\Actions\Islands\IslandReadiness;
-use App\Filament\Resources\Islands\Schemas\IslandForm;
+use App\Actions\Islands\SubmitForReview;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Island;
 use App\Support\Currency;
+use App\Support\IslandVocab;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class IslandWizardController extends Controller
@@ -60,22 +62,19 @@ class IslandWizardController extends Controller
         return $request->input('stay') ? back()->with('status', 'Saved.') : redirect()->route('host.islands.wizard', [$island, $next]);
     }
 
-    public function submit(Request $request, Island $island)
+    public function submit(Request $request, Island $island, SubmitForReview $submitForReview)
     {
         $this->authorize('update', $island);
 
         $request->validate(['confirm_ownership' => 'accepted', 'confirm_no_deposit' => 'accepted']);
 
-        $problems = $this->readiness($island->load('media'));
-        if ($problems) {
-            return redirect()->route('host.islands.wizard', [$island, 6])->withErrors(['submit' => $problems]);
+        try {
+            $submitForReview($island);
+        } catch (IslandNotReady $e) {
+            return redirect()->route('host.islands.wizard', [$island, 6])->withErrors(['submit' => $e->problems]);
+        } catch (IllegalStatusChange $e) {
+            return redirect()->route('host.dashboard')->with('status', $e->getMessage());
         }
-
-        if (Str::startsWith($island->slug, 'untitled-island-')) {
-            $island->slug = Str::slug($island->getTranslation('title', 'en')).'-'.Str::lower(Str::random(5));
-        }
-        $island->status = 'pending';
-        $island->save();
 
         return redirect()->route('host.dashboard')->with('status', 'Submitted for review. We will email you when it is approved.');
     }
@@ -99,16 +98,16 @@ class IslandWizardController extends Controller
         return response()->download($media->getPath(), $media->file_name);
     }
 
-    public function status(Request $request, Island $island)
+    public function status(Request $request, Island $island, ChangeIslandStatus $changeStatus)
     {
         $this->authorize('update', $island);
         $action = $request->validate(['action' => 'required|in:pause,resume,sold'])['action'];
 
-        match ($action) {
-            'pause' => $island->status === 'live' && $island->update(['status' => 'paused']),
-            'resume' => $island->status === 'paused' && $island->update(['status' => 'live']),
-            'sold' => in_array($island->status, ['live', 'paused'], true) && $island->update(['status' => 'sold']),
-        };
+        try {
+            $changeStatus->host($island, $action);
+        } catch (IllegalStatusChange $e) {
+            return back()->with('status', 'That change is not allowed: '.$e->getMessage());
+        }
 
         return back()->with('status', 'Listing updated.');
     }
@@ -123,7 +122,7 @@ class IslandWizardController extends Controller
     private function basics(Request $request): array
     {
         $d = $request->validate([
-            'listing_type' => ['required', Rule::in(['sale', 'rent', 'both'])],
+            'listing_type' => ['required', IslandVocab::in('LISTING_TYPES')],
             'title' => 'required|string|max:160',
             'country_code' => 'required|exists:countries,code',
             'region' => 'nullable|string|max:120',
@@ -141,15 +140,15 @@ class IslandWizardController extends Controller
     {
         return $request->validate([
             'area_ha' => 'required|numeric|min:0.01|max:1000000',
-            'island_type' => ['required', Rule::in(['ocean', 'lake', 'river', 'atoll', 'coastal'])],
-            'ownership_type' => ['required', Rule::in(['freehold', 'torrens_title', 'tax_declaration', 'leasehold', 'corporation', 'other'])],
+            'island_type' => ['required', IslandVocab::in('ISLAND_TYPES')],
+            'ownership_type' => ['required', IslandVocab::in('OWNERSHIP_TYPES')],
             'lease_years' => 'nullable|integer|min:1|max:999',
             'bedrooms' => 'nullable|integer|min:0|max:100',
             'bathrooms' => 'nullable|integer|min:0|max:100',
             'max_guests' => 'nullable|integer|min:1|max:500',
             'distance_to_city_km' => 'nullable|numeric|min:0',
             'amenities' => 'nullable|array',
-            'amenities.*' => Rule::in(array_keys(IslandForm::AMENITIES)),
+            'amenities.*' => IslandVocab::in('AMENITIES'),
         ]) + ['amenities' => $request->input('amenities', [])];
     }
 

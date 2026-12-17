@@ -32,7 +32,7 @@ php artisan serve                # http://127.0.0.1:8000
 * Admin: <http://127.0.0.1:8000/admin>, login `admin@theuniqueisland.com` with the printed password. You must change it at the first login.
 * Demo data (30 islands, 3 hosts, 5 users) is created by `--seed`. Demo logins: `demo-host1@example.test` (and 2, 3) and `demo-user0@example.test`, password `password`. **Local use only.**
 * Emails are written to `storage/logs/laravel.log` locally. To process queued mail run `php artisan queue:work --stop-when-empty`.
-* Tests: `php artisan test --compact` (about 100 tests) and, for the scraper, `scrapers/.venv/Scripts/python -m unittest discover -s scrapers/tests` (see its README).
+* Checks: `composer check` (style, all tests, dependency audit) or just `php artisan test --compact` (about 120 tests) and, for the scraper, `scrapers/.venv/Scripts/python -m unittest discover -s scrapers/tests` (see its README).
 * Formatting: `vendor/bin/pint --dirty`.
 
 ## Admin guide
@@ -138,7 +138,7 @@ Full version with explanations: [DEPLOY.md, section 13](DEPLOY.md#13-go-live-che
 | Can't log in to admin | Reset: `php artisan tinker --execute 'App\Models\User::where("email","admin@theuniqueisland.com")->first()->update(["password"=>"NewLongPassword123!","must_change_password"=>true]);'` |
 | A command prints PHP version errors | Use PHP 8.4: `php -v` |
 
-More detail for servers: [DEPLOY.md section 15](DEPLOY.md#15-if-something-goes-wrong). History of decisions and gotchas: [HANDOFF.md](HANDOFF.md).
+More detail for servers: [DEPLOY.md section 15](DEPLOY.md#15-if-something-goes-wrong). History of decisions and gotchas: [HANDOFF.md](HANDOFF.md). How the code is organised and what to improve next: [docs/architecture.md](docs/architecture.md), [docs/improvements.md](docs/improvements.md).
 Reports: [docs/perf.md](docs/perf.md), [docs/security.md](docs/security.md).
 
 ## Project map

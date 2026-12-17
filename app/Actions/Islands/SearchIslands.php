@@ -3,13 +3,36 @@
 namespace App\Actions\Islands;
 
 use App\Models\Island;
+use App\Support\IslandVocab;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\Rule;
 
 /** Single source of truth for island filtering; reused by the web UI and (Phase 4) the API. */
 class SearchIslands
 {
     public const SORTS = ['featured', 'newest', 'price_asc', 'price_desc', 'size_desc'];
+
+    /**
+     * Validation rules for the filter parameters, shared by the website and the API so the two cannot disagree.
+     *
+     * @return array<string, mixed>
+     */
+    public static function rules(): array
+    {
+        return [
+            'listing' => ['nullable', Rule::in(['sale', 'rent'])],
+            'q' => 'nullable|string|max:80', 'country' => 'nullable|string|size:2',
+            'min_price' => 'nullable|numeric|min:0', 'max_price' => 'nullable|numeric|min:0',
+            'min_ha' => 'nullable|numeric|min:0', 'max_ha' => 'nullable|numeric|min:0',
+            'island_type' => ['nullable', IslandVocab::in('ISLAND_TYPES')],
+            'ownership_type' => ['nullable', IslandVocab::in('OWNERSHIP_TYPES')],
+            'amenities' => 'nullable|array', 'amenities.*' => ['string', IslandVocab::in('AMENITIES')],
+            'guests' => 'nullable|integer|min:1',
+            'check_in' => 'nullable|date', 'check_out' => 'nullable|date|after:check_in',
+            'sort' => ['nullable', Rule::in(self::SORTS)],
+        ];
+    }
 
     /** @param array<string, mixed> $f */
     public function query(array $f): Builder

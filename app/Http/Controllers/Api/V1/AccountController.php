@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Reviews\SubmitReview;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\EnquiryResource;
 use App\Http\Resources\V1\IslandResource;
@@ -66,17 +67,13 @@ class AccountController extends Controller
     }
 
     /** Review an island once your enquiry about it has been marked completed by the host. Reviews start pending. */
-    public function storeReview(Request $request, string $slug)
+    public function storeReview(Request $request, string $slug, SubmitReview $review)
     {
         $island = Island::live()->where('slug', $slug)->firstOrFail();
-        $user = $request->user();
-
-        $eligible = $island->enquiries()->where('status', 'completed')->where(fn ($q) => $q->where('user_id', $user->id)->orWhere('email', $user->email))->exists();
-        abort_unless($eligible, 403, 'You can review an island after your enquiry has been completed.');
-        abort_if($island->reviews()->where('user_id', $user->id)->exists(), 409, 'You already reviewed this island.');
+        $review->eligibility($island, $request->user())->orAbort();
 
         $data = $request->validate(['rating' => 'required|integer|between:1,5', 'body' => 'nullable|string|max:2000']);
 
-        return (new ReviewResource($island->reviews()->create($data + ['user_id' => $user->id, 'status' => 'pending'])))->response()->setStatusCode(201);
+        return (new ReviewResource($review($island, $request->user(), $data)))->response()->setStatusCode(201);
     }
 }

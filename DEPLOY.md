@@ -136,18 +136,15 @@ Still in `~/domains/theuniqueisland.com/laravel` over SSH:
 composer install --no-dev --optimize-autoloader      # skip if you used the deploy script
 php artisan key:generate --force
 php artisan migrate --force
-php artisan db:seed --class=Database\\Seeders\\RolesSeeder --force
-php artisan db:seed --class=Database\\Seeders\\AdminSeeder --force   # prints the admin password ONCE: copy it now
-php artisan db:seed --class=Database\\Seeders\\CountrySeeder --force
-php artisan db:seed --class=Database\\Seeders\\GuideSeeder --force
+php artisan db:seed --class=ProductionSeeder --force     # roles, the admin account, countries, starter guides. Prints the admin password ONCE: copy it now
 php artisan storage:link
 php artisan optimize
 php artisan filament:optimize
 chmod -R ug+rwX storage bootstrap/cache
 ```
 
-* **Do not** run plain `php artisan db:seed` on the live site: it would also add the 30 demo islands. If that ever happens, run `php artisan demo:purge`.
-* `AdminSeeder` prints something like `admin@theuniqueisland.com / <random password>`. Copy it immediately. You are forced to change it at the first login to `/admin`.
+* **Do not** run plain `php artisan db:seed` on the live site: it would also add the 30 demo islands (`ProductionSeeder` above adds none). If that ever happens, run `php artisan demo:purge`.
+* `ProductionSeeder` prints something like `admin@theuniqueisland.com / <random password>`. Copy it immediately. You are forced to change it at the first login to `/admin`.
   If you lose it: `php artisan tinker --execute 'App\Models\User::where("email","admin@theuniqueisland.com")->first()->update(["password"=>"NewLongPassword123!","must_change_password"=>true]);'`.
 * Production requires **two-factor login for admins**: at the first login the admin panel asks you to scan a QR code with an authenticator app (Google Authenticator, Authy, 1Password...). Save the recovery codes it shows.
 

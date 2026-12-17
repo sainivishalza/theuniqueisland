@@ -1,0 +1,12 @@
+{
+    "name": "The Unique Island",
+    "short_name": "Unique Island",
+    "description": "Buy or rent private islands worldwide.",
+    "start_url": "/",
+    "display": "browser",
+    "background_color": "#F4EBDD",
+    "theme_color": "#0B1D2A",
+    "icons": [
+        { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    ]
+}

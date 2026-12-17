@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="The Unique Island">
+  <rect width="64" height="64" rx="14" fill="#0B1D2A"/>
+  <path d="M6 44c6-3 10-3 16 0s10 3 16 0 10-3 20 0v14H6z" fill="#1AA6B7"/>
+  <path d="M32 18c-6 0-11 5-11 11 0 4 3 7 6 8l5 3 5-3c3-1 6-4 6-8 0-6-5-11-11-11z" fill="#C9A24B"/>
+  <path d="M32 12v13M26 16c3 1 5 3 6 6M38 16c-3 1-5 3-6 6" stroke="#F4EBDD" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+</svg>
