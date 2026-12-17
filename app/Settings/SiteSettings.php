@@ -12,6 +12,8 @@ class SiteSettings extends Settings
 
     public ?string $favicon;
 
+    public ?string $hero_video;
+
     public string $color_navy;
 
     public string $color_teal;

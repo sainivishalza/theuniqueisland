@@ -36,7 +36,7 @@ class IslandController extends Controller
             'listing' => $listing,
             'filters' => $filters,
             'countries' => Country::orderBy('name')->get(),
-            'markers' => $islands->getCollection()->filter(fn ($i) => $i->lat && $i->lng)
+            'markers' => $search->query($filters)->whereNotNull('lat')->whereNotNull('lng')->setEagerLoads([])->reorder()->limit(500)->get(['slug', 'title', 'lat', 'lng'])
                 ->map(fn ($i) => ['slug' => $i->slug, 'title' => $i->getTranslation('title', 'en'), 'lat' => (float) $i->lat, 'lng' => (float) $i->lng])->values(),
         ]);
     }

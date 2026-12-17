@@ -4,7 +4,7 @@
     $action = match ($listing) { 'sale' => route('islands.buy'), 'rent' => route('islands.rent'), default => route('islands.index') };
 @endphp
 <x-app-layout :title="$heading" :description="$heading.'. Filter by country, price, size, ownership and amenities.'">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6" x-data="{ view: 'grid', filters: false }">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6" x-data="{ view: 'grid', filters: false, addSaveFields(f, name, alerts, listing) { for (const [k, v] of Object.entries({ _token: '{{ csrf_token() }}', name, email_alerts: alerts ? 1 : 0, listing })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); } } }">
         <nav aria-label="Breadcrumb" class="text-xs text-navy/60"><a href="{{ route('home') }}">Home</a> / {{ $heading }}</nav>
         <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div><h1 class="text-4xl font-bold">{{ $heading }}</h1><div class="gold-rule mt-3"></div>
@@ -46,7 +46,15 @@
                         <option value="{{ $k }}" @selected(($filters['sort'] ?? 'featured') === $k)>{{ $l }}</option>@endforeach</select>
                 <button class="btn-primary w-full">Apply filters</button>
                 @auth
-                    <p class="text-xs text-navy/50">Saved searches and email alerts arrive in a later phase.</p>
+                    <details class="rounded-xl bg-sand p-3"><summary class="cursor-pointer font-semibold">Save this search</summary>
+                        <div class="mt-3 space-y-2" x-data="{ name: '' }">
+                            <input x-model="name" placeholder="Name this search" class="w-full rounded-xl border-navy/20">
+                            <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-ref="alerts" checked> Email me new matches</label>
+                            <button type="submit" class="btn-ghost !py-2 w-full" formmethod="POST" formaction="{{ route('searches.store') }}" hx-boost="false"
+                                    @click="addSaveFields($el.form, name, $refs.alerts.checked, '{{ $listing }}')">Save</button>
+                        </div></details>
+                @else
+                    <p class="text-xs text-navy/50"><a class="underline" href="{{ route('login') }}">Log in</a> to save this search and get email alerts.</p>
                 @endauth
             </form>
 

@@ -6,10 +6,16 @@ use App\Models\Enquiry;
 use App\Models\Host;
 use App\Models\Island;
 use App\Models\User;
+use App\Notifications\NewIslandMatches;
 use Database\Seeders\CountrySeeder;
+use Database\Seeders\GuideSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Route;
 
 uses(RefreshDatabase::class);
 
@@ -109,4 +115,70 @@ it('renders supporting pages and a 404', function () {
         $this->get($url)->assertOk();
     }
     $this->get('/definitely-missing')->assertNotFound();
+});
+
+it('sends a reset link without revealing whether the email exists', function () {
+    $user = User::factory()->create(['email' => 'real@example.test']);
+
+    $a = $this->post('/forgot-password', ['email' => 'real@example.test']);
+    $b = $this->post('/forgot-password', ['email' => 'nobody@example.test']);
+
+    expect($a->getSession()->get('status'))->toBe($b->getSession()->get('status'));
+    $this->assertDatabaseHas('password_reset_tokens', ['email' => $user->email]);
+    $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'nobody@example.test']);
+});
+
+it('resets a password with a valid token', function () {
+    $user = User::factory()->create();
+    $token = Password::createToken($user);
+
+    $this->post('/reset-password', ['token' => $token, 'email' => $user->email, 'password' => 'a-brand-new-password', 'password_confirmation' => 'a-brand-new-password'])
+        ->assertRedirect(route('login'));
+
+    expect(Hash::check('a-brand-new-password', $user->fresh()->password))->toBeTrue();
+});
+
+it('saves a search and emails only about newer matches', function () {
+    Notification::fake();
+    $user = User::factory()->create();
+    Island::factory()->create(['listing_type' => 'sale', 'country_code' => 'PH', 'published_at' => now()->subDay()]);
+
+    $this->actingAs($user)->post('/account/searches', ['name' => 'PH sale', 'listing' => 'sale', 'country' => 'PH', 'email_alerts' => 1])->assertRedirect(route('searches.index'));
+    $saved = $user->savedSearches()->first();
+    expect($saved->filters)->toBe(['listing' => 'sale', 'country' => 'PH']);
+
+    $this->artisan('searches:alert')->assertSuccessful();
+    Notification::assertNothingSent();
+
+    Island::factory()->create(['listing_type' => 'sale', 'country_code' => 'PH', 'published_at' => now()->addMinute()]);
+    $this->travel(1)->hours();
+    $this->artisan('searches:alert')->assertSuccessful();
+    Notification::assertSentTo($user, NewIslandMatches::class);
+});
+
+it('returns the closest islands for the near-you strip', function () {
+    $near = Island::factory()->create(['lat' => 14.6, 'lng' => 121.0]);
+    $far = Island::factory()->create(['lat' => -17.7, 'lng' => 178.0]);
+
+    $html = $this->get('/islands-near?lat=14.5&lng=121.1')->assertOk()->getContent();
+
+    expect(strpos($html, $near->slug))->toBeLessThan(strpos($html, $far->slug));
+    $this->get('/islands-near?lat=999&lng=0')->assertSessionHasErrors('lat');
+});
+
+it('shows guides and map markers for every match, not just page one', function () {
+    $this->seed(GuideSeeder::class);
+    Island::factory(15)->create(['listing_type' => 'sale']);
+
+    $this->get('/guides')->assertOk()->assertSee('Buying an island in the Philippines');
+    $this->get('/guides/buying-an-island-in-the-philippines')->assertOk()->assertSee('Torrens');
+    $this->get('/guides/nope')->assertNotFound();
+
+    $page = $this->get('/buy')->assertOk()->getContent();
+    expect(substr_count($page, '\u0022slug\u0022:'))->toBe(15);
+});
+
+it('only exposes Google login when configured', function () {
+    expect(Route::has('auth.google'))->toBeFalse();
+    $this->get('/login')->assertOk()->assertDontSee('Continue with Google');
 });

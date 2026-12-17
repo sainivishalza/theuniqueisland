@@ -19,6 +19,32 @@ Alpine.store('compare', {
     get url() { return '/compare?' + this.slugs.map((s) => 'i[]=' + encodeURIComponent(s)).join('&'); },
 });
 
+// Hero parallax (off for reduced motion).
+Alpine.data('parallax', () => ({
+    y: 0,
+    init() {
+        if (reduceMotion) return;
+        window.addEventListener('scroll', () => { this.y = Math.min(window.scrollY, 900) * 0.35; }, { passive: true });
+    },
+}));
+
+// "Near you": ask for location only on click, then load the closest islands.
+Alpine.data('nearYou', () => ({
+    state: 'idle',
+    locate() {
+        if (!navigator.geolocation) { this.state = 'unsupported'; return; }
+        this.state = 'loading';
+        navigator.geolocation.getCurrentPosition(
+            async ({ coords }) => {
+                const res = await fetch(`/islands-near?lat=${coords.latitude}&lng=${coords.longitude}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                this.$refs.results.innerHTML = await res.text();
+                this.state = 'done';
+            },
+            () => { this.state = 'denied'; },
+        );
+    },
+}));
+
 // Animated counters.
 Alpine.data('counter', (target) => ({
     value: 0,

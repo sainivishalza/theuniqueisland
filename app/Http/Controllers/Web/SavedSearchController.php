@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+class SavedSearchController extends Controller
+{
+    public function index(Request $request)
+    {
+        return view('account.searches', ['searches' => $request->user()->savedSearches()->latest()->get()]);
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate(['name' => 'required|string|max:80', 'listing' => 'nullable|in:sale,rent']);
+
+        $filters = array_filter(
+            $request->except(['_token', 'name', 'email_alerts', 'page']),
+            fn ($v) => $v !== null && $v !== '' && $v !== []
+        );
+
+        $request->user()->savedSearches()->create([
+            'name' => $request->input('name'),
+            'filters' => $filters,
+            'email_alerts' => $request->boolean('email_alerts', true),
+        ]);
+
+        return redirect()->route('searches.index')->with('status', 'Search saved. We will email you about new matches.');
+    }
+
+    public function destroy(Request $request, int $id)
+    {
+        $request->user()->savedSearches()->whereKey($id)->delete();
+
+        return back();
+    }
+}

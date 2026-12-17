@@ -33,7 +33,12 @@
                 <a href="{{ route('islands.buy') }}" class="hover:text-gold">Buy</a>
                 <a href="{{ route('islands.rent') }}" class="hover:text-gold">Rent</a>
                 <a href="{{ route('hosts.index') }}" class="hover:text-gold">Hosts</a>
+                <a href="{{ route('guides.index') }}" class="hover:text-gold">Guides</a>
                 <a href="{{ route('faq') }}" class="hover:text-gold">FAQ</a>
+                @if (count(config('app.supported_locales')) > 1)
+                    <details class="relative"><summary class="cursor-pointer list-none hover:text-gold">{{ strtoupper(app()->getLocale()) }}</summary>
+                        <div class="absolute right-0 mt-2 rounded-xl bg-white p-2 text-navy shadow-xl">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" hx-boost="false" class="block rounded-lg px-4 py-1.5 hover:bg-sand">{{ strtoupper($code) }}</a>@endforeach</div></details>
+                @endif
                 <details class="relative"><summary class="cursor-pointer list-none hover:text-gold">{{ $cur }}</summary>
                     <div class="absolute right-0 mt-2 rounded-xl bg-white p-2 text-navy shadow-xl">
                         @foreach (\App\Support\Currency::SUPPORTED as $code)
@@ -43,6 +48,7 @@
                 <a x-data x-show="$store.compare.slugs.length" x-cloak :href="$store.compare.url" class="hover:text-gold">Compare (<span x-text="$store.compare.slugs.length"></span>)</a>
                 @auth
                     <a href="{{ route('favourites.index') }}" class="hover:text-gold">Favourites</a>
+                    <a href="{{ route('searches.index') }}" class="hover:text-gold">Searches</a>
                     <form method="POST" action="{{ route('logout') }}" hx-boost="false">@csrf<button class="hover:text-gold">Log out</button></form>
                 @else
                     <a href="{{ route('login') }}" class="hover:text-gold">Log in</a>
@@ -76,7 +82,7 @@
             </div>
             <nav class="grid gap-2 text-sm" aria-label="Footer">
                 <a href="{{ route('islands.buy') }}">Islands for sale</a><a href="{{ route('islands.rent') }}">Islands to rent</a>
-                <a href="{{ route('hosts.index') }}">Hosts</a><a href="{{ route('page', 'about') }}">About</a><a href="{{ route('page', 'contact') }}">Contact</a>
+                <a href="{{ route('hosts.index') }}">Hosts</a><a href="{{ route('guides.index') }}">Guides</a><a href="{{ route('page', 'about') }}">About</a><a href="{{ route('page', 'contact') }}">Contact</a>
             </nav>
             <nav class="grid gap-2 text-sm" aria-label="Legal">
                 <a href="{{ route('faq') }}">FAQ</a><a href="{{ route('page', 'terms') }}">Terms</a><a href="{{ route('page', 'privacy') }}">Privacy</a>

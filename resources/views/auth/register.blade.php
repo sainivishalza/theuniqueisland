@@ -8,5 +8,6 @@
             @if ('register' === 'register')<input name="password_confirmation" type="password" placeholder="Confirm password" required class="w-full rounded-xl border-navy/20">@endif
             <button class="btn-primary w-full">{{ 'register' === 'login' ? 'Log in' : 'Register' }}</button>
         </form>
+        @if (Route::has('auth.google'))<a href="{{ route('auth.google') }}" hx-boost="false" class="btn-ghost mt-4 w-full">Continue with Google</a>@endif
         <p class="mt-4 text-sm">{!! 'register' === 'login' ? 'New here? <a class="underline" href="'.route('register').'">Create an account</a>' : 'Already registered? <a class="underline" href="'.route('login').'">Log in</a>' !!}</p></div>
 </x-app-layout>

@@ -37,6 +37,7 @@ class ManageSite extends SettingsPage
                 TextInput::make('site_name')->required(),
                 TextInput::make('logo')->helperText('Path or URL'),
                 TextInput::make('favicon')->helperText('Path or URL'),
+                TextInput::make('hero_video')->helperText('Optional MP4 URL for the home page hero (muted, looping)'),
                 ColorPicker::make('color_navy'),
                 ColorPicker::make('color_teal'),
                 ColorPicker::make('color_sand'),

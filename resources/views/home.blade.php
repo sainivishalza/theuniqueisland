@@ -2,8 +2,9 @@
     @foreach ($sections as $section)
         @switch($section)
             @case('hero')
-                <section class="relative flex min-h-screen items-center overflow-hidden bg-navy text-white">
-                    <div class="absolute inset-0 animate-[zoom_30s_ease-in-out_infinite_alternate] bg-gradient-to-br from-navy via-navy to-teal/70"></div>
+                <section class="relative flex min-h-screen items-center overflow-hidden bg-navy text-white" x-data="parallax">
+                    <div class="absolute -inset-x-4 -top-10 bottom-0 animate-[zoom_30s_ease-in-out_infinite_alternate] bg-gradient-to-br from-navy via-navy to-teal/70" :style="`transform: translateY(${y}px)`"></div>
+                    @if ($heroVideo)<video class="absolute inset-0 h-full w-full object-cover opacity-50" src="{{ $heroVideo }}" autoplay muted loop playsinline aria-hidden="true"></video>@endif
                     <div class="relative mx-auto w-full max-w-7xl px-4 sm:px-6">
                         <h1 class="max-w-3xl text-5xl font-bold leading-tight md:text-7xl" data-aos="fade-up">Find an island of your own.</h1>
                         <div class="gold-rule my-6" data-aos="fade-up" data-aos-delay="100"></div>
@@ -39,6 +40,21 @@
                 @if ($featured->isNotEmpty())
                     <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6"><h2 class="text-4xl font-bold" data-aos="fade-up">Featured islands</h2><div class="gold-rule mt-3"></div>
                         <div class="-mx-4 mt-8 flex snap-x gap-6 overflow-x-auto px-4 pb-4">@foreach ($featured as $island)<div class="w-80 shrink-0 snap-start"><x-island-card :island="$island" /></div>@endforeach</div></section>
+                @endif
+                @break
+            @case('near_you')
+                <section class="mx-auto max-w-7xl px-4 pt-4 pb-16 sm:px-6" x-data="nearYou">
+                    <h2 class="text-3xl font-bold">Islands near you</h2><div class="gold-rule mt-3"></div>
+                    <button class="btn-ghost mt-6" x-show="state === 'idle' || state === 'denied'" @click="locate()">Use my location</button>
+                    <p class="mt-4 text-sm" x-show="state === 'loading'" x-cloak>Finding islands…</p>
+                    <p class="mt-4 text-sm" x-show="state === 'denied' || state === 'unsupported'" x-cloak>We could not get your location. Browse by country instead.</p>
+                    <div class="mt-6" x-ref="results"></div>
+                </section>
+                @break
+            @case('guides')
+                @if ($guides->isNotEmpty())
+                    <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6"><h2 class="text-4xl font-bold" data-aos="fade-up">Latest guides</h2><div class="gold-rule mt-3"></div>
+                        <div class="mt-8 grid gap-6 md:grid-cols-3">@foreach ($guides as $g)<a href="{{ route('guides.show', $g->slug) }}" class="card p-6" data-aos="fade-up"><h3 class="text-xl font-semibold">{{ $g->getTranslation('title', 'en') }}</h3><p class="mt-2 text-sm text-navy/70">{{ $g->meta_description }}</p></a>@endforeach</div></section>
                 @endif
                 @break
             @case('destinations')
