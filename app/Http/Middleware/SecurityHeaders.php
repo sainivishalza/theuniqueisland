@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 class SecurityHeaders
 {
     /** Pages that must never appear in search results: private areas, forms, utilities and the API. */
-    public const NOINDEX_PATHS = ['admin*', 'host', 'host/*', 'account*', 'login', 'register', 'forgot-password', 'reset-password/*', 'auth/*', 'api/*', 'docs/*', 'compare', 'currency/*', 'locale/*', 'islands-near', 'csp-report', 'island/*/view', 'logout'];
+    public const NOINDEX_PATHS = ['admin*', 'host', 'host/*', 'account*', 'login', 'register', 'forgot-password', 'reset-password/*', 'auth/*', 'api/*', 'docs/*', 'compare', 'currency/*', 'locale/*', 'islands-near', 'csp-report', 'island/*/view', 'logout', 'health', 'newsletter/*'];
 
     public static function isPrivatePath(Request $request): bool
     {

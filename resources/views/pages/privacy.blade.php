@@ -6,6 +6,8 @@
             <p>Account details (name, email, optional phone, country), enquiries and booking requests you send, favourites and saved searches, reviews, and for hosts a display name, company, licence number and an ID document that only our review team can see.</p>
             <h2 class="text-2xl font-semibold">Why we use it</h2>
             <p>To run the marketplace: show listings, pass your enquiry to the host, send emails you asked for (alerts, approvals), keep the service secure and prevent abuse. We do not sell personal data and we do not take payments on this site.</p>
+            <h2 class="text-2xl font-semibold">Newsletter</h2>
+            <p>If you subscribe we store your email address and the date you confirmed it. We only email addresses that clicked the confirmation link, every email has an unsubscribe link, and you can ask us to delete your address at any time.</p>
             <h2 class="text-2xl font-semibold">Cookies</h2>
             <p>Essential cookies keep you signed in and protect forms. Analytics runs only if you accept cookies and the site owner has enabled it. You can change your choice by clearing this site's data in your browser.</p>
             <h2 class="text-2xl font-semibold">Your rights</h2>

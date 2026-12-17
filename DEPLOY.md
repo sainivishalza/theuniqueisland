@@ -186,6 +186,8 @@ One cron job runs everything: the sitemap, saved-search emails, backups and the 
 
 Use the PHP path Hostinger shows for 8.4 (it may be `/usr/bin/php`, `/opt/alt/php84/usr/bin/php` or similar; `which php` over SSH after selecting 8.4).
 Test it by hand: `php artisan schedule:list` should list `queue:work`, `backup:run`, `sitemap:generate` and others.
+**Watch it:** `https://www.theuniqueisland.com/health` answers 200 when the database, cache, storage, queue and this cron job are healthy, and 503 when something is wrong (for example, the cron job stopped ten minutes ago). Point a free uptime monitor (UptimeRobot, Better Stack) at it and have it email you on a 503.
+
 **Without this cron job no emails are sent** (enquiries, approvals, alerts) and no backups run.
 
 ## 10. Email

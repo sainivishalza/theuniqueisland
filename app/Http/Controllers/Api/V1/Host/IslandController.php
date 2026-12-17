@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Host;
 use App\Actions\Islands\ChangeIslandStatus;
 use App\Actions\Islands\IslandNotReady;
 use App\Actions\Islands\SubmitForReview;
+use App\Actions\Islands\UpdateIslandDetails;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\IslandResource;
 use App\Models\Island;
@@ -38,10 +39,11 @@ class IslandController extends Controller
     }
 
     /** Update fields. Live or pending listings stay in their status; send them back through review by editing a draft. */
-    public function update(Request $request, Island $island)
+    /** Update fields. Changing ownership details (ownership type, lease, location, area, sale/rent) of a live listing sends it back to review. */
+    public function update(Request $request, Island $island, UpdateIslandDetails $updateDetails)
     {
         $this->authorize('update', $island);
-        $island->update($this->toAttributes($this->validated($request, creating: false)));
+        $updateDetails($island, $this->toAttributes($this->validated($request, creating: false)));
 
         return new IslandResource($island->fresh(['country', 'host', 'media']));
     }

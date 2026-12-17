@@ -85,3 +85,13 @@ Fixed from the two-axis review of v1.0.0..HEAD:
 - `docs/architecture.md` and `docs/improvements.md` brought up to date. Social-login users must set a password (forgot-password flow) before `DELETE /me`.
 - Not done from the review: a status enum for the repeated status strings, the wizard's leftover `readiness()` wrapper, return types on older controller methods, `Island::ownerUser()` helper for the `host?->user?->` chain, inline comments vs doc blocks (minor).
 
+## Launch features round - 164 Pest tests pass
+Built from the backlog (before-launch items 14, 15, 16, 47) plus a newsletter:
+- `/health` + `HealthCheck` + `Schedule::call` heartbeat each minute. Point an uptime monitor at it (see DEPLOY.md section 9). Missing heartbeat = failure in production only.
+- Admin dashboard: `SiteOverview`, `EnquiriesChart`, `ListingsByStatusChart`, `WaitingForReview` (default Filament widgets removed).
+- `rejection_reason` on islands. `ChangeIslandStatus::reject(island, reason)` requires 5+ characters; emailed and shown on the host dashboard; cleared on approval. Admin row/bulk reject and the API ask for it.
+- `UpdateIslandDetails`: ownership_type, lease_years, country_code, lat, lng, area_ha, listing_type changes on a live or paused listing send it to `pending` and notify admins (`ListingSubmitted` now takes an optional note). The wizard flashes a message.
+- Newsletter: footer form with double opt-in (`Subscribe`), signed confirm/unsubscribe links, admin list with CSV export and erasure, privacy page text. **There is no way to send a newsletter yet** (roadmap item 32); only collection is built.
+- New migration `2026_12_18_090000` (rejection_reason, newsletter_subscribers). Run `php artisan migrate` on any other machine.
+- `docs/roadmap.md` holds 50 new product ideas (4 marked done). Only backlog item 34 (off-server backups) is left from the before-launch group.
+

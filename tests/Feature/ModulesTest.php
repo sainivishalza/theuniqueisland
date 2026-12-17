@@ -142,7 +142,7 @@ it('lets a listing go live only by approving a pending one', function () {
     foreach (['draft', 'rejected', 'paused', 'sold', 'live'] as $from) {
         $i = Island::factory()->create(['status' => $from]);
         expect(fn () => $status->approve($i))->toThrow(IllegalStatusChange::class, 'Only pending');
-        expect(fn () => $status->reject($i))->toThrow(IllegalStatusChange::class);
+        expect(fn () => $status->reject($i, 'Not a valid reason here'))->toThrow(IllegalStatusChange::class);
         expect($i->fresh()->status)->toBe($from);
     }
 });

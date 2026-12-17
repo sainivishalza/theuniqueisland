@@ -16,7 +16,7 @@
             <tbody class="[&_tr]:border-t [&_tr]:border-navy/10 [&_td]:p-3">
             @forelse ($islands as $i)
                 <tr><td class="font-semibold">{{ $i->getTranslation('title', 'en') }}</td>
-                    <td><x-badge>{{ ucfirst($i->status) }}</x-badge>@if ($i->expires_at && in_array($i->status, ['live', 'expired']))<span class="mt-1 block text-xs text-navy/70">{{ $i->status === 'expired' ? 'Expired' : 'Expires' }} {{ $i->expires_at->toFormattedDateString() }}</span>@endif</td><td>{{ $i->views }}</td><td>{{ $i->enquiries_count }}</td><td>{{ $i->favourited_by_count }}</td>
+                    <td><x-badge>{{ ucfirst($i->status) }}</x-badge>@if ($i->status === 'rejected' && $i->rejection_reason)<span class="mt-1 block max-w-xs text-xs text-danger">Reason: {{ $i->rejection_reason }}</span>@endif @if ($i->expires_at && in_array($i->status, ['live', 'expired']))<span class="mt-1 block text-xs text-navy/70">{{ $i->status === 'expired' ? 'Expired' : 'Expires' }} {{ $i->expires_at->toFormattedDateString() }}</span>@endif</td><td>{{ $i->views }}</td><td>{{ $i->enquiries_count }}</td><td>{{ $i->favourited_by_count }}</td>
                     <td><div class="flex flex-wrap justify-end gap-2">
                         <a class="btn-ghost !py-1.5" href="{{ route('host.islands.wizard', [$i, 1]) }}">Edit</a>
                         <a class="btn-ghost !py-1.5" href="{{ route('host.availability', $i) }}">Calendar</a>

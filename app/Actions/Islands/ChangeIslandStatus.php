@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
  *
  * Interface:
  *   host($island, 'pause'|'resume'|'sold'|'renew')   what the owner may do to a published listing
- *   approve($island) / reject($island)       what an admin may do to a listing waiting for review
+ *   approve($island) / reject($island, $reason)   what an admin may do to a listing waiting for review (a rejection needs a reason)
  * Anything else throws IllegalStatusChange. Used by the host dashboard, the host API, the admin table (row and bulk) and the admin API.
  * A listing first goes live only through approve(); the admin edit form no longer has a free Status field, so nothing bypasses it
  * (approve() is also what sets the expiry date). Pausing, resuming, selling and renewing go through host().
@@ -52,15 +52,21 @@ class ChangeIslandStatus
     public function approve(Island $island): Island
     {
         $this->requirePending($island, 'approved');
-        $island->update(['status' => 'live', 'published_at' => now(), 'expires_at' => $this->newExpiry(), 'expiry_warned_at' => null]);
+        $island->update(['status' => 'live', 'published_at' => now(), 'expires_at' => $this->newExpiry(), 'expiry_warned_at' => null, 'rejection_reason' => null]);
 
         return $island;
     }
 
-    public function reject(Island $island): Island
+    /** The reason is shown to the host (dashboard and email) so they know what to fix. */
+    public function reject(Island $island, string $reason): Island
     {
         $this->requirePending($island, 'rejected');
-        $island->update(['status' => 'rejected']);
+
+        if (mb_strlen(trim($reason)) < 5) {
+            throw new IllegalStatusChange('Please give the host a reason for rejecting (at least a few words).');
+        }
+
+        $island->update(['status' => 'rejected', 'rejection_reason' => trim($reason)]);
 
         return $island;
     }

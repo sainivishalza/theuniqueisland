@@ -13,7 +13,7 @@ class ListingSubmitted extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public Island $island) {}
+    public function __construct(public Island $island, public ?string $note = null) {}
 
     public function via(object $notifiable): array
     {
@@ -24,8 +24,12 @@ class ListingSubmitted extends Notification implements ShouldQueue
     {
         $title = $this->island->getTranslation('title', 'en');
 
-        return (new MailMessage)->subject("Listing waiting for review: {$title}")
-            ->line("{$this->island->host?->display_name} submitted \"{$title}\" for review.")
+        $subject = $this->note ? "Listing changed and back in review: {$title}" : "Listing waiting for review: {$title}";
+
+        return (new MailMessage)->subject($subject)
+            ->line($this->note
+                ? "{$this->island->host?->display_name} edited a published listing (\"{$title}\", {$this->note}). It was taken offline until you approve it again."
+                : "{$this->island->host?->display_name} submitted \"{$title}\" for review.")
             ->line('Check the ownership documents and photos before approving.')
             ->action('Open pending listings', url('/admin/islands?filters[status][value]=pending'));
     }

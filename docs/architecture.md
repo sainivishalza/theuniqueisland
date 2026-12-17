@@ -11,10 +11,13 @@ in place. The test of a module: delete it and see whether the complexity vanishe
 | `SearchIslands` | `__invoke(filters, perPage)`, `query(filters)`, `rules()` | Every filter (price by listing type, availability overlap, amenities, near-a-point box), sorting, eager loading, validation rules | Website list, API list, saved-search alerts |
 | `SubmitEnquiry` | `(island, data, ?user) -> Enquiry` | Saving, bot-field removal, emailing host and admin once each, a receipt only for a signed-in person at their own address | Website form, API |
 | `SubmitReview` | `eligibility(island, user)`, `(island, user, data) -> Review` | "Completed enquiry, once, starts pending" | Website, API, island page |
-| `ChangeIslandStatus` | `host(island, 'pause'\|'resume'\|'sold'\|'renew')`, `approve`, `reject`, `canModerate`, `canRenew`, `hostActionsFor` | The whole status state machine, including expiry dates and the renewal window; throws `IllegalStatusChange` | Host dashboard, host API, admin table (row, bulk, Change status), admin API |
+| `ChangeIslandStatus` | `host(island, 'pause'\|'resume'\|'sold'\|'renew')`, `approve`, `reject(island, reason)`, `canModerate`, `canRenew`, `hostActionsFor` | The whole status state machine, including expiry dates and the renewal window; throws `IllegalStatusChange` | Host dashboard, host API, admin table (row, bulk, Change status), admin API |
 | `SubmitForReview` | `(island) -> Island` | Readiness, real slug, pending, notifying admins; throws `IslandNotReady` | Host wizard, host API |
 | `AttachIslandMedia` | `rules()`, `(island, photos, alt, documents) -> totals` | Alt text, private disk for documents, per-island limits (40 photos, 15 documents) | Host wizard, host API |
 | `ExportAccountData` / `DeleteAccount` | `(user) -> array` / `(user)` | Everything held about a person; erasure of the person, host profile, listings and tokens (does not sign out: callers end the session first) | Website, API (`/me/export`, `DELETE /me`) |
+| `UpdateIslandDetails` | `(island, attributes) -> Island` | Which edits need a fresh review (ownership-critical fields) and telling the admins | Host wizard, host API |
+| `Subscribe` | `(email, source, locale)` | Double opt-in, same answer for any address, cooldown per address | Footer form |
+| `HealthCheck` | `run() -> {ok, checks}` | What "healthy" means: database, cache, storage, cron heartbeat, stuck queue | `/health` route |
 | `DuplicateIsland` | `(island) -> Island` | What a draft copy keeps and drops | Admin table |
 | `ExpireListings` (command) | `islands:expire` | Warning, expiring in batches without skipping rows | Scheduler |
 | `IslandReadiness` | `(island) -> list of problems` | What "ready" means in plain words | `SubmitForReview`, wizard review step |

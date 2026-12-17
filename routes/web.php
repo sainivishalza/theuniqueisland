@@ -16,12 +16,14 @@ use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\HostController;
 use App\Http\Controllers\Web\IslandController;
 use App\Http\Controllers\Web\NearbyController;
+use App\Http\Controllers\Web\NewsletterController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\SavedSearchController;
 use App\Http\Controllers\Web\SocialAuthController;
 use App\Models\Island;
+use App\Support\HealthCheck;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -56,6 +58,13 @@ Route::post('/island/{island:slug}/view', function (Island $island) {
 Route::post('/island/{island:slug}/enquiry', [EnquiryController::class, 'store'])
     ->middleware(['throttle:6,1', ProtectAgainstSpam::class])->name('enquiries.store');
 
+// For uptime monitors: 200 when healthy, 503 when something that hurts users is broken (including a dead cron job).
+Route::get('/health', function (HealthCheck $health) {
+    $result = $health->run();
+
+    return response()->json(['status' => $result['ok'] ? 'ok' : 'degraded'] + $result, $result['ok'] ? 200 : 503)->header('Cache-Control', 'no-store');
+})->middleware('throttle:60,1')->name('health');
+
 // Browsers post Content-Security-Policy violation reports here (report-only mode); we just log them.
 Route::post('/csp-report', function (Request $request) {
     Log::channel('single')->warning('CSP violation', ['report' => mb_substr($request->getContent(), 0, 2000)]);
@@ -71,6 +80,10 @@ Route::get('/admin/import-reports/{file}', function (string $file) {
 
     return Storage::disk('local')->download($path);
 })->middleware(['auth', 'signed'])->name('admin.import-report');
+
+Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('newsletter.subscribe');
+Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
+Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
 
 Route::get('/compare', [CompareController::class, 'index'])->name('compare');
 Route::get('/currency/{code}', CurrencyController::class)->name('currency');

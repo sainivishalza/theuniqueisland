@@ -30,9 +30,9 @@ Written after a design review of the whole codebase using the deep-module lens: 
 
 | # | Item | Status | Notes |
 |---|---|---|---|
-| 14 | Re-review when a host changes a live listing in a material way | Open (**High**) | Hosts can currently edit price, ownership type or text on a live listing without a new review. Needs a rule for "material" edits. |
-| 15 | Admin dashboard widgets (listings by status, new enquiries, top countries, views) | Open (**High**) | Promised in the original brief, not built. The admin home is empty. |
-| 16 | Reject a listing **with a reason** that is emailed to the host | Open (**High**) | Rejection currently gives no explanation. |
+| 14 | Re-review when a host changes a live listing in a material way | **Done** | `UpdateIslandDetails`: price, text and amenities stay editable on a live listing; changing ownership type, lease years, country, coordinates, area or sale/rent sends it back to review (hidden, admins emailed, host told). Drafts and rejected listings are never affected. |
+| 15 | Admin dashboard widgets (listings by status, new enquiries, top countries, views) | **Done** | Admin home shows live/pending/applications/enquiries/subscribers, an enquiries-per-day chart, listings by status, and the oldest listings waiting for review with a Review button. (Top countries and page views are not included: views are not tracked.) |
+| 16 | Reject a listing **with a reason** that is emailed to the host | **Done** | Rejecting needs a reason (admin row, admin bulk, API). It is emailed to the host and shown on their dashboard; approval clears it. |
 | 17 | Automatically expire listings (`expires_at`) and warn hosts | **Done** | Expiry date on approval (365 days, configurable), daily job warns 14 days before and takes listings offline (in batches, tested with 400+ rows), hosts renew with one click. Renew only inside the last 28 days or after expiry; a paused listing past its date cannot be resumed, only renewed. |
 | 18 | Host can reply to an enquiry from the dashboard | Open (Med) | Today the host answers by email outside the site. |
 | 19 | Newsletter signup and admin export | Open (Med) | In the original plan; never built (no section is shown). |
@@ -73,13 +73,13 @@ Written after a design review of the whole codebase using the deep-module lens: 
 | 44 | `ProductionSeeder` (no demo data) and daily log files in the production env template | **Done** | One command for a fresh live database. |
 | 45 | `docs/architecture.md`: the module map, interfaces and seams | **Done** | |
 | 46 | Static analysis (Larastan) in CI | Open (Med) | Will report real findings that need fixing first. |
-| 47 | Health endpoint that checks database, queue and cron freshness | Open (**High**) | Lets an uptime monitor tell you when cron stops (no cron means no emails and no backups). |
+| 47 | Health endpoint that checks database, queue and cron freshness | **Done** | `GET /health` returns 200 or 503 with checks for database, cache, storage, cron heartbeat and stuck queue. A heartbeat is written every minute by the scheduler; a missing heartbeat is a failure in production. Point an uptime monitor at it. |
 | 48 | Error monitoring (Sentry or Flare), off unless configured | Open (Med, *decision*) | |
 | 49 | Browser end-to-end tests (Playwright) and automated accessibility checks | Open (Med) | Today only the checks in the test suite plus manual browser checks. |
 | 50 | Alert when queued jobs fail repeatedly | **Done** | Daily email to admins summarising jobs that failed in the last 24 hours, by type (never the job data). It is not a repeat-failure alert. |
 
 ## Suggested order
 
-1. **Before launch:** 14, 15, 16, 34, 47.
+1. **Before launch:** 34 (off-server backups) is the only one left from this group; 14, 15, 16 and 47 are done.
 2. **Soon after:** 17, 18, 20, 32, 33, 35, 46, 49, 50.
 3. **When there is time:** the rest.

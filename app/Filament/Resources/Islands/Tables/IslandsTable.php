@@ -12,6 +12,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -23,10 +24,10 @@ use Illuminate\Database\Eloquent\Collection;
 class IslandsTable
 {
     /** Applies approve/reject to the pending listings in a selection and tells the admin how many were skipped. */
-    private static function moderateMany(Collection $records, string $verb): void
+    private static function moderateMany(Collection $records, string $verb, ?string $reason = null): void
     {
         $changeStatus = app(ChangeIslandStatus::class);
-        $done = $records->filter(fn (Island $i) => $changeStatus->canModerate($i))->each(fn (Island $i) => $changeStatus->{$verb}($i))->count();
+        $done = $records->filter(fn (Island $i) => $changeStatus->canModerate($i))->each(fn (Island $i) => $verb === 'reject' ? $changeStatus->reject($i, (string) $reason) : $changeStatus->approve($i))->count();
         $skipped = $records->count() - $done;
 
         Notification::make()->title(ucfirst($verb).'d '.$done.' listing'.($done === 1 ? '' : 's').($skipped ? ", skipped {$skipped} that were not pending" : ''))
@@ -65,8 +66,10 @@ class IslandsTable
                     ->visible(fn (Island $r) => app(ChangeIslandStatus::class)->canModerate($r))
                     ->action(fn (Island $r) => app(ChangeIslandStatus::class)->approve($r)),
                 Action::make('reject')->icon('heroicon-o-x-circle')->color('danger')
-                    ->visible(fn (Island $r) => app(ChangeIslandStatus::class)->canModerate($r))->requiresConfirmation()
-                    ->action(fn (Island $r) => app(ChangeIslandStatus::class)->reject($r)),
+                    ->visible(fn (Island $r) => app(ChangeIslandStatus::class)->canModerate($r))
+                    ->modalDescription('The host receives this reason by email and sees it on their dashboard.')
+                    ->schema([Textarea::make('reason')->required()->minLength(5)->maxLength(1000)->rows(4)])
+                    ->action(fn (Island $r, array $data) => app(ChangeIslandStatus::class)->reject($r, $data['reason'])),
                 Action::make('feature')->icon('heroicon-o-star')->color('warning')
                     ->label(fn (Island $r) => $r->is_featured ? 'Unfeature' : 'Feature')
                     ->action(fn (Island $r) => $r->update(['is_featured' => ! $r->is_featured])),
@@ -93,9 +96,10 @@ class IslandsTable
                     BulkAction::make('approve')->icon('heroicon-o-check-circle')->requiresConfirmation()
                         ->modalDescription('Only listings that are pending review are approved; others are skipped.')
                         ->action(fn (Collection $records) => self::moderateMany($records, 'approve')),
-                    BulkAction::make('reject')->icon('heroicon-o-x-circle')->requiresConfirmation()
-                        ->modalDescription('Only listings that are pending review are rejected; others are skipped.')
-                        ->action(fn (Collection $records) => self::moderateMany($records, 'reject')),
+                    BulkAction::make('reject')->icon('heroicon-o-x-circle')
+                        ->modalDescription('Only listings that are pending review are rejected; others are skipped. The same reason is sent to every host.')
+                        ->schema([Textarea::make('reason')->required()->minLength(5)->maxLength(1000)->rows(4)])
+                        ->action(fn (Collection $records, array $data) => self::moderateMany($records, 'reject', $data['reason'])),
                     DeleteBulkAction::make(),
                 ]),
             ]);

@@ -30,7 +30,9 @@ class IslandStatusChanged extends Notification implements ShouldQueue
         }
 
         return (new MailMessage)->subject("Your listing needs changes: {$title}")
-            ->line("\"{$title}\" was not approved yet. Please review the details and ownership documents, then resubmit.")
+            ->line("\"{$title}\" was not approved yet.")
+            ->line($this->island->rejection_reason ? 'Reason from our review team: '.$this->island->rejection_reason : 'Please review the details and ownership documents, then resubmit.')
+            ->line('Fix the points above, then submit the listing again.')
             ->action('Edit listing', route('host.islands.wizard', [$this->island, 1]));
     }
 }

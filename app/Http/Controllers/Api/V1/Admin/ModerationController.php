@@ -26,9 +26,10 @@ class ModerationController extends Controller
         return new IslandResource($island->fresh(['country', 'host', 'media']));
     }
 
-    public function rejectIsland(Island $island, ChangeIslandStatus $changeStatus)
+    /** Reject a pending listing. The `reason` is emailed to the host and shown on their dashboard. */
+    public function rejectIsland(Request $request, Island $island, ChangeIslandStatus $changeStatus)
     {
-        $changeStatus->reject($island);
+        $changeStatus->reject($island, $request->validate(['reason' => 'required|string|min:5|max:1000'])['reason']);
 
         return new IslandResource($island->fresh(['country', 'host', 'media']));
     }

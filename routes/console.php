@@ -1,7 +1,9 @@
 <?php
 
+use App\Support\HealthCheck;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -21,3 +23,6 @@ Schedule::command('activitylog:clean')->weekly();
 Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping(5)->runInBackground();
 Schedule::command('islands:expire')->dailyAt('03:00');
 Schedule::command('queue:failed-digest')->dailyAt('08:30');
+
+// Proof that the cron job is alive: /health goes red when this stops for ten minutes.
+Schedule::call(fn () => Cache::put(HealthCheck::HEARTBEAT_KEY, now()->timestamp, now()->addDay()))->everyMinute()->name('heartbeat');

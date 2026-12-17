@@ -106,6 +106,10 @@
                 <p class="text-sm">{{ $site->footer_text }}</p>
             </div>
             <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="Footer">@foreach ($footerMenu as $item)<a href="{{ $item['url'] }}">{{ $item['label'] }}</a>@endforeach</nav>
+            <form method="POST" action="{{ route('newsletter.subscribe') }}" hx-boost="false" class="md:col-span-3 md:max-w-md" aria-label="Newsletter">@csrf <x-honeypot />
+                <label for="nl-email" class="text-sm font-semibold text-white">Occasional news about new islands</label>
+                <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="Your email" autocomplete="email" class="field !border-white/30 !bg-white/10 text-white"><x-turnstile /><button class="btn-gold">Subscribe</button></div>
+                <p class="mt-1 text-xs text-white/70">We email you a link to confirm. Unsubscribe any time.</p></form>
             <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="Legal">
                 <a href="{{ route('faq') }}">FAQ</a><a href="{{ route('page', 'terms') }}">Terms</a><a href="{{ route('page', 'privacy') }}">Privacy</a>
             </nav>

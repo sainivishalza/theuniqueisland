@@ -334,7 +334,7 @@ it('lets an admin moderate islands and hosts', function () {
     Notification::assertSentTo($pending->host->user, IslandStatusChanged::class);
 
     $again = Island::factory()->create(['status' => 'pending']);
-    $this->postJson("/api/v1/admin/islands/{$again->id}/reject", [], $h)->assertOk()->assertJsonPath('data.status', 'rejected');
+    $this->postJson("/api/v1/admin/islands/{$again->id}/reject", ['reason' => 'Ownership documents are unclear.'], $h)->assertOk()->assertJsonPath('data.status', 'rejected');
 
     $this->getJson('/api/v1/admin/hosts', $h)->assertJsonCount(1, 'data');
     $this->postJson("/api/v1/admin/hosts/{$applicant->id}/approve", [], $h)->assertOk();

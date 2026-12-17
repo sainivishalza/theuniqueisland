@@ -8,6 +8,7 @@ use App\Actions\Islands\IllegalStatusChange;
 use App\Actions\Islands\IslandNotReady;
 use App\Actions\Islands\IslandReadiness;
 use App\Actions\Islands\SubmitForReview;
+use App\Actions\Islands\UpdateIslandDetails;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Island;
@@ -43,20 +44,26 @@ class IslandWizardController extends Controller
         ]);
     }
 
-    public function save(Request $request, Island $island, int $step, AttachIslandMedia $attachMedia)
+    public function save(Request $request, Island $island, int $step, AttachIslandMedia $attachMedia, UpdateIslandDetails $updateDetails)
     {
         $this->authorize('update', $island);
         abort_unless(isset(self::STEPS[$step]), 404);
         abort_unless(in_array($island->status, ['draft', 'rejected', 'paused', 'live', 'pending'], true), 403);
 
+        $before = $island->status;
+
         match ($step) {
-            1 => $island->update($this->basics($request)),
-            2 => $island->update($this->details($request)),
+            1 => $updateDetails($island, $this->basics($request)),
+            2 => $updateDetails($island, $this->details($request)),
             3 => $this->media($request, $island, $attachMedia),
-            4 => $island->update($this->pricing($request, $island)),
-            5 => $island->update($this->description($request)),
+            4 => $updateDetails($island, $this->pricing($request, $island)),
+            5 => $updateDetails($island, $this->description($request)),
             6 => null,
         };
+
+        if ($before !== 'pending' && $island->status === 'pending') {
+            session()->flash('status', 'You changed ownership details of a published listing, so it is hidden and back in review until an admin approves it again.');
+        }
 
         $next = min($step + 1, 6);
 
