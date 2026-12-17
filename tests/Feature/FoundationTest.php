@@ -27,8 +27,8 @@ function userWithRole(string $role): User
     return tap(User::factory()->create(), fn (User $u) => $u->assignRole($role));
 }
 
-it('seeds the four roles', function () {
-    expect(Role::pluck('name')->sort()->values()->all())->toBe(['admin', 'host', 'super_admin', 'user']);
+it('seeds the roles: super admin, admin, moderator, host and user', function () {
+    expect(Role::pluck('name')->sort()->values()->all())->toBe(['admin', 'host', 'moderator', 'super_admin', 'user']);
 });
 
 it('renders the home page', function () {

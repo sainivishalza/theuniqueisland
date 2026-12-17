@@ -37,7 +37,7 @@ class SubmitForReview
         $island->status = 'pending';
         $island->save();
 
-        $admins = User::role(['super_admin', 'admin'])->get();
+        $admins = User::role(['super_admin', 'admin', 'moderator'])->get();
         if ($admins->isNotEmpty()) {
             Notification::send($admins, new ListingSubmitted($island));
         }

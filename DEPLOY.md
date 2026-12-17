@@ -233,6 +233,13 @@ A free Cloudflare account puts a cache and firewall in front of the site and spe
 2. In *Sitemaps* submit `https://www.theuniqueisland.com/sitemap.xml`. The file is regenerated every day by the cron job. To create it now: `php artisan sitemap:generate`.
 3. Use *URL inspection* on the home page and one island page and click *Request indexing*.
 
+## 12a. Exchange rates, newsletter, moderators, data retention
+
+* **Exchange rates** refresh every day at 04:00 from a free feed (`rates:update`). If the feed is down or looks wrong the old rates stay. The footer credits the feed, which its terms ask for. Check with `php artisan rates:update`.
+* **Newsletter:** Admin, *Send newsletter*. Always press *Send me a test* first. A send is released 30 emails a minute (`NEWSLETTER_PER_MINUTE`) because shared hosting limits outgoing mail; ask Hostinger for your hourly limit and lower the number if it is smaller. Only confirmed subscribers get it, and each email carries their own unsubscribe link.
+* **Moderators:** Admin, *Users*, open a person and pick the *moderator* role (only a super admin can). Moderators can review listings, hosts, reviews and enquiries; they cannot see users, settings, API keys, the activity log, pages or bulk import, and cannot delete.
+* **Data retention:** `data:prune` runs daily at 04:30. Enquiries (and the replies to them) are deleted after 24 months (`RETENTION_ENQUIRIES_MONTHS`), signups that were never confirmed after a week, failed jobs after 30 days. Unsubscribed addresses are kept as the do-not-mail list.
+
 ## 12b. Backups: off-server copy and restore drill
 
 A backup on the same server dies with the server, so the nightly backup (01:30, database + uploaded photos and ownership documents; **not** `.env`, code or `vendor/`) is also copied to an S3-compatible bucket. Any of these work: Backblaze B2 (cheap, has a free tier), Cloudflare R2, Wasabi, AWS S3.

@@ -26,3 +26,5 @@ Schedule::command('queue:failed-digest')->dailyAt('08:30');
 
 // Proof that the cron job is alive: /health goes red when this stops for ten minutes.
 Schedule::call(fn () => Cache::put(HealthCheck::HEARTBEAT_KEY, now()->timestamp, now()->addDay()))->everyMinute()->name('heartbeat');
+Schedule::command('rates:update')->dailyAt('04:00');
+Schedule::command('data:prune')->dailyAt('04:30');

@@ -39,7 +39,7 @@ class UpdateIslandDetails
         $island->save();
 
         if ($sentBack) {
-            $admins = User::role(['super_admin', 'admin'])->get();
+            $admins = User::role(['super_admin', 'admin', 'moderator'])->get();
             if ($admins->isNotEmpty()) {
                 Notification::send($admins, new ListingSubmitted($island, 'changed: '.implode(', ', $critical)));
             }

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
@@ -35,6 +36,9 @@ class UserForm
                     ->default('USD'),
                 Toggle::make('must_change_password')
                     ->required(),
+                Select::make('roles')->relationship('roles', 'name')->multiple()->preload()
+                    ->helperText('Moderators can review listings, hosts, reviews and enquiries. Only a super admin can change roles.')
+                    ->disabled(fn () => ! auth()->user()?->hasRole('super_admin')),
             ]);
     }
 }

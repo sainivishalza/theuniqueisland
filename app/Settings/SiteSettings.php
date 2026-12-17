@@ -37,6 +37,9 @@ class SiteSettings extends Settings
     /** @var array<string, float> currency code => units per 1 USD */
     public array $fx_rates;
 
+    /** ISO date-time of the last automatic rate update, or null when the rates were only typed in by hand. */
+    public ?string $fx_updated_at = null;
+
     public ?string $analytics_id;
 
     /** @var array<int, string> */

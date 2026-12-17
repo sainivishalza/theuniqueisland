@@ -116,7 +116,7 @@
                 <a href="{{ route('faq') }}">FAQ</a><a href="{{ route('how-we-verify') }}">How we verify</a><a href="{{ route('page', 'terms') }}">Terms</a><a href="{{ route('page', 'privacy') }}">Privacy</a>
             </nav>
         </div>
-        <p class="border-t border-white/10 py-4 text-center text-xs text-white/50">&copy; {{ date('Y') }} {{ $site->site_name }}</p>
+        <p class="border-t border-white/10 py-4 text-center text-xs text-white/50">&copy; {{ date('Y') }} {{ $site->site_name }} · <a href="https://www.exchangerate-api.com" rel="noopener nofollow" class="underline">Exchange rates by ExchangeRate-API</a></p>
     </footer>
 
     @if ($site->analytics_id)

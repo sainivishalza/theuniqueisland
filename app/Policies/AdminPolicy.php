@@ -15,6 +15,12 @@ class AdminPolicy
         return $user->hasAnyRole(['super_admin', 'admin']);
     }
 
+    /** Admins and moderators: the people who review listings, hosts, reviews and enquiries. Everything else stays admin-only. */
+    protected function isStaff(User $user): bool
+    {
+        return $user->hasAnyRole(['super_admin', 'admin', 'moderator']);
+    }
+
     public function viewAny(User $user): bool
     {
         return $this->isAdmin($user);

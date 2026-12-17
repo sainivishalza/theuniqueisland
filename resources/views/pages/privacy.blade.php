@@ -6,6 +6,8 @@
             <p>Account details (name, email, optional phone, country), enquiries and booking requests you send, favourites and saved searches, reviews, and for hosts a display name, company, licence number and an ID document that only our review team can see.</p>
             <h2 class="text-2xl font-semibold">Why we use it</h2>
             <p>To run the marketplace: show listings, pass your enquiry to the host, send emails you asked for (alerts, approvals), keep the service secure and prevent abuse. We do not sell personal data and we do not take payments on this site.</p>
+            <h2 class="text-2xl font-semibold">How long we keep it</h2>
+            <p>Enquiries and the replies to them are deleted automatically {{ config('marketplace.retention.enquiries_months') }} months after they were sent. Newsletter signups that are never confirmed are deleted after a week. If you unsubscribe we keep only your address, marked as unsubscribed, so we never email it again. You can ask us to delete your data sooner at any time.</p>
             <h2 class="text-2xl font-semibold">Newsletter</h2>
             <p>If you subscribe we store your email address and the date you confirmed it. We only email addresses that clicked the confirmation link, every email has an unsubscribe link, and you can ask us to delete your address at any time.</p>
             <h2 class="text-2xl font-semibold">Cookies</h2>

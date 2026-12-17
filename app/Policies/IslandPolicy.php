@@ -14,12 +14,12 @@ class IslandPolicy extends AdminPolicy
 
     public function viewAny(User $user): bool
     {
-        return $this->isAdmin($user) || $user->hasRole('host');
+        return $this->isStaff($user) || $user->hasRole('host');
     }
 
     public function view(User $user, $model): bool
     {
-        return $this->isAdmin($user) || $this->owns($user, $model);
+        return $this->isStaff($user) || $this->owns($user, $model);
     }
 
     public function create(User $user): bool
@@ -29,7 +29,7 @@ class IslandPolicy extends AdminPolicy
 
     public function update(User $user, $model): bool
     {
-        return $this->isAdmin($user) || $this->owns($user, $model);
+        return $this->isStaff($user) || $this->owns($user, $model);
     }
 
     public function delete(User $user, $model): bool

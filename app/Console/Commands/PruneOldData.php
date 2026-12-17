@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\Enquiry;
+use App\Models\NewsletterSubscriber;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+
+#[Signature('data:prune')]
+#[Description('Delete personal data that is past its retention period (old enquiries, never-confirmed newsletter signups, old failed jobs)')]
+class PruneOldData extends Command
+{
+    public function handle(): int
+    {
+        $config = config('marketplace.retention');
+
+        // Enquiries (and their replies, by cascade). Unsubscribed newsletter addresses are KEPT on purpose: they are the "do not mail" list.
+        $enquiries = Enquiry::where('created_at', '<', now()->subMonths($config['enquiries_months']))->delete();
+
+        // Someone who typed an address but never clicked the confirmation link was never subscribed.
+        $unconfirmed = NewsletterSubscriber::whereNull('confirmed_at')->whereNull('unsubscribed_at')->where('created_at', '<', now()->subDays($config['unconfirmed_newsletter_days']))->delete();
+
+        $failed = DB::table('failed_jobs')->where('failed_at', '<', now()->subDays($config['failed_jobs_days']))->delete();
+
+        $this->info("Deleted {$enquiries} old enquiries, {$unconfirmed} unconfirmed signups, {$failed} old failed jobs.");
+
+        return self::SUCCESS;
+    }
+}

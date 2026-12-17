@@ -67,7 +67,8 @@ class ListIslands extends ListRecords
                     ->action(fn () => Excel::download(new IslandsExport, 'islands-'.now()->format('Ymd').'.xlsx')),
                 Action::make('export_csv')->label('Export all (CSV)')->icon('heroicon-o-document-text')
                     ->action(fn () => Excel::download(new IslandsExport, 'islands-'.now()->format('Ymd').'.csv', ExcelWriter::CSV)),
-            ])->label('Import / export')->icon('heroicon-o-arrows-up-down')->button(),
+            ])->label('Import / export')->icon('heroicon-o-arrows-up-down')->button()
+                ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false), // bulk data in and out is admin-only
             CreateAction::make(),
         ];
     }
