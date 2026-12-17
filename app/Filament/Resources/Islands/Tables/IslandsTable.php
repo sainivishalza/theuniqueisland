@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Islands\Tables;
 
 use App\Actions\Islands\ChangeIslandStatus;
+use App\Actions\Islands\DuplicateIsland;
 use App\Models\Island;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -67,6 +68,12 @@ class IslandsTable
                 Action::make('feature')->icon('heroicon-o-star')->color('warning')
                     ->label(fn (Island $r) => $r->is_featured ? 'Unfeature' : 'Feature')
                     ->action(fn (Island $r) => $r->update(['is_featured' => ! $r->is_featured])),
+                Action::make('duplicate')->icon('heroicon-o-document-duplicate')
+                    ->modalDescription('Creates a draft copy without photos, documents, reviews or enquiries.')->requiresConfirmation()
+                    ->action(function (Island $r) {
+                        $copy = app(DuplicateIsland::class)($r);
+                        Notification::make()->title('Draft copy created')->body($copy->getTranslation('title', 'en'))->success()->send();
+                    }),
                 EditAction::make(),
             ])
             ->toolbarActions([

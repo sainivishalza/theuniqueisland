@@ -40,7 +40,7 @@ class SearchIslands
         $rent = ($f['listing'] ?? null) === 'rent';
         $priceColumn = $rent ? 'rent_price_night' : 'sale_price';
 
-        $query = Island::query()->live()->with(['host', 'country', 'media']);
+        $query = Island::query()->live()->withRating()->with(['host', 'country', 'media']);
 
         if ($f['listing'] ?? null) {
             $query->whereIn('listing_type', [$f['listing'], 'both']);

@@ -61,3 +61,8 @@
 - Gotchas: Python edits on Windows convert LF to CRLF in the working tree (git normalises via .gitattributes `eol=lf`; tests that read files should strip `\r`); a Blade `@include(..., 'text with an apostrophe')` inside single quotes breaks the include (use plain wording); in Livewire tests `callTableAction`/modals do not render modal text, assert via view render instead.
 - `v1.0.0` still points at the Phase 6 wrap-up commit; these changes come after it (a `v1.1.0` tag would be the natural next one, not created).
 
+## Second improvement round - 130 Pest tests pass
+- Done from `docs/improvements.md`: 11 (`AttachIslandMedia`), 12 (`ExportAccountData`, `DeleteAccount`, API `/me/export` + `DELETE /me`), 17 (listing expiry: `config/marketplace.php`, `islands:expire` daily 03:00, `expiry_warned_at` column, host Renew button, `ChangeIslandStatus::renew/canRenew`), 21 (`DuplicateIsland` + admin action), 23 (`Island::withRating()` scope, stars on cards, aggregateRating), 50 (`queue:failed-digest` daily 08:30). 23 of 50 done, 27 open.
+- Gotchas: `getMedia()` caches the media list on the model, so count media with a query right after adding files; `replicate()` leaves excluded fields null in memory, `refresh()` to load DB defaults; Carbon 3 `diffInDays` is signed (call it on the earlier date).
+- Existing data: listings approved before this round have no `expires_at` and never expire. Set it in the admin or with a one-off query if you want them to.
+

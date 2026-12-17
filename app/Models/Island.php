@@ -33,6 +33,7 @@ class Island extends Model implements HasMedia
             'is_verified' => 'boolean',
             'is_demo' => 'boolean',
             'published_at' => 'datetime',
+            'expiry_warned_at' => 'datetime',
             'expires_at' => 'datetime',
             'sale_price' => 'decimal:2',
             'rent_price_night' => 'decimal:2',
@@ -71,6 +72,14 @@ class Island extends Model implements HasMedia
         $this->addMediaConversion('thumb')->width(400)->format('webp')->performOnCollections('photos')->nonQueued();
         $this->addMediaConversion('card')->width(800)->format('webp')->performOnCollections('photos')->nonQueued();
         $this->addMediaConversion('hero')->width(1600)->format('webp')->performOnCollections('photos')->nonQueued();
+    }
+
+    /** Adds `rating_avg` and `rating_count` (approved reviews only) as columns, so listing pages need no extra queries per island. */
+    public function scopeWithRating(Builder $query): Builder
+    {
+        $approved = fn ($q) => $q->where('status', 'approved');
+
+        return $query->withAvg(['reviews as rating_avg' => $approved], 'rating')->withCount(['reviews as rating_count' => $approved]);
     }
 
     public function scopeLive(Builder $query): Builder

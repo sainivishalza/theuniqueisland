@@ -39,7 +39,7 @@ class IslandController extends Controller
             ->with(['host.user', 'country', 'media', 'availability', 'reviews' => fn ($q) => $q->where('status', 'approved')->with('user')])
             ->firstOrFail();
 
-        $similar = Island::live()->where('id', '!=', $island->id)
+        $similar = Island::live()->withRating()->where('id', '!=', $island->id)
             ->where('country_code', $island->country_code)->with(['country', 'media'])->take(3)->get();
 
         return view('islands.show', compact('island', 'similar'));

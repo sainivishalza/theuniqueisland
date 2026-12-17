@@ -10,7 +10,7 @@
             </div>
         </div>
         <div class="p-5">
-            <p class="text-xs font-semibold uppercase tracking-wide text-teal-ink">{{ $island->country?->flag }} {{ $island->country?->name }}</p>
+            <p class="text-xs font-semibold uppercase tracking-wide text-teal-ink">{{ $island->country?->flag }} {{ $island->country?->name }}@if (($island->rating_count ?? 0) > 0) <span class="ml-1 normal-case tracking-normal text-navy/70" aria-label="Rated {{ number_format($island->rating_avg, 1) }} out of 5 from {{ $island->rating_count }} reviews">★ {{ number_format($island->rating_avg, 1) }} ({{ $island->rating_count }})</span>@endif</p>
             <p role="heading" aria-level="{{ $level }}" class="mt-1 font-display text-xl font-semibold">{{ $title }}</p>
             <p class="mt-1 line-clamp-1 text-sm text-navy/70">{{ $island->getTranslation('tagline', 'en') }}</p>
             <div class="mt-3 flex items-end justify-between text-sm">

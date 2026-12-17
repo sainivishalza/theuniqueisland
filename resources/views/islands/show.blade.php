@@ -26,6 +26,7 @@
             'address' => array_filter(['@type' => 'PostalAddress', 'addressRegion' => $island->region, 'addressCountry' => $island->country_code]),
             'containedInPlace' => $island->country ? ['@type' => 'Country', 'name' => $island->country->name] : null]),
         'offers' => array_filter(['@type' => 'Offer', 'price' => $island->sale_price ?? $island->rent_price_night, 'priceCurrency' => $island->sale_price ? $island->sale_currency : $island->rent_currency, 'availability' => 'https://schema.org/InStock', 'url' => route('islands.show', $island->slug)]),
+        'aggregateRating' => $island->reviews->isNotEmpty() ? ['@type' => 'AggregateRating', 'ratingValue' => round($island->reviews->avg('rating'), 1), 'reviewCount' => $island->reviews->count(), 'bestRating' => 5, 'worstRating' => 1] : null,
         'breadcrumb' => ['@type' => 'BreadcrumbList', 'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => $island->country?->name ?? 'Islands', 'item' => route('islands.index', ['country' => $island->country_code])],

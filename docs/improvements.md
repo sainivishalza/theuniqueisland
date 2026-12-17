@@ -3,7 +3,7 @@
 Written after a design review of the whole codebase using the deep-module lens: look for logic that is **repeated in several callers**
 (shallow, spread-out modules) and gaps against the original brief. Status as of this commit.
 
-* **Done** = implemented, tested and committed in this round (17 items).
+* **Done** = implemented, tested and committed in this round (23 items).
 * **Open** = not done. Priority: **High** = do before or soon after launch, **Med** = worth doing, **Low** = nice to have.
 * Nothing below marked Done is "perfect": it is done to the standard of the rest of the project, with tests where the item is code.
   Items needing a decision from you (money, vendors, legal) are marked *decision*.
@@ -22,8 +22,8 @@ Written after a design review of the whole codebase using the deep-module lens: 
 | 8 | `SearchIslands::rules()`: one set of filter rules | **Done** | Website and API cannot disagree any more (tested). |
 | 9 | `IslandVocab`: one list of island types, ownership types, amenities, statuses | **Done** | Used by validation, the admin form and the public filters. |
 | 10 | One `IslandRules` module for the host wizard and the host API | Open (Med) | The wizard validates per step, the API validates everything: the rules and the attribute mapping are still written twice. |
-| 11 | `AttachIslandMedia` module (alt text, limits, conversions) | Open (Med) | Upload code is duplicated in the wizard and the API. |
-| 12 | `DeleteAccount` and `ExportAccount` modules, plus API endpoints | Open (Med) | Today only the website can delete or export a user's data. |
+| 11 | `AttachIslandMedia` module (alt text, limits, conversions) | **Done** | One module for the wizard and the API; also caps an island at 40 photos and 15 documents in total. |
+| 12 | `DeleteAccount` and `ExportAccount` modules, plus API endpoints | **Done** | `ExportAccountData` and `DeleteAccount`; new API endpoints `GET /me/export` and `DELETE /me`. |
 | 13 | Make `Currency` and `SiteSettings` injectable instead of static calls | Open (Low) | Easier to test and swap; no user-visible change. |
 
 ## B. Product features and gaps against the brief
@@ -33,13 +33,13 @@ Written after a design review of the whole codebase using the deep-module lens: 
 | 14 | Re-review when a host changes a live listing in a material way | Open (**High**) | Hosts can currently edit price, ownership type or text on a live listing without a new review. Needs a rule for "material" edits. |
 | 15 | Admin dashboard widgets (listings by status, new enquiries, top countries, views) | Open (**High**) | Promised in the original brief, not built. The admin home is empty. |
 | 16 | Reject a listing **with a reason** that is emailed to the host | Open (**High**) | Rejection currently gives no explanation. |
-| 17 | Automatically expire listings (`expires_at`) and warn hosts | Open (Med) | The column exists; no scheduled job uses it. |
+| 17 | Automatically expire listings (`expires_at`) and warn hosts | **Done** | Expiry date on approval (365 days, configurable), daily job warns 14 days before and takes listings offline, hosts renew with one click. |
 | 18 | Host can reply to an enquiry from the dashboard | Open (Med) | Today the host answers by email outside the site. |
 | 19 | Newsletter signup and admin export | Open (Med) | In the original plan; never built (no section is shown). |
 | 20 | Soft-delete islands with restore | Open (Med) | An admin delete is permanent today. |
-| 21 | "Duplicate this island" in the admin | Open (Low) | |
+| 21 | "Duplicate this island" in the admin | **Done** | Admin row action creates a draft copy without photos, reviews or flags. |
 | 22 | Photo order and cover photo for hosts | Open (Med) | |
-| 23 | Average rating on cards and `aggregateRating` in the structured data | Open (Low) | |
+| 23 | Average rating on cards and `aggregateRating` in the structured data | **Done** | Stars and review count on cards; `aggregateRating` in the structured data; approved reviews only, no extra queries. |
 | 24 | Saved-search alert frequency (instant, daily, weekly) | Open (Low) | Daily only today. |
 | 25 | Real translations (language files, translatable fields in the admin) | Open (Low, *decision*) | Only English is enabled; the switcher is ready. |
 | 26 | Exchange rates updated automatically | Open (Med, *decision*) | Rates are placeholders you edit by hand. Needs a data provider. |
@@ -76,7 +76,7 @@ Written after a design review of the whole codebase using the deep-module lens: 
 | 47 | Health endpoint that checks database, queue and cron freshness | Open (**High**) | Lets an uptime monitor tell you when cron stops (no cron means no emails and no backups). |
 | 48 | Error monitoring (Sentry or Flare), off unless configured | Open (Med, *decision*) | |
 | 49 | Browser end-to-end tests (Playwright) and automated accessibility checks | Open (Med) | Today only the checks in the test suite plus manual browser checks. |
-| 50 | Alert when queued jobs fail repeatedly | Open (Med) | `failed_jobs` is never looked at automatically. |
+| 50 | Alert when queued jobs fail repeatedly | **Done** | Daily email to admins summarising failed jobs by type (never the job data). |
 
 ## Suggested order
 
