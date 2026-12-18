@@ -110,6 +110,8 @@ class Island extends Model implements HasMedia
         $this->addMediaCollection('photos');
         // A real 3D scan (.glb, at most 25 MB). One per island.
         $this->addMediaCollection('model')->singleFile();
+        // Captions (.vtt) for an .mp4 video, so it can be followed without sound.
+        $this->addMediaCollection('captions')->singleFile();
         // Ownership documents are private: stored off the public disk and served only to the owner and admins.
         $this->addMediaCollection('documents')->useDisk('local');
     }

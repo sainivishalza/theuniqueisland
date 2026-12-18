@@ -83,6 +83,7 @@ class IslandForm
                     SpatieMediaLibraryFileUpload::make('documents')->collection('documents')->multiple()->downloadable()->visibility('private')
                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])->maxSize(10240)->columnSpanFull(),
                     TextInput::make('video_url')->url()->columnSpanFull(),
+                    SpatieMediaLibraryFileUpload::make('captions')->collection('captions')->label('Video captions (.vtt), for .mp4 videos')->acceptedFileTypes(['text/vtt', 'text/plain'])->maxSize(512)->columnSpanFull(),
                 ]),
                 Tab::make('3D / Tour')->schema([
                     Select::make('tour_mode')->label('Main view')->options(['none' => 'Automatic (whatever material exists)', 'panorama' => '360 photo tour', 'video' => 'Drone video', 'scan' => 'Real 3D scan (I scanned the real island)', 'illustrated' => 'Illustrated 3D (artwork, labelled as such)'])->default('none')

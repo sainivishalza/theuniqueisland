@@ -147,7 +147,8 @@ Alpine.data('islandMap', (markers, single = false, labels = {}) => ({
         if (single) {
             // Satellite tiles are fetched only when someone picks that layer or presses "Fly to the island".
             this.satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics and the GIS User Community', maxZoom: 18, maxNativeZoom: 17 });
-            L.control.layers({ [labels.map ?? 'Map']: this.street, [labels.satellite ?? 'Satellite']: this.satellite }, null, { collapsed: false }).addTo(this.map);
+            const sea = L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { attribution: 'Sea marks &copy; OpenSeaMap contributors', maxZoom: 18 });
+            L.control.layers({ [labels.map ?? 'Map']: this.street, [labels.satellite ?? 'Satellite']: this.satellite }, { [labels.sea ?? 'Sea marks and ferries']: sea }, { collapsed: false }).addTo(this.map);
             markers.forEach((m) => L.circleMarker([m.lat, m.lng], { radius: 8, color: '#C9A24B', fillColor: '#1AA6B7', fillOpacity: 0.9 }).addTo(this.map));
         } else {
             // Many islands close together are shown as one numbered circle; zoom in and they separate. Grouping is done on screen position, so no library is needed.
@@ -159,6 +160,35 @@ Alpine.data('islandMap', (markers, single = false, labels = {}) => ({
         }
         pts.length ? (single ? this.map.setView(pts[0], 9) : this.map.fitBounds(pts, { padding: [30, 30], maxZoom: 8 })) : this.map.setView([10, 120], 3);
         if (!single) this.cluster(L, markers);
+    },
+    /** Hospitals, airfields and ferry terminals within 100 km, asked from OpenStreetMap only when the visitor presses the button. */
+    nearby: '',
+    async findNearby() {
+        if (!this.map) return;
+        const [m] = markers;
+        this.nearby = 'loading';
+        const around = `(around:100000,${m.lat},${m.lng})`;
+        const query = `[out:json][timeout:20];(nwr["amenity"="hospital"]${around};nwr["aeroway"="aerodrome"]${around};nwr["amenity"="ferry_terminal"]${around};);out center 60;`;
+        try {
+            const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: new URLSearchParams({ data: query }) });
+            if (!res.ok) throw new Error(res.status);
+            const found = (await res.json()).elements;
+            const L = (await import('leaflet')).default;
+            const colour = { hospital: '#B42318', aerodrome: '#0B1D2A', ferry_terminal: '#C9A24B' };
+            found.forEach((e) => {
+                const lat = e.lat ?? e.center?.lat;
+                const lng = e.lon ?? e.center?.lon;
+                const kind = e.tags.amenity ?? e.tags.aeroway;
+                if (lat === undefined) return;
+                const label = document.createElement('span');
+                label.textContent = `${e.tags.name ?? kind.replace('_', ' ')} (${kind.replace('_', ' ')})`;
+                L.circleMarker([lat, lng], { radius: 6, color: '#FFFFFF', fillColor: colour[kind], fillOpacity: 1 }).bindPopup(label).addTo(this.map);
+            });
+            this.map.setZoom(Math.min(this.map.getZoom(), 8));
+            this.nearby = found.length ? 'done' : 'none';
+        } catch {
+            this.nearby = 'error';
+        }
     },
     /** Satellite view and a slow zoom from far away down to the island (instant for reduced motion). */
     fly() {

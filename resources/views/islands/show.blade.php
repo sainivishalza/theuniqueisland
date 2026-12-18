@@ -38,7 +38,7 @@
         <div class="mt-4 grid gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2 sm:h-[28rem]">
             @if (($tour['video']['type'] ?? null) === 'file')
                 <div id="video" x-data="lazyVideo" class="relative overflow-hidden bg-navy sm:row-span-2 {{ $photos->isEmpty() ? 'sm:col-span-4' : 'sm:col-span-2' }}">
-                    <video x-ref="video" src="{{ $island->video_url }}" poster="{{ $photos->first()?->getUrl('hero') }}" preload="none" muted loop playsinline class="h-full min-h-64 w-full object-cover" aria-label="{{ __('Video of') }} {{ $title }}"></video>
+                    <video x-ref="video" src="{{ $island->video_url }}" poster="{{ $photos->first()?->getUrl('hero') }}" preload="none" muted loop playsinline class="h-full min-h-64 w-full object-cover" aria-label="{{ __('Video of') }} {{ $title }}">@if ($cc = $island->getFirstMediaUrl('captions'))<track kind="captions" src="{{ $cc }}" srclang="en" label="English" default>@endif</video>
                     <button type="button" x-on:click="toggle()" class="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-navy/70 text-white" x-bind:aria-label="playing ? '{{ __('Pause video') }}' : '{{ __('Play the video') }}'"><span aria-hidden="true" x-text="playing ? '❚❚' : '▶'">▶</span></button>
                 </div>
             @endif
@@ -120,7 +120,7 @@
                     <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Location') }}</h2><div class="gold-rule my-3"></div>
                         <div x-data="islandMap(@js([['slug' => $island->slug, 'title' => $title, 'lat' => (float) $island->lat, 'lng' => (float) $island->lng]]), true, @js(['map' => __('Map'), 'satellite' => __('Satellite')]))">
                             <div class="h-80 overflow-hidden rounded-2xl ring-1 ring-navy/10"><div x-ref="map" class="h-full w-full"></div></div>
-                            <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-navy/80"><button type="button" class="btn-ghost !py-1.5" @click="fly()">{{ __('Fly to the island (satellite)') }}</button>
+                            <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-navy/80"><button type="button" class="btn-ghost !py-1.5" @click="fly()">{{ __('Fly to the island (satellite)') }}</button><button type="button" class="btn-ghost !py-1.5" @click="findNearby()" :disabled="nearby === 'loading'">{{ __('Show hospitals, airfields and ferries') }}</button><span role="status" x-show="nearby === 'none'" x-cloak>{{ __('Nothing mapped within 100 km') }}</span><span role="alert" class="text-danger" x-show="nearby === 'error'" x-cloak>{{ __('The map data service did not answer. Try again.') }}</span>
                                 @if ($island->nearest_city && $island->distance_to_city_km)<span>{{ __('Nearest town') }}: {{ $island->nearest_city }}, {{ rtrim(rtrim(number_format((float) $island->distance_to_city_km, 1), '0'), '.') }} km</span>@endif
                                 @if ($island->nearest_airport && $island->airport_distance_km)<span>{{ __('Nearest airport') }}: {{ $island->nearest_airport }}, {{ rtrim(rtrim(number_format((float) $island->airport_distance_km, 1), '0'), '.') }} km</span>@endif</div></div></section>
                 @endif
@@ -190,6 +190,7 @@
                                 <input name="email" type="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="{{ __('Email') }}" required class="field">
                                 <input name="phone" placeholder="Phone (optional)" class="field">
                                 <textarea name="message" rows="3" required minlength="10" placeholder="I am interested in {{ $title }}…" class="field">{{ old('message') }}</textarea>
+                                <label class="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" name="follow_up_consent" value="1" class="h-5 w-5">{{ __('Email me one follow-up about this enquiry') }}</label>
                                 <x-turnstile /><button class="btn-primary w-full">{{ __('Send enquiry') }}</button>
                                 <p class="text-center text-xs text-navy/70">{{ __('No payments are taken on this site.') }}</p>
                             </form>
