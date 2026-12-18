@@ -8,8 +8,10 @@ use App\Models\Island;
 use App\Models\IslandPanorama;
 use App\Rules\EquirectangularImage;
 use App\Rules\GlbFile;
+use App\Support\StoryScenes;
 use App\Support\Tour;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
 /** The host's "3D / Tour" page: 360 photos with arrows, video link, 3D scan and the story switch. Only the island's owner (or an admin) gets in. */
@@ -19,7 +21,7 @@ class TourController extends Controller
     {
         $this->authorize('update', $island);
 
-        return view('host.tour', ['island' => $island, 'panoramas' => $island->panoramas()->with('media')->get(), 'tour' => $tour->for($island), 'labels' => Tour::labels()]);
+        return view('host.tour', ['island' => $island, 'panoramas' => $island->panoramas()->with('media')->get(), 'tour' => $tour->for($island), 'labels' => Tour::labels(), 'scenes' => StoryScenes::normalize($island->story_scenes)]);
     }
 
     public function settings(Request $request, Island $island)
@@ -33,6 +35,20 @@ class TourController extends Controller
         $island->update(['video_url' => $data['video_url'] ?? null, 'tour_mode' => $data['tour_mode'], 'story_enabled' => $request->boolean('story_enabled')]);
 
         return back()->with('status', 'Tour settings saved.');
+    }
+
+    public function scenes(Request $request, Island $island)
+    {
+        $this->authorize('update', $island);
+        $data = $request->validate(['scenes' => ['required', 'array'], 'scenes.*.order' => ['nullable', 'integer', 'between:1,20'], 'scenes.*.caption' => ['nullable', 'string', 'max:60']]);
+
+        $rows = collect(StoryScenes::KEYS)->map(fn (string $key) => [
+            'key' => $key, 'enabled' => $request->boolean("scenes.{$key}.enabled"), 'caption' => (string) ($data['scenes'][$key]['caption'] ?? ''), 'order' => (int) ($data['scenes'][$key]['order'] ?? 99),
+        ])->sortBy('order')->values()->map(fn (array $r) => Arr::except($r, 'order'))->all();
+
+        $island->update(['story_scenes' => StoryScenes::normalize($rows)]);
+
+        return back()->with('status', 'Story scenes saved.');
     }
 
     public function storePanorama(Request $request, Island $island, AddPanorama $add)

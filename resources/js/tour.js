@@ -62,7 +62,7 @@ export function openTour(trigger) {
     document.getElementById('tour-close').focus();
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const first = data.panoramas[0];
+    const first = data.panoramas.find((p) => String(p.id) === trigger.dataset.start) ?? data.panoramas[0];
 
     viewer = new Viewer({
         container: document.getElementById('tour-viewer'),

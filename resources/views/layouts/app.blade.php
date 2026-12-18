@@ -40,6 +40,7 @@
     @if ($site->favicon)<link rel="icon" href="{{ $site->favicon }}">@else<link rel="icon" type="image/svg+xml" href="/favicon.svg">@endif
     <script>try{if(localStorage.getItem('contrast')==='high')document.documentElement.classList.add('hc')}catch(e){}</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
     @isset($schema)<script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>@endisset
 </head>
 <body hx-boost="true" hx-headers='{"X-CSRF-TOKEN": "{{ csrf_token() }}"}' x-data="{ scrolled: false, menu: false }" @scroll.window="scrolled = window.scrollY > 40">

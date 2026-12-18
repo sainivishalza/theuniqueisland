@@ -10,14 +10,7 @@
     $blocked = $island->availability->map(fn ($a) => ['from' => $a->date_from->toDateString(), 'to' => $a->date_to->toDateString()])->values();
     $nightly = $island->rent_price_night ? round(Currency::convert((float) $island->rent_price_night, $island->rent_currency)) : 0;
     $labels = \App\Support\IslandVocab::AMENITIES;
-    $ownership = [
-        'freehold' => ['Freehold', 'You can own the land outright. Check the title with an independent local lawyer.'],
-        'torrens_title' => ['Torrens title', 'A government-guaranteed title. Foreign ownership may still be restricted: verify before paying anything.'],
-        'tax_declaration' => ['Tax declaration only', 'A tax declaration is not proof of ownership. Treat with caution and seek legal advice.'],
-        'leasehold' => ['Leasehold', 'You lease rather than own. Check the lease length and renewal terms.'],
-        'corporation' => ['Corporation', 'Held through a company. Foreigners often buy via a locally registered corporation; get legal advice.'],
-        'other' => ['Other', 'Ownership structure varies. Ask the host for documents and verify them independently.'],
-    ][$island->ownership_type] ?? null;
+    $ownership = \App\Support\IslandVocab::OWNERSHIP_NOTES[$island->ownership_type] ?? null;
     $schema = array_filter([
         '@context' => 'https://schema.org', '@type' => 'RealEstateListing', 'name' => $title, 'url' => route('islands.show', $island->slug),
         'description' => strip_tags((string) $island->getTranslation('description', 'en')),
@@ -50,6 +43,9 @@
             @endforelse
         </div>
 
+        @if ($island->story_enabled && ! $tour['any'])
+            <p class="mt-4"><a href="{{ route('islands.story', $island->slug) }}" hx-boost="false" class="btn-ghost !py-2">{{ __('Explore the story') }}</a></p>
+        @endif
         @if ($tour['any'])
             <section class="mt-4 rounded-2xl bg-sand p-4" aria-label="{{ __('Real views of this island') }}">
                 <div class="flex flex-wrap items-center gap-2">
@@ -57,18 +53,13 @@
                     @if ($tour['panoramas'])<button type="button" class="btn-primary !py-2" data-tour-open>{{ __('Explore in 360') }}</button>@endif
                     @if ($tour['video'])<a href="#video" class="btn-ghost !py-2">{{ __('Watch the video') }}</a>@endif
                     @if ($tour['model'])<button type="button" class="btn-primary !py-2" data-model-open>{{ __('View the 3D scan') }}</button>@endif
+                    @if ($island->story_enabled)<a href="{{ route('islands.story', $island->slug) }}" hx-boost="false" class="btn-ghost !py-2">{{ __('Explore the story') }}</a>@endif
                 </div>
                 <ul class="mt-3 space-y-1 text-xs text-navy/80">@foreach ($tour['modes'] as $mode)<li><strong>{{ __(\App\Support\Tour::labels()[$mode][0]) }}:</strong> {{ __(\App\Support\Tour::labels()[$mode][1]) }}</li>@endforeach</ul>
                 @if ($tour['model'])<div id="model-stage" hidden data-src="{{ $tour['model']['url'] }}" data-poster="{{ $photos->first()?->getUrl('hero') }}" data-alt="{{ $title }}" data-ar="{{ __('See it in your space (AR)') }}" class="relative mt-3"></div>@endif
                 <p id="tour-fallback" hidden class="mt-2 text-xs text-navy/80">{{ __('Your device cannot show 360 views. The photos above show the island.') }}</p>
             </section>
-            @if ($tour['panoramas'])
-                <script type="application/json" id="tour-data">@json(['panoramas' => $tour['panoramas']])</script>
-                <div id="tour-overlay" hidden class="fixed inset-0 z-[100] bg-navy" role="dialog" aria-modal="true" aria-label="{{ __('360 photo tour') }}">
-                    <div id="tour-viewer" class="h-[100dvh] w-full"></div>
-                    <button id="tour-close" type="button" class="absolute right-3 top-3 z-[101] flex h-11 w-11 items-center justify-center rounded-full bg-navy/80 text-2xl text-white" aria-label="{{ __('Close') }}">×</button>
-                </div>
-            @endif
+            @include('islands.partials.tour-overlay')
         @endif
 
         <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem]">

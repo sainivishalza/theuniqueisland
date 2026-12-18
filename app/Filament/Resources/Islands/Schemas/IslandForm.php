@@ -8,10 +8,12 @@ use App\Rules\EquirectangularImage;
 use App\Rules\GlbFile;
 use App\Support\IslandVocab;
 use App\Support\ListingRisk;
+use App\Support\StoryScenes;
 use App\Support\Tour;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
@@ -85,6 +87,11 @@ class IslandForm
                     Select::make('tour_mode')->label('Main view')->options(['none' => 'Automatic (whatever material exists)', 'panorama' => '360 photo tour', 'video' => 'Drone video', 'scan' => 'Real 3D scan (I scanned the real island)', 'illustrated' => 'Illustrated 3D (artwork, labelled as such)'])->default('none')
                         ->helperText('Each view is labelled honestly on the island page. "Illustrated 3D" is shown as artwork, never as a photo.'),
                     Toggle::make('story_enabled')->label('Show the "Island Story" page')->helperText('A cinematic scroll page built from this island\'s photos, tour, map and ownership details.'),
+                    Repeater::make('story_scenes')->label('Story scenes (order, on/off, caption)')->columnSpanFull()->addable(false)->deletable(false)->reorderable()->collapsible()
+                        ->itemLabel(fn (array $state) => ucfirst((string) ($state['key'] ?? '')).(($state['enabled'] ?? true) ? '' : ' (off)'))
+                        ->afterStateHydrated(fn (Repeater $component, ?array $state) => $component->state(StoryScenes::normalize($state)))
+                        ->helperText('A scene appears only if the island has the material for it (for example the 360 scene needs 360 photos).')
+                        ->schema([Hidden::make('key'), Toggle::make('enabled')->default(true), TextInput::make('caption')->maxLength(60)->placeholder('Optional heading, for example The villa')])->columns(2),
                     Repeater::make('panoramas')->relationship('panoramas')->label('360 photos (up to 8)')->maxItems(IslandPanorama::MAX_PER_ISLAND)->orderColumn('sort')->reorderable()->collapsible()->itemLabel(fn (array $state) => $state['label'] ?? '360 photo')->columnSpanFull()
                         ->schema([
                             TextInput::make('label')->required()->maxLength(60)->placeholder('The dock, The villa, The view'),

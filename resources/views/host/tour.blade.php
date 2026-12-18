@@ -12,6 +12,15 @@
                 <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="story_enabled" value="1" @checked(old('story_enabled', $island->story_enabled))> Show the "Island Story" page (a cinematic scroll page for this island)</label>
                 <button class="btn-primary justify-self-start">Save</button></form></section>
 
+        <section class="mt-8" aria-label="Story scenes"><h2 class="text-xl font-semibold">Story scenes</h2>
+            <p class="mt-1 text-sm text-navy/70">The "Island Story" page is built from your photos, tour, prices and details. A scene appears only if you have the material for it. Choose which scenes show, their order (1 first) and an optional heading.</p>
+            <form method="POST" action="{{ route('host.tour.scenes', $island) }}" class="mt-3 space-y-2" hx-boost="false">@csrf
+                @foreach ($scenes as $s)<div class="card grid items-center gap-2 p-3 text-sm sm:grid-cols-[6rem_1fr_6rem_10rem]"><span class="font-semibold">{{ ucfirst($s['key']) }}</span>
+                    <input name="scenes[{{ $s['key'] }}][caption]" maxlength="60" value="{{ $s['caption'] }}" placeholder="Optional heading" class="field" aria-label="Heading for {{ $s['key'] }}">
+                    <input name="scenes[{{ $s['key'] }}][order]" type="number" min="1" max="20" value="{{ $loop->iteration }}" class="field" aria-label="Order of {{ $s['key'] }}">
+                    <label class="flex items-center gap-2"><input type="checkbox" name="scenes[{{ $s['key'] }}][enabled]" value="1" @checked($s['enabled'])> Show</label></div>@endforeach
+                <button class="btn-primary">Save scenes</button></form></section>
+
         <section class="mt-8" aria-label="360 photos"><h2 class="text-xl font-semibold">360 photos ({{ $panoramas->count() }} of {{ \App\Models\IslandPanorama::MAX_PER_ISLAND }})</h2>
             <details class="mt-2 text-sm"><summary class="cursor-pointer underline">How to shoot a 360 photo with your phone</summary><p class="mt-2 text-navy/80">Open the camera app and choose Panorama or Photo Sphere (Google Camera). Stand still, turn slowly in a full circle, keep the phone upright, shoot at midday with the sun behind you, and keep people out of the scene. A 360 camera (Insta360, Ricoh Theta) is easier and sharper. The photo must be twice as wide as it is tall, at least 2000 pixels wide, at most 12 MB.</p></details>
             <ul class="mt-3 space-y-3">@foreach ($panoramas as $p)<li class="card p-3 text-sm">

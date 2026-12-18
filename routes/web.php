@@ -32,6 +32,7 @@ use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\SavedSearchController;
 use App\Http\Controllers\Web\ScamAlertController;
 use App\Http\Controllers\Web\SocialAuthController;
+use App\Http\Controllers\Web\StoryController;
 use App\Http\Controllers\Web\TwoFactorController;
 use App\Models\Island;
 use App\Support\HealthCheck;
@@ -56,6 +57,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/shortlist/{code}', [CompareController::class, 'show'])->where('code', '[a-z0-9]{10}')->name('shortlist.show');
     Route::get('/embed/island/{slug}', [IslandController::class, 'embed'])->name('islands.embed');
     Route::get('/island/{slug}/availability.ics', [IslandController::class, 'calendar'])->name('islands.calendar');
+    Route::get('/island/{slug}/story', [StoryController::class, 'show'])->name('islands.story');
     Route::get('/countries', [CountryController::class, 'index'])->name('countries.index');
     Route::get('/countries/{code}', [CountryController::class, 'show'])->where('code', '[A-Za-z]{2}')->name('countries.show');
     Route::get('/islands/type/{type}', [IslandController::class, 'byType'])->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.type');
@@ -191,6 +193,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/islands/{island}/feeds/{feed}', [AvailabilityController::class, 'destroyFeed'])->name('feeds.destroy');
         Route::get('/islands/{island}/tour', [TourController::class, 'index'])->name('tour');
         Route::post('/islands/{island}/tour', [TourController::class, 'settings'])->name('tour.settings');
+        Route::post('/islands/{island}/tour/scenes', [TourController::class, 'scenes'])->name('tour.scenes');
         Route::post('/islands/{island}/tour/panoramas', [TourController::class, 'storePanorama'])->middleware('throttle:20,1')->name('tour.panoramas.store');
         Route::patch('/islands/{island}/tour/panoramas/{panorama}', [TourController::class, 'updatePanorama'])->name('tour.panoramas.update');
         Route::delete('/islands/{island}/tour/panoramas/{panorama}', [TourController::class, 'destroyPanorama'])->name('tour.panoramas.destroy');

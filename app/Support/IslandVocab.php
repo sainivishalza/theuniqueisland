@@ -22,6 +22,16 @@ final class IslandVocab
 
     public const ISLAND_TYPES = ['ocean' => 'Ocean', 'lake' => 'Lake', 'river' => 'River', 'atoll' => 'Atoll', 'coastal' => 'Coastal'];
 
+    /** Plain-English name and caution per ownership type, shown on the island page and the story. */
+    public const OWNERSHIP_NOTES = [
+        'freehold' => ['Freehold', 'You can own the land outright. Check the title with an independent local lawyer.'],
+        'torrens_title' => ['Torrens title', 'A government-guaranteed title. Foreign ownership may still be restricted: verify before paying anything.'],
+        'tax_declaration' => ['Tax declaration only', 'A tax declaration is not proof of ownership. Treat with caution and seek legal advice.'],
+        'leasehold' => ['Leasehold', 'You lease rather than own. Check the lease length and renewal terms.'],
+        'corporation' => ['Corporation', 'Held through a company. Foreigners often buy via a locally registered corporation; get legal advice.'],
+        'other' => ['Other', 'Ownership structure varies. Ask the host for documents and verify them independently.'],
+    ];
+
     public const OWNERSHIP_TYPES = [
         'freehold' => 'Freehold', 'torrens_title' => 'Torrens title', 'tax_declaration' => 'Tax declaration',
         'leasehold' => 'Leasehold', 'corporation' => 'Corporation', 'other' => 'Other',

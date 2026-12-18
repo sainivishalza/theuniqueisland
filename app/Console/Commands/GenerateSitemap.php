@@ -42,6 +42,7 @@ class GenerateSitemap extends Command
         Page::where('kind', 'news')->where('is_published', true)->each(fn ($n) => $sitemap->add(Url::create(route('news.show', $n->slug))->setLastModificationDate($n->updated_at)));
         Page::where('kind', 'page')->where('is_published', true)->where('slug', '!=', 'home')->each(fn ($p) => $sitemap->add(Url::create(route('page', $p->slug))));
         Island::live()->each(fn (Island $i) => $sitemap->add(Url::create(route('islands.show', $i->slug))->setLastModificationDate($i->updated_at)->setPriority(0.8)));
+        Island::live()->where('story_enabled', true)->each(fn (Island $i) => $sitemap->add(Url::create(route('islands.story', $i->slug))->setLastModificationDate($i->updated_at)->setPriority(0.6)));
         Host::where('status', 'approved')->each(fn (Host $h) => $sitemap->add(Url::create(route('hosts.show', $h))));
 
         $sitemap->writeToFile(public_path('sitemap.xml'));
