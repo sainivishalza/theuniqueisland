@@ -50,6 +50,25 @@
             @endforelse
         </div>
 
+        @if ($tour['any'])
+            <section class="mt-4 rounded-2xl bg-sand p-4" aria-label="{{ __('Real views of this island') }}">
+                <div class="flex flex-wrap items-center gap-2">
+                    @foreach ($tour['modes'] as $mode)<x-badge class="{{ $mode === 'illustrated' ? '!bg-navy/70 !text-white' : '!bg-teal-ink !text-white' }}">{{ __(\App\Support\Tour::labels()[$mode][0]) }}</x-badge>@endforeach
+                    @if ($tour['panoramas'])<button type="button" class="btn-primary !py-2" data-tour-open>{{ __('Explore in 360') }}</button>@endif
+                    @if ($tour['video'])<a href="#video" class="btn-ghost !py-2">{{ __('Watch the video') }}</a>@endif
+                </div>
+                <ul class="mt-3 space-y-1 text-xs text-navy/80">@foreach ($tour['modes'] as $mode)<li><strong>{{ __(\App\Support\Tour::labels()[$mode][0]) }}:</strong> {{ __(\App\Support\Tour::labels()[$mode][1]) }}</li>@endforeach</ul>
+                <p id="tour-fallback" hidden class="mt-2 text-xs text-navy/80">{{ __('Your device cannot show 360 views. The photos above show the island.') }}</p>
+            </section>
+            @if ($tour['panoramas'])
+                <script type="application/json" id="tour-data">@json(['panoramas' => $tour['panoramas']])</script>
+                <div id="tour-overlay" hidden class="fixed inset-0 z-[100] bg-navy" role="dialog" aria-modal="true" aria-label="{{ __('360 photo tour') }}">
+                    <div id="tour-viewer" class="h-[100dvh] w-full"></div>
+                    <button id="tour-close" type="button" class="absolute right-3 top-3 z-[101] flex h-11 w-11 items-center justify-center rounded-full bg-navy/80 text-2xl text-white" aria-label="{{ __('Close') }}">×</button>
+                </div>
+            @endif
+        @endif
+
         <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem]">
             <div>
                 <p class="text-sm font-semibold uppercase tracking-wide text-teal-ink">{{ $island->country?->flag }} {{ $island->region }}{{ $island->region ? ', ' : '' }}{{ $island->country?->name }}</p>
@@ -87,7 +106,7 @@
                 @endif
 
                 @if ($island->video_url)
-                    <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Video') }}</h2><div class="gold-rule my-3"></div>
+                    <section class="mt-8" id="video"><h2 class="text-2xl font-semibold">{{ __('Video') }}</h2><div class="gold-rule my-3"></div>
                         @if ($embed)<div x-data="{ on: false }" class="aspect-video overflow-hidden rounded-2xl bg-navy">
                             <button x-show="!on" type="button" @click="on = true" class="flex h-full w-full flex-col items-center justify-center gap-2 text-white"><span class="text-5xl" aria-hidden="true">▶</span><span class="font-semibold">{{ __('Play the video') }}</span><span class="text-xs text-white/70">{{ __('Loads from YouTube or Vimeo only when you press play') }}</span></button>
                             <template x-if="on"><iframe src="{{ $embed }}" class="h-full w-full" title="Video of {{ $title }}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></template></div>

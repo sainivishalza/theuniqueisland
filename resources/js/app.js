@@ -29,6 +29,18 @@ Alpine.store('recent', {
     },
 });
 
+// The 360 viewer is a separate file, fetched only when someone presses the button.
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-tour-open]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+        (await import('./tour.js')).openTour(button);
+    } finally {
+        button.disabled = false;
+    }
+});
+
 // Offline support: only public island pages seen while signed out are kept (see public/sw.js).
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

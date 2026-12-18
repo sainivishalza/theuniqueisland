@@ -5,6 +5,7 @@ use App\Models\Menu;
 use App\Models\User;
 use App\Support\GuestPageCache;
 use App\Support\PageCache;
+use App\Support\Tour;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,7 +31,10 @@ function viewStrings(): array
     // The default menu labels are plain words in the layout, translated when shown.
     preg_match_all("/'label' => '((?:[^'\\\\]|\\\\.)*)'/", file_get_contents(resource_path('views/layouts/app.blade.php')), $labels);
 
-    return array_values(array_unique([...$strings, ...$labels[1]]));
+    // Tour view names and explanations are defined in PHP and translated when shown.
+    $tour = collect(Tour::labels())->flatten()->all();
+
+    return array_values(array_unique([...$strings, ...$labels[1], ...$tour]));
 }
 
 function languageFile(string $code): array

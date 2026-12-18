@@ -9,6 +9,7 @@ use App\Models\Island;
 use App\Settings\SiteSettings;
 use App\Support\Currency;
 use App\Support\IslandVocab;
+use App\Support\Tour;
 use App\Support\Valuation;
 use Illuminate\Http\Request;
 
@@ -101,7 +102,9 @@ class IslandController extends Controller
 
         $valuation = $island->sale_price ? app(Valuation::class)->estimate($island) : null;
 
-        $response = response()->view('islands.show', compact('island', 'similar', 'valuation'));
+        $tour = app(Tour::class)->for($island);
+
+        $response = response()->view('islands.show', compact('island', 'similar', 'valuation', 'tour'));
 
         // Only a signed-out visitor's copy may be kept for offline use: a signed-in page contains that person's name and saved state.
         return auth()->check() ? $response : $response->header('X-Offline-OK', '1');

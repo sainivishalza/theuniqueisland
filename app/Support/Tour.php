@@ -16,7 +16,7 @@ class Tour
     /** Hotspots per panorama. */
     public const MAX_HOTSPOTS = 10;
 
-    /** @return array<string, array{0: string, 1: string}> */
+    /** Name and one-line explanation per mode. Both are translation keys: pass them through `__()` when showing. @return array<string, array{0: string, 1: string}> */
     public static function labels(): array
     {
         return [
@@ -30,9 +30,12 @@ class Tour
     /** @return array{modes: array<int, string>, panoramas: array<int, array<string, mixed>>, video: ?array{url: string, type: string, embed: ?string}, model: ?array{url: string, bytes: int}, story: bool, any: bool} */
     public function for(Island $island): array
     {
-        $panoramas = $island->panoramas()->with('media')->get()->map(fn ($p) => [
+        $rows = $island->panoramas()->with('media')->get();
+        $ids = $rows->pluck('id')->all();
+
+        $panoramas = $rows->map(fn ($p) => [
             'id' => $p->id, 'label' => $p->label, 'preview' => $p->previewUrl(), 'url' => $p->tourUrl(),
-            'yaw' => (float) $p->default_yaw, 'pitch' => (float) $p->default_pitch, 'hotspots' => $this->cleanHotspots($p->hotspots, $island),
+            'yaw' => (float) $p->default_yaw, 'pitch' => (float) $p->default_pitch, 'hotspots' => $this->keepValid($p->hotspots, $ids),
         ])->filter(fn ($p) => $p['url'])->values()->all();
 
         $model = $island->getFirstMedia('model');
@@ -79,7 +82,16 @@ class Tour
      */
     public function cleanHotspots(?array $hotspots, Island $island): array
     {
-        $ids = $island->panoramas()->pluck('id')->all();
+        return $this->keepValid($hotspots, $island->panoramas()->pluck('id')->all());
+    }
+
+    /**
+     * @param  array<int, mixed>|null  $hotspots
+     * @param  array<int, int>  $ids  Panoramas of the island
+     * @return array<int, array{target: int, yaw: float, pitch: float, label: string}>
+     */
+    private function keepValid(?array $hotspots, array $ids): array
+    {
         $clean = [];
 
         foreach (array_slice((array) $hotspots, 0, self::MAX_HOTSPOTS) as $h) {
