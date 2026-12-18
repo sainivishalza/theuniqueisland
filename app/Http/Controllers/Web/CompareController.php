@@ -17,7 +17,7 @@ class CompareController extends Controller
     {
         $slugs = array_slice(array_filter((array) $request->query('i'), 'is_string'), 0, self::MAX);
 
-        return view('compare', ['islands' => Island::live()->whereIn('slug', $slugs)->with(['country', 'media'])->get(), 'shareSlugs' => $slugs]);
+        return view('compare', ['islands' => Island::live()->whereIn('slug', $slugs)->withTourFlags()->with(['country', 'media'])->get(), 'shareSlugs' => $slugs]);
     }
 
     /** Saves the chosen islands under a short code, so the comparison can be sent to a partner or a lawyer. Holds no personal data. */
@@ -36,6 +36,6 @@ class CompareController extends Controller
     {
         $shortlist = Shortlist::where('code', $code)->firstOrFail();
 
-        return view('compare', ['islands' => Island::live()->whereIn('slug', $shortlist->slugs)->with(['country', 'media'])->get(), 'shareSlugs' => [], 'shared' => true]);
+        return view('compare', ['islands' => Island::live()->whereIn('slug', $shortlist->slugs)->withTourFlags()->with(['country', 'media'])->get(), 'shareSlugs' => [], 'shared' => true]);
     }
 }

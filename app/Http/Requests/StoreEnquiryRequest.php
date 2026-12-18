@@ -15,6 +15,7 @@ class StoreEnquiryRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:160'],
             'phone' => ['nullable', 'string', 'max:40'],
+            'follow_up_consent' => ['sometimes', 'boolean'],
             'offer_amount' => ['nullable', 'required_if:type,offer', 'numeric', 'min:1', 'max:1000000000000'],
             'offer_currency' => ['nullable', 'required_with:offer_amount', 'string', 'size:3', 'in:'.implode(',', Currency::SUPPORTED)],
             'message' => ['required', 'string', 'min:10', 'max:3000'],

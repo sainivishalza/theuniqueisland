@@ -12,6 +12,7 @@ Artisan::command('inspire', function () {
 
 Schedule::command('sitemap:generate')->daily();
 Schedule::command('searches:alert')->dailyAt('08:00');
+Schedule::command('enquiries:follow-up')->dailyAt('09:00');
 
 // Backups: clean old ones, take a new one (database + uploads), then check health. Failures are emailed.
 Schedule::command('backup:clean')->dailyAt('01:00');

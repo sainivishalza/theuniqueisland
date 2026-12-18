@@ -22,10 +22,12 @@ use App\Http\Controllers\Web\GuideController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\HostController;
 use App\Http\Controllers\Web\IslandController;
+use App\Http\Controllers\Web\MatchController;
 use App\Http\Controllers\Web\NearbyController;
 use App\Http\Controllers\Web\NewsController;
 use App\Http\Controllers\Web\NewsletterController;
 use App\Http\Controllers\Web\PageController;
+use App\Http\Controllers\Web\PassportController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PlansController;
 use App\Http\Controllers\Web\QuestionController;
@@ -63,6 +65,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/countries/{code}', [CountryController::class, 'show'])->where('code', '[A-Za-z]{2}')->name('countries.show');
     Route::get('/islands/type/{type}', [IslandController::class, 'byType'])->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.type');
     Route::get('/buy/under/{amount}', [IslandController::class, 'underBudget'])->whereIn('amount', IslandController::BUDGETS)->name('islands.under');
+    Route::get('/island/{slug}/passport', [PassportController::class, 'show'])->name('islands.passport');
     Route::get('/island/{slug}', [IslandController::class, 'show'])->name('islands.show');
     Route::get('/hosts', [HostController::class, 'index'])->name('hosts.index');
     Route::get('/hosts/{host}', [HostController::class, 'show'])->name('hosts.show');
@@ -76,6 +79,8 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/scam-alerts', ScamAlertController::class)->name('scam-alerts');
     Route::get('/plans', PlansController::class)->name('plans');
     Route::get('/how-we-verify', [PageController::class, 'howWeVerify'])->name('how-we-verify');
+    Route::get('/find-my-island', MatchController::class)->name('matchmaker');
+    Route::get('/due-diligence', [PassportController::class, 'checklist'])->name('due-diligence');
 });
 
 // Counted by a small beacon (not on page load) so cached pages still register views.
@@ -200,6 +205,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/islands/{island}/tour/panoramas', [TourController::class, 'storePanorama'])->middleware('throttle:20,1')->name('tour.panoramas.store');
         Route::patch('/islands/{island}/tour/panoramas/{panorama}', [TourController::class, 'updatePanorama'])->name('tour.panoramas.update');
         Route::delete('/islands/{island}/tour/panoramas/{panorama}', [TourController::class, 'destroyPanorama'])->name('tour.panoramas.destroy');
+        Route::post('/islands/{island}/tour/labels', [TourController::class, 'storeLabel'])->name('tour.labels.store');
+        Route::delete('/islands/{island}/tour/labels/{index}', [TourController::class, 'destroyLabel'])->whereNumber('index')->name('tour.labels.destroy');
         Route::post('/islands/{island}/tour/model', [TourController::class, 'storeModel'])->middleware('throttle:10,1')->name('tour.model.store');
         Route::delete('/islands/{island}/tour/model', [TourController::class, 'destroyModel'])->name('tour.model.destroy');
         Route::get('/plan', [PlanController::class, 'index'])->name('plan');

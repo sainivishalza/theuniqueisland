@@ -38,7 +38,7 @@
         <div class="mt-4 grid gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2 sm:h-[28rem]">
             @if (($tour['video']['type'] ?? null) === 'file')
                 <div id="video" x-data="lazyVideo" class="relative overflow-hidden bg-navy sm:row-span-2 {{ $photos->isEmpty() ? 'sm:col-span-4' : 'sm:col-span-2' }}">
-                    <video x-ref="video" src="{{ $island->video_url }}" poster="{{ $photos->first()?->getUrl('hero') }}" preload="none" muted loop playsinline class="h-full min-h-64 w-full object-cover" aria-label="{{ __('Video of') }} {{ $title }}"></video>
+                    <video x-ref="video" src="{{ $island->video_url }}" poster="{{ $photos->first()?->getUrl('hero') }}" preload="none" muted loop playsinline class="h-full min-h-64 w-full object-cover" aria-label="{{ __('Video of') }} {{ $title }}">@if ($cc = $island->getFirstMediaUrl('captions'))<track kind="captions" src="{{ $cc }}" srclang="en" label="English" default>@endif</video>
                     <button type="button" x-on:click="toggle()" class="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-navy/70 text-white" x-bind:aria-label="playing ? '{{ __('Pause video') }}' : '{{ __('Play the video') }}'"><span aria-hidden="true" x-text="playing ? '❚❚' : '▶'">▶</span></button>
                 </div>
             @endif
@@ -50,6 +50,12 @@
                 @endif
             @endforelse
         </div>
+
+        @if (! empty($fit) && ($fit['met'] || $fit['missed']))
+            <section class="mt-4 rounded-2xl border border-navy/15 p-4 text-sm" aria-label="Your fit"><p class="font-semibold">{{ $fit['score'] }}% of your wishes</p>
+                @if ($fit['met'])<p class="text-success">Fits: {{ implode(', ', $fit['met']) }}</p>@endif
+                @if ($fit['missed'])<p class="text-navy/70">Does not fit or not stated: {{ implode(', ', $fit['missed']) }}</p>@endif</section>
+        @endif
 
         @include('islands.partials.experience')
 
@@ -78,6 +84,7 @@
                         <p class="font-semibold"><span class="badge">{{ __('Ownership') }}</span> {{ $ownership[0] }}{{ $island->lease_years ? ' ('.$island->lease_years.' years)' : '' }}</p>
                         <p class="mt-2 text-sm">{{ $ownership[1] }}</p>
                         <p class="mt-3 flex gap-2 border-t border-navy/10 pt-3 text-sm"><svg viewBox="0 0 24 24" class="icon text-teal-ink" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16h.01"/></svg><span>{{ __('Never pay a deposit before verifying title. This site does not take payments or deposits.') }}</span></p>
+                        <p class="mt-3 flex flex-wrap gap-4 text-sm font-semibold"><a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.passport', $island->slug) }}">{{ __('Ownership passport') }}</a><a class="inline-flex min-h-11 items-center underline" href="{{ route('due-diligence', ['island' => $island->slug]) }}">{{ __('Buyer checklist') }}</a></p>
                     </div>
                 @endif
 
@@ -103,6 +110,7 @@
                     <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Getting there and climate') }}</h2><div class="gold-rule my-3"></div>
                         <dl class="grid gap-3 text-sm sm:grid-cols-2">
                             @if ($island->nearest_city)<div><dt class="font-semibold">{{ __('Nearest town') }}</dt><dd>{{ $island->nearest_city }}@if ($island->distance_to_city_km), {{ rtrim(rtrim(number_format((float) $island->distance_to_city_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
+                            @if ($island->airport_minutes)<div><dt class="font-semibold">{{ __('Minutes from airport') }}</dt><dd>{{ $island->airport_minutes }}</dd></div>@endif
                             @if ($island->nearest_airport)<div><dt class="font-semibold">{{ __('Nearest airport') }}</dt><dd>{{ $island->nearest_airport }}@if ($island->airport_distance_km), {{ rtrim(rtrim(number_format((float) $island->airport_distance_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
                             @if ($island->boat_access)<div><dt class="font-semibold">{{ __('How you get there') }}</dt><dd>{{ $island->boat_access }}</dd></div>@endif
                             @if ($island->climate)<div><dt class="font-semibold">{{ __('Climate') }}</dt><dd>{{ $island->climate }}</dd></div>@endif</dl></section>
@@ -112,7 +120,7 @@
                     <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Location') }}</h2><div class="gold-rule my-3"></div>
                         <div x-data="islandMap(@js([['slug' => $island->slug, 'title' => $title, 'lat' => (float) $island->lat, 'lng' => (float) $island->lng]]), true, @js(['map' => __('Map'), 'satellite' => __('Satellite')]))">
                             <div class="h-80 overflow-hidden rounded-2xl ring-1 ring-navy/10"><div x-ref="map" class="h-full w-full"></div></div>
-                            <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-navy/80"><button type="button" class="btn-ghost !py-1.5" @click="fly()">{{ __('Fly to the island (satellite)') }}</button>
+                            <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-navy/80"><button type="button" class="btn-ghost !py-1.5" @click="fly()">{{ __('Fly to the island (satellite)') }}</button><button type="button" class="btn-ghost !py-1.5" @click="findNearby()" :disabled="nearby === 'loading'">{{ __('Show hospitals, airfields and ferries') }}</button><span role="status" x-show="nearby === 'none'" x-cloak>{{ __('Nothing mapped within 100 km') }}</span><span role="alert" class="text-danger" x-show="nearby === 'error'" x-cloak>{{ __('The map data service did not answer. Try again.') }}</span>
                                 @if ($island->nearest_city && $island->distance_to_city_km)<span>{{ __('Nearest town') }}: {{ $island->nearest_city }}, {{ rtrim(rtrim(number_format((float) $island->distance_to_city_km, 1), '0'), '.') }} km</span>@endif
                                 @if ($island->nearest_airport && $island->airport_distance_km)<span>{{ __('Nearest airport') }}: {{ $island->nearest_airport }}, {{ rtrim(rtrim(number_format((float) $island->airport_distance_km, 1), '0'), '.') }} km</span>@endif</div></div></section>
                 @endif
@@ -182,6 +190,7 @@
                                 <input name="email" type="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="{{ __('Email') }}" required class="field">
                                 <input name="phone" placeholder="Phone (optional)" class="field">
                                 <textarea name="message" rows="3" required minlength="10" placeholder="I am interested in {{ $title }}…" class="field">{{ old('message') }}</textarea>
+                                <label class="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" name="follow_up_consent" value="1" class="h-5 w-5">{{ __('Email me one follow-up about this enquiry') }}</label>
                                 <x-turnstile /><button class="btn-primary w-full">{{ __('Send enquiry') }}</button>
                                 <p class="text-center text-xs text-navy/70">{{ __('No payments are taken on this site.') }}</p>
                             </form>

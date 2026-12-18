@@ -20,6 +20,25 @@ export function openModel() {
         ar.textContent = stage.dataset.ar;
         viewer.append(ar);
 
+        JSON.parse(stage.dataset.labels || '[]').forEach((label, i) => {
+            const pin = document.createElement('button');
+            pin.type = 'button';
+            pin.slot = `hotspot-${i}`;
+            pin.dataset.position = label.position;
+            pin.className = 'rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white shadow';
+            pin.textContent = label.text;
+            viewer.append(pin);
+        });
+
+        // On the host's page a click on the model fills in the spot for a new label.
+        const spot = document.querySelector('input[data-model-spot]');
+        if (spot) {
+            viewer.addEventListener('click', (event) => {
+                const hit = viewer.positionAndNormalFromPoint(event.clientX, event.clientY);
+                if (hit) spot.value = [hit.position.x, hit.position.y, hit.position.z].map((n) => n.toFixed(3)).join(' ');
+            });
+        }
+
         stage.append(viewer);
         stage.dataset.ready = '1';
     }

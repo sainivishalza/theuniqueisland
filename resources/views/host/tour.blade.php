@@ -39,6 +39,15 @@
         <section class="mt-8" aria-label="3D scan"><h2 class="text-xl font-semibold">Real 3D scan</h2>
             <p class="mt-1 text-sm text-navy/70">A .glb file, at most 25 MB. Compress it first so phones open it quickly. It is labelled "Real 3D scan" only if you choose that as the main view above, which tells visitors it was scanned on the island (Polycam, RealityScan). Any other model is labelled "Illustrated 3D".</p>
             @if ($tour['model'])<p class="mt-2 text-sm">Uploaded ({{ number_format($tour['model']['bytes'] / 1048576, 1) }} MB). <form method="POST" action="{{ route('host.tour.model.destroy', $island) }}" class="inline" hx-boost="false">@csrf @method('DELETE')<button class="underline">Remove</button></form></p>@endif
+            @if ($tour['model'])
+                <div class="mt-3"><button type="button" class="btn-ghost" data-model-open>Place labels on the model</button>
+                    <div id="model-stage" hidden data-src="{{ $tour['model']['url'] }}" data-alt="3D model" data-ar="AR" data-labels="{{ json_encode($tour['model']['labels']) }}" class="relative mt-3"></div>
+                    <form method="POST" action="{{ route('host.tour.labels.store', $island) }}" class="mt-3 grid gap-2 sm:grid-cols-3" hx-boost="false">@csrf
+                        <input name="text" required maxlength="40" placeholder="Label (e.g. Beach, Dock)" class="field" aria-label="Label">
+                        <input name="position" required data-model-spot readonly placeholder="Click a spot on the model" class="field" aria-label="Spot on the model">
+                        <button class="btn-primary">Add label</button></form>
+                    <ul class="mt-2 text-sm">@foreach ($tour['model']['labels'] as $n => $label)<li class="flex items-center justify-between border-b border-navy/10 py-1">{{ $label['text'] }}<form method="POST" action="{{ route('host.tour.labels.destroy', [$island, $n]) }}" hx-boost="false">@csrf @method('DELETE')<button class="min-h-11 underline">Remove</button></form></li>@endforeach</ul></div>
+            @endif
             <form method="POST" action="{{ route('host.tour.model.store', $island) }}" enctype="multipart/form-data" class="mt-3 flex gap-2" hx-boost="false">@csrf<input type="file" name="model" required accept=".glb" class="field" aria-label="3D scan"><button class="btn-primary">Upload</button></form></section>
     </div>
 </x-panel>

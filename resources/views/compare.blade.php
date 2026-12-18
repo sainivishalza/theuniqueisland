@@ -12,9 +12,22 @@
                         'Country' => fn ($i) => $i->country?->name, 'Listing' => fn ($i) => ucfirst($i->listing_type),
                         'Sale price' => fn ($i) => \App\Support\Currency::format($i->sale_price ? (float) $i->sale_price : null, $i->sale_currency),
                         'Per night' => fn ($i) => \App\Support\Currency::format($i->rent_price_night ? (float) $i->rent_price_night : null, $i->rent_currency),
-                        'Area (ha)' => fn ($i) => $i->area_ha, 'Type' => fn ($i) => ucfirst((string) $i->island_type),
-                        'Ownership' => fn ($i) => ucwords(str_replace('_', ' ', (string) $i->ownership_type)), 'Bedrooms' => fn ($i) => $i->bedrooms, 'Max guests' => fn ($i) => $i->max_guests,
+                        'Area (ha)' => fn ($i) => $i->area_ha, 'Price per hectare' => fn ($i) => \App\Support\Currency::format($i->pricePerHectare(), $i->sale_currency), 'Type' => fn ($i) => ucfirst((string) $i->island_type),
+                        'Ownership' => fn ($i) => \App\Support\IslandVocab::OWNERSHIP_NOTES[$i->ownership_type][0] ?? null,
+                        'What to watch' => fn ($i) => \App\Support\IslandVocab::OWNERSHIP_NOTES[$i->ownership_type][1] ?? null,
+                        'Verification' => fn ($i) => $i->is_verified ? 'Verified listing' : ($i->verification ? 'Partly checked' : 'Not yet verified'),
+                        'Site visited' => fn ($i) => $i->site_visited_on?->format('M Y'),
+                        'Nearest airport' => fn ($i) => $i->nearest_airport ? $i->nearest_airport.($i->airport_distance_km ? ', '.(float) $i->airport_distance_km.' km' : '') : null,
+                        'Virtual views' => fn ($i) => implode(', ', array_filter([$i->has_panoramas ? '360 photos' : null, $i->video_url ? 'Video' : null, $i->has_model ? '3D model' : null])), 'Bedrooms' => fn ($i) => $i->bedrooms, 'Max guests' => fn ($i) => $i->max_guests,
                     ] as $label => $fn)<tr><th scope="row">{{ $label }}</th>@foreach ($islands as $i)<td>{{ $fn($i) ?: '—' }}</td>@endforeach</tr>@endforeach
+                <tr><th scope="row">Trust pages</th>@foreach ($islands as $i)<td><a class="underline" href="{{ route('islands.passport', $i->slug) }}">Passport</a> · <a class="underline" href="{{ route('due-diligence', ['island' => $i->slug]) }}">Checklist</a></td>@endforeach</tr>
                 </tbody></table></div>
+            <p class="mt-4 text-xs text-navy/70">A dash means the listing does not say. Ask the host and check with your own lawyer.</p>
+            @if ($shared ?? false)
+                <section class="mt-10" aria-label="Next steps"><h2 class="text-2xl">Next steps</h2>
+                    <ul class="mt-3 space-y-2 text-sm">@foreach ($islands as $i)<li class="card flex flex-wrap items-center justify-between gap-3 p-4"><span class="font-semibold">{{ $i->getTranslation('title', 'en') }}</span>
+                        <span class="flex flex-wrap gap-4"><a class="underline" href="{{ route('cost-calculator', array_filter(['price' => (int) $i->sale_price])) }}">Estimate buying costs</a><a class="underline" href="{{ route('islands.passport', $i->slug) }}">Ownership passport</a><a class="underline" href="{{ route('islands.show', $i->slug) }}#enquire">Ask the host</a></span></li>@endforeach</ul>
+                    <ol class="mt-4 list-decimal space-y-1 pl-5 text-sm"><li>Read each passport and note what has not been checked.</li><li>Work through the <a class="underline" href="{{ route('due-diligence') }}">buyer checklist</a> with your own lawyer.</li><li>Ask the hosts your questions, then arrange a visit.</li><li>Pay nothing before the title is verified.</li></ol></section>
+            @endif
         @endif</div>
 </x-app-layout>

@@ -50,7 +50,7 @@ class SecurityHeaders
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
             "img-src 'self' data: blob: https: https://*.tile.openstreetmap.org https://server.arcgisonline.com",
             "font-src 'self' data: https://fonts.bunny.net",
-            "connect-src 'self' data: blob: https://plausible.io https://*.google-analytics.com https://www.gstatic.com",
+            "connect-src 'self' data: blob: https://plausible.io https://*.google-analytics.com https://www.gstatic.com https://overpass-api.de",
             "worker-src 'self' blob:",
             "media-src 'self' blob: https:",
             'frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com',

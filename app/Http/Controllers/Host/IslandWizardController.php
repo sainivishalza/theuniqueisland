@@ -174,7 +174,7 @@ class IslandWizardController extends Controller
             'bathrooms' => 'nullable|integer|min:0|max:100',
             'max_guests' => 'nullable|integer|min:1|max:500',
             'distance_to_city_km' => 'nullable|numeric|min:0',
-            'nearest_airport' => 'nullable|string|max:120', 'airport_distance_km' => 'nullable|numeric|min:0|max:20000',
+            'nearest_airport' => 'nullable|string|max:120', 'airport_minutes' => 'nullable|integer|min:1|max:6000', 'airport_distance_km' => 'nullable|numeric|min:0|max:20000',
             'boat_access' => 'nullable|string|max:160', 'climate' => 'nullable|string|max:160',
             'amenities' => 'nullable|array',
             'amenities.*' => IslandVocab::in('AMENITIES'),

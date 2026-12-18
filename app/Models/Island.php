@@ -33,7 +33,7 @@ class Island extends Model implements HasMedia
         'bedrooms', 'bathrooms', 'amenities', 'rules', 'cancellation_policy', 'video_url',
         'source_url', 'is_featured', 'is_verified', 'is_demo', 'views', 'published_at',
         'expires_at', 'meta_title', 'meta_description', 'expiry_warned_at', 'rejection_reason', 'verification',
-        'verified_at', 'nearest_airport', 'airport_distance_km', 'boat_access', 'climate', 'documents_expire_on',
+        'verified_at', 'nearest_airport', 'airport_distance_km', 'airport_minutes', 'model_labels', 'boat_access', 'climate', 'documents_expire_on',
         'documents_reminder_sent_at', 'site_visited_on', 'guest_info', 'rent_price_month', 'tour_mode', 'story_enabled',
         'story_scenes', 'asset_source', 'permission_date',
     ];
@@ -48,6 +48,7 @@ class Island extends Model implements HasMedia
             'verified_at' => 'datetime',
             'story_enabled' => 'boolean',
             'story_scenes' => 'array',
+            'model_labels' => 'array',
             'is_demo' => 'boolean',
             'published_at' => 'datetime',
             'expiry_warned_at' => 'datetime',
@@ -110,6 +111,8 @@ class Island extends Model implements HasMedia
         $this->addMediaCollection('photos');
         // A real 3D scan (.glb, at most 25 MB). One per island.
         $this->addMediaCollection('model')->singleFile();
+        // Captions (.vtt) for an .mp4 video, so it can be followed without sound.
+        $this->addMediaCollection('captions')->singleFile();
         // Ownership documents are private: stored off the public disk and served only to the owner and admins.
         $this->addMediaCollection('documents')->useDisk('local');
     }

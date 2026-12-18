@@ -10,6 +10,7 @@
         <input name="distance_to_city_km" type="number" step="any" value="{{ old('distance_to_city_km', $island->distance_to_city_km) }}" placeholder="Distance to nearest city (km)" class="field">
         <input name="nearest_airport" value="{{ old('nearest_airport', $island->nearest_airport) }}" maxlength="120" placeholder="Nearest airport (name)" class="field">
         <input name="airport_distance_km" type="number" step="any" min="0" value="{{ old('airport_distance_km', $island->airport_distance_km) }}" placeholder="Distance to the airport (km)" class="field">
+        <input name="airport_minutes" type="number" min="1" value="{{ old('airport_minutes', $island->airport_minutes) }}" placeholder="Travel time from the airport (minutes)" class="field">
         <input name="boat_access" value="{{ old('boat_access', $island->boat_access) }}" maxlength="160" placeholder="How you get there (e.g. 40 min by boat from the pier)" class="field sm:col-span-2">
         <input name="climate" value="{{ old('climate', $island->climate) }}" maxlength="160" placeholder="Climate (e.g. tropical, dry season November to April)" class="field sm:col-span-2">
     </div>
