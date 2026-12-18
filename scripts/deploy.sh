@@ -5,6 +5,8 @@
 #   export DEPLOY_PATH=/home/u123456789/domains/theuniqueisland.com/laravel
 #   # only for the "copy public/" layout (DEPLOY.md, option B):
 #   export DEPLOY_PUBLIC=/home/u123456789/domains/theuniqueisland.com/public_html
+#   # optional: a private key to log in with, and the folder of the server's PHP 8.4 command-line program
+#   # (Hostinger's default `php` on SSH is older than the app needs): export DEPLOY_KEY=~/.ssh/key REMOTE_PHP_DIR=/opt/alt/php84/usr/bin
 #   bash scripts/deploy.sh            # DRY_RUN=1 builds the package but does not connect
 #
 # What it does: builds the CSS/JS locally (the server has no Node), installs production-only PHP packages into a temporary copy of
@@ -68,16 +70,19 @@ if [ "$DRY_RUN" = "1" ]; then
   exit 0
 fi
 
-SSH=(ssh -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST")
+KEY_OPTS=()
+[ -n "${DEPLOY_KEY:-}" ] && KEY_OPTS=(-i "$DEPLOY_KEY" -o IdentitiesOnly=yes -o BatchMode=yes)
+SSH=(ssh -p "$DEPLOY_PORT" "${KEY_OPTS[@]}" "$DEPLOY_USER@$DEPLOY_HOST")
 REMOTE_TMP="/tmp/tui-release-$$.tar.gz"
 
 say "Uploading"
-scp -P "$DEPLOY_PORT" "$ARCHIVE" "$DEPLOY_USER@$DEPLOY_HOST:$REMOTE_TMP"
+scp -P "$DEPLOY_PORT" "${KEY_OPTS[@]}" "$ARCHIVE" "$DEPLOY_USER@$DEPLOY_HOST:$REMOTE_TMP"
 
 say "Installing on the server"
-"${SSH[@]}" bash -s -- "$DEPLOY_PATH" "$REMOTE_TMP" "${DEPLOY_PUBLIC:-}" <<'REMOTE'
+"${SSH[@]}" bash -s -- "$DEPLOY_PATH" "$REMOTE_TMP" "${DEPLOY_PUBLIC:-}" "${REMOTE_PHP_DIR:-}" <<'REMOTE'
 set -euo pipefail
-APP="$1"; PKG="$2"; PUBLIC="$3"
+APP="$1"; PKG="$2"; PUBLIC="$3"; PHPDIR="$4"
+[ -n "$PHPDIR" ] && export PATH="$PHPDIR:$PATH"
 cd "$APP"
 [ -f .env ] || { echo "No .env in $APP. Do DEPLOY.md steps 6-7 first." >&2; exit 1; }
 php artisan down --retry=30 || true
@@ -87,6 +92,8 @@ rm -rf app bootstrap/app.php bootstrap/providers.php config database/migrations 
 tar -xzf "$PKG" -C "$APP"
 rm -f "$PKG"
 mkdir -p storage/app/public storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
+# First deploy: the app key is created once and then never changed (changing it would log everyone out and break encrypted data).
+grep -q '^APP_KEY=.\+' .env || php artisan key:generate --force
 php artisan migrate --force
 php artisan storage:link 2>/dev/null || true
 php artisan optimize:clear
