@@ -152,6 +152,8 @@ Alpine.data('islandMap', (markers, single = false, labels = {}) => ({
         } else {
             // Many islands close together are shown as one numbered circle; zoom in and they separate. Grouping is done on screen position, so no library is needed.
             this.layer = L.layerGroup().addTo(this.map);
+            const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics and the GIS User Community', maxZoom: 18, maxNativeZoom: 17 });
+            L.control.layers({ [labels.map ?? 'Map']: this.street, [labels.satellite ?? 'Satellite']: satellite }).addTo(this.map);
             const cluster = () => this.cluster(L, markers);
             this.map.on('zoomend moveend', cluster);
         }
@@ -180,7 +182,7 @@ Alpine.data('islandMap', (markers, single = false, labels = {}) => ({
         cells.forEach((group) => {
             if (group.length === 1) {
                 const m = group[0];
-                L.circleMarker([m.lat, m.lng], { radius: 8, color: '#C9A24B', fillColor: '#1AA6B7', fillOpacity: 0.9 }).bindPopup(`<a href="/island/${m.slug}">${m.title.replace(/[<>&"]/g, '')}</a>`).addTo(this.layer);
+                L.circleMarker([m.lat, m.lng], { radius: 8, color: '#FFFFFF', fillColor: ({ title: '#12707C', lease: '#C9A24B', other: '#7A8791' })[m.own] ?? '#12707C', fillOpacity: 0.9 }).bindPopup(`<a href="/island/${m.slug}">${m.title.replace(/[<>&"]/g, '')}</a>`).addTo(this.layer);
                 return;
             }
             const lat = group.reduce((s, m) => s + m.lat, 0) / group.length;

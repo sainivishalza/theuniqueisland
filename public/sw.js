@@ -1,5 +1,5 @@
 /* Keeps the island pages a signed-out visitor has opened, so they still open without a connection. Nothing else is stored. */
-const CACHE = 'uniqueisland-v1';
+const CACHE = 'uniqueisland-v2';
 
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(CACHE).then((c) => c.add('/offline.html')));

@@ -16,7 +16,7 @@
         @if ($results !== null)
             <h2 class="mt-10 text-2xl">{{ $results->isEmpty() ? 'No listed islands yet for this choice' : 'Closest matches' }}</h2>
             <div class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">@foreach ($results as $r)<div><x-island-card :island="$r['island']" :level="3" />
-                <p class="mt-2 text-sm font-semibold">{{ $r['score'] }}% of your wishes</p>
+                <p class="mt-2 text-sm font-semibold">{{ $r['score'] }}% of your wishes · <a class="underline" href="{{ route('islands.show', $r['island']->slug) }}?{{ http_build_query($wishes) }}">See how it fits</a></p>
                 @if ($r['met'])<p class="text-xs text-success">Fits: {{ implode(', ', $r['met']) }}</p>@endif
                 @if ($r['missed'])<p class="text-xs text-navy/70">Does not fit or not stated: {{ implode(', ', $r['missed']) }}</p>@endif</div>@endforeach</div>
         @endif

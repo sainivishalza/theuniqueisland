@@ -1,4 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>You are offline</title>
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;background:#F4EBDD;color:#0B1D2A;text-align:center;padding:24px}h1{font:700 32px 'Playfair Display',Georgia,serif;margin:0 0 8px}a{color:#0B1D2A}</style></head>
-<body><main><h1>You are offline</h1><p>We could not reach the internet. Islands you opened earlier while signed out are still available from your history.</p><p><a href="/">Try again</a></p></main></body></html>
+<body><main><h1>You are offline</h1><p>We could not reach the internet. Islands you opened earlier while signed out are still available from your history.</p><ul id="recent" style="list-style:none;padding:0"></ul><p><a href="/">Try again</a></p></main>
+<script>
+    try {
+        var items = JSON.parse(localStorage.getItem('recent') || '[]');
+        items.forEach(function (i) {
+            var li = document.createElement('li'), a = document.createElement('a');
+            a.href = '/island/' + encodeURIComponent(i.slug);
+            a.textContent = i.title;
+            li.style.padding = '10px';
+            li.appendChild(a);
+            document.getElementById('recent').appendChild(li);
+        });
+    } catch (e) {}
+</script></body></html>

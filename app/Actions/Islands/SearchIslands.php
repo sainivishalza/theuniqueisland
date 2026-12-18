@@ -30,6 +30,7 @@ class SearchIslands
             'amenities' => 'nullable|array', 'amenities.*' => ['string', IslandVocab::in('AMENITIES')],
             'guests' => 'nullable|integer|min:1',
             'max_airport_km' => 'nullable|numeric|min:0|max:20000',
+            'max_airport_minutes' => 'nullable|integer|min:1|max:6000',
             'tour' => 'nullable|boolean',
             'bbox' => ['nullable', 'regex:/^-?\\d{1,3}(\\.\\d+)?(,-?\\d{1,3}(\\.\\d+)?){3}$/'], // south,west,north,east
             'check_in' => 'nullable|date', 'check_out' => 'nullable|date|after:check_in',
@@ -61,6 +62,7 @@ class SearchIslands
             ->when($f['ownership_type'] ?? null, fn (Builder $q, string $v) => $q->where('ownership_type', $v))
             ->when($f['guests'] ?? null, fn (Builder $q, $v) => $q->where('max_guests', '>=', $v))
             ->when($f['tour'] ?? null, fn (Builder $q) => $q->hasTour())
+            ->when($f['max_airport_minutes'] ?? null, fn (Builder $q, $v) => $q->whereNotNull('airport_minutes')->where('airport_minutes', '<=', $v))
             ->when($f['max_airport_km'] ?? null, fn (Builder $q, $v) => $q->whereNotNull('airport_distance_km')->where('airport_distance_km', '<=', $v))
             ->when($this->box($f['bbox'] ?? null), fn (Builder $q, array $b) => $q->whereBetween('lat', [$b[0], $b[2]])->whereBetween('lng', [$b[1], $b[3]]));
 

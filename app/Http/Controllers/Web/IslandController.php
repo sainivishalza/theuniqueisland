@@ -8,10 +8,12 @@ use App\Models\Country;
 use App\Models\Island;
 use App\Settings\SiteSettings;
 use App\Support\Currency;
+use App\Support\IslandMatch;
 use App\Support\IslandVocab;
 use App\Support\Tour;
 use App\Support\Valuation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class IslandController extends Controller
 {
@@ -61,8 +63,10 @@ class IslandController extends Controller
             'landingIntro' => $intro,
             'filters' => $filters,
             'countries' => Country::orderBy('name')->get(),
-            'markers' => $search->query($filters)->whereNotNull('lat')->whereNotNull('lng')->setEagerLoads([])->reorder()->limit(500)->get(['slug', 'title', 'lat', 'lng'])
-                ->map(fn ($i) => ['slug' => $i->slug, 'title' => $i->getTranslation('title', 'en'), 'lat' => (float) $i->lat, 'lng' => (float) $i->lng])->values(),
+            'markers' => $search->query($filters)->whereNotNull('lat')->whereNotNull('lng')->setEagerLoads([])->reorder()->limit(500)->get(['slug', 'title', 'lat', 'lng', 'ownership_type'])
+                ->map(fn ($i) => ['slug' => $i->slug, 'title' => $i->getTranslation('title', 'en'), 'lat' => (float) $i->lat, 'lng' => (float) $i->lng, 'own' => match ($i->ownership_type) {
+                    'freehold', 'torrens_title' => 'title', 'leasehold' => 'lease', default => 'other'
+                }])->values(),
         ]);
     }
 
@@ -104,7 +108,11 @@ class IslandController extends Controller
 
         $tour = app(Tour::class)->for($island);
 
-        $response = response()->view('islands.show', compact('island', 'similar', 'valuation', 'tour'));
+        // A visitor arriving from "Find my island" brings their wishes in the address; anything that does not validate is ignored.
+        $wishes = Validator::make(request()->query(), ['listing' => 'in:sale,rent', 'budget' => 'numeric|min:0', 'min_area' => 'numeric|min:0', 'island_type' => IslandVocab::in('ISLAND_TYPES'), 'airport_km' => 'numeric|min:0', 'freehold' => 'boolean', 'amenities' => 'array', 'amenities.*' => 'string'])->valid();
+        $fit = $wishes ? app(IslandMatch::class)->scoreFor($island, $wishes) : null;
+
+        $response = response()->view('islands.show', compact('island', 'similar', 'valuation', 'tour', 'fit'));
 
         // Only a signed-out visitor's copy may be kept for offline use: a signed-in page contains that person's name and saved state.
         return auth()->check() ? $response : $response->header('X-Offline-OK', '1');

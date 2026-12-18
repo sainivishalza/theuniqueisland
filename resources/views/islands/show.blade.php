@@ -51,6 +51,12 @@
             @endforelse
         </div>
 
+        @if (! empty($fit) && ($fit['met'] || $fit['missed']))
+            <section class="mt-4 rounded-2xl border border-navy/15 p-4 text-sm" aria-label="Your fit"><p class="font-semibold">{{ $fit['score'] }}% of your wishes</p>
+                @if ($fit['met'])<p class="text-success">Fits: {{ implode(', ', $fit['met']) }}</p>@endif
+                @if ($fit['missed'])<p class="text-navy/70">Does not fit or not stated: {{ implode(', ', $fit['missed']) }}</p>@endif</section>
+        @endif
+
         @include('islands.partials.experience')
 
         <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem]">
@@ -104,6 +110,7 @@
                     <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Getting there and climate') }}</h2><div class="gold-rule my-3"></div>
                         <dl class="grid gap-3 text-sm sm:grid-cols-2">
                             @if ($island->nearest_city)<div><dt class="font-semibold">{{ __('Nearest town') }}</dt><dd>{{ $island->nearest_city }}@if ($island->distance_to_city_km), {{ rtrim(rtrim(number_format((float) $island->distance_to_city_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
+                            @if ($island->airport_minutes)<div><dt class="font-semibold">{{ __('Minutes from airport') }}</dt><dd>{{ $island->airport_minutes }}</dd></div>@endif
                             @if ($island->nearest_airport)<div><dt class="font-semibold">{{ __('Nearest airport') }}</dt><dd>{{ $island->nearest_airport }}@if ($island->airport_distance_km), {{ rtrim(rtrim(number_format((float) $island->airport_distance_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
                             @if ($island->boat_access)<div><dt class="font-semibold">{{ __('How you get there') }}</dt><dd>{{ $island->boat_access }}</dd></div>@endif
                             @if ($island->climate)<div><dt class="font-semibold">{{ __('Climate') }}</dt><dd>{{ $island->climate }}</dd></div>@endif</dl></section>

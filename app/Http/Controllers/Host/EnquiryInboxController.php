@@ -6,6 +6,7 @@ use App\Actions\Enquiries\ReplyToEnquiry;
 use App\Http\Controllers\Controller;
 use App\Models\Enquiry;
 use App\Models\ReplyTemplate;
+use App\Notifications\ReviewInvitation;
 use Illuminate\Http\Request;
 
 class EnquiryInboxController extends Controller
@@ -25,6 +26,11 @@ class EnquiryInboxController extends Controller
     {
         $this->authorize('update', $enquiry);
         $enquiry->update($request->validate(['status' => 'required|in:new,contacted,completed,closed']));
+
+        if ($enquiry->status === 'completed' && $enquiry->user && ! $enquiry->review_invited_at) {
+            $enquiry->user->notify(new ReviewInvitation($enquiry));
+            $enquiry->update(['review_invited_at' => now()]);
+        }
 
         return back()->with('status', 'Enquiry updated.');
     }

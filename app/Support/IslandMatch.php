@@ -30,6 +30,12 @@ class IslandMatch
             ->sortByDesc('score')->take(self::RESULTS)->values();
     }
 
+    /** How one listing measures up. @return array{island: Island, score: int, met: array<int, string>, missed: array<int, string>} */
+    public function scoreFor(Island $island, array $wishes): array
+    {
+        return $this->score($island, $wishes, ($wishes['listing'] ?? 'sale') === 'rent');
+    }
+
     /** @return array{island: Island, score: int, met: array<int, string>, missed: array<int, string>} */
     private function score(Island $island, array $wishes, bool $rent): array
     {

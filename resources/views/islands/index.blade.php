@@ -6,7 +6,7 @@
 <x-app-layout :title="$heading" :description="$landingIntro ?? $heading.'. Filter by country, price, size, ownership and amenities.'" :schema="['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')], ['@type' => 'ListItem', 'position' => 2, 'name' => $heading]]]">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6" x-data="{ view: 'grid', filters: false, addSaveFields(f, name, alerts, listing) { for (const [k, v] of Object.entries({ _token: '{{ csrf_token() }}', name, email_alerts: alerts ? 1 : 0, listing })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); } } }">
         <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70"><a href="{{ route('home') }}">{{ __('Home') }}</a> / {{ $heading }}</nav>
-        <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>{{ __('Browse by:') }}</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="underline">{{ $l }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="underline">Under ${{ number_format((int) $b) }}</a>@endforeach</p>
+        <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>{{ __('Browse by:') }}</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="inline-flex min-h-7 items-center underline">{{ $l }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="inline-flex min-h-7 items-center underline">Under ${{ number_format((int) $b) }}</a>@endforeach</p>
         <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div><h1 class="text-4xl font-bold">{{ $heading }}</h1><div class="gold-rule mt-3"></div>
                 <p class="mt-3 text-sm text-navy/70">{{ $islands->total() }} islands</p></div>
@@ -28,6 +28,7 @@
                     <input name="max_price" type="number" min="0" value="{{ $filters['max_price'] ?? '' }}" placeholder="{{ __('Max price') }}" class="field">
                     <input name="min_ha" type="number" min="0" step="any" value="{{ $filters['min_ha'] ?? '' }}" placeholder="{{ __('Min ha') }}" class="field">
                     <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="tour" value="1" @checked(! empty($filters['tour']))> {{ __('Virtual tour available') }}</label>
+                    <input name="max_airport_minutes" type="number" min="1" value="{{ $filters['max_airport_minutes'] ?? '' }}" placeholder="{{ __('Minutes from airport') }}" class="field" aria-label="{{ __('Minutes from airport') }}">
                     <input name="max_airport_km" type="number" min="0" step="any" value="{{ $filters['max_airport_km'] ?? '' }}" placeholder="{{ __('Airport km') }}" class="field" aria-label="{{ __('Maximum distance to an airport in kilometres') }}">
                     @if (! empty($filters['bbox']))<input type="hidden" name="bbox" value="{{ $filters['bbox'] }}">@endif
                     <input name="max_ha" type="number" min="0" step="any" value="{{ $filters['max_ha'] ?? '' }}" placeholder="{{ __('Max ha') }}" class="field">
@@ -71,7 +72,8 @@
                         <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">@include('islands.partials.cards')</div>
                     @endif
                 </div>
-                <div x-show="view === 'map'" x-cloak x-data="islandMap(@js($markers))" @map-show.window="refresh()" class="h-[70vh] overflow-hidden rounded-2xl ring-1 ring-navy/10">
+                <p x-show="view === 'map'" x-cloak class="mb-2 flex flex-wrap gap-4 text-xs"><span><span class="inline-block h-3 w-3 rounded-full bg-teal-ink"></span> {{ __('Freehold or Torrens title') }}</span><span><span class="inline-block h-3 w-3 rounded-full bg-gold"></span> {{ __('Leasehold') }}</span><span><span class="inline-block h-3 w-3 rounded-full bg-navy/50"></span> {{ __('Other or not stated') }}</span></p>
+                <div x-show="view === 'map'" x-cloak x-data="islandMap(@js($markers), false, @js(['map' => __('Map'), 'satellite' => __('Satellite')]))" @map-show.window="refresh()" class="h-[70vh] overflow-hidden rounded-2xl ring-1 ring-navy/10">
                     <div class="relative h-full w-full"><div x-ref="map" class="h-full w-full"></div>
                         <div class="absolute left-3 top-3 z-[500] flex flex-wrap gap-2"><button type="button" @click="searchArea()" class="btn-primary !py-2 shadow">{{ __('Search this area') }}</button>
                             @if (! empty($filters['bbox']))<a href="{{ request()->fullUrlWithoutQuery(['bbox', 'page']) }}" class="btn-ghost bg-white !py-2 shadow">{{ __('Clear area') }}</a>@endif</div></div>

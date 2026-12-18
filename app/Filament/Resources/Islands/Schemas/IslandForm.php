@@ -50,6 +50,7 @@ class IslandForm
                     TextInput::make('nearest_city'),
                     TextInput::make('distance_to_city_km')->numeric()->suffix('km'),
                     TextInput::make('nearest_airport')->maxLength(120),
+                    TextInput::make('airport_minutes')->label('Travel time from airport (minutes)')->numeric()->minValue(1),
                     TextInput::make('airport_distance_km')->numeric()->suffix('km'),
                     TextInput::make('boat_access')->maxLength(160),
                     TextInput::make('climate')->maxLength(160),

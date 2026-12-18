@@ -33,7 +33,7 @@ class Island extends Model implements HasMedia
         'bedrooms', 'bathrooms', 'amenities', 'rules', 'cancellation_policy', 'video_url',
         'source_url', 'is_featured', 'is_verified', 'is_demo', 'views', 'published_at',
         'expires_at', 'meta_title', 'meta_description', 'expiry_warned_at', 'rejection_reason', 'verification',
-        'verified_at', 'nearest_airport', 'airport_distance_km', 'boat_access', 'climate', 'documents_expire_on',
+        'verified_at', 'nearest_airport', 'airport_distance_km', 'airport_minutes', 'boat_access', 'climate', 'documents_expire_on',
         'documents_reminder_sent_at', 'site_visited_on', 'guest_info', 'rent_price_month', 'tour_mode', 'story_enabled',
         'story_scenes', 'asset_source', 'permission_date',
     ];
