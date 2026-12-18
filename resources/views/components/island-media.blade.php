@@ -6,6 +6,5 @@
          sizes="{{ $sizes }}" alt="{{ $media->getCustomProperty('alt') ?: $island->getTranslation('title', 'en') }}"
          @if ($priority) fetchpriority="high" @else loading="lazy" @endif decoding="async" {{ $attributes }}>
 @else
-    <div role="img" aria-label="{{ $island->getTranslation('title', 'en') }}" {{ $attributes->merge(['class' => '']) }}
-         style="background:linear-gradient(135deg,hsl({{ ($island->id * 47) % 360 }} 55% 28%),hsl({{ ($island->id * 47 + 40) % 360 }} 60% 45%))"></div>
+    <div role="img" aria-label="{{ $island->getTranslation('title', 'en') }}" {{ $attributes->merge(['class' => 'flex items-center justify-center bg-sand text-navy/40']) }}><svg viewBox="0 0 24 24" class="h-10 w-10 fill-none stroke-current" stroke-width="1.5" aria-hidden="true"><path d="M3 18c3 0 3 2 6 2s3-2 6-2 3 2 6 2M5 15c1-3 4-5 7-5s6 2 7 5M12 10V6M12 6c-2-2-4-1-4-1M12 6c2-2 4-1 4-1"/></svg></div>
 @endif

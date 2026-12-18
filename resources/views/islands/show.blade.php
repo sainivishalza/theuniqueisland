@@ -55,7 +55,7 @@
 
         <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem]">
             <div>
-                <p class="text-sm font-semibold uppercase tracking-wide text-teal-ink">{{ $island->country?->flag }} {{ $island->region }}{{ $island->region ? ', ' : '' }}{{ $island->country?->name }}</p>
+                <p class="text-sm font-semibold uppercase tracking-wide text-teal-ink">{{ $island->region }}{{ $island->region ? ', ' : '' }}{{ $island->country?->name }}</p>
                 <h1 class="mt-1 text-4xl font-bold md:text-5xl">{{ $title }}</h1>
                 <p class="mt-2 text-lg text-navy/70">{{ $island->getTranslation('tagline', 'en') }}</p>
                 <div class="mt-4 flex flex-wrap items-center gap-3">
@@ -75,9 +75,9 @@
 
                 @if ($ownership)
                     <div class="mt-8 rounded-2xl border border-gold/50 bg-gold/10 p-6">
-                        <p class="font-semibold"><span class="badge !bg-gold">{{ __('Ownership') }}</span> {{ $ownership[0] }}{{ $island->lease_years ? ' ('.$island->lease_years.' years)' : '' }}</p>
+                        <p class="font-semibold"><span class="badge">{{ __('Ownership') }}</span> {{ $ownership[0] }}{{ $island->lease_years ? ' ('.$island->lease_years.' years)' : '' }}</p>
                         <p class="mt-2 text-sm">{{ $ownership[1] }}</p>
-                        <p class="mt-2 text-sm font-semibold">{{ __('Never pay a deposit before verifying title. This site does not take payments or deposits.') }}</p>
+                        <p class="mt-3 flex gap-2 border-t border-navy/10 pt-3 text-sm"><svg viewBox="0 0 24 24" class="icon text-teal-ink" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16h.01"/></svg><span>{{ __('Never pay a deposit before verifying title. This site does not take payments or deposits.') }}</span></p>
                     </div>
                 @endif
 
@@ -182,7 +182,8 @@
                                 <input name="email" type="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="{{ __('Email') }}" required class="field">
                                 <input name="phone" placeholder="Phone (optional)" class="field">
                                 <textarea name="message" rows="3" required minlength="10" placeholder="I am interested in {{ $title }}…" class="field">{{ old('message') }}</textarea>
-                                <x-turnstile /><button class="btn-primary w-full">{{ __('Make enquiry') }}</button>
+                                <x-turnstile /><button class="btn-primary w-full">{{ __('Send enquiry') }}</button>
+                                <p class="text-center text-xs text-navy/70">{{ __('No payments are taken on this site.') }}</p>
                             </form>
                         </div>
                     @endif
@@ -216,7 +217,7 @@
         </div>
 
         <div class="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 p-3 shadow-2xl backdrop-blur lg:hidden">
-            <a href="#enquire" class="btn-primary w-full">{{ $isRent && ! $isSale ? 'Request to book' : 'Make enquiry' }}</a></div>
+            <a href="#enquire" class="btn-primary w-full">{{ $isRent && ! $isSale ? __('Request to book') : __('Send enquiry') }}</a></div>
 
         @if ($similar->isNotEmpty())
             <section class="mt-16"><h2 class="text-2xl font-semibold">{{ __('Similar islands') }}</h2><div class="gold-rule my-3"></div>
