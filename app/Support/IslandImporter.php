@@ -20,13 +20,16 @@ class IslandImporter
     /** Columns of the template, in order. */
     public const COLUMNS = [
         'title', 'country_code', 'listing_type', 'region', 'lat', 'lng', 'area_ha', 'island_type', 'ownership_type',
-        'sale_price', 'sale_currency', 'rent_price_night', 'rent_currency', 'description', 'source_url',
+        'sale_price', 'sale_currency', 'rent_price_night', 'rent_currency', 'description', 'source_url', 'video_url',
     ];
 
     public const EXAMPLES = [
         ['Coral Key', 'PH', 'sale', 'Palawan', '10.5123', '119.2051', '12.5', 'ocean', 'torrens_title', '450000', 'USD', '', '', 'Short factual description written by you.', 'https://example.com/listing/coral-key'],
         ['Blue Lagoon Cay', 'FJ', 'rent', 'Yasawa', '-17.0210', '177.3310', '3', 'atoll', 'leasehold', '', '', '900', 'USD', '', ''],
     ];
+
+    /** Islands created by the last real run, by spreadsheet row, so photos can be attached to them. @var array<int, Island> */
+    public array $createdIslands = [];
 
     /**
      * @return array{summary: array<string, int>, rows: array<int, array{row: int, title: string, status: string, message: string}>}
@@ -75,7 +78,7 @@ class IslandImporter
                 continue;
             }
 
-            Island::create($this->attributes($data, $hostId));
+            $this->createdIslands[$row] = Island::create($this->attributes($data, $hostId));
             $report = $this->add($report, $row, $title, 'created', 'Imported as a draft.');
         }
 
@@ -112,6 +115,7 @@ class IslandImporter
             'rent_price_night' => 'nullable|numeric|min:1', 'rent_currency' => ['nullable', Rule::in(Currency::SUPPORTED)],
             'description' => 'nullable|string|max:8000',
             'source_url' => 'nullable|url|max:255',
+            'video_url' => 'nullable|url:https|max:500',
         ];
     }
 
@@ -122,7 +126,7 @@ class IslandImporter
             'host_id' => $hostId, 'title' => ['en' => $d['title']], 'description' => ['en' => $d['description'] ?? ''], 'tagline' => ['en' => ''],
             'listing_type' => $d['listing_type'] ?? (isset($d['rent_price_night']) && ! isset($d['sale_price']) ? 'rent' : 'sale'),
             'status' => 'draft', 'country_code' => strtoupper($d['country_code']),
-        ] + collect($d)->only(['region', 'lat', 'lng', 'area_ha', 'island_type', 'ownership_type', 'sale_price', 'sale_currency', 'rent_price_night', 'rent_currency', 'source_url'])->all();
+        ] + collect($d)->only(['region', 'lat', 'lng', 'area_ha', 'island_type', 'ownership_type', 'sale_price', 'sale_currency', 'rent_price_night', 'rent_currency', 'source_url', 'video_url'])->all();
     }
 
     /** @param array<string, mixed> $d @return array<int, string> */
