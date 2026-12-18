@@ -32,7 +32,7 @@ function viewStrings(): array
     preg_match_all("/'label' => '((?:[^'\\\\]|\\\\.)*)'/", file_get_contents(resource_path('views/layouts/app.blade.php')), $labels);
 
     // Tour view names and explanations are defined in PHP and translated when shown.
-    $tour = collect(Tour::labels())->flatten()->all();
+    $tour = collect(Tour::labels())->flatten()->merge(collect(Tour::labels(true))->flatten())->all();
 
     return array_values(array_unique([...$strings, ...$labels[1], ...$tour]));
 }

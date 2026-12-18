@@ -122,3 +122,10 @@ it('shows tour badges on cards without extra queries per island', function () {
 
     expect(count(DB::getQueryLog()))->toBeLessThanOrEqual($few + 6);
 });
+
+it('never says a demo island\'s 360 photos were taken there', function () {
+    $island = liveIslandWithPanoramas(1);
+    $island->forceFill(['is_demo' => true])->save();
+
+    $this->get(route('islands.show', $island->slug))->assertOk()->assertSee('They were not taken on this island.')->assertDontSee('photos taken on the island');
+});
