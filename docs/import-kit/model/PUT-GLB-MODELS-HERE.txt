@@ -1,0 +1,1 @@
+Delete this file. Optional: coral-key.glb (3D scan, at most 25 MB).
