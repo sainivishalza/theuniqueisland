@@ -155,3 +155,13 @@ New migration `2026_12_29_100000`: `plans` (a default **Free** plan with 3 islan
 - **Seed values to review:** the Free plan allows 3 islands. Change it in the admin (Plans) before launch if you want a different limit. No paid plans are created: add yours in the admin.
 - **Later:** online card payments (needs a provider account).
 
+## Language switcher (295 Pest tests pass)
+Languages: English, Spanish, Filipino, French, Chinese, Arabic (right to left). Switcher in the header (desktop and mobile) shows each language by its own name.
+- **How it works:** templates mark text with `__('English text')`; translations are `lang/{es,fr,fil,zh,ar}.json` (English text is the key, so English needs no file). `SetLocale`: the visitor's choice (switcher or profile) wins, then the first browser language we offer (`tl` counts as Filipino), then English. The page cache is keyed by language. `config('app.default_locale')` is the fixed site language (`app.locale` is overwritten while a request runs).
+- **Covered:** layout (menu, footer, cookie banner, newsletter), home, search and filters, island cards, the island page, compare, login/register/reset, country pages. **Not translated** (still English): host and account areas, admin, emails, FAQ/guides/news/terms/privacy text, error pages, validation messages, and the text hosts write about their islands (listings keep the host's own words).
+- **The translations are machine-quality drafts written without a native speaker.** Have a native speaker per language review `lang/*.json` before launch, especially the legal-sounding lines (offers, "never pay a deposit", title advice).
+- **Guard tests (`LanguageTest`):** every `__('...')` in a template must exist in every language file, the files must have identical keys, no unused keys, and no translation may add or drop a placeholder or link.
+- **SEO limit:** the language is not part of the address, so search engines see only English; only the default language is declared in `hreflang`. Per-language addresses (`/es/...`) would be a separate, larger change.
+- **Add a language:** add `lang/xx.json` with the same keys, add the code to `supported_locales`, `locale_names` (and `rtl_locales` if right to left).
+- **Dev note:** the browser console may show "An unknown error occurred when fetching the script" on the local dev server; it is the service worker registration failing on the single-process dev server, and `/sw.js` itself serves fine.
+

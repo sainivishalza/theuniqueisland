@@ -13,7 +13,7 @@
     $banners = \App\Models\Banner::visibleOn($path === '//' ? '/' : $path)->get();
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), config('app.rtl_locales'), true) ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,8 @@
     @if (\App\Http\Middleware\SecurityHeaders::isPrivatePath(request()))<meta name="robots" content="noindex, nofollow">@endif
     <meta name="theme-color" content="{{ $site->color_navy }}">
     <link rel="manifest" href="/site.webmanifest">
-    @foreach (config('app.supported_locales') as $loc)<link rel="alternate" hreflang="{{ $loc }}" href="{{ url()->current() }}">@endforeach
+    {{-- Languages are chosen per visitor, not by address, so only the default language is declared: telling search engines another address exists for each language would be false. --}}
+    <link rel="alternate" hreflang="{{ config('app.default_locale') }}" href="{{ url()->current() }}">
     <link rel="alternate" hreflang="x-default" href="{{ url()->current() }}">
     <meta property="og:site_name" content="{{ $site->site_name }}">
     <meta property="og:title" content="{{ $title ?? $site->site_name }}">
@@ -42,17 +43,17 @@
     @isset($schema)<script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>@endisset
 </head>
 <body hx-boost="true" hx-headers='{"X-CSRF-TOKEN": "{{ csrf_token() }}"}' x-data="{ scrolled: false, menu: false }" @scroll.window="scrolled = window.scrollY > 40">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">{{ __('Skip to content') }}</a>
 
     <header class="fixed inset-x-0 top-0 z-40 transition-all duration-300"
             :class="{{ ($transparent ?? false) ? "scrolled ? 'bg-navy/95 py-2 shadow-lg backdrop-blur' : 'bg-transparent py-5'" : "'bg-navy py-3 shadow-lg'" }}">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6">
             <a href="{{ route('home') }}" class="font-display text-xl font-bold text-white">@if ($site->logo)<img src="{{ $site->logo }}" alt="{{ $site->site_name }}" class="h-8 w-auto">@else{{ $site->site_name }}@endif</a>
-            <nav class="hidden items-center gap-7 text-sm font-medium text-white/90 md:flex" aria-label="Main">
-                @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" @if (! empty($item['new_tab'])) target="_blank" rel="noopener" @endif class="hover:text-gold">{{ $item['label'] }}</a>@endforeach
+            <nav class="hidden items-center gap-7 text-sm font-medium text-white/90 md:flex" aria-label="{{ __('Main') }}">
+                @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" @if (! empty($item['new_tab'])) target="_blank" rel="noopener" @endif class="hover:text-gold">{{ __($item['label']) }}</a>@endforeach
                 @if (count(config('app.supported_locales')) > 1)
-                    <details class="relative"><summary class="cursor-pointer list-none hover:text-gold">{{ strtoupper(app()->getLocale()) }}</summary>
-                        <div class="absolute right-0 mt-2 rounded-xl bg-white p-2 text-navy shadow-xl">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" hx-boost="false" class="block rounded-lg px-4 py-1.5 hover:bg-sand">{{ strtoupper($code) }}</a>@endforeach</div></details>
+                    <details class="relative"><summary class="cursor-pointer list-none hover:text-gold" aria-label="Language: {{ config('app.locale_names')[app()->getLocale()] ?? app()->getLocale() }}">🌐 {{ config('app.locale_names')[app()->getLocale()] ?? strtoupper(app()->getLocale()) }}</summary>
+                        <div class="absolute right-0 mt-2 rounded-xl bg-white p-2 text-navy shadow-xl">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" hx-boost="false" lang="{{ $code }}" hreflang="{{ $code }}" class="block rounded-lg px-4 py-1.5 hover:bg-sand {{ $code === app()->getLocale() ? 'font-bold' : '' }}">{{ config('app.locale_names')[$code] ?? strtoupper($code) }}</a>@endforeach</div></details>
                 @endif
                 <details class="relative"><summary class="cursor-pointer list-none hover:text-gold">{{ $cur }}</summary>
                     <div class="absolute right-0 mt-2 rounded-xl bg-white p-2 text-navy shadow-xl">
@@ -62,35 +63,36 @@
                     </div></details>
                 <a x-data x-show="$store.compare.slugs.length" x-cloak :href="$store.compare.url" class="hover:text-gold">Compare (<span x-text="$store.compare.slugs.length"></span>)</a>
                 @auth
-                    @if (auth()->user()->host?->status === 'approved')<a href="{{ route('host.dashboard') }}" class="hover:text-gold">Host</a>@endif
-                    <a href="{{ route('account.index') }}" class="hover:text-gold">Account</a>
-                    <form method="POST" action="{{ route('logout') }}" hx-boost="false">@csrf<button class="hover:text-gold">Log out</button></form>
+                    @if (auth()->user()->host?->status === 'approved')<a href="{{ route('host.dashboard') }}" class="hover:text-gold">{{ __('Host') }}</a>@endif
+                    <a href="{{ route('account.index') }}" class="hover:text-gold">{{ __('Account') }}</a>
+                    <form method="POST" action="{{ route('logout') }}" hx-boost="false">@csrf<button class="hover:text-gold">{{ __('Log out') }}</button></form>
                 @else
-                    <a href="{{ route('login') }}" class="hover:text-gold">Log in</a>
+                    <a href="{{ route('login') }}" class="hover:text-gold">{{ __('Log in') }}</a>
                 @endauth
-                <a href="{{ route('host.become') }}" class="btn-gold !py-2">List your island</a>
+                <a href="{{ route('host.become') }}" class="btn-gold !py-2">{{ __('List your island') }}</a>
             </nav>
-            <button class="grid min-h-11 min-w-11 place-items-center text-white md:hidden" @click="menu = !menu" aria-label="Menu" :aria-expanded="menu">
+            <button class="grid min-h-11 min-w-11 place-items-center text-white md:hidden" @click="menu = !menu" aria-label="{{ __('Menu') }}" :aria-expanded="menu">
                 <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
         </div>
         <nav x-show="menu" x-cloak class="mt-3 grid gap-1 bg-navy px-4 pb-4 text-white md:hidden" aria-label="Mobile">
-            @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" class="flex min-h-11 items-center">{{ $item['label'] }}</a>@endforeach
-            @auth <a href="{{ route('account.index') }}" class="py-2">Account</a> @else <a href="{{ route('login') }}" class="py-2">Log in</a> @endauth
-            <a href="{{ route('host.become') }}" class="btn-gold mt-2">List your island</a>
+            @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" class="flex min-h-11 items-center">{{ __($item['label']) }}</a>@endforeach
+            @if (count(config('app.supported_locales')) > 1)<div class="flex flex-wrap gap-x-4 gap-y-1 py-2 text-sm" aria-label="Language">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" hx-boost="false" lang="{{ $code }}" class="py-1 {{ $code === app()->getLocale() ? 'font-bold text-gold' : '' }}">{{ config('app.locale_names')[$code] ?? strtoupper($code) }}</a>@endforeach</div>@endif
+            @auth <a href="{{ route('account.index') }}" class="py-2">{{ __('Account') }}</a> @else <a href="{{ route('login') }}" class="py-2">{{ __('Log in') }}</a> @endauth
+            <a href="{{ route('host.become') }}" class="btn-gold mt-2">{{ __('List your island') }}</a>
         </nav>
     </header>
 
     @foreach ($banners->where('position', 'top') as $b)
-        <div x-data="{ show: !localStorage.getItem('banner-{{ $b->id }}') }" x-show="show" x-cloak role="region" aria-label="Announcement"
+        <div x-data="{ show: !localStorage.getItem('banner-{{ $b->id }}') }" x-show="show" x-cloak role="region" aria-label="{{ __('Announcement') }}"
              class="relative z-30 mt-16 px-10 py-2 text-center text-sm {{ ['promo' => 'bg-gold text-navy', 'warning' => 'bg-danger text-white'][$b->style] ?? 'bg-teal-ink text-white' }}">
-            <strong>{{ $b->title }}</strong> {{ $b->body }} @if ($b->link_url)<a href="{{ $b->link_url }}" class="underline">Learn more</a>@endif
-            <button class="absolute right-3 top-1.5" aria-label="Dismiss" @click="localStorage.setItem('banner-{{ $b->id }}', 1); show = false">✕</button></div>
+            <strong>{{ $b->title }}</strong> {{ $b->body }} @if ($b->link_url)<a href="{{ $b->link_url }}" class="underline">{{ __('Learn more') }}</a>@endif
+            <button class="absolute right-3 top-1.5" aria-label="{{ __('Dismiss') }}" @click="localStorage.setItem('banner-{{ $b->id }}', 1); show = false">✕</button></div>
     @endforeach
     @foreach ($banners->where('position', 'popup') as $b)
         <div x-data="{ show: !localStorage.getItem('banner-{{ $b->id }}') }" x-show="show" x-cloak class="fixed inset-0 z-50 grid place-items-center bg-navy/60 p-4" role="dialog" aria-modal="true" aria-label="{{ $b->title }}">
             <div class="max-w-md rounded-2xl bg-white p-8 text-center shadow-2xl"><h2 class="text-2xl font-bold">{{ $b->title }}</h2><p class="mt-2 text-sm">{{ $b->body }}</p>
-                <div class="mt-5 flex justify-center gap-3">@if ($b->link_url)<a href="{{ $b->link_url }}" class="btn-primary">Learn more</a>@endif<button class="btn-ghost" @click="localStorage.setItem('banner-{{ $b->id }}', 1); show = false">Close</button></div></div></div>
+                <div class="mt-5 flex justify-center gap-3">@if ($b->link_url)<a href="{{ $b->link_url }}" class="btn-primary">{{ __('Learn more') }}</a>@endif<button class="btn-ghost" @click="localStorage.setItem('banner-{{ $b->id }}', 1); show = false">{{ __('Close') }}</button></div></div></div>
     @endforeach
 
     @if (session('status'))
@@ -99,7 +101,7 @@
 
     <main id="main" class="{{ ($transparent ?? false) ? '' : 'pt-20' }}">{{ $slot }}</main>
 
-    <aside x-data x-show="$store.recent.items.length" x-cloak class="border-t border-navy/10 bg-white py-4" aria-label="Recently viewed islands"><div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 text-sm sm:px-6"><span class="font-semibold">Recently viewed</span>
+    <aside x-data x-show="$store.recent.items.length" x-cloak class="border-t border-navy/10 bg-white py-4" aria-label="{{ __('Recently viewed islands') }}"><div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 text-sm sm:px-6"><span class="font-semibold">{{ __('Recently viewed') }}</span>
         <template x-for="i in $store.recent.items" :key="i.slug"><a :href="'/island/' + i.slug" class="underline decoration-gold" x-text="i.title"></a></template></div></aside>
     <footer class="bg-navy text-white/80">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
@@ -108,16 +110,16 @@
                 <div class="gold-rule my-4"></div>
                 <p class="text-sm">{{ $site->footer_text }}</p>
             </div>
-            <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="Footer">@foreach ($footerMenu as $item)<a href="{{ $item['url'] }}">{{ $item['label'] }}</a>@endforeach</nav>
-            <form method="POST" action="{{ route('newsletter.subscribe') }}" hx-boost="false" class="md:col-span-3 md:max-w-md" aria-label="Newsletter">@csrf <x-honeypot />
-                <label for="nl-email" class="text-sm font-semibold text-white">Occasional news about new islands</label>
-                <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="Your email" autocomplete="email" class="field !border-white/30 !bg-white/10 text-white"><x-turnstile /><button class="btn-gold">Subscribe</button></div>
-                <p class="mt-1 text-xs text-white/70">We email you a link to confirm. Unsubscribe any time.</p></form>
-            <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="Legal">
-                <a href="{{ route('countries.index') }}">Countries</a><a href="{{ route('faq') }}">FAQ</a>@if (\Illuminate\Support\Facades\Cache::remember('has_news', 300, fn () => \App\Models\Page::where('kind', 'news')->where('is_published', true)->exists()))<a href="{{ route('news.index') }}">News</a>@endif<a href="{{ route('how-we-verify') }}">How we verify</a><a href="{{ route('scam-alerts') }}">Scam alerts</a><button type="button" class="flex min-h-11 items-center text-left" x-data="{ on: document.documentElement.classList.contains('hc') }" @click="on = !on; document.documentElement.classList.toggle('hc', on); try { localStorage.setItem('contrast', on ? 'high' : 'normal') } catch (e) {}" :aria-pressed="on.toString()">High contrast</button><a href="{{ route('page', 'terms') }}">Terms</a><a href="{{ route('page', 'privacy') }}">Privacy</a>
+            <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="{{ __('Footer') }}">@foreach ($footerMenu as $item)<a href="{{ $item['url'] }}">{{ __($item['label']) }}</a>@endforeach</nav>
+            <form method="POST" action="{{ route('newsletter.subscribe') }}" hx-boost="false" class="md:col-span-3 md:max-w-md" aria-label="{{ __('Newsletter') }}">@csrf <x-honeypot />
+                <label for="nl-email" class="text-sm font-semibold text-white">{{ __('Occasional news about new islands') }}</label>
+                <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="{{ __('Your email') }}" autocomplete="email" class="field !border-white/30 !bg-white/10 text-white"><x-turnstile /><button class="btn-gold">{{ __('Subscribe') }}</button></div>
+                <p class="mt-1 text-xs text-white/70">{{ __('We email you a link to confirm. Unsubscribe any time.') }}</p></form>
+            <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="{{ __('Legal') }}">
+                <a href="{{ route('countries.index') }}">{{ __('Countries') }}</a><a href="{{ route('faq') }}">{{ __('FAQ') }}</a>@if (\Illuminate\Support\Facades\Cache::remember('has_news', 300, fn () => \App\Models\Page::where('kind', 'news')->where('is_published', true)->exists()))<a href="{{ route('news.index') }}">{{ __('News') }}</a>@endif<a href="{{ route('how-we-verify') }}">{{ __('How we verify') }}</a><a href="{{ route('scam-alerts') }}">{{ __('Scam alerts') }}</a><button type="button" class="flex min-h-11 items-center text-left" x-data="{ on: document.documentElement.classList.contains('hc') }" @click="on = !on; document.documentElement.classList.toggle('hc', on); try { localStorage.setItem('contrast', on ? 'high' : 'normal') } catch (e) {}" :aria-pressed="on.toString()">{{ __('High contrast') }}</button><a href="{{ route('page', 'terms') }}">{{ __('Terms') }}</a><a href="{{ route('page', 'privacy') }}">{{ __('Privacy') }}</a>
             </nav>
         </div>
-        <p class="border-t border-white/10 py-4 text-center text-xs text-white/50">&copy; {{ date('Y') }} {{ $site->site_name }} · <a href="https://www.exchangerate-api.com" rel="noopener nofollow" class="underline">Exchange rates by ExchangeRate-API</a></p>
+        <p class="border-t border-white/10 py-4 text-center text-xs text-white/50">&copy; {{ date('Y') }} {{ $site->site_name }} · <a href="https://www.exchangerate-api.com" rel="noopener nofollow" class="underline">{{ __('Exchange rates by ExchangeRate-API') }}</a></p>
     </footer>
 
     @if ($site->plausible_domain)
@@ -134,12 +136,12 @@
         </script>
     @endif
 
-    <div x-data="{ open: !localStorage.getItem('cookies') }" x-show="open" x-cloak role="dialog" aria-label="Cookie consent"
+    <div x-data="{ open: !localStorage.getItem('cookies') }" x-show="open" x-cloak role="dialog" aria-label="{{ __('Cookie consent') }}"
          class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-navy/10">
         <p class="text-sm">{{ $site->cookie_text }}</p>
         <div class="mt-3 flex gap-3">
-            <button class="btn-primary !py-2" @click="localStorage.setItem('cookies','accepted'); open=false">Accept</button>
-            <button class="btn-ghost !py-2" @click="localStorage.setItem('cookies','declined'); open=false">Decline</button>
+            <button class="btn-primary !py-2" @click="localStorage.setItem('cookies','accepted'); open=false">{{ __('Accept') }}</button>
+            <button class="btn-ghost !py-2" @click="localStorage.setItem('cookies','declined'); open=false">{{ __('Decline') }}</button>
         </div>
     </div>
 </body>

@@ -5,74 +5,74 @@
 @endphp
 <x-app-layout :title="$heading" :description="$landingIntro ?? $heading.'. Filter by country, price, size, ownership and amenities.'" :schema="['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')], ['@type' => 'ListItem', 'position' => 2, 'name' => $heading]]]">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6" x-data="{ view: 'grid', filters: false, addSaveFields(f, name, alerts, listing) { for (const [k, v] of Object.entries({ _token: '{{ csrf_token() }}', name, email_alerts: alerts ? 1 : 0, listing })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); } } }">
-        <nav aria-label="Breadcrumb" class="text-xs text-navy/70"><a href="{{ route('home') }}">Home</a> / {{ $heading }}</nav>
-        <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>Browse by:</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="underline">{{ $l }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="underline">Under ${{ number_format((int) $b) }}</a>@endforeach</p>
+        <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70"><a href="{{ route('home') }}">{{ __('Home') }}</a> / {{ $heading }}</nav>
+        <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>{{ __('Browse by:') }}</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="underline">{{ $l }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="underline">Under ${{ number_format((int) $b) }}</a>@endforeach</p>
         <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div><h1 class="text-4xl font-bold">{{ $heading }}</h1><div class="gold-rule mt-3"></div>
                 <p class="mt-3 text-sm text-navy/70">{{ $islands->total() }} islands</p></div>
             <div class="flex gap-2">
-                <button class="btn-ghost !py-2 lg:hidden" @click="filters = !filters">Filters</button>
-                <button class="btn-ghost !py-2" :class="view === 'grid' ? '!bg-navy !text-white' : ''" :aria-pressed="view === 'grid'" @click="view = 'grid'">Grid</button>
-                <button class="btn-ghost !py-2" :class="view === 'map' ? '!bg-navy !text-white' : ''" :aria-pressed="view === 'map'" @click="view = 'map'; $dispatch('map-show')">Map</button>
+                <button class="btn-ghost !py-2 lg:hidden" @click="filters = !filters">{{ __('Filters') }}</button>
+                <button class="btn-ghost !py-2" :class="view === 'grid' ? '!bg-navy !text-white' : ''" :aria-pressed="view === 'grid'" @click="view = 'grid'">{{ __('Grid') }}</button>
+                <button class="btn-ghost !py-2" :class="view === 'map' ? '!bg-navy !text-white' : ''" :aria-pressed="view === 'map'" @click="view = 'map'; $dispatch('map-show')">{{ __('Map') }}</button>
             </div>
         </div>
 
         <div class="mt-8 grid gap-8 lg:grid-cols-[18rem_1fr]">
-            <form method="GET" action="{{ $action }}" aria-label="Filter islands" class="space-y-4 text-sm lg:sticky lg:top-24 lg:self-start" :class="filters ? '' : 'hidden lg:block'">
-                <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Search name, region, city" class="field">
-                <select name="country" class="field"><option value="">All countries</option>
+            <form method="GET" action="{{ $action }}" aria-label="{{ __('Filter islands') }}" class="space-y-4 text-sm lg:sticky lg:top-24 lg:self-start" :class="filters ? '' : 'hidden lg:block'">
+                <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Search name, region, city') }}" class="field">
+                <select name="country" class="field"><option value="">{{ __('All countries') }}</option>
                     @foreach ($countries as $c)<option value="{{ $c->code }}" @selected(($filters['country'] ?? '') === $c->code)>{{ $c->flag }} {{ $c->name }}</option>@endforeach</select>
                 <div class="grid grid-cols-2 gap-2">
                     <input name="min_price" type="number" min="0" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min {{ $listing === 'rent' ? 'night' : 'price' }} (native)" class="field">
-                    <input name="max_price" type="number" min="0" value="{{ $filters['max_price'] ?? '' }}" placeholder="Max" class="field">
-                    <input name="min_ha" type="number" min="0" step="any" value="{{ $filters['min_ha'] ?? '' }}" placeholder="Min ha" class="field">
-                    <input name="max_airport_km" type="number" min="0" step="any" value="{{ $filters['max_airport_km'] ?? '' }}" placeholder="Max km to an airport" class="field" aria-label="Maximum distance to an airport in kilometres">
+                    <input name="max_price" type="number" min="0" value="{{ $filters['max_price'] ?? '' }}" placeholder="{{ __('Max') }}" class="field">
+                    <input name="min_ha" type="number" min="0" step="any" value="{{ $filters['min_ha'] ?? '' }}" placeholder="{{ __('Min ha') }}" class="field">
+                    <input name="max_airport_km" type="number" min="0" step="any" value="{{ $filters['max_airport_km'] ?? '' }}" placeholder="{{ __('Max km to an airport') }}" class="field" aria-label="{{ __('Maximum distance to an airport in kilometres') }}">
                     @if (! empty($filters['bbox']))<input type="hidden" name="bbox" value="{{ $filters['bbox'] }}">@endif
-                    <input name="max_ha" type="number" min="0" step="any" value="{{ $filters['max_ha'] ?? '' }}" placeholder="Max ha" class="field">
+                    <input name="max_ha" type="number" min="0" step="any" value="{{ $filters['max_ha'] ?? '' }}" placeholder="{{ __('Max ha') }}" class="field">
                 </div>
-                <select name="island_type" class="field"><option value="">Any island type</option>
+                <select name="island_type" class="field"><option value="">{{ __('Any island type') }}</option>
                     @foreach (array_keys(\App\Support\IslandVocab::ISLAND_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['island_type'] ?? '') === $t)>{{ ucfirst($t) }}</option>@endforeach</select>
-                <select name="ownership_type" class="field"><option value="">Any ownership</option>
+                <select name="ownership_type" class="field"><option value="">{{ __('Any ownership') }}</option>
                     @foreach (array_keys(\App\Support\IslandVocab::OWNERSHIP_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['ownership_type'] ?? '') === $t)>{{ ucwords(str_replace('_', ' ', $t)) }}</option>@endforeach</select>
                 @if ($listing === 'rent')
                     <div class="grid grid-cols-2 gap-2">
-                        <input name="check_in" type="date" value="{{ $filters['check_in'] ?? '' }}" class="field" aria-label="Check in">
-                        <input name="check_out" type="date" value="{{ $filters['check_out'] ?? '' }}" class="field" aria-label="Check out">
+                        <input name="check_in" type="date" value="{{ $filters['check_in'] ?? '' }}" class="field" aria-label="{{ __('Check in') }}">
+                        <input name="check_out" type="date" value="{{ $filters['check_out'] ?? '' }}" class="field" aria-label="{{ __('Check out') }}">
                     </div>
-                    <input name="guests" type="number" min="1" value="{{ $filters['guests'] ?? '' }}" placeholder="Guests" class="field">
+                    <input name="guests" type="number" min="1" value="{{ $filters['guests'] ?? '' }}" placeholder="{{ __('Guests') }}" class="field">
                 @endif
-                <fieldset><legend class="mb-1 font-semibold">Amenities</legend>
+                <fieldset><legend class="mb-1 font-semibold">{{ __('Amenities') }}</legend>
                     <div class="grid grid-cols-2 gap-1">@foreach ($amenityLabels as $key => $label)
                         <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="amenities[]" value="{{ $key }}" @checked(in_array($key, $filters['amenities'] ?? []))> {{ $label }}</label>@endforeach</div></fieldset>
                 <select name="sort" class="field">
                     @foreach (['featured' => 'Featured first', 'newest' => 'Newest', 'price_asc' => 'Price low to high', 'price_desc' => 'Price high to low', 'size_desc' => 'Largest', 'ppha_asc' => 'Price per hectare, lowest'] as $k => $l)
                         <option value="{{ $k }}" @selected(($filters['sort'] ?? 'featured') === $k)>{{ $l }}</option>@endforeach</select>
-                <button class="btn-primary w-full">Apply filters</button>
+                <button class="btn-primary w-full">{{ __('Apply filters') }}</button>
                 @auth
-                    <details class="rounded-xl bg-sand p-3"><summary class="cursor-pointer font-semibold">Save this search</summary>
+                    <details class="rounded-xl bg-sand p-3"><summary class="cursor-pointer font-semibold">{{ __('Save this search') }}</summary>
                         <div class="mt-3 space-y-2" x-data="{ name: '' }">
-                            <input x-model="name" placeholder="Name this search" class="field">
-                            <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-ref="alerts" checked> Email me new matches</label>
+                            <input x-model="name" placeholder="{{ __('Name this search') }}" class="field">
+                            <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-ref="alerts" checked> {{ __('Email me new matches') }}</label>
                             <button type="submit" class="btn-ghost !py-2 w-full" formmethod="POST" formaction="{{ route('searches.store') }}" hx-boost="false"
-                                    @click="addSaveFields($el.form, name, $refs.alerts.checked, '{{ $listing }}')">Save</button>
+                                    @click="addSaveFields($el.form, name, $refs.alerts.checked, '{{ $listing }}')">{{ __('Save') }}</button>
                         </div></details>
                 @else
-                    <p class="text-xs text-navy/70"><a class="underline" href="{{ route('login') }}">Log in</a> to save this search and get email alerts.</p>
+                    <p class="text-xs text-navy/70"><a class="underline" href="{{ route('login') }}">{{ __('Log in') }}</a> {{ __('to save this search and get email alerts.') }}</p>
                 @endauth
             </form>
 
             <div>
                 <div x-show="view === 'grid'">
                     @if ($islands->isEmpty())
-                        <p class="rounded-2xl bg-sand p-10 text-center">No islands match these filters. Try widening your search.</p>
+                        <p class="rounded-2xl bg-sand p-10 text-center">{{ __('No islands match these filters. Try widening your search.') }}</p>
                     @else
                         <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">@include('islands.partials.cards')</div>
                     @endif
                 </div>
                 <div x-show="view === 'map'" x-cloak x-data="islandMap(@js($markers))" @map-show.window="refresh()" class="h-[70vh] overflow-hidden rounded-2xl ring-1 ring-navy/10">
                     <div class="relative h-full w-full"><div x-ref="map" class="h-full w-full"></div>
-                        <div class="absolute left-3 top-3 z-[500] flex flex-wrap gap-2"><button type="button" @click="searchArea()" class="btn-primary !py-2 shadow">Search this area</button>
-                            @if (! empty($filters['bbox']))<a href="{{ request()->fullUrlWithoutQuery(['bbox', 'page']) }}" class="btn-ghost bg-white !py-2 shadow">Clear area</a>@endif</div></div>
+                        <div class="absolute left-3 top-3 z-[500] flex flex-wrap gap-2"><button type="button" @click="searchArea()" class="btn-primary !py-2 shadow">{{ __('Search this area') }}</button>
+                            @if (! empty($filters['bbox']))<a href="{{ request()->fullUrlWithoutQuery(['bbox', 'page']) }}" class="btn-ghost bg-white !py-2 shadow">{{ __('Clear area') }}</a>@endif</div></div>
                 </div>
             </div>
         </div>

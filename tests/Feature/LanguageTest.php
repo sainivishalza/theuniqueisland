@@ -1,0 +1,160 @@
+<?php
+
+use App\Models\Island;
+use App\Models\Menu;
+use App\Models\User;
+use App\Support\GuestPageCache;
+use App\Support\PageCache;
+use Database\Seeders\CountrySeeder;
+use Database\Seeders\RolesSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+
+uses(RefreshDatabase::class);
+
+beforeEach(fn () => $this->seed([RolesSeeder::class, CountrySeeder::class]));
+
+/** Every text the views pass through __('...'), found by reading the templates. */
+function viewStrings(): array
+{
+    $strings = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'))) as $file) {
+        if ($file->isFile() && str_ends_with($file->getFilename(), '.blade.php')) {
+            preg_match_all("/__\\('((?:[^'\\\\]|\\\\.)*)'\\)/", file_get_contents($file->getPathname()), $m);
+            foreach ($m[1] as $s) {
+                $strings[] = str_replace("\\'", "'", $s);
+            }
+        }
+    }
+
+    // The default menu labels are plain words in the layout, translated when shown.
+    preg_match_all("/'label' => '((?:[^'\\\\]|\\\\.)*)'/", file_get_contents(resource_path('views/layouts/app.blade.php')), $labels);
+
+    return array_values(array_unique([...$strings, ...$labels[1]]));
+}
+
+function languageFile(string $code): array
+{
+    return json_decode(file_get_contents(lang_path("{$code}.json")), true, 512, JSON_THROW_ON_ERROR);
+}
+
+// ---------- the files ----------
+
+it('translates every text the templates mark for translation, into every offered language', function () {
+    $strings = viewStrings();
+    expect(count($strings))->toBeGreaterThan(150);
+
+    foreach (array_diff(config('app.supported_locales'), ['en']) as $code) {
+        $file = languageFile($code);
+        $missing = array_values(array_diff($strings, array_keys($file)));
+        expect($missing)->toBe([], "{$code} is missing: ".implode(' | ', array_slice($missing, 0, 5)));
+        expect(array_filter($file, fn ($v) => ! is_string($v) || trim($v) === ''))->toBe([], "{$code} has an empty translation");
+    }
+});
+
+it('keeps the language files in step: the same keys everywhere, no leftover keys, and every offered language has a name', function () {
+    $reference = array_keys(languageFile('es'));
+    foreach (['fr', 'fil', 'zh', 'ar'] as $code) {
+        expect(array_keys(languageFile($code)))->toEqualCanonicalizing($reference, $code);
+    }
+    expect(array_values(array_diff($reference, viewStrings())))->toBe([], 'a translation is no longer used by any template');
+
+    foreach (config('app.supported_locales') as $code) {
+        expect(config('app.locale_names'))->toHaveKey($code);
+    }
+});
+
+it('does not let a translation change a placeholder or link target', function () {
+    foreach (['es', 'fr', 'fil', 'zh', 'ar'] as $code) {
+        foreach (languageFile($code) as $english => $translated) {
+            expect(preg_match_all('/:\w+|https?:\/\/\S+|<[^>]+>/', $translated))->toBe(preg_match_all('/:\w+|https?:\/\/\S+|<[^>]+>/', $english), "{$code}: {$english}");
+        }
+    }
+});
+
+// ---------- choosing a language ----------
+
+it('lists the languages in the switcher by their own names and switches the page', function () {
+    $this->get('/')->assertSee('Español')->assertSee('Français')->assertSee('Filipino')->assertSee('中文')->assertSee('العربية')->assertSee('Find an island of your own.')->assertSee('lang="en"', false)->assertSee('dir="ltr"', false);
+
+    $this->get('/locale/es')->assertRedirect();
+    $this->get('/')->assertSee('Encuentra una isla para ti.')->assertDontSee('Find an island of your own.')->assertSee('lang="es"', false);
+
+    $this->get('/locale/fil')->assertRedirect();
+    $this->get('/')->assertSee('Hanapin ang sarili mong isla.');
+    $this->get('/locale/zh');
+    $this->get('/')->assertSee('找到属于你的岛屿。');
+    $this->get('/locale/en');
+    $this->get('/')->assertSee('Find an island of your own.');
+
+    $this->get('/locale/xx')->assertNotFound();
+});
+
+it('writes Arabic right to left and every other offered language left to right', function () {
+    $this->get('/locale/ar');
+    $this->get('/')->assertSee('lang="ar"', false)->assertSee('dir="rtl"', false)->assertSee('اعثر على جزيرتك الخاصة.');
+
+    foreach (['es', 'fr', 'fil', 'zh'] as $code) {
+        $this->get("/locale/{$code}");
+        $this->get('/')->assertSee('dir="ltr"', false);
+    }
+});
+
+it('follows the browser language the first time, lets a visitor override it, and falls back to English', function () {
+    $this->withHeaders(['Accept-Language' => 'es-MX,es;q=0.9,en;q=0.5'])->get('/')->assertSee('Encuentra una isla para ti.');
+    $this->withHeaders(['Accept-Language' => 'fr-CA,fr;q=0.9'])->get('/')->assertSee('Trouvez votre propre île.');
+    $this->withHeaders(['Accept-Language' => 'tl-PH,tl;q=0.9'])->get('/')->assertSee('Hanapin ang sarili mong isla.');
+    $this->withHeaders(['Accept-Language' => 'zh-CN,zh;q=0.9'])->get('/')->assertSee('找到属于你的岛屿。');
+    $this->withHeaders(['Accept-Language' => 'ja,de;q=0.8'])->get('/')->assertSee('Find an island of your own.'); // none offered
+
+    $this->get('/locale/fr');
+    $this->withHeaders(['Accept-Language' => 'es'])->get('/')->assertSee('Trouvez votre propre île.'); // their own choice beats the browser
+});
+
+it('keeps cached pages apart by language, and shows untranslated text in English', function () {
+    $keyFor = function (string $locale) {
+        app()->setLocale($locale);
+
+        return (new GuestPageCache)->useCacheNameSuffix(Request::create('/'));
+    };
+    expect($keyFor('es'))->not->toBe($keyFor('fr'))->and($keyFor('en'))->not->toBe($keyFor('es'));
+
+    app()->setLocale('es');
+    expect(__('A sentence nobody translated yet.'))->toBe('A sentence nobody translated yet.');
+});
+
+it('only declares the default language to search engines, because languages are chosen per visitor', function () {
+    $html = $this->get('/')->getContent();
+
+    expect($html)->toContain('hreflang="en"')->toContain('hreflang="x-default"')->not->toContain('hreflang="es" href=')->not->toContain('hreflang="ar" href=');
+});
+
+// ---------- translated pages ----------
+
+it('translates the island page and the search filters', function () {
+    $island = Island::factory()->create(['status' => 'live', 'listing_type' => 'sale', 'sale_price' => 500000, 'sale_currency' => 'USD', 'title' => ['en' => 'Language Cay']]);
+
+    $this->get('/locale/fr');
+    $this->get('/island/'.$island->slug)->assertSee('Faire une offre')->assertSee('Questions et réponses')->assertSee('Language Cay'); // the listing's own title stays as the host wrote it
+    $this->get('/islands')->assertSee('Appliquer les filtres')->assertSee('Max km jusqu’à un aéroport', false);
+
+    $this->get('/locale/es');
+    $this->get('/login')->assertSee('Iniciar sesión')->assertSee('¿Olvidaste tu contraseña?');
+});
+
+it('translates the default menu labels but leaves labels an admin typed alone', function () {
+    $this->get('/locale/es');
+    $this->get('/')->assertSee('Comprar')->assertSee('Alquilar')->assertSee('Guías');
+
+    Menu::create(['location' => 'header', 'items' => [['label' => 'Our Story', 'url' => '/about']]]);
+    PageCache::flush();
+    $this->get('/')->assertSee('Our Story');
+})->skip(fn () => ! class_exists(Menu::class), 'no menu model');
+
+it('remembers a signed-in visitors language choice from their profile', function () {
+    $user = User::factory()->create(['locale' => 'es', 'currency' => 'USD']);
+
+    $this->actingAs($user)->put(route('account.profile.update'), ['name' => $user->name, 'country' => 'PH', 'currency' => 'USD', 'locale' => 'fr']);
+    $this->actingAs($user)->get('/')->assertSee('Trouvez votre propre île.');
+    $this->actingAs($user)->put(route('account.profile.update'), ['name' => $user->name, 'country' => 'PH', 'currency' => 'USD', 'locale' => 'xx'])->assertSessionHasErrors('locale');
+});

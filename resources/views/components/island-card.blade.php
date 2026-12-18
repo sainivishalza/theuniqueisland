@@ -5,8 +5,8 @@
         <div class="relative aspect-[4/3] overflow-hidden">
             <x-island-media :island="$island" class="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
             <div class="absolute left-3 top-3 flex flex-col items-start gap-2">
-                @if ($island->is_featured || ! empty($island->plan_featured))<x-badge class="!bg-gold">Featured</x-badge>@endif
-                @if ($island->is_verified)<x-badge>Verified</x-badge>@endif
+                @if ($island->is_featured || ! empty($island->plan_featured))<x-badge class="!bg-gold">{{ __('Featured') }}</x-badge>@endif
+                @if ($island->is_verified)<x-badge>{{ __('Verified') }}</x-badge>@endif
             </div>
         </div>
         <div class="p-5">
@@ -24,5 +24,5 @@
         </div>
     </a>
     <button type="button" x-data :class="$store.compare.has('{{ $island->slug }}') ? 'bg-gold' : 'bg-white/90'" @click="$store.compare.toggle('{{ $island->slug }}')"
-            class="absolute right-3 top-3 flex min-h-11 items-center rounded-full px-4 text-xs font-semibold shadow" aria-label="Compare {{ $title }}">Compare</button>
+            class="absolute right-3 top-3 flex min-h-11 items-center rounded-full px-4 text-xs font-semibold shadow" aria-label="Compare {{ $title }}">{{ __('Compare') }}</button>
 </article>

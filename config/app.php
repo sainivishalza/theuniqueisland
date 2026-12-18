@@ -80,8 +80,17 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    /* The site's own language. Unlike 'locale', this never changes while a request is handled (setLocale() overwrites 'locale'). */
+    'default_locale' => env('APP_LOCALE', 'en'),
+
     // Add codes here (and translation files) to enable the language switcher.
-    'supported_locales' => ['en'],
+    'supported_locales' => ['en', 'es', 'fr', 'fil', 'zh', 'ar'],
+
+    /* Names shown in the language switcher, written in the language itself. */
+    'locale_names' => ['en' => 'English', 'es' => 'Español', 'fr' => 'Français', 'fil' => 'Filipino', 'zh' => '中文', 'ar' => 'العربية'],
+
+    /* Languages written right to left. */
+    'rtl_locales' => ['ar'],
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
