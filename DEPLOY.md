@@ -268,6 +268,9 @@ A backup on the same server dies with the server, so the nightly backup (01:30, 
 
 Retention is set in `config/backup.php` (7 days of every backup, then thinner, capped at 5 GB). Set a lifecycle rule on the bucket as well if you want it to delete old files itself.
 
+## 12c. 3D / immersive features
+No new server needs. After `migrate --force`: check the `.glb` type with `curl -I https://www.theuniqueisland.com/storage/...glb` (should say `model/gltf-binary`; the `.htaccess` sets it), and that PHP allows uploads of 25 MB (`upload_max_filesize` 32M and `post_max_size` 40M in hPanel, PHP Configuration). Do not run `tours:demo` on production (it refuses). If the content security policy is ever switched from report-only to enforcing, allow `https://server.arcgisonline.com` for images (satellite map) and `https://www.gstatic.com` for connections (Draco-compressed 3D models). Esri's satellite tiles come with usage terms: keep the attribution, and review their terms for commercial use or choose a paid satellite provider before heavy traffic.
+
 ## 13. Go-live checklist
 
 Tick every line before telling anyone about the site.

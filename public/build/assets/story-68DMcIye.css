@@ -1,0 +1,1 @@
+.story-name{font-size:clamp(2.4rem, calc(var(--vw) * 1vw), 12rem)}@media (orientation:portrait){.story-name{font-size:clamp(2.2rem, calc(var(--vwp) * 1vw), 9rem)}}body.story-loading{overflow:hidden}#story-loader{transition:opacity .5s,visibility .5s}#story-loader.is-done{opacity:0;visibility:hidden}

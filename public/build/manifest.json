@@ -1,4 +1,8 @@
 {
+  "_three.core-BrvdU4aK.js": {
+    "file": "assets/three.core-BrvdU4aK.js",
+    "name": "three.core"
+  },
   "node_modules/@fontsource-variable/inter/files/inter-cyrillic-ext-wght-normal.woff2": {
     "file": "assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2",
     "src": "node_modules/@fontsource-variable/inter/files/inter-cyrillic-ext-wght-normal.woff2"
@@ -106,7 +110,7 @@
     "src": "node_modules/glightbox/dist/css/glightbox.min.css"
   },
   "node_modules/glightbox/dist/js/glightbox.min.js": {
-    "file": "assets/glightbox.min-CSAf5F-z.js",
+    "file": "assets/glightbox.min-BbJJLRNL.js",
     "name": "glightbox.min",
     "src": "node_modules/glightbox/dist/js/glightbox.min.js",
     "isDynamicEntry": true,
@@ -127,7 +131,7 @@
     "src": "node_modules/leaflet/dist/images/marker-icon.png"
   },
   "node_modules/leaflet/dist/leaflet-src.js": {
-    "file": "assets/leaflet-src-BS7kNipx.js",
+    "file": "assets/leaflet-src-C_ChjKPo.js",
     "name": "leaflet-src",
     "src": "node_modules/leaflet/dist/leaflet-src.js",
     "isDynamicEntry": true,
@@ -140,7 +144,7 @@
     "src": "node_modules/leaflet/dist/leaflet.css"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BLcl2MNZ.css",
+    "file": "assets/app-BFaXlKti.css",
     "name": "app",
     "names": [
       "app.css"
@@ -174,14 +178,46 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-O-4dGWBl.js",
+    "file": "assets/app-CKf_awEp.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
+      "resources/js/tour.js",
+      "resources/js/model.js",
       "node_modules/leaflet/dist/leaflet-src.js",
       "node_modules/glightbox/dist/js/glightbox.min.js",
       "node_modules/flatpickr/dist/esm/index.js"
+    ]
+  },
+  "resources/js/model.js": {
+    "file": "assets/model-C-XY93OO.js",
+    "name": "model",
+    "src": "resources/js/model.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_three.core-BrvdU4aK.js"
+    ]
+  },
+  "resources/js/story.js": {
+    "file": "assets/story-Dnubv4Bu.js",
+    "name": "story",
+    "src": "resources/js/story.js",
+    "isEntry": true,
+    "css": [
+      "assets/story-68DMcIye.css"
+    ]
+  },
+  "resources/js/tour.js": {
+    "file": "assets/tour-BSFq029E.js",
+    "name": "tour",
+    "src": "resources/js/tour.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_three.core-BrvdU4aK.js"
+    ],
+    "css": [
+      "assets/tour-D4ri4Qq3.css"
     ]
   }
 }

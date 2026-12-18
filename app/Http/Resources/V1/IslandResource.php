@@ -3,8 +3,10 @@
 namespace App\Http\Resources\V1;
 
 use App\Models\Island;
+use App\Support\Tour;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
 
 /** @mixin Island */
 class IslandResource extends JsonResource
@@ -38,6 +40,11 @@ class IslandResource extends JsonResource
             'bathrooms' => $this->bathrooms,
             'amenities' => $this->amenities ?? [],
             'video_url' => $this->video_url,
+            'tour' => (function () {
+                $t = app(Tour::class)->for($this->resource);
+
+                return ['modes' => $t['modes'], 'panoramas' => collect($t['panoramas'])->map(fn ($p) => Arr::only($p, ['id', 'label', 'preview', 'url', 'hotspots']))->all(), 'video_url' => $t['video']['url'] ?? null, 'model_url' => $t['model']['url'] ?? null, 'story' => $t['story']];
+            })(),
             'rent_price_month' => $this->rent_price_month !== null ? (float) $this->rent_price_month : null,
             'site_visited_on' => $this->site_visited_on?->toDateString(),
             'access' => ['nearest_airport' => $this->nearest_airport, 'airport_distance_km' => $this->airport_distance_km !== null ? (float) $this->airport_distance_km : null, 'boat_access' => $this->boat_access, 'climate' => $this->climate],

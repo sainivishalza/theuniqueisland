@@ -3,16 +3,24 @@
 namespace App\Filament\Resources\Islands\Schemas;
 
 use App\Models\Island;
+use App\Models\IslandPanorama;
+use App\Rules\EquirectangularImage;
+use App\Rules\GlbFile;
 use App\Support\IslandVocab;
 use App\Support\ListingRisk;
+use App\Support\StoryScenes;
+use App\Support\Tour;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
@@ -74,6 +82,37 @@ class IslandForm
                     SpatieMediaLibraryFileUpload::make('documents')->collection('documents')->multiple()->downloadable()->visibility('private')
                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])->maxSize(10240)->columnSpanFull(),
                     TextInput::make('video_url')->url()->columnSpanFull(),
+                ]),
+                Tab::make('3D / Tour')->schema([
+                    Select::make('tour_mode')->label('Main view')->options(['none' => 'Automatic (whatever material exists)', 'panorama' => '360 photo tour', 'video' => 'Drone video', 'scan' => 'Real 3D scan (I scanned the real island)', 'illustrated' => 'Illustrated 3D (artwork, labelled as such)'])->default('none')
+                        ->helperText('Each view is labelled honestly on the island page. "Illustrated 3D" is shown as artwork, never as a photo.'),
+                    Toggle::make('story_enabled')->label('Show the "Island Story" page')->helperText('A cinematic scroll page built from this island\'s photos, tour, map and ownership details.'),
+                    Repeater::make('story_scenes')->label('Story scenes (order, on/off, caption)')->columnSpanFull()->addable(false)->deletable(false)->reorderable()->collapsible()
+                        ->itemLabel(fn (array $state) => ucfirst((string) ($state['key'] ?? '')).(($state['enabled'] ?? true) ? '' : ' (off)'))
+                        ->afterStateHydrated(fn (Repeater $component, ?array $state) => $component->state(StoryScenes::normalize($state)))
+                        ->helperText('A scene appears only if the island has the material for it (for example the 360 scene needs 360 photos).')
+                        ->schema([Hidden::make('key'), Toggle::make('enabled')->default(true), TextInput::make('caption')->maxLength(60)->placeholder('Optional heading, for example The villa')])->columns(2),
+                    Repeater::make('panoramas')->relationship('panoramas')->defaultItems(0)->label('360 photos (up to 8)')->maxItems(IslandPanorama::MAX_PER_ISLAND)->orderColumn('sort')->reorderable()->collapsible()->itemLabel(fn (array $state) => $state['label'] ?? '360 photo')->columnSpanFull()
+                        ->schema([
+                            TextInput::make('label')->required()->maxLength(60)->placeholder('The dock, The villa, The view'),
+                            SpatieMediaLibraryFileUpload::make('image')->collection('panorama')->image()->required()->maxSize(12288)->rules([new EquirectangularImage])
+                                ->helperText('A 360 photo, twice as wide as tall (for example 6000 x 3000), at most 12 MB. Use the sphere or 360 mode of your phone or 360 camera.'),
+                            TextInput::make('default_yaw')->numeric()->minValue(-180)->maxValue(180)->default(0)->label('Start looking (left/right, degrees)'),
+                            TextInput::make('default_pitch')->numeric()->minValue(-90)->maxValue(90)->default(0)->label('Start looking (up/down, degrees)'),
+                            Repeater::make('hotspots')->label('Arrows to other photos')->defaultItems(0)->maxItems(Tour::MAX_HOTSPOTS)->collapsible()->columnSpanFull()
+                                ->helperText('Save the photos first, then choose where each arrow leads. Left/right is -180 to 180, up/down is -90 to 90.')
+                                ->schema([
+                                    Select::make('target')->label('Leads to')->required()->options(fn (?IslandPanorama $record) => $record ? IslandPanorama::where('island_id', $record->island_id)->where('id', '!=', $record->id)->pluck('label', 'id') : []),
+                                    TextInput::make('label')->maxLength(40)->placeholder('Walk to the villa'),
+                                    TextInput::make('yaw')->numeric()->minValue(-180)->maxValue(180)->required(),
+                                    TextInput::make('pitch')->numeric()->minValue(-90)->maxValue(90)->required()->default(0),
+                                ])->columns(4),
+                        ])->columns(2),
+                    SpatieMediaLibraryFileUpload::make('model')->collection('model')->label('Real 3D scan (.glb, at most 25 MB)')->acceptedFileTypes(['model/gltf-binary', 'application/octet-stream', 'application/x-binary'])
+                        ->maxSize(25600)->rules([new GlbFile])->columnSpanFull()
+                        ->helperText('From a scanning app such as Polycam or RealityScan. Compress it first so phones can open it quickly.'),
+                    Section::make('How to shoot a 360 photo with your phone')->collapsed()->columnSpanFull()
+                        ->description('Open the camera app and choose Panorama or Photo Sphere (Google Camera). Stand still, turn slowly in a full circle, upright, at midday with the sun behind you, with nobody walking through the scene. A 360 camera (Insta360, Ricoh Theta) is easier and sharper.'),
                 ]),
                 Tab::make('SEO')->schema([
                     TextInput::make('meta_title')->maxLength(70),

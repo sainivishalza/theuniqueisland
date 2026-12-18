@@ -1,0 +1,23 @@
+/* Island Story page only (loaded by resources/js/story.js, so no other page pays for it). */
+.story-name {
+    font-size: clamp(2.4rem, calc(var(--vw) * 1vw), 12rem);
+}
+
+@media (orientation: portrait) {
+    .story-name {
+        font-size: clamp(2.2rem, calc(var(--vwp) * 1vw), 9rem);
+    }
+}
+
+body.story-loading {
+    overflow: hidden;
+}
+
+#story-loader {
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+#story-loader.is-done {
+    opacity: 0;
+    visibility: hidden;
+}

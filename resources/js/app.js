@@ -29,6 +29,29 @@ Alpine.store('recent', {
     },
 });
 
+// The 360 viewer is a separate file, fetched only when someone presses the button.
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-tour-open]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+        (await import('./tour.js')).openTour(button);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-model-open]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+        (await import('./model.js')).openModel();
+    } finally {
+        button.disabled = false;
+    }
+});
+
 // Offline support: only public island pages seen while signed out are kept (see public/sw.js).
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
@@ -78,9 +101,24 @@ Alpine.data('counter', (target) => ({
     },
 }));
 
+// Video that plays quietly while it is on screen. Nothing is downloaded until then, and never for reduced motion or data saver.
+Alpine.data('lazyVideo', () => ({
+    started: false,
+    init() {
+        const quiet = reduceMotion || navigator.connection?.saveData;
+        if (quiet || !('IntersectionObserver' in window)) { this.$refs.video.controls = true; return; }
+        new IntersectionObserver(([e]) => {
+            const v = this.$refs.video;
+            if (e.isIntersecting) { v.preload = 'auto'; v.play().then(() => { this.started = true; }).catch(() => { v.controls = true; }); } else { v.pause(); }
+        }, { threshold: 0.4 }).observe(this.$el);
+    },
+}));
+
 // Leaflet map: the ~150 KB library is fetched only when the map is about to be seen.
-Alpine.data('islandMap', (markers, single = false) => ({
+Alpine.data('islandMap', (markers, single = false, labels = {}) => ({
     map: null,
+    satellite: null,
+    street: null,
     init() {
         const load = async () => {
             const L = (await import('leaflet')).default;
@@ -93,9 +131,12 @@ Alpine.data('islandMap', (markers, single = false) => ({
     draw(L) {
         if (this.map) { this.map.remove(); }
         this.map = L.map(this.$refs.map, { scrollWheelZoom: false });
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 }).addTo(this.map);
+        this.street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 }).addTo(this.map);
         const pts = markers.map((m) => [m.lat, m.lng]);
         if (single) {
+            // Satellite tiles are fetched only when someone picks that layer or presses "Fly to the island".
+            this.satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics and the GIS User Community', maxZoom: 18, maxNativeZoom: 17 });
+            L.control.layers({ [labels.map ?? 'Map']: this.street, [labels.satellite ?? 'Satellite']: this.satellite }, null, { collapsed: false }).addTo(this.map);
             markers.forEach((m) => L.circleMarker([m.lat, m.lng], { radius: 8, color: '#C9A24B', fillColor: '#1AA6B7', fillOpacity: 0.9 }).addTo(this.map));
         } else {
             // Many islands close together are shown as one numbered circle; zoom in and they separate. Grouping is done on screen position, so no library is needed.
@@ -105,6 +146,16 @@ Alpine.data('islandMap', (markers, single = false) => ({
         }
         pts.length ? (single ? this.map.setView(pts[0], 9) : this.map.fitBounds(pts, { padding: [30, 30], maxZoom: 8 })) : this.map.setView([10, 120], 3);
         if (!single) this.cluster(L, markers);
+    },
+    /** Satellite view and a slow zoom from far away down to the island (instant for reduced motion). */
+    fly() {
+        if (!this.map || !this.satellite) return;
+        const [m] = markers;
+        this.street.remove();
+        this.satellite.addTo(this.map);
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.map.setView([m.lat, m.lng], 4, { animate: false });
+        still ? this.map.setView([m.lat, m.lng], 14, { animate: false }) : this.map.flyTo([m.lat, m.lng], 14, { duration: 4 });
     },
     cluster(L, markers) {
         const CELL = 56; // pixels: islands closer than this on screen are grouped

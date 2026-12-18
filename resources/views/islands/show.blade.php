@@ -10,14 +10,7 @@
     $blocked = $island->availability->map(fn ($a) => ['from' => $a->date_from->toDateString(), 'to' => $a->date_to->toDateString()])->values();
     $nightly = $island->rent_price_night ? round(Currency::convert((float) $island->rent_price_night, $island->rent_currency)) : 0;
     $labels = \App\Support\IslandVocab::AMENITIES;
-    $ownership = [
-        'freehold' => ['Freehold', 'You can own the land outright. Check the title with an independent local lawyer.'],
-        'torrens_title' => ['Torrens title', 'A government-guaranteed title. Foreign ownership may still be restricted: verify before paying anything.'],
-        'tax_declaration' => ['Tax declaration only', 'A tax declaration is not proof of ownership. Treat with caution and seek legal advice.'],
-        'leasehold' => ['Leasehold', 'You lease rather than own. Check the lease length and renewal terms.'],
-        'corporation' => ['Corporation', 'Held through a company. Foreigners often buy via a locally registered corporation; get legal advice.'],
-        'other' => ['Other', 'Ownership structure varies. Ask the host for documents and verify them independently.'],
-    ][$island->ownership_type] ?? null;
+    $ownership = \App\Support\IslandVocab::OWNERSHIP_NOTES[$island->ownership_type] ?? null;
     $schema = array_filter([
         '@context' => 'https://schema.org', '@type' => 'RealEstateListing', 'name' => $title, 'url' => route('islands.show', $island->slug),
         'description' => strip_tags((string) $island->getTranslation('description', 'en')),
@@ -49,6 +42,25 @@
                 <x-island-media :island="$island" conversion="hero" :priority="true" class="min-h-64 sm:col-span-4 sm:row-span-2 h-full w-full" />
             @endforelse
         </div>
+
+        @if ($island->story_enabled && ! $tour['any'])
+            <p class="mt-4"><a href="{{ route('islands.story', $island->slug) }}" hx-boost="false" class="btn-ghost !py-2">{{ __('Explore the story') }}</a></p>
+        @endif
+        @if ($tour['any'])
+            <section class="mt-4 rounded-2xl bg-sand p-4" aria-label="{{ __('Real views of this island') }}">
+                <div class="flex flex-wrap items-center gap-2">
+                    @foreach ($tour['modes'] as $mode)<x-badge class="{{ $mode === 'illustrated' ? '!bg-navy/70 !text-white' : '!bg-teal-ink !text-white' }}">{{ __(\App\Support\Tour::labels()[$mode][0]) }}</x-badge>@endforeach
+                    @if ($tour['panoramas'])<button type="button" class="btn-primary !py-2" data-tour-open>{{ __('Explore in 360') }}</button>@endif
+                    @if ($tour['video'])<a href="#video" class="btn-ghost !py-2">{{ __('Watch the video') }}</a>@endif
+                    @if ($tour['model'])<button type="button" class="btn-primary !py-2" data-model-open>{{ __('View the 3D scan') }}</button>@endif
+                    @if ($island->story_enabled)<a href="{{ route('islands.story', $island->slug) }}" hx-boost="false" class="btn-ghost !py-2">{{ __('Explore the story') }}</a>@endif
+                </div>
+                <ul class="mt-3 space-y-1 text-xs text-navy/80">@foreach ($tour['modes'] as $mode)<li><strong>{{ __(\App\Support\Tour::labels()[$mode][0]) }}:</strong> {{ __(\App\Support\Tour::labels()[$mode][1]) }}</li>@endforeach</ul>
+                @if ($tour['model'])<div id="model-stage" hidden data-src="{{ $tour['model']['url'] }}" data-poster="{{ $photos->first()?->getUrl('hero') }}" data-alt="{{ $title }}" data-ar="{{ __('See it in your space (AR)') }}" class="relative mt-3"></div>@endif
+                <p id="tour-fallback" hidden class="mt-2 text-xs text-navy/80">{{ __('Your device cannot show 360 views. The photos above show the island.') }}</p>
+            </section>
+            @include('islands.partials.tour-overlay')
+        @endif
 
         <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem]">
             <div>
@@ -87,10 +99,11 @@
                 @endif
 
                 @if ($island->video_url)
-                    <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Video') }}</h2><div class="gold-rule my-3"></div>
+                    <section class="mt-8" id="video"><h2 class="text-2xl font-semibold">{{ __('Video') }}</h2><div class="gold-rule my-3"></div>
                         @if ($embed)<div x-data="{ on: false }" class="aspect-video overflow-hidden rounded-2xl bg-navy">
                             <button x-show="!on" type="button" @click="on = true" class="flex h-full w-full flex-col items-center justify-center gap-2 text-white"><span class="text-5xl" aria-hidden="true">▶</span><span class="font-semibold">{{ __('Play the video') }}</span><span class="text-xs text-white/70">{{ __('Loads from YouTube or Vimeo only when you press play') }}</span></button>
                             <template x-if="on"><iframe src="{{ $embed }}" class="h-full w-full" title="Video of {{ $title }}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></template></div>
+                        @elseif ($tour['video'] && $tour['video']['type'] === 'file')<div x-data="lazyVideo" class="overflow-hidden rounded-2xl bg-navy"><video x-ref="video" src="{{ $island->video_url }}" poster="{{ $photos->first()?->getUrl('hero') }}" preload="none" muted loop playsinline class="aspect-video w-full object-cover" aria-label="{{ __('Video of') }} {{ $title }}"></video></div>
                         @else<p class="text-sm"><a href="{{ $island->video_url }}" rel="noopener nofollow" target="_blank" class="underline decoration-gold">{{ __('Watch the video (opens another site)') }}</a></p>@endif</section>
                 @endif
 
@@ -107,7 +120,11 @@
 
                 @if ($island->lat && $island->lng)
                     <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Location') }}</h2><div class="gold-rule my-3"></div>
-                        <div x-data="islandMap(@js([['slug' => $island->slug, 'title' => $title, 'lat' => (float) $island->lat, 'lng' => (float) $island->lng]]), true)" class="h-80 overflow-hidden rounded-2xl ring-1 ring-navy/10"><div x-ref="map" class="h-full w-full"></div></div></section>
+                        <div x-data="islandMap(@js([['slug' => $island->slug, 'title' => $title, 'lat' => (float) $island->lat, 'lng' => (float) $island->lng]]), true, @js(['map' => __('Map'), 'satellite' => __('Satellite')]))">
+                            <div class="h-80 overflow-hidden rounded-2xl ring-1 ring-navy/10"><div x-ref="map" class="h-full w-full"></div></div>
+                            <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-navy/80"><button type="button" class="btn-ghost !py-1.5" @click="fly()">{{ __('Fly to the island (satellite)') }}</button>
+                                @if ($island->nearest_city && $island->distance_to_city_km)<span>{{ __('Nearest town') }}: {{ $island->nearest_city }}, {{ rtrim(rtrim(number_format((float) $island->distance_to_city_km, 1), '0'), '.') }} km</span>@endif
+                                @if ($island->nearest_airport && $island->airport_distance_km)<span>{{ __('Nearest airport') }}: {{ $island->nearest_airport }}, {{ rtrim(rtrim(number_format((float) $island->airport_distance_km, 1), '0'), '.') }} km</span>@endif</div></div></section>
                 @endif
 
                 <section class="mt-8" id="questions"><h2 class="text-2xl font-semibold">{{ __('Questions and answers') }}</h2><div class="gold-rule my-3"></div>

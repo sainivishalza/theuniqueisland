@@ -33,6 +33,7 @@
                     <td><div class="flex flex-wrap justify-end gap-2">
                         <a class="btn-ghost !py-1.5" href="{{ route('host.islands.wizard', [$i, 1]) }}">Edit</a>
                         <a class="btn-ghost !py-1.5" href="{{ route('host.availability', $i) }}">Calendar</a>
+                        <a class="btn-ghost !py-1.5" href="{{ route('host.tour', $i) }}">3D / Tour</a>
                         @if (app(\App\Actions\Islands\ChangeIslandStatus::class)->canRenew($i))<form method="POST" action="{{ route('host.islands.status', $i) }}">@csrf<input type="hidden" name="action" value="renew"><button class="btn-gold !py-1.5">Renew</button></form>@endif
                         @foreach (['live' => [['pause', 'Pause']], 'paused' => [['resume', 'Resume'], ['sold', 'Mark sold']]] as $st => $acts)
                             @if ($i->status === $st) @foreach ($acts as [$a, $l])<form method="POST" action="{{ route('host.islands.status', $i) }}">@csrf<input type="hidden" name="action" value="{{ $a }}"><button class="btn-ghost !py-1.5">{{ $l }}</button></form>@endforeach @endif

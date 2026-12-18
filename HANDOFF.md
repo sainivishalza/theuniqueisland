@@ -165,3 +165,10 @@ Languages: English, Spanish, Filipino, French, Chinese, Arabic (right to left). 
 - **Add a language:** add `lang/xx.json` with the same keys, add the code to `supported_locales`, `locale_names` (and `rtl_locales` if right to left).
 - **Dev note:** the browser console may show "An unknown error occurred when fetching the script" on the local dev server; it is the service worker registration failing on the single-process dev server, and `/sw.js` itself serves fine.
 
+
+## 3D / immersive viewing (branch `feature/3d`)
+Full notes: `docs/3d-tours.md` (how to add tours, scenes, changelog) and `docs/perf-3d.md` (numbers).
+- **Built:** 360 photo tours with arrows, drone video (lazy), real or illustrated 3D model with AR, satellite layer with fly-to, `Island Story` scroll page, `tour=1` filter, card badges, admin and host tour screens, API `tour` object.
+- **Honesty rule:** a model is "Real 3D scan" only when the owner picks that main view; every mode is explained on the island page.
+- **Deploy:** run `php artisan migrate --force` (migration `2026_12_30_100000_immersive_tours`); the deploy script already copies `public/build` and `.htaccess` (which now sets the `.glb` type). Check PHP upload limits allow 25 MB (`upload_max_filesize`, `post_max_size`).
+- **Not tested on a real phone** (gyroscope, AR) or on the live host. Translations of the new text are drafts for native review.

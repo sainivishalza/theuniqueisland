@@ -44,7 +44,7 @@ class SecurityHeaders
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://plausible.io",
             "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: blob: https://*.tile.openstreetmap.org",
+            "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://server.arcgisonline.com",
             "font-src 'self' data:",
             "connect-src 'self' https://plausible.io",
             "media-src 'self' https:",

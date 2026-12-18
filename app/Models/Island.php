@@ -35,6 +35,8 @@ class Island extends Model implements HasMedia
             'is_verified' => 'boolean',
             'verification' => 'array',
             'verified_at' => 'datetime',
+            'story_enabled' => 'boolean',
+            'story_scenes' => 'array',
             'is_demo' => 'boolean',
             'published_at' => 'datetime',
             'expiry_warned_at' => 'datetime',
@@ -95,6 +97,8 @@ class Island extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('photos');
+        // A real 3D scan (.glb, at most 25 MB). One per island.
+        $this->addMediaCollection('model')->singleFile();
         // Ownership documents are private: stored off the public disk and served only to the owner and admins.
         $this->addMediaCollection('documents')->useDisk('local');
     }
@@ -112,6 +116,11 @@ class Island extends Model implements HasMedia
         $approved = fn ($q) => $q->where('status', 'approved');
 
         return $query->withAvg(['reviews as rating_avg' => $approved], 'rating')->withCount(['reviews as rating_count' => $approved]);
+    }
+
+    public function panoramas(): HasMany
+    {
+        return $this->hasMany(IslandPanorama::class)->orderBy('sort')->orderBy('id');
     }
 
     public function seasonalPrices(): HasMany
@@ -171,7 +180,19 @@ class Island extends Model implements HasMedia
     /** Everything a listing card shows beyond the island's own columns, in the fewest queries: rating and price cut. */
     public function scopeForCards(Builder $query): Builder
     {
-        return $query->withRating()->withPriceDrop()->withPlanFeatured();
+        return $query->withRating()->withPriceDrop()->withPlanFeatured()->withTourFlags();
+    }
+
+    /** Adds `has_panoramas` and `has_model` as columns so cards can show tour badges without extra queries. */
+    public function scopeWithTourFlags(Builder $query): Builder
+    {
+        return $query->withExists(['panoramas as has_panoramas', 'media as has_model' => fn ($q) => $q->where('collection_name', 'model')]);
+    }
+
+    /** Islands with at least one real view: 360 photos, a video link or a 3D model. */
+    public function scopeHasTour(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q->whereHas('panoramas')->orWhereNotNull('video_url')->orWhereHas('media', fn ($m) => $m->where('collection_name', 'model')));
     }
 
     /** Sale price per hectare, or null when either number is missing. */
