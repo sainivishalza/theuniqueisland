@@ -31,6 +31,12 @@
             <p class="mt-4 font-display text-6xl tabular-nums"><span id="story-count">0</span><span class="text-gold">%</span></p>
             <p class="mt-2 text-xs uppercase tracking-[0.3em] text-white/70">{{ __('Loading') }}</p>
         </div>
+        <div id="story-progress" class="story-progress" aria-hidden="true"></div>
+        <nav id="story-dots" class="story-dots" aria-label="{{ __('Chapters') }}"></nav>
+        <div id="story-bar" class="story-bar">
+            <span class="min-w-0 truncate"><span class="block truncate font-display font-semibold">{{ $title }}</span>@if ($island->sale_price)<span class="text-xs text-gold">{{ \App\Support\Currency::format((float) $island->sale_price, $island->sale_currency) }}</span>@endif</span>
+            <a href="{{ route('islands.show', $island->slug) }}#enquire" class="btn-primary !min-h-11 shrink-0">{{ __('Make an enquiry') }}</a>
+        </div>
         @foreach ($scenes as $scene)
             @include('islands.story.'.$scene['key'], ['caption' => $scene['caption']])
         @endforeach

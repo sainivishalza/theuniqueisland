@@ -1,4 +1,4 @@
-<section data-scene="approach" class="relative flex h-[100dvh] min-h-[28rem] items-center overflow-hidden bg-navy text-white">
+<section data-scene="approach" data-chapter="{{ __('The approach') }}" class="relative flex h-[100dvh] min-h-[28rem] items-center overflow-hidden bg-navy text-white">
     @if ($video)
         <video data-story-video src="{{ $island->video_url }}" poster="{{ $hero?->getUrl('hero') }}" preload="none" muted loop playsinline class="story-bg absolute inset-0 h-full w-full object-cover" aria-label="{{ __('Video of') }} {{ $title }}"></video>
     @elseif ($photos->get(1))

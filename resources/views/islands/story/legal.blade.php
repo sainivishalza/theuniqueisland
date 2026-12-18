@@ -1,5 +1,5 @@
 @php $note = \App\Support\IslandVocab::OWNERSHIP_NOTES[$island->ownership_type] ?? null; $ticked = (array) $island->verification; @endphp
-<section data-scene="legal" class="bg-navy px-5 py-20 text-white sm:px-10">
+<section data-scene="legal" data-chapter="{{ __('Ownership and legal') }}" class="bg-navy px-5 py-20 text-white sm:px-10">
     <div class="mx-auto max-w-4xl">
         <p class="text-sm font-semibold uppercase tracking-[0.25em] text-gold" data-reveal>{{ $caption ?: __('Ownership and legal') }}</p>
         @if ($note)<h2 class="mt-3 font-display text-4xl font-bold" data-reveal><span class="badge !bg-gold">{{ __('Ownership') }}</span> {{ $note[0] }}{{ $island->lease_years ? ' ('.$island->lease_years.' '.__('years').')' : '' }}</h2><p class="mt-3 max-w-2xl text-white/85" data-reveal>{{ $note[1] }}</p>@endif

@@ -1,4 +1,4 @@
-<section data-scene="cta" class="bg-navy px-5 py-24 text-center text-white sm:px-10">
+<section data-scene="cta" data-chapter="{{ __('Make an enquiry') }}" class="bg-navy px-5 py-24 text-center text-white sm:px-10">
     <div class="mx-auto max-w-2xl" data-reveal>
         <h2 class="font-display text-4xl font-bold uppercase sm:text-6xl">{{ $caption ?: $title }}</h2>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">

@@ -36,31 +36,22 @@
             <a href="{{ route('home') }}">{{ __('Home') }}</a> / <a href="{{ route('islands.index', ['country' => $island->country_code]) }}">{{ $island->country?->name }}</a> / {{ $title }}</nav>
 
         <div class="mt-4 grid gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2 sm:h-[28rem]">
-            @forelse ($photos->take(5) as $i => $photo)
-                <a href="{{ $photo->getUrl('hero') }}" class="glightbox {{ $i === 0 ? 'sm:col-span-2 sm:row-span-2' : '' }} overflow-hidden"><img src="{{ $photo->getUrl('card') }}" srcset="{{ $photo->getUrl('thumb') }} 400w, {{ $photo->getUrl('card') }} 800w, {{ $photo->getUrl('hero') }} 1600w" sizes="{{ $i === 0 ? '(min-width: 640px) 50vw, 100vw' : '25vw' }}" alt="{{ $photo->getCustomProperty('alt') ?: $title }}" class="h-full w-full object-cover transition duration-700 hover:scale-105" decoding="async" {!! $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' !!}></a>
+            @if (($tour['video']['type'] ?? null) === 'file')
+                <div id="video" x-data="lazyVideo" class="relative overflow-hidden bg-navy sm:row-span-2 {{ $photos->isEmpty() ? 'sm:col-span-4' : 'sm:col-span-2' }}">
+                    <video x-ref="video" src="{{ $island->video_url }}" poster="{{ $photos->first()?->getUrl('hero') }}" preload="none" muted loop playsinline class="h-full min-h-64 w-full object-cover" aria-label="{{ __('Video of') }} {{ $title }}"></video>
+                    <button type="button" x-on:click="toggle()" class="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-navy/70 text-white" x-bind:aria-label="playing ? '{{ __('Pause video') }}' : '{{ __('Play the video') }}'"><span aria-hidden="true" x-text="playing ? '❚❚' : '▶'">▶</span></button>
+                </div>
+            @endif
+            @forelse (($tour['video']['type'] ?? null) === 'file' ? $photos->take(4) : $photos->take(5) as $i => $photo)
+                <a href="{{ $photo->getUrl('hero') }}" class="glightbox {{ $photos->count() === 1 ? (($tour['video']['type'] ?? null) === 'file' ? 'sm:col-span-2 sm:row-span-2' : 'sm:col-span-4 sm:row-span-2') : ($i === 0 && ($tour['video']['type'] ?? null) !== 'file' ? 'sm:col-span-2 sm:row-span-2' : '') }} overflow-hidden"><img src="{{ $photo->getUrl('card') }}" srcset="{{ $photo->getUrl('thumb') }} 400w, {{ $photo->getUrl('card') }} 800w, {{ $photo->getUrl('hero') }} 1600w" sizes="{{ $i === 0 ? '(min-width: 640px) 50vw, 100vw' : '25vw' }}" alt="{{ $photo->getCustomProperty('alt') ?: $title }}" class="h-full w-full object-cover transition duration-700 hover:scale-105" decoding="async" {!! $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' !!}></a>
             @empty
+                @if (($tour['video']['type'] ?? null) !== 'file')
                 <x-island-media :island="$island" conversion="hero" :priority="true" class="min-h-64 sm:col-span-4 sm:row-span-2 h-full w-full" />
+                @endif
             @endforelse
         </div>
 
-        @if ($island->story_enabled && ! $tour['any'])
-            <p class="mt-4"><a href="{{ route('islands.story', $island->slug) }}" hx-boost="false" class="btn-ghost !py-2">{{ __('Explore the story') }}</a></p>
-        @endif
-        @if ($tour['any'])
-            <section class="mt-4 rounded-2xl bg-sand p-4" aria-label="{{ __('Real views of this island') }}">
-                <div class="flex flex-wrap items-center gap-2">
-                    @foreach ($tour['modes'] as $mode)<x-badge class="{{ $mode === 'illustrated' ? '!bg-navy/70 !text-white' : '!bg-teal-ink !text-white' }}">{{ __(\App\Support\Tour::labels()[$mode][0]) }}</x-badge>@endforeach
-                    @if ($tour['panoramas'])<button type="button" class="btn-primary !py-2" data-tour-open>{{ __('Explore in 360') }}</button>@endif
-                    @if ($tour['video'])<a href="#video" class="btn-ghost !py-2">{{ __('Watch the video') }}</a>@endif
-                    @if ($tour['model'])<button type="button" class="btn-primary !py-2" data-model-open>{{ __('View the 3D scan') }}</button>@endif
-                    @if ($island->story_enabled)<a href="{{ route('islands.story', $island->slug) }}" hx-boost="false" class="btn-ghost !py-2">{{ __('Explore the story') }}</a>@endif
-                </div>
-                <ul class="mt-3 space-y-1 text-xs text-navy/80">@foreach ($tour['modes'] as $mode)<li><strong>{{ __(\App\Support\Tour::labels()[$mode][0]) }}:</strong> {{ __(\App\Support\Tour::labels()[$mode][1]) }}</li>@endforeach</ul>
-                @if ($tour['model'])<div id="model-stage" hidden data-src="{{ $tour['model']['url'] }}" data-poster="{{ $photos->first()?->getUrl('hero') }}" data-alt="{{ $title }}" data-ar="{{ __('See it in your space (AR)') }}" class="relative mt-3"></div>@endif
-                <p id="tour-fallback" hidden class="mt-2 text-xs text-navy/80">{{ __('Your device cannot show 360 views. The photos above show the island.') }}</p>
-            </section>
-            @include('islands.partials.tour-overlay')
-        @endif
+        @include('islands.partials.experience')
 
         <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem]">
             <div>
@@ -98,12 +89,11 @@
                         <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3">@foreach ($island->amenities as $a)<li class="flex items-center gap-2 text-sm"><span class="h-2 w-2 rounded-full bg-teal-ink"></span>{{ $labels[$a] ?? ucfirst($a) }}</li>@endforeach</ul></section>
                 @endif
 
-                @if ($island->video_url)
+                @if ($island->video_url && ($tour['video']['type'] ?? null) !== 'file')
                     <section class="mt-8" id="video"><h2 class="text-2xl font-semibold">{{ __('Video') }}</h2><div class="gold-rule my-3"></div>
                         @if ($embed)<div x-data="{ on: false }" class="aspect-video overflow-hidden rounded-2xl bg-navy">
                             <button x-show="!on" type="button" @click="on = true" class="flex h-full w-full flex-col items-center justify-center gap-2 text-white"><span class="text-5xl" aria-hidden="true">▶</span><span class="font-semibold">{{ __('Play the video') }}</span><span class="text-xs text-white/70">{{ __('Loads from YouTube or Vimeo only when you press play') }}</span></button>
                             <template x-if="on"><iframe src="{{ $embed }}" class="h-full w-full" title="Video of {{ $title }}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></template></div>
-                        @elseif ($tour['video'] && $tour['video']['type'] === 'file')<div x-data="lazyVideo" class="overflow-hidden rounded-2xl bg-navy"><video x-ref="video" src="{{ $island->video_url }}" poster="{{ $photos->first()?->getUrl('hero') }}" preload="none" muted loop playsinline class="aspect-video w-full object-cover" aria-label="{{ __('Video of') }} {{ $title }}"></video></div>
                         @else<p class="text-sm"><a href="{{ $island->video_url }}" rel="noopener nofollow" target="_blank" class="underline decoration-gold">{{ __('Watch the video (opens another site)') }}</a></p>@endif</section>
                 @endif
 

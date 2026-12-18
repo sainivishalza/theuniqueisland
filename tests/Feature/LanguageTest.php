@@ -21,7 +21,7 @@ function viewStrings(): array
     $strings = [];
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'))) as $file) {
         if ($file->isFile() && str_ends_with($file->getFilename(), '.blade.php')) {
-            preg_match_all("/__\\('((?:[^'\\\\]|\\\\.)*)'\\)/", file_get_contents($file->getPathname()), $m);
+            preg_match_all("/__\\('((?:[^'\\\\]|\\\\.)*)'[\\),]/", file_get_contents($file->getPathname()), $m);
             foreach ($m[1] as $s) {
                 $strings[] = str_replace("\\'", "'", $s);
             }

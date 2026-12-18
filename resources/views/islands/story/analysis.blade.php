@@ -10,7 +10,7 @@
     $scale = max($mine ?? 0, $typical ?? 0, 1);
     $labels = \App\Support\IslandVocab::AMENITIES;
 @endphp
-<section data-scene="analysis" class="bg-sand px-5 py-20 text-navy sm:px-10">
+<section data-scene="analysis" data-chapter="{{ __('Key facts') }}" class="bg-sand px-5 py-20 text-navy sm:px-10">
     <div class="mx-auto max-w-5xl">
         <p class="text-sm font-semibold uppercase tracking-[0.25em] text-teal-ink" data-reveal>{{ $caption ?: __('Key facts') }}</p>
         <dl class="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4" data-reveal>

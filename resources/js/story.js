@@ -29,11 +29,39 @@ if (root) {
         const state = { shown: 0 };
         const tick = () => {
             done += 1;
-            gsap.to(state, { shown: (done / urls.length) * 100, duration: quiet ? 0 : 0.5, onUpdate: () => { counter.textContent = Math.round(state.shown); }, onComplete: () => done === urls.length && resolve() });
+            gsap.to(state, { shown: (done / urls.length) * 100, duration: quiet ? 0 : 0.5, onUpdate: () => { if (!loader.classList.contains('is-done')) counter.textContent = Math.round(state.shown); } });
+            if (done === urls.length) resolve(); // the counter is decoration: never wait for an animation (throttled in background tabs)
         };
         urls.forEach((url) => { const img = new Image(); img.src = url; img.decode().catch(() => {}).finally(tick); });
-        setTimeout(resolve, 8000); // never keep a visitor waiting on a slow image
+        setTimeout(resolve, 4000); // never keep a visitor waiting on a slow image
     });
+
+    // Progress line, chapter dots and enquiry bar work with or without motion.
+    const progress = document.getElementById('story-progress');
+    const bar = document.getElementById('story-bar');
+    const dots = document.getElementById('story-dots');
+    const chapters = [...root.querySelectorAll('[data-chapter]')];
+
+    chapters.forEach((chapter) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.title = chapter.dataset.chapter;
+        dot.setAttribute('aria-label', chapter.dataset.chapter);
+        dot.onclick = () => (lenis ? lenis.scrollTo(chapter) : chapter.scrollIntoView({ behavior: quiet ? 'auto' : 'smooth' }));
+        dots.append(dot);
+    });
+
+    const onScroll = () => {
+        const span = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.transform = `scaleX(${span > 0 ? Math.min(1, window.scrollY / span) : 0})`;
+        const last = chapters.at(-1);
+        bar.classList.toggle('is-on', window.scrollY > window.innerHeight * 0.8 && last.getBoundingClientRect().top > window.innerHeight * 0.6);
+        let current = 0;
+        chapters.forEach((chapter, i) => { if (chapter.getBoundingClientRect().top <= window.innerHeight * 0.5) current = i; });
+        [...dots.children].forEach((dot, i) => dot.setAttribute('aria-current', String(i === current)));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
 
     document.body.classList.add('story-loading');
     loadAll().then(() => setTimeout(finish, quiet ? 0 : 250));
@@ -47,7 +75,7 @@ if (root) {
         // Background pictures drift slowly while their scene crosses the screen.
         root.querySelectorAll('[data-scene]').forEach((scene) => {
             const bg = scene.querySelector('.story-bg');
-            if (bg) gsap.fromTo(bg, { yPercent: -7, scale: 1.14 }, { yPercent: 7, scale: 1.04, ease: 'none', scrollTrigger: { trigger: scene, start: 'top bottom', end: 'bottom top', scrub: true } });
+            if (bg) gsap.fromTo(bg, { yPercent: -7, scale: 1.14 }, { yPercent: 7, scale: 1.14, ease: 'none', scrollTrigger: { trigger: scene, start: 'top bottom', end: 'bottom top', scrub: true } });
         });
 
         gsap.to('.story-name', { yPercent: -25, opacity: 0.15, ease: 'none', scrollTrigger: { trigger: '[data-scene=hero]', start: 'top top', end: 'bottom top', scrub: true } });
@@ -81,6 +109,7 @@ if (root) {
     // Leaving through a boosted link must not leave smooth scroll or triggers running on the next page.
     document.addEventListener('htmx:beforeSwap', () => {
         lenis?.destroy();
+        window.removeEventListener('scroll', onScroll);
         ScrollTrigger.getAll().forEach((t) => t.kill());
         document.body.classList.remove('story-loading');
     });

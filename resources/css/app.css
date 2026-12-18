@@ -112,3 +112,26 @@ html.hc footer [class*="text-white"] { color: #fff; }
 html.hc a { text-decoration: underline; }
 html.hc .card, html.hc .field, html.hc [class*="ring-navy"] { border: 2px solid #000; box-shadow: none; }
 html.hc :focus-visible { outline: 4px solid #000; outline-offset: 3px; }
+
+/* Picture cards that open a real view of an island (360, video, 3D, story). */
+.exp-card {
+    @apply relative flex aspect-[4/3] w-full cursor-pointer items-end overflow-hidden rounded-2xl bg-navy text-left text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold;
+}
+.exp-img { @apply absolute inset-0 h-full w-full object-cover transition duration-700; }
+.exp-card:hover .exp-img { scale: 1.08; }
+.exp-shade { @apply absolute inset-0 bg-gradient-to-t from-navy via-navy/30 to-transparent; }
+.exp-icon { @apply absolute left-3 top-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-navy/50 text-gold backdrop-blur; }
+.exp-text { @apply relative flex flex-col p-3 sm:p-4; }
+.exp-title { @apply font-display text-lg font-semibold leading-tight sm:text-xl; }
+.exp-sub { @apply mt-1 text-xs uppercase tracking-widest text-white/80; }
+@media (prefers-reduced-motion: reduce) {
+    .exp-card, .exp-img { transition: none; }
+    .exp-card:hover { translate: none; }
+    .exp-card:hover .exp-img { scale: 1; }
+}
+
+/* Scene picker inside the 360 viewer. */
+.tour-thumb { @apply relative h-16 w-28 shrink-0 cursor-pointer overflow-hidden rounded-lg ring-2 ring-transparent transition; }
+.tour-thumb img { @apply h-full w-full object-cover; }
+.tour-thumb span { @apply absolute inset-x-0 bottom-0 truncate bg-navy/70 px-2 py-0.5 text-left text-[0.7rem] text-white; }
+.tour-thumb[aria-current="true"] { @apply ring-gold; }

@@ -103,13 +103,21 @@ Alpine.data('counter', (target) => ({
 
 // Video that plays quietly while it is on screen. Nothing is downloaded until then, and never for reduced motion or data saver.
 Alpine.data('lazyVideo', () => ({
-    started: false,
+    playing: false,
+    paused: false,
+    toggle() {
+        const v = this.$refs.video;
+        this.paused = !v.paused;
+        v.paused ? v.play().catch(() => {}) : v.pause();
+    },
     init() {
+        this.$refs.video.addEventListener('play', () => { this.playing = true; });
+        this.$refs.video.addEventListener('pause', () => { this.playing = false; });
         const quiet = reduceMotion || navigator.connection?.saveData;
         if (quiet || !('IntersectionObserver' in window)) { this.$refs.video.controls = true; return; }
         new IntersectionObserver(([e]) => {
             const v = this.$refs.video;
-            if (e.isIntersecting) { v.preload = 'auto'; v.play().then(() => { this.started = true; }).catch(() => { v.controls = true; }); } else { v.pause(); }
+            if (e.isIntersecting && !this.paused) { v.preload = 'auto'; v.play().catch(() => { v.controls = true; }); } else { v.pause(); }
         }, { threshold: 0.4 }).observe(this.$el);
     },
 }));

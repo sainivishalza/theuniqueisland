@@ -10,7 +10,7 @@
         ])))] : null,
     ]));
 @endphp
-<section data-scene="editorial" class="overflow-hidden bg-white">
+<section data-scene="editorial" data-chapter="{{ __('Guiding idea') }}" class="overflow-hidden bg-white">
     @foreach ($panels as [$classes, $heading, $text])
         <div data-panel class="{{ $classes }} px-5 py-20 sm:px-10 {{ $loop->odd ? '' : 'sm:pl-[20%]' }}" style="clip-path: polygon(0 0, 100% {{ $loop->first ? '0' : '4vw' }}, 100% 100%, 0 calc(100% - 4vw));">
             <div class="mx-auto max-w-3xl" data-reveal><div class="mb-4 h-px w-16 bg-gold"></div><h2 class="font-display text-3xl font-bold uppercase">{{ $heading }}</h2><p class="mt-4 whitespace-pre-line text-lg leading-relaxed">{{ $text }}</p></div>
