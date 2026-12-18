@@ -58,3 +58,27 @@ it('loads the 360 viewer as a separate file, not inside the main script', functi
     expect($manifest)->toHaveKey('resources/js/tour.js')
         ->and($manifest['resources/js/app.js']['dynamicImports'] ?? [])->toContain('resources/js/tour.js');
 });
+
+it('shows a quiet lazy video for an .mp4 link, a click-to-play embed for YouTube and a plain link for anything else', function () {
+    $mp4 = Island::factory()->create(['status' => 'live', 'video_url' => 'https://example.com/drone.mp4']);
+    $this->get(route('islands.show', $mp4->slug))->assertOk()->assertSee('<video', false)->assertSee('preload="none"', false)->assertSee('muted', false)->assertSee('playsinline', false)->assertSee('Drone video');
+
+    $youtube = Island::factory()->create(['status' => 'live', 'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ']);
+    $this->get(route('islands.show', $youtube->slug))->assertOk()->assertDontSee('<video', false)->assertSee('Play the video');
+
+    $other = Island::factory()->create(['status' => 'live', 'video_url' => 'https://example.com/page']);
+    $this->get(route('islands.show', $other->slug))->assertOk()->assertDontSee('<video', false)->assertSee('Watch the video (opens another site)');
+});
+
+it('offers the satellite view, the fly-to button and the distances next to the map', function () {
+    $island = Island::factory()->create(['status' => 'live', 'lat' => 10.5, 'lng' => 119.5, 'nearest_city' => 'Coron', 'distance_to_city_km' => 12.5, 'nearest_airport' => 'Busuanga', 'airport_distance_km' => 30]);
+
+    $this->get(route('islands.show', $island->slug))->assertOk()
+        ->assertSee('Fly to the island (satellite)')->assertSee('Satellite')->assertSee('Nearest town: Coron, 12.5 km')->assertSee('Nearest airport: Busuanga, 30 km');
+});
+
+it('allows the satellite tiles in the content security policy', function () {
+    $island = Island::factory()->create(['status' => 'live']);
+
+    expect($this->get(route('islands.show', $island->slug))->headers->get('Content-Security-Policy-Report-Only') ?? $this->get('/')->headers->get('Content-Security-Policy'))->toContain('server.arcgisonline.com');
+});
