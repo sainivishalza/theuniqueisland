@@ -1,6 +1,10 @@
 <?php
 
 return [
+
+    /* Force every admin to set up authenticator-app two-factor before using the panel. Off by the owner's choice. */
+    'admin_mfa_required' => (bool) env('ADMIN_MFA_REQUIRED', false),
+
     // How long a listing stays live after approval or renewal.
     'listing_days' => (int) env('LISTING_DAYS', 365),
 

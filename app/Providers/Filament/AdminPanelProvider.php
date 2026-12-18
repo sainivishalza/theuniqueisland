@@ -29,8 +29,8 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->profile()
-            // Authenticator-app 2FA with recovery codes. Optional while developing, mandatory in production.
-            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: app()->isProduction())
+            // Authenticator-app 2FA with recovery codes. Optional; set ADMIN_MFA_REQUIRED=true in .env to force every admin to use it.
+            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: (bool) config('marketplace.admin_mfa_required'))
             ->brandName('The Unique Island')
             ->colors([
                 'primary' => Color::hex('#1AA6B7'),
