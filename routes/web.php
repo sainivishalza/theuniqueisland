@@ -26,6 +26,7 @@ use App\Http\Controllers\Web\NearbyController;
 use App\Http\Controllers\Web\NewsController;
 use App\Http\Controllers\Web\NewsletterController;
 use App\Http\Controllers\Web\PageController;
+use App\Http\Controllers\Web\PassportController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PlansController;
 use App\Http\Controllers\Web\QuestionController;
@@ -63,6 +64,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/countries/{code}', [CountryController::class, 'show'])->where('code', '[A-Za-z]{2}')->name('countries.show');
     Route::get('/islands/type/{type}', [IslandController::class, 'byType'])->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.type');
     Route::get('/buy/under/{amount}', [IslandController::class, 'underBudget'])->whereIn('amount', IslandController::BUDGETS)->name('islands.under');
+    Route::get('/island/{slug}/passport', [PassportController::class, 'show'])->name('islands.passport');
     Route::get('/island/{slug}', [IslandController::class, 'show'])->name('islands.show');
     Route::get('/hosts', [HostController::class, 'index'])->name('hosts.index');
     Route::get('/hosts/{host}', [HostController::class, 'show'])->name('hosts.show');
@@ -76,6 +78,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/scam-alerts', ScamAlertController::class)->name('scam-alerts');
     Route::get('/plans', PlansController::class)->name('plans');
     Route::get('/how-we-verify', [PageController::class, 'howWeVerify'])->name('how-we-verify');
+    Route::get('/due-diligence', [PassportController::class, 'checklist'])->name('due-diligence');
 });
 
 // Counted by a small beacon (not on page load) so cached pages still register views.

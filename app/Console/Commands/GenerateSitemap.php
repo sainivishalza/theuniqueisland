@@ -28,6 +28,7 @@ class GenerateSitemap extends Command
         $sitemap->add(Url::create(route('countries.index')));
         $sitemap->add(Url::create(route('cost-calculator')));
         $sitemap->add(Url::create(route('plans')));
+        $sitemap->add(Url::create(route('due-diligence')));
         foreach (array_keys(IslandVocab::ISLAND_TYPES) as $type) {
             $sitemap->add(Url::create(route('islands.type', $type)));
         }

@@ -1,0 +1,36 @@
+@php $title = $island->getTranslation('title', 'en'); @endphp
+<x-app-layout :title="'Ownership passport: '.$title" :description="'What has and has not been checked for '.$title.'.'">
+    <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        <p class="text-sm"><a class="underline" href="{{ route('islands.show', $island->slug) }}">Back to {{ $title }}</a></p>
+        <h1 class="mt-3 text-3xl sm:text-4xl">Ownership passport</h1>
+        <p class="mt-2 text-navy/70">{{ $title }} · {{ $island->region ? $island->region.', ' : '' }}{{ $island->country?->name }}</p>
+        @if ($island->is_demo)<p class="mt-4 alert alert-error">This is a demo listing. It is not a real island and nothing here has been checked.</p>@endif
+
+        <section class="mt-6 rounded-2xl border border-navy/15 p-5">
+            <p class="text-sm text-navy/70">Verification level</p>
+            <p class="font-display text-2xl font-semibold">{{ $level }}</p>
+            <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                <div><dt class="text-navy/70">Last verified</dt><dd class="font-semibold">{{ $island->verified_at?->format('j M Y') ?? 'Not yet' }}</dd></div>
+                <div><dt class="text-navy/70">Site visited</dt><dd class="font-semibold">{{ $island->site_visited_on?->format('j M Y') ?? 'Not yet' }}</dd></div>
+                <div><dt class="text-navy/70">Listed by</dt><dd class="font-semibold">@if ($island->host)<a class="underline" href="{{ route('hosts.show', $island->host) }}">{{ $island->host->display_name }}</a>{{ $island->host->verified_at ? ' (verified host)' : ' (host not verified)' }}@else The Unique Island @endif</dd></div>
+                <div><dt class="text-navy/70">Documents expire</dt><dd class="font-semibold">{{ $island->documents_expire_on?->format('j M Y') ?? 'Not recorded' }}</dd></div>
+            </dl>
+        </section>
+
+        <section class="mt-6"><h2 class="text-xl">How it is held</h2>
+            <p class="mt-2 font-semibold">{{ $title_note[0] ?? 'Ownership type not stated' }}{{ $island->lease_years ? ' ('.$island->lease_years.' years)' : '' }}</p>
+            @if ($title_note)<p class="mt-1 text-sm">{{ $title_note[1] }}</p>@endif</section>
+
+        <section class="mt-6"><h2 class="text-xl">What we checked</h2>
+            <ul class="mt-2 divide-y divide-navy/10">@foreach (\App\Models\Island::VERIFICATION_CHECKS as $key => $label)<li class="flex items-center justify-between gap-4 py-3 text-sm"><span>{{ $label }}</span><span class="badge {{ in_array($key, $checks, true) ? '!bg-success-surface !text-success' : '' }}">{{ in_array($key, $checks, true) ? 'Done' : 'Not done' }}</span></li>@endforeach</ul></section>
+
+        <section class="mt-6 rounded-2xl bg-sand p-5 text-sm"><h2 class="text-lg">What this does not mean</h2>
+            <p class="mt-2">We do not search government land registries and we do not certify title. Have an independent local lawyer check the title before you pay anything. This site does not take payments or deposits.</p></section>
+
+        <div class="no-print mt-6 flex flex-wrap gap-3">
+            <a href="{{ route('due-diligence', ['island' => $island->slug]) }}" class="btn-primary">Open the buyer checklist</a>
+            <button type="button" class="btn-ghost" onclick="window.print()">Print or save as PDF</button>
+        </div>
+        <p class="mt-4 text-xs text-navy/60">Printed or viewed on {{ now()->format('j M Y') }}. The live page is the current record: {{ route('islands.passport', $island->slug) }}</p>
+    </div>
+</x-app-layout>
