@@ -1,9 +1,9 @@
-@props(['island', 'level' => 3])
+@props(['island', 'level' => 3, 'priority' => false])
 @php($title = $island->getTranslation('title', 'en'))
 <article class="card group relative">
     <a href="{{ route('islands.show', $island->slug) }}" class="block">
         <div class="relative aspect-[4/3] overflow-hidden">
-            <x-island-media :island="$island" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+            <x-island-media :island="$island" :priority="$priority" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
             <div class="absolute left-3 top-3 flex flex-col items-start gap-2">
                 @if ($island->is_featured || ! empty($island->plan_featured))<x-badge>{{ __('Featured') }}</x-badge>@endif
                 @if ($island->is_verified)<x-badge>{{ __('Verified') }}</x-badge>@endif
