@@ -1,3 +1,3 @@
-title,country_code,listing_type,region,lat,lng,area_ha,island_type,ownership_type,sale_price,sale_currency,rent_price_night,rent_currency,description,source_url,video_url
-Coral Key,PH,sale,Palawan,10.5123,119.2051,12.5,ocean,torrens_title,450000,USD,,,"Describe the island in your own words.",,https://www.youtube.com/watch?v=VIDEO_ID
-Blue Lagoon Cay,FJ,rent,Yasawa,-17.0210,177.3310,3,atoll,leasehold,,,900,USD,"Describe the island in your own words.",,
+title,country_code,listing_type,region,lat,lng,area_ha,island_type,ownership_type,sale_price,sale_currency,rent_price_night,rent_currency,description,source_url,video_url,asset_source,permission_date
+Coral Key,PH,sale,Palawan,10.5123,119.2051,12.5,ocean,torrens_title,450000,USD,,,"Describe the island in your own words.",,https://www.youtube.com/watch?v=VIDEO_ID,owner,2026-01-15
+Blue Lagoon Cay,FJ,rent,Yasawa,-17.0210,177.3310,3,atoll,leasehold,,,900,USD,"Describe the island in your own words.",,,owner,2026-01-15

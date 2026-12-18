@@ -120,6 +120,8 @@ class IslandForm
                 ]),
                 Tab::make('Moderation')->schema([
                     Toggle::make('is_featured'),
+                    Select::make('asset_source')->label('Photos and text came from')->options(['owner' => 'The owner', 'broker_feed' => 'A broker feed', 'own_listing' => 'Our own listing', 'licensed_stock' => 'Licensed stock']),
+                    DatePicker::make('permission_date')->label('Permission given on')->maxDate(now()),
                     CheckboxList::make('verification')->label('Verification checklist')->options(Island::VERIFICATION_CHECKS)->columns(1)
                         ->helperText('The public "Verified" badge appears only when the first two are ticked. It is not a legal guarantee.'),
                     DatePicker::make('site_visited_on')->label('Site visited on')->helperText('Fill in only after our team visited, or independently confirmed the island. Shown as a badge.'),

@@ -37,6 +37,7 @@ class ImportIslandPack extends Command
         }
 
         $commit = (bool) $this->option('commit');
+        $importer->requirePermission = true;
         $report = $importer->run($csv, ! $commit, $this->option('host') ? (int) $this->option('host') : null);
         $this->table(['Row', 'Title', 'Status', 'Message'], array_map(fn ($r) => [$r['row'], $r['title'], $r['status'], $r['message']], $report['rows']));
 

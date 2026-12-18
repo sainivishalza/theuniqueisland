@@ -20,8 +20,14 @@ class IslandImporter
     /** Columns of the template, in order. */
     public const COLUMNS = [
         'title', 'country_code', 'listing_type', 'region', 'lat', 'lng', 'area_ha', 'island_type', 'ownership_type',
-        'sale_price', 'sale_currency', 'rent_price_night', 'rent_currency', 'description', 'source_url', 'video_url',
+        'sale_price', 'sale_currency', 'rent_price_night', 'rent_currency', 'description', 'source_url', 'video_url', 'asset_source', 'permission_date',
     ];
+
+    /** Who the photos and text of a listing came from. */
+    public const ASSET_SOURCES = ['owner', 'broker_feed', 'own_listing', 'licensed_stock'];
+
+    /** When true, every row must say where its material came from and when permission was given. */
+    public bool $requirePermission = false;
 
     public const EXAMPLES = [
         ['Coral Key', 'PH', 'sale', 'Palawan', '10.5123', '119.2051', '12.5', 'ocean', 'torrens_title', '450000', 'USD', '', '', 'Short factual description written by you.', 'https://example.com/listing/coral-key'],
@@ -116,6 +122,8 @@ class IslandImporter
             'description' => 'nullable|string|max:8000',
             'source_url' => 'nullable|url|max:255',
             'video_url' => 'nullable|url:https|max:500',
+            'asset_source' => [$this->requirePermission ? 'required' : 'nullable', Rule::in(self::ASSET_SOURCES)],
+            'permission_date' => [$this->requirePermission ? 'required' : 'nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
         ];
     }
 
@@ -126,7 +134,7 @@ class IslandImporter
             'host_id' => $hostId, 'title' => ['en' => $d['title']], 'description' => ['en' => $d['description'] ?? ''], 'tagline' => ['en' => ''],
             'listing_type' => $d['listing_type'] ?? (isset($d['rent_price_night']) && ! isset($d['sale_price']) ? 'rent' : 'sale'),
             'status' => 'draft', 'country_code' => strtoupper($d['country_code']),
-        ] + collect($d)->only(['region', 'lat', 'lng', 'area_ha', 'island_type', 'ownership_type', 'sale_price', 'sale_currency', 'rent_price_night', 'rent_currency', 'source_url', 'video_url'])->all();
+        ] + collect($d)->only(['region', 'lat', 'lng', 'area_ha', 'island_type', 'ownership_type', 'sale_price', 'sale_currency', 'rent_price_night', 'rent_currency', 'source_url', 'video_url', 'asset_source', 'permission_date'])->all();
     }
 
     /** @param array<string, mixed> $d @return array<int, string> */
