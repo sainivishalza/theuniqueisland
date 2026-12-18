@@ -92,14 +92,14 @@ class IslandForm
                         ->afterStateHydrated(fn (Repeater $component, ?array $state) => $component->state(StoryScenes::normalize($state)))
                         ->helperText('A scene appears only if the island has the material for it (for example the 360 scene needs 360 photos).')
                         ->schema([Hidden::make('key'), Toggle::make('enabled')->default(true), TextInput::make('caption')->maxLength(60)->placeholder('Optional heading, for example The villa')])->columns(2),
-                    Repeater::make('panoramas')->relationship('panoramas')->label('360 photos (up to 8)')->maxItems(IslandPanorama::MAX_PER_ISLAND)->orderColumn('sort')->reorderable()->collapsible()->itemLabel(fn (array $state) => $state['label'] ?? '360 photo')->columnSpanFull()
+                    Repeater::make('panoramas')->relationship('panoramas')->defaultItems(0)->label('360 photos (up to 8)')->maxItems(IslandPanorama::MAX_PER_ISLAND)->orderColumn('sort')->reorderable()->collapsible()->itemLabel(fn (array $state) => $state['label'] ?? '360 photo')->columnSpanFull()
                         ->schema([
                             TextInput::make('label')->required()->maxLength(60)->placeholder('The dock, The villa, The view'),
                             SpatieMediaLibraryFileUpload::make('image')->collection('panorama')->image()->required()->maxSize(12288)->rules([new EquirectangularImage])
                                 ->helperText('A 360 photo, twice as wide as tall (for example 6000 x 3000), at most 12 MB. Use the sphere or 360 mode of your phone or 360 camera.'),
                             TextInput::make('default_yaw')->numeric()->minValue(-180)->maxValue(180)->default(0)->label('Start looking (left/right, degrees)'),
                             TextInput::make('default_pitch')->numeric()->minValue(-90)->maxValue(90)->default(0)->label('Start looking (up/down, degrees)'),
-                            Repeater::make('hotspots')->label('Arrows to other photos')->maxItems(Tour::MAX_HOTSPOTS)->collapsible()->columnSpanFull()
+                            Repeater::make('hotspots')->label('Arrows to other photos')->defaultItems(0)->maxItems(Tour::MAX_HOTSPOTS)->collapsible()->columnSpanFull()
                                 ->helperText('Save the photos first, then choose where each arrow leads. Left/right is -180 to 180, up/down is -90 to 90.')
                                 ->schema([
                                     Select::make('target')->label('Leads to')->required()->options(fn (?IslandPanorama $record) => $record ? IslandPanorama::where('island_id', $record->island_id)->where('id', '!=', $record->id)->pluck('label', 'id') : []),
