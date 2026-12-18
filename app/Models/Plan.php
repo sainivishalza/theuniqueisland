@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A host plan, fully editable by admins: price, how long it lasts, how many islands it allows, and whether its islands are featured. */
 class Plan extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'name', 'slug', 'price', 'currency', 'period_days', 'max_islands',
+        'featured', 'description', 'is_active', 'is_default', 'sort',
+    ];
 
     protected function casts(): array
     {

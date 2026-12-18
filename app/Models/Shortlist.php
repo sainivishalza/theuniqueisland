@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Shortlist extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'code', 'slugs',
+    ];
 
     protected function casts(): array
     {

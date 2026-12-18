@@ -28,8 +28,6 @@ class SecurityHeaders
         $embeddable = $request->is('embed/*');
         $h->remove('X-Powered-By');
         headers_sent() || header_remove('X-Powered-By');
-        // The parts of the content policy that cannot break a page are enforced; the rest is still report-only below.
-        $h->set('Content-Security-Policy', "object-src 'none'; base-uri 'self'; frame-ancestors ".($embeddable ? '*' : "'self'"));
         $embeddable ? $h->remove('X-Frame-Options') : $h->set('X-Frame-Options', 'SAMEORIGIN');
         $h->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $h->set('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=()');
@@ -43,22 +41,28 @@ class SecurityHeaders
             $h->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
-        // Alpine evaluates expressions at runtime, so script-src needs 'unsafe-eval' until the CSP build is adopted.
-        $h->set('Content-Security-Policy-Report-Only', implode('; ', [
+        // Alpine and the admin panel evaluate expressions at runtime and use inline scripts, so 'unsafe-inline' and 'unsafe-eval' stay.
+        // What the policy does stop: scripts, frames, forms and data sent to any site not listed here.
+        $policy = implode('; ', [
             "default-src 'self'",
             "object-src 'none'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://plausible.io",
-            "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://server.arcgisonline.com",
-            "font-src 'self' data:",
-            "connect-src 'self' https://plausible.io",
-            "media-src 'self' https:",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://plausible.io https://www.googletagmanager.com",
+            "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
+            "img-src 'self' data: blob: https: https://*.tile.openstreetmap.org https://server.arcgisonline.com",
+            "font-src 'self' data: https://fonts.bunny.net",
+            "connect-src 'self' data: blob: https://plausible.io https://*.google-analytics.com https://www.gstatic.com",
+            "worker-src 'self' blob:",
+            "media-src 'self' blob: https:",
             'frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com',
             $embeddable ? 'frame-ancestors *' : "frame-ancestors 'self'",
             "form-action 'self'",
             "base-uri 'self'",
             'report-uri /csp-report',
-        ]));
+        ]);
+
+        // The API docs page loads its viewer from a CDN, and the local Vite dev server runs on another port: report only there.
+        $reportOnly = $request->is('docs/*') || file_exists(public_path('hot'));
+        $h->set($reportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', $policy);
 
         return $response;
     }

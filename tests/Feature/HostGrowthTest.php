@@ -110,10 +110,10 @@ it('serves a small island card that other websites may frame, and nothing else m
     $island = Island::factory()->create(['status' => 'live', 'title' => ['en' => 'Embeddable Cay'], 'sale_price' => 750000, 'sale_currency' => 'USD']);
 
     $embed = $this->get(route('islands.embed', $island->slug))->assertOk()->assertSee('Embeddable Cay')->assertSee('USD 750,000')->assertSee(route('islands.show', $island->slug), false);
-    expect($embed->headers->get('X-Frame-Options'))->toBeNull()->and($embed->headers->get('Content-Security-Policy-Report-Only'))->toContain('frame-ancestors *')->and($embed->headers->get('X-Robots-Tag'))->toBe('noindex, nofollow');
+    expect($embed->headers->get('X-Frame-Options'))->toBeNull()->and($embed->headers->get('Content-Security-Policy'))->toContain('frame-ancestors *')->and($embed->headers->get('X-Robots-Tag'))->toBe('noindex, nofollow');
 
     $page = $this->get('/island/'.$island->slug);
-    expect($page->headers->get('X-Frame-Options'))->toBe('SAMEORIGIN')->and($page->headers->get('Content-Security-Policy-Report-Only'))->toContain("frame-ancestors 'self'");
+    expect($page->headers->get('X-Frame-Options'))->toBe('SAMEORIGIN')->and($page->headers->get('Content-Security-Policy'))->toContain("frame-ancestors 'self'");
 
     $this->get(route('islands.embed', Island::factory()->create(['status' => 'draft'])->slug))->assertNotFound();
 });

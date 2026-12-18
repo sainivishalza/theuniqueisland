@@ -11,7 +11,10 @@ class Banner extends Model
 {
     use LogsActivity;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'title', 'body', 'link_url', 'position', 'is_active', 'starts_at',
+        'ends_at', 'target_paths', 'style',
+    ];
 
     public function getActivitylogOptions(): LogOptions
     {

@@ -6,5 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ReplyTemplate extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'host_id', 'title', 'body',
+    ];
 }

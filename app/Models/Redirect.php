@@ -10,7 +10,9 @@ class Redirect extends Model
 {
     use LogsActivity;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'from_path', 'to_url', 'status_code',
+    ];
 
     public function getActivitylogOptions(): LogOptions
     {

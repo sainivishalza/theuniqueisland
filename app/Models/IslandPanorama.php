@@ -16,7 +16,9 @@ class IslandPanorama extends Model implements HasMedia
     /** Most panoramas one island may have. */
     public const MAX_PER_ISLAND = 8;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'island_id', 'label', 'sort', 'default_yaw', 'default_pitch', 'hotspots',
+    ];
 
     protected function casts(): array
     {

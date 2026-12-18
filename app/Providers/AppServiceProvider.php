@@ -15,6 +15,7 @@ use App\Models\Review;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Support\PageCache;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
@@ -40,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Outside production a field missing from a model's $fillable list raises an error, so tests catch it. The live site never fails a request over it.
+        Model::preventSilentlyDiscardingAttributes(! app()->isProduction());
+
         // Sign-in attempts are counted per account AND address, so an attacker cannot lock a victim out and cannot guess many accounts either.
         RateLimiter::for('login', fn (Request $request) => [
             Limit::perMinute(5)->by('login:'.mb_strtolower((string) $request->input('email')).'|'.$request->ip()),

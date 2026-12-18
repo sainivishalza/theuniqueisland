@@ -9,7 +9,10 @@ class EnquiryReply extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'created_at',
+        'enquiry_id', 'user_id', 'body', 'shared_email',
+    ];
 
     protected function casts(): array
     {

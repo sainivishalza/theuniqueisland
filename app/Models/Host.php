@@ -18,7 +18,10 @@ class Host extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia, LogsActivity;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'user_id', 'display_name', 'company', 'licence_no', 'bio', 'verified_at',
+        'status', 'plan', 'referred_by', 'plan_id', 'plan_ends_at', 'plan_warned_at',
+    ];
 
     public function getActivitylogOptions(): LogOptions
     {

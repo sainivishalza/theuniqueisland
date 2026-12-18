@@ -68,3 +68,10 @@ it('never passes a whole request into a model, so extra fields cannot be injecte
         expect(preg_match('/(create|update|fill|forceFill)\(\s*\$request->(all|input|post)\(\)/', $file->getContents()))->toBe(0, $file->getRelativePathname());
     }
 });
+
+it('enforces a content policy that only allows listed script sources', function () {
+    $policy = $this->get('/')->assertOk()->headers->get('Content-Security-Policy');
+
+    expect($policy)->toContain("script-src 'self'")->toContain("form-action 'self'")->toContain('report-uri /csp-report')
+        ->not->toContain('script-src *');
+});

@@ -11,7 +11,9 @@ class Review extends Model
 {
     use LogsActivity;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'island_id', 'user_id', 'rating', 'body', 'status',
+    ];
 
     public function getActivitylogOptions(): LogOptions
     {

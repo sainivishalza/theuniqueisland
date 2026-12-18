@@ -45,8 +45,8 @@ it('sends hardening headers and a report-only CSP on web and API responses', fun
             ->and($r->headers->get('X-Frame-Options'))->toBe('SAMEORIGIN')
             ->and($r->headers->get('Referrer-Policy'))->toBe('strict-origin-when-cross-origin')
             ->and($r->headers->get('Permissions-Policy'))->toContain('camera=()')
-            ->and($r->headers->get('Content-Security-Policy-Report-Only'))->toContain("frame-ancestors 'self'")->toContain('report-uri /csp-report')
-            ->and($r->headers->get('Content-Security-Policy'))->toContain("object-src 'none'")->not->toContain('script-src');
+            ->and($r->headers->get('Content-Security-Policy'))->toContain("frame-ancestors 'self'")->toContain('report-uri /csp-report')
+            ->and($r->headers->has('Content-Security-Policy-Report-Only'))->toBeFalse();
     }
     expect($this->get('/')->headers->has('Strict-Transport-Security'))->toBeFalse(); // not on plain HTTP or outside production
     $this->post('/csp-report', [], ['CONTENT_TYPE' => 'application/csp-report'])->assertNoContent();
