@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Hosts\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -17,6 +18,7 @@ class HostForm
                 Select::make('user_id')
                     ->relationship('user', 'name')
                     ->required(),
+                SpatieMediaLibraryFileUpload::make('photo')->collection('photo')->label('Public photo')->image()->avatar()->maxSize(5120),
                 TextInput::make('display_name')
                     ->required(),
                 TextInput::make('company'),

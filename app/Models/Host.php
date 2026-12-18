@@ -9,8 +9,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
+use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Host extends Model implements HasMedia
 {
@@ -32,6 +34,18 @@ class Host extends Model implements HasMedia
     {
         // Private ID/licence documents: stored on the local (non-public) disk.
         $this->addMediaCollection('id_document')->useDisk('local');
+        // The picture visitors see on the host's profile and listings.
+        $this->addMediaCollection('photo')->singleFile();
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('avatar')->fit(Fit::Crop, 400, 400)->format('webp')->performOnCollections('photo')->nonQueued();
+    }
+
+    public function photoUrl(): ?string
+    {
+        return $this->getFirstMediaUrl('photo', 'avatar') ?: null;
     }
 
     /** Host applications that came through this host's referral link. */

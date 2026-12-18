@@ -7,6 +7,7 @@ use App\Http\Controllers\Host\DashboardController;
 use App\Http\Controllers\Host\EnquiryInboxController;
 use App\Http\Controllers\Host\ImportController;
 use App\Http\Controllers\Host\IslandWizardController;
+use App\Http\Controllers\Host\PhotoController;
 use App\Http\Controllers\Host\PlanController;
 use App\Http\Controllers\Host\RenewLinkController;
 use App\Http\Controllers\Host\TourController;
@@ -176,6 +177,8 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('host')->prefix('host')->name('host.')->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
+        Route::post('/photo', [PhotoController::class, 'store'])->middleware('throttle:10,1')->name('photo.store');
+        Route::delete('/photo', [PhotoController::class, 'destroy'])->name('photo.destroy');
         Route::post('/islands', [IslandWizardController::class, 'create'])->name('islands.create');
         Route::get('/islands/{island}/wizard/{step}', [IslandWizardController::class, 'show'])->whereNumber('step')->name('islands.wizard');
         Route::post('/islands/{island}/wizard/{step}', [IslandWizardController::class, 'save'])->whereNumber('step')->name('islands.wizard.save');

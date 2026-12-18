@@ -11,6 +11,13 @@
                 <ul class="mt-2 space-y-1 text-sm">@foreach ($checklist as $step => $done)<li class="flex items-center gap-2"><span aria-hidden="true">{{ $done ? '✓' : '○' }}</span><span class="{{ $done ? 'text-navy/60 line-through' : 'font-medium' }}">{{ $step }}</span></li>@endforeach</ul></section>
         @endif
 
+        <section class="mt-8 card flex flex-wrap items-center gap-4 p-5 text-sm" aria-label="Your photo">
+            @if ($host->photoUrl())<img src="{{ $host->photoUrl() }}" alt="{{ $host->display_name }}" width="80" height="80" class="h-20 w-20 rounded-full object-cover">@endif
+            <div><h2 class="text-lg font-semibold">Your public photo</h2><p class="text-navy/70">Visitors see it on your profile and listings. JPG, PNG or WebP, at least 200 x 200, up to 5 MB. Never upload your ID here.</p>
+                @error('photo')<p class="mt-2 alert alert-error">{{ $message }}</p>@enderror
+                <form method="POST" action="{{ route('host.photo.store') }}" enctype="multipart/form-data" class="mt-2 flex flex-wrap gap-2" hx-boost="false">@csrf<input type="file" name="photo" required accept="image/jpeg,image/png,image/webp" class="field" aria-label="Photo"><button class="btn-primary">Save photo</button></form>
+                @if ($host->photoUrl())<form method="POST" action="{{ route('host.photo.destroy') }}" class="mt-2" hx-boost="false">@csrf @method('DELETE')<button class="underline">Remove photo</button></form>@endif</div></section>
+
         <section class="mt-8 card p-5 text-sm" aria-label="Invite other hosts"><h2 class="text-lg font-semibold">Invite another island owner</h2>
             <p class="mt-1 text-navy/70">Share this link. When they apply through it we note that you sent them ({{ $referral['total'] }} so far, {{ $referral['approved'] }} approved).</p>
             <p class="mt-2 break-all rounded-xl bg-sand p-3"><code>{{ $referral['url'] }}</code></p></section>

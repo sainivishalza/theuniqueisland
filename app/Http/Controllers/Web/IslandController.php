@@ -94,7 +94,7 @@ class IslandController extends Controller
     public function show(string $slug)
     {
         $island = Island::live()->where('slug', $slug)
-            ->with(['host.user', 'country', 'media', 'availability', 'priceChanges', 'questions', 'seasonalPrices', 'reviews' => fn ($q) => $q->where('status', 'approved')->with('user')])
+            ->with(['host.user', 'host.media', 'country', 'media', 'availability', 'priceChanges', 'questions', 'seasonalPrices', 'reviews' => fn ($q) => $q->where('status', 'approved')->with('user')])
             ->firstOrFail();
 
         $similar = Island::live()->forCards()->where('id', '!=', $island->id)
