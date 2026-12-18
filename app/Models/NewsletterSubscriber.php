@@ -7,7 +7,10 @@ use Illuminate\Support\Facades\URL;
 
 class NewsletterSubscriber extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'created_at',
+        'email', 'locale', 'confirmed_at', 'unsubscribed_at', 'source',
+    ];
 
     protected function casts(): array
     {

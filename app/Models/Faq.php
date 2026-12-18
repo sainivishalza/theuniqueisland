@@ -13,7 +13,9 @@ class Faq extends Model
 
     public array $translatable = ['question', 'answer'];
 
-    protected $guarded = [];
+    protected $fillable = [
+        'question', 'answer', 'sort', 'is_demo',
+    ];
 
     public function getActivitylogOptions(): LogOptions
     {

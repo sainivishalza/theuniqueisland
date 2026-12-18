@@ -8,7 +8,9 @@ class ScrapeQueue extends Model
 {
     protected $table = 'scrape_queue';
 
-    protected $guarded = [];
+    protected $fillable = [
+        'source', 'source_url', 'facts', 'status', 'notes',
+    ];
 
     protected function casts(): array
     {

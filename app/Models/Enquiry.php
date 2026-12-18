@@ -12,7 +12,11 @@ class Enquiry extends Model
 {
     use HasFactory;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'island_id', 'user_id', 'type', 'name', 'email', 'phone',
+        'message', 'check_in', 'check_out', 'guests', 'status', 'offer_amount',
+        'offer_currency', 'chased_at', 'escalated_at',
+    ];
 
     /** What a host may see: not a report about their listing, not a message the scam screen is holding. */
     public function scopeVisibleToHost(Builder $query): Builder

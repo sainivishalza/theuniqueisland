@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PlanRequest extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'host_id', 'plan_id', 'status', 'note', 'handled_at',
+    ];
 
     protected function casts(): array
     {

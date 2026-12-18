@@ -7,7 +7,9 @@ use Illuminate\Support\Str;
 
 class ApiKey extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'name', 'key_prefix', 'key_hash', 'rate_limit_per_minute', 'is_active', 'last_used_at',
+    ];
 
     protected $hidden = ['key_hash'];
 

@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SavedSearch extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'user_id', 'name', 'filters', 'email_alerts', 'last_alerted_at', 'alert_frequency',
+    ];
 
     protected function casts(): array
     {

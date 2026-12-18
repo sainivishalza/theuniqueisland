@@ -8,7 +8,9 @@ class IslandPriceChange extends Model
 {
     public $timestamps = false;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'island_id', 'old_price', 'new_price', 'currency',
+    ];
 
     protected function casts(): array
     {

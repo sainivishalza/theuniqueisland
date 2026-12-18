@@ -11,7 +11,9 @@ class Country extends Model
 {
     use LogsActivity;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'code', 'name', 'flag', 'currency', 'island_count',
+    ];
 
     public function getActivitylogOptions(): LogOptions
     {

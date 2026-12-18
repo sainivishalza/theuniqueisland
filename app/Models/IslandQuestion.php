@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class IslandQuestion extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'island_id', 'asker_name', 'question', 'answer', 'status', 'answered_at',
+    ];
 
     protected function casts(): array
     {

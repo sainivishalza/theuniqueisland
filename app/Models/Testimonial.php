@@ -10,7 +10,9 @@ class Testimonial extends Model
 {
     use LogsActivity;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'author', 'role', 'quote', 'rating', 'is_demo',
+    ];
 
     public function getActivitylogOptions(): LogOptions
     {

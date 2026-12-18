@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class IslandCalendarFeed extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'island_id', 'url', 'last_synced_at', 'last_error',
+    ];
 
     protected function casts(): array
     {

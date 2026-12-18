@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'phone', 'avatar', 'country', 'locale', 'currency', 'must_change_password'])]
+#[Fillable(['name', 'email', 'password', 'phone', 'avatar', 'country', 'locale', 'currency', 'must_change_password', 'email_verified_at'])]
 #[Hidden(['password', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes'])]
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
 {

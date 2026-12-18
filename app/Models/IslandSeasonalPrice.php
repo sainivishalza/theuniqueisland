@@ -8,7 +8,9 @@ class IslandSeasonalPrice extends Model
 {
     public $timestamps = false;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'island_id', 'label', 'date_from', 'date_to', 'price_night',
+    ];
 
     protected function casts(): array
     {

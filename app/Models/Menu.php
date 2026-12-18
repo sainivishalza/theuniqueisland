@@ -11,7 +11,9 @@ class Menu extends Model
 {
     use LogsActivity;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'location', 'items',
+    ];
 
     public function getActivitylogOptions(): LogOptions
     {

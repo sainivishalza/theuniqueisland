@@ -25,7 +25,18 @@ class Island extends Model implements HasMedia
 
     public array $translatable = ['title', 'tagline', 'description'];
 
-    protected $guarded = [];
+    protected $fillable = [
+        'slug', 'host_id', 'title', 'tagline', 'description', 'listing_type',
+        'status', 'country_code', 'region', 'lat', 'lng', 'nearest_city',
+        'distance_to_city_km', 'area_ha', 'island_type', 'ownership_type', 'lease_years', 'sale_price',
+        'sale_currency', 'rent_price_night', 'rent_price_week', 'rent_currency', 'min_nights', 'max_guests',
+        'bedrooms', 'bathrooms', 'amenities', 'rules', 'cancellation_policy', 'video_url',
+        'source_url', 'is_featured', 'is_verified', 'is_demo', 'views', 'published_at',
+        'expires_at', 'meta_title', 'meta_description', 'expiry_warned_at', 'rejection_reason', 'verification',
+        'verified_at', 'nearest_airport', 'airport_distance_km', 'boat_access', 'climate', 'documents_expire_on',
+        'documents_reminder_sent_at', 'site_visited_on', 'guest_info', 'rent_price_month', 'tour_mode', 'story_enabled',
+        'story_scenes', 'asset_source', 'permission_date',
+    ];
 
     protected function casts(): array
     {

@@ -13,7 +13,11 @@ class Page extends Model
 
     public array $translatable = ['title'];
 
-    protected $guarded = [];
+    protected $fillable = [
+        'created_at',
+        'slug', 'title', 'blocks', 'meta_title', 'meta_description', 'is_published',
+        'kind',
+    ];
 
     public function getActivitylogOptions(): LogOptions
     {
