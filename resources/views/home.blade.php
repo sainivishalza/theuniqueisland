@@ -15,7 +15,6 @@
                     @elseif ($heroIsland)<img src="{{ $heroIsland->getFirstMediaUrl('photos', 'hero') }}" alt="" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover">@endif
                     <div class="absolute inset-0 bg-navy/55" aria-hidden="true"></div>
                     <div class="relative mx-auto w-full max-w-7xl px-4 pb-10 pt-28 sm:px-6">
-                        @if ($heroIsland && ! $heroVideo)<a href="{{ route('islands.show', $heroIsland->slug) }}" class="absolute right-4 top-20 inline-flex min-h-11 items-center rounded-md bg-navy/70 px-3 text-xs text-white sm:right-6 sm:top-24">{{ __('Photo') }}: {{ $heroIsland->getTranslation('title', 'en') }}</a>@endif
                         <h1 class="max-w-2xl text-4xl leading-tight sm:text-5xl lg:text-6xl">{{ __('Find an island of your own.') }}</h1>
                         <p class="mt-4 max-w-xl text-lg text-white">{{ __('Buy or rent private islands worldwide, with honest ownership information.') }}</p>
                         <form action="{{ route('islands.buy') }}" method="GET" x-data="{ mode: 'buy' }" :action="mode === 'buy' ? '{{ route('islands.buy') }}' : '{{ route('islands.rent') }}'"
@@ -39,6 +38,7 @@
                                 <a href="{{ $q === 'rent' ? route('islands.rent') : route('islands.buy', $q) }}" class="inline-flex min-h-11 items-center rounded-lg border border-white/50 bg-navy/40 px-4 text-sm text-white hover:bg-white hover:text-navy">{{ $label }}</a>
                             @endforeach
                         </div>
+                        @if ($heroIsland && ! $heroVideo)<a href="{{ route('islands.show', $heroIsland->slug) }}" class="mt-4 inline-flex min-h-11 items-center text-xs text-white underline">{{ __('Photo') }}: {{ $heroIsland->getTranslation('title', 'en') }}</a>@endif
                     </div>
                 </section>
                 @if ($stats['Islands'] > 0)

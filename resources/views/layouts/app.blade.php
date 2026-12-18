@@ -49,7 +49,7 @@
     <header class="fixed inset-x-0 top-0 z-40 transition-all duration-300"
             :class="{{ ($transparent ?? false) ? "scrolled ? 'bg-navy/95 py-2 shadow-lg backdrop-blur' : 'bg-transparent py-5'" : "'bg-navy py-3 shadow-lg'" }}">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6">
-            <a href="{{ route('home') }}" class="font-display text-xl font-bold text-white">@if ($site->logo)<img src="{{ $site->logo }}" alt="{{ $site->site_name }}" class="h-8 w-auto">@else{{ $site->site_name }}@endif</a>
+            <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center font-display text-xl font-semibold text-white">@if ($site->logo)<img src="{{ $site->logo }}" alt="{{ $site->site_name }}" class="h-8 w-auto">@else{{ $site->site_name }}@endif</a>
             <nav class="hidden items-center gap-7 text-sm font-medium text-white/90 md:flex" aria-label="{{ __('Main') }}">
                 @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" @if (! empty($item['new_tab'])) target="_blank" rel="noopener" @endif class="hover:text-gold">{{ __($item['label']) }}</a>@endforeach
                 @if (count(config('app.supported_locales')) > 1)
@@ -107,7 +107,7 @@
     <main id="main" class="{{ ($transparent ?? false) ? '' : 'pt-20' }}">{{ $slot }}</main>
 
     <aside x-data x-show="$store.recent.items.length" x-cloak class="border-t border-navy/10 bg-white py-4" aria-label="{{ __('Recently viewed islands') }}"><div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 text-sm sm:px-6"><span class="font-semibold">{{ __('Recently viewed') }}</span>
-        <template x-for="i in $store.recent.items" :key="i.slug"><a :href="'/island/' + i.slug" class="underline decoration-gold" x-text="i.title"></a></template></div></aside>
+        <template x-for="i in $store.recent.items" :key="i.slug"><a :href="'/island/' + i.slug" class="inline-flex min-h-11 items-center underline decoration-teal" x-text="i.title"></a></template></div></aside>
     <footer class="on-dark bg-navy text-white/80">
         <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 sm:grid-cols-2 lg:grid-cols-4">
             <div>

@@ -18,7 +18,7 @@ class HomeController extends Controller
             'featured' => Island::live()->forCards()->featuredAnyWay()->with(['country', 'media'])->latest('published_at')->take(8)->get(),
             'destinations' => Country::withCount(['islands' => fn ($q) => $q->live()])->whereHas('islands', fn ($q) => $q->live())->orderByDesc('islands_count')->take(8)->get(),
             // The hero shows a real listing photo (featured first); destination tiles show one photo per country.
-            'heroIsland' => Island::live()->whereHas('media', fn ($q) => $q->where('collection_name', 'photos'))->with('media')->orderByDesc('is_featured')->latest()->first(),
+            'heroIsland' => Island::live()->whereHas('media', fn ($q) => $q->where('collection_name', 'photos'))->with('media')->orderBy('is_demo')->orderByDesc('is_featured')->latest()->first(),
             'destinationPhotos' => Island::live()->whereHas('media', fn ($q) => $q->where('collection_name', 'photos'))->with('media')->latest()->take(60)->get()->unique('country_code')->mapWithKeys(fn (Island $i) => [$i->country_code => $i->getFirstMediaUrl('photos', 'card')])->all(),
             'homeBlocks' => Page::where('slug', 'home')->where('is_published', true)->value('blocks'),
             'heroVideo' => $site->hero_video,
