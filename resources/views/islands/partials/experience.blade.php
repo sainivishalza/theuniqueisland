@@ -1,6 +1,6 @@
 {{-- The island's real views as large picture cards. Only material that exists gets a card; each mode keeps its honest explanation. --}}
 @php
-    $labels = \App\Support\Tour::labels();
+    $labels = \App\Support\Tour::labels((bool) $island->is_demo);
     $poster = $photos->first()?->getUrl('card');
     $pano = $tour['panoramas'][0]['preview'] ?? null;
     $cards = array_values(array_filter([

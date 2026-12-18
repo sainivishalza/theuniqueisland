@@ -18,14 +18,21 @@ class Tour
     public const MAX_HOTSPOTS = 10;
 
     /** Name and one-line explanation per mode. Both are translation keys: pass them through `__()` when showing. @return array<string, array{0: string, 1: string}> */
-    public static function labels(): array
+    public static function labels(bool $demo = false): array
     {
-        return [
+        $labels = [
             'panorama' => ['360 photo tour', 'Real 360 degree photos taken on the island. Drag or tilt your phone to look around.'],
             'video' => ['Drone video', 'Real moving pictures of the island, filmed by the owner.'],
             'scan' => ['Real 3D scan', 'A 3D model made from real photographs of the island. Turn it around, or place it in your room with AR.'],
             'illustrated' => ['Illustrated 3D', 'Artwork made for presentation only. It is not a photograph and not a survey of the island.'],
         ];
+
+        // Demo listings use stand-in pictures: never tell visitors they were taken there.
+        if ($demo) {
+            $labels['panorama'][1] = 'Sample 360 photos to show how the viewer works. They were not taken on this island.';
+        }
+
+        return $labels;
     }
 
     /** @return array{modes: array<int, string>, panoramas: array<int, array<string, mixed>>, video: ?array{url: string, type: string, embed: ?string}, model: ?array{url: string, bytes: int}, story: bool, any: bool} */
