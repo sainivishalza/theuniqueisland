@@ -23,5 +23,11 @@
                 <tr><th scope="row">Trust pages</th>@foreach ($islands as $i)<td><a class="underline" href="{{ route('islands.passport', $i->slug) }}">Passport</a> · <a class="underline" href="{{ route('due-diligence', ['island' => $i->slug]) }}">Checklist</a></td>@endforeach</tr>
                 </tbody></table></div>
             <p class="mt-4 text-xs text-navy/70">A dash means the listing does not say. Ask the host and check with your own lawyer.</p>
+            @if ($shared ?? false)
+                <section class="mt-10" aria-label="Next steps"><h2 class="text-2xl">Next steps</h2>
+                    <ul class="mt-3 space-y-2 text-sm">@foreach ($islands as $i)<li class="card flex flex-wrap items-center justify-between gap-3 p-4"><span class="font-semibold">{{ $i->getTranslation('title', 'en') }}</span>
+                        <span class="flex flex-wrap gap-4"><a class="underline" href="{{ route('cost-calculator', array_filter(['price' => (int) $i->sale_price])) }}">Estimate buying costs</a><a class="underline" href="{{ route('islands.passport', $i->slug) }}">Ownership passport</a><a class="underline" href="{{ route('islands.show', $i->slug) }}#enquire">Ask the host</a></span></li>@endforeach</ul>
+                    <ol class="mt-4 list-decimal space-y-1 pl-5 text-sm"><li>Read each passport and note what has not been checked.</li><li>Work through the <a class="underline" href="{{ route('due-diligence') }}">buyer checklist</a> with your own lawyer.</li><li>Ask the hosts your questions, then arrange a visit.</li><li>Pay nothing before the title is verified.</li></ol></section>
+            @endif
         @endif</div>
 </x-app-layout>

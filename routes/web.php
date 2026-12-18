@@ -22,6 +22,7 @@ use App\Http\Controllers\Web\GuideController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\HostController;
 use App\Http\Controllers\Web\IslandController;
+use App\Http\Controllers\Web\MatchController;
 use App\Http\Controllers\Web\NearbyController;
 use App\Http\Controllers\Web\NewsController;
 use App\Http\Controllers\Web\NewsletterController;
@@ -78,6 +79,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/scam-alerts', ScamAlertController::class)->name('scam-alerts');
     Route::get('/plans', PlansController::class)->name('plans');
     Route::get('/how-we-verify', [PageController::class, 'howWeVerify'])->name('how-we-verify');
+    Route::get('/find-my-island', MatchController::class)->name('matchmaker');
     Route::get('/due-diligence', [PassportController::class, 'checklist'])->name('due-diligence');
 });
 

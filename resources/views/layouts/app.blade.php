@@ -120,7 +120,7 @@
                 <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="{{ __('Your email') }}" autocomplete="email" class="field !border-white/30 !bg-white/10 text-white"><x-turnstile /><button class="btn-gold">{{ __('Subscribe') }}</button></div>
                 <p class="mt-1 text-xs text-white/70">{{ __('We email you a link to confirm. Unsubscribe any time.') }}</p></form>
             <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="{{ __('Legal') }}">
-                <a href="{{ route('countries.index') }}">{{ __('Countries') }}</a><a href="{{ route('faq') }}">{{ __('FAQ') }}</a><a href="{{ route('due-diligence') }}">{{ __('Buyer checklist') }}</a>@if (\Illuminate\Support\Facades\Cache::remember('has_news', 300, fn () => \App\Models\Page::where('kind', 'news')->where('is_published', true)->exists()))<a href="{{ route('news.index') }}">{{ __('News') }}</a>@endif<a href="{{ route('how-we-verify') }}">{{ __('How we verify') }}</a><a href="{{ route('scam-alerts') }}">{{ __('Scam alerts') }}</a><button type="button" class="flex min-h-11 items-center text-left" x-data="{ on: document.documentElement.classList.contains('hc') }" @click="on = !on; document.documentElement.classList.toggle('hc', on); try { localStorage.setItem('contrast', on ? 'high' : 'normal') } catch (e) {}" :aria-pressed="on.toString()">{{ __('High contrast') }}</button><a href="{{ route('page', 'terms') }}">{{ __('Terms') }}</a><a href="{{ route('page', 'privacy') }}">{{ __('Privacy') }}</a>
+                <a href="{{ route('countries.index') }}">{{ __('Countries') }}</a><a href="{{ route('faq') }}">{{ __('FAQ') }}</a><a href="{{ route('due-diligence') }}">{{ __('Buyer checklist') }}</a><button type="button" x-data @click="$dispatch('cookie-settings')" class="flex min-h-11 items-center">{{ __('Cookie settings') }}</button>@if (\Illuminate\Support\Facades\Cache::remember('has_news', 300, fn () => \App\Models\Page::where('kind', 'news')->where('is_published', true)->exists()))<a href="{{ route('news.index') }}">{{ __('News') }}</a>@endif<a href="{{ route('how-we-verify') }}">{{ __('How we verify') }}</a><a href="{{ route('scam-alerts') }}">{{ __('Scam alerts') }}</a><button type="button" class="flex min-h-11 items-center text-left" x-data="{ on: document.documentElement.classList.contains('hc') }" @click="on = !on; document.documentElement.classList.toggle('hc', on); try { localStorage.setItem('contrast', on ? 'high' : 'normal') } catch (e) {}" :aria-pressed="on.toString()">{{ __('High contrast') }}</button><a href="{{ route('page', 'terms') }}">{{ __('Terms') }}</a><a href="{{ route('page', 'privacy') }}">{{ __('Privacy') }}</a>
             </nav>
         </div>
         <p class="border-t border-white/10 py-4 text-center text-xs text-white/50">&copy; {{ date('Y') }} {{ $site->site_name }} · <a href="https://www.exchangerate-api.com" rel="noopener nofollow" class="underline">{{ __('Exchange rates by ExchangeRate-API') }}</a></p>
@@ -140,12 +140,20 @@
         </script>
     @endif
 
-    <div x-data="{ open: !localStorage.getItem('cookies') }" x-show="open" x-cloak role="dialog" aria-label="{{ __('Cookie consent') }}"
-         class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-navy/10">
+    <div x-data="{ open: !localStorage.getItem('cookies'), choose: false, analytics: localStorage.getItem('cookies') === 'accepted',
+                  keep(yes) { localStorage.setItem('cookies', yes ? 'accepted' : 'declined'); this.analytics = yes; this.open = false; this.choose = false } }"
+         x-on:cookie-settings.window="open = true; choose = true" x-show="open" x-cloak role="dialog" aria-label="{{ __('Cookie consent') }}"
+         class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl rounded-2xl bg-white p-5 text-navy shadow-2xl ring-1 ring-navy/10">
         <p class="text-sm">{{ $site->cookie_text }}</p>
-        <div class="mt-3 flex gap-3">
-            <button class="btn-primary !py-2" @click="localStorage.setItem('cookies','accepted'); open=false">{{ __('Accept') }}</button>
-            <button class="btn-ghost !py-2" @click="localStorage.setItem('cookies','declined'); open=false">{{ __('Decline') }}</button>
+        <div x-show="choose" class="mt-3 space-y-2 text-sm">
+            <label class="flex min-h-11 items-center gap-3"><input type="checkbox" checked disabled class="h-5 w-5">{{ __('Essential (always on)') }}</label>
+            <label class="flex min-h-11 items-center gap-3"><input type="checkbox" x-model="analytics" class="h-5 w-5">{{ __('Analytics') }}</label>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-3">
+            <button class="btn-primary !py-2" x-show="!choose" @click="keep(true)">{{ __('Accept') }}</button>
+            <button class="btn-ghost !py-2" x-show="!choose" @click="keep(false)">{{ __('Reject non-essential') }}</button>
+            <button class="btn-ghost !py-2" x-show="!choose" @click="choose = true">{{ __('Choose') }}</button>
+            <button class="btn-primary !py-2" x-show="choose" @click="keep(analytics)">{{ __('Save choice') }}</button>
         </div>
     </div>
 </body>

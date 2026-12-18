@@ -22,7 +22,8 @@
                 <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Search name, region, city') }}" class="field">
                 <select name="country" class="field"><option value="">{{ __('All countries') }}</option>
                     @foreach ($countries as $c)<option value="{{ $c->code }}" @selected(($filters['country'] ?? '') === $c->code)>{{ $c->flag }} {{ $c->name }}</option>@endforeach</select>
-                <div class="grid grid-cols-2 gap-2">
+                <p class="mb-3 text-sm"><a class="underline" href="{{ route('matchmaker') }}">{{ __('Not sure? Find my island') }}</a></p>
+        <div class="grid grid-cols-2 gap-2">
                     <input name="min_price" type="number" min="0" value="{{ $filters['min_price'] ?? '' }}" placeholder="{{ __('Min price') }}" class="field">
                     <input name="max_price" type="number" min="0" value="{{ $filters['max_price'] ?? '' }}" placeholder="{{ __('Max price') }}" class="field">
                     <input name="min_ha" type="number" min="0" step="any" value="{{ $filters['min_ha'] ?? '' }}" placeholder="{{ __('Min ha') }}" class="field">
