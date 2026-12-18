@@ -11,7 +11,7 @@
     $vwp = round(max(6, min(22, 88 / (max(1, $longestWord) * 0.74))), 1);
     $site = app(\App\Settings\SiteSettings::class);
     $hero = $photos->first();
-    $preload = collect([$hero?->getUrl('hero'), $photos->get(1)?->getUrl('hero')])->merge(collect($tour['panoramas'])->take(3)->pluck('preview'))->filter()->values()->all();
+    $preload = collect([$hero?->getUrl('card')])->merge(collect($tour['panoramas'])->take(3)->pluck('preview'))->filter()->values()->all();
     $video = ($tour['video']['type'] ?? null) === 'file' ? $tour['video'] : null;
     $schema = array_filter([
         '@context' => 'https://schema.org', '@type' => 'WebPage', 'name' => $title.' · '.__('Island Story'), 'url' => route('islands.story', $island->slug),

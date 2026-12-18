@@ -33,7 +33,7 @@ if (root) {
             if (done === urls.length) resolve(); // the counter is decoration: never wait for an animation (throttled in background tabs)
         };
         urls.forEach((url) => { const img = new Image(); img.src = url; img.decode().catch(() => {}).finally(tick); });
-        setTimeout(resolve, 4000); // never keep a visitor waiting on a slow image
+        setTimeout(resolve, 1500); // never keep a visitor waiting on a slow image
     });
 
     // Progress line, chapter dots and enquiry bar work with or without motion.

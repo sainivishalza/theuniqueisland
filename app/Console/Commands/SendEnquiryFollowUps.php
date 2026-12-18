@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Enquiry;
 use App\Notifications\EnquiryFollowUp;
+use App\Notifications\PostStayCheckIn;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Notification;
 
@@ -28,6 +29,18 @@ class SendEnquiryFollowUps extends Command
                     Notification::route('mail', $enquiry->email)->notify(new EnquiryFollowUp($enquiry));
                 }
                 $enquiry->update(['follow_up_sent_at' => now()]);
+            });
+
+        // Two days after the dates they asked about, ask how it went. Same consent, sent once.
+        Enquiry::with('island')
+            ->where('follow_up_consent', true)->whereNull('post_stay_sent_at')->where('status', 'completed')
+            ->whereDate('check_out', '<=', now()->subDays(2))->whereDate('check_out', '>', now()->subDays(30))
+            ->limit(100)->get()
+            ->each(function (Enquiry $enquiry) {
+                if ($enquiry->island) {
+                    Notification::route('mail', $enquiry->email)->notify(new PostStayCheckIn($enquiry));
+                }
+                $enquiry->update(['post_stay_sent_at' => now()]);
             });
 
         return self::SUCCESS;
