@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -18,7 +19,7 @@ class AuthController extends Controller
     /** Create an account and receive an API token. */
     public function register(Request $request)
     {
-        $data = $request->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:160|unique:users', 'password' => 'required|string|min:10|confirmed', 'device_name' => 'nullable|string|max:60']);
+        $data = $request->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:160|unique:users', 'password' => ['required', 'confirmed', PasswordRule::defaults()], 'device_name' => 'nullable|string|max:60']);
 
         $user = User::create(collect($data)->only('name', 'email', 'password')->all());
         $user->assignRole('user');
@@ -58,7 +59,7 @@ class AuthController extends Controller
     /** Set a new password using the emailed token. */
     public function reset(Request $request)
     {
-        $data = $request->validate(['token' => 'required', 'email' => 'required|email', 'password' => 'required|string|min:10|confirmed']);
+        $data = $request->validate(['token' => 'required', 'email' => 'required|email', 'password' => ['required', 'confirmed', PasswordRule::defaults()]]);
 
         $status = Password::reset($data, function (User $user, string $password) {
             $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();

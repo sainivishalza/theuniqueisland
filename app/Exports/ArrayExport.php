@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Support\SpreadsheetSafe;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
@@ -13,7 +14,7 @@ class ArrayExport implements FromArray, WithHeadings
 
     public function array(): array
     {
-        return $this->rows;
+        return array_map(SpreadsheetSafe::row(...), $this->rows);
     }
 
     public function headings(): array

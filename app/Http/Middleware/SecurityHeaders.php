@@ -26,6 +26,10 @@ class SecurityHeaders
         $h->set('X-Content-Type-Options', 'nosniff');
         // The embed card is meant to be shown inside other people's websites; everything else may only be framed by this site.
         $embeddable = $request->is('embed/*');
+        $h->remove('X-Powered-By');
+        headers_sent() || header_remove('X-Powered-By');
+        // The parts of the content policy that cannot break a page are enforced; the rest is still report-only below.
+        $h->set('Content-Security-Policy', "object-src 'none'; base-uri 'self'; frame-ancestors ".($embeddable ? '*' : "'self'"));
         $embeddable ? $h->remove('X-Frame-Options') : $h->set('X-Frame-Options', 'SAMEORIGIN');
         $h->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $h->set('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=()');
@@ -42,6 +46,7 @@ class SecurityHeaders
         // Alpine evaluates expressions at runtime, so script-src needs 'unsafe-eval' until the CSP build is adopted.
         $h->set('Content-Security-Policy-Report-Only', implode('; ', [
             "default-src 'self'",
+            "object-src 'none'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://plausible.io",
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://server.arcgisonline.com",

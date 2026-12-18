@@ -40,6 +40,13 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     protected static function booted(): void
     {
+        // A new password signs out every API client that used the old one.
+        static::updated(function (User $user) {
+            if ($user->wasChanged('password')) {
+                $user->tokens()->delete();
+            }
+        });
+
         static::saving(function (User $user) {
             if ($user->exists && $user->isDirty('password') && ! $user->isDirty('must_change_password')) {
                 $user->must_change_password = false;

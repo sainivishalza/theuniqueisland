@@ -50,7 +50,7 @@ return [
     |
     */
 
-    'expiration' => null,
+    'expiration' => 60 * 24 * 30, // API tokens stop working after 30 days
 
     /*
     |--------------------------------------------------------------------------

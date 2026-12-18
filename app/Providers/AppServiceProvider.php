@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Actions\Media\StripImageMetadata;
 use App\Models\Banner;
 use App\Models\Country;
 use App\Models\Faq;
@@ -20,7 +21,9 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Spatie\LaravelSettings\Events\SettingsSaved;
+use Spatie\MediaLibrary\MediaCollections\Events\MediaHasBeenAddedEvent;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -37,6 +40,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Sign-in attempts are counted per account AND address, so an attacker cannot lock a victim out and cannot guess many accounts either.
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by('login:'.mb_strtolower((string) $request->input('email')).'|'.$request->ip()),
+            Limit::perMinute(30)->by('login-ip:'.$request->ip()),
+        ]);
+
+        // One password rule everywhere. The breached-password lookup calls an outside service, so it runs in production only.
+        Password::defaults(fn () => app()->isProduction() ? Password::min(12)->uncompromised() : Password::min(12));
+
+        // Camera and location data is removed from every uploaded picture.
+        Event::listen(MediaHasBeenAddedEvent::class, fn (MediaHasBeenAddedEvent $e) => app(StripImageMetadata::class)($e->media));
+
         // 60/min anonymous (per IP), 120/min signed in, or the partner key's own limit.
         RateLimiter::for('v1', function (Request $request) {
             if ($key = $request->attributes->get('api_key')) {

@@ -97,7 +97,7 @@ class IslandImporter
         $out = fopen('php://temp', 'r+');
         fputcsv($out, ['row', 'title', 'status', 'message']);
         foreach ($rows as $r) {
-            fputcsv($out, [$r['row'], $r['title'], $r['status'], $r['message']]);
+            fputcsv($out, SpreadsheetSafe::row([$r['row'], $r['title'], $r['status'], $r['message']]));
         }
         rewind($out);
 

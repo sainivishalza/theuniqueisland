@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
@@ -36,7 +37,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:160|unique:users',
-            'password' => 'required|string|min:10|confirmed',
+            'password' => ['required', 'confirmed', Password::defaults()],
             'cf-turnstile-response' => [new Turnstile],
         ]);
         unset($data['cf-turnstile-response']);

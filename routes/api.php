@@ -24,7 +24,7 @@ Route::prefix('v1')->middleware(['api.key', 'throttle:v1'])->group(function () {
     // Authentication.
     Route::prefix('auth')->group(function () {
         Route::post('/register', [V1\AuthController::class, 'register'])->middleware('throttle:10,1');
-        Route::post('/login', [V1\AuthController::class, 'login'])->middleware('throttle:10,1');
+        Route::post('/login', [V1\AuthController::class, 'login'])->middleware('throttle:login');
         Route::post('/forgot-password', [V1\AuthController::class, 'forgot'])->middleware('throttle:5,1');
         Route::post('/reset-password', [V1\AuthController::class, 'reset'])->middleware('throttle:5,1');
         Route::post('/social', [V1\AuthController::class, 'social'])->middleware('throttle:10,1');
