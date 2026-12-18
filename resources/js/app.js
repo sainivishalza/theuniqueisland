@@ -1,13 +1,11 @@
 import Alpine from 'alpinejs';
 import htmx from 'htmx.org';
-import AOS from 'aos';
 
 window.Alpine = Alpine;
 window.htmx = htmx;
 htmx.config.globalViewTransitions = true; // smooth hx-boost navigations (CSS turns this off for reduced motion)
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-AOS.init({ duration: 700, once: true, offset: 40, disable: reduceMotion });
 
 // Compare list (max 3) kept in localStorage.
 Alpine.store('compare', {
@@ -74,9 +72,14 @@ Alpine.data('nearYou', () => ({
         this.state = 'loading';
         navigator.geolocation.getCurrentPosition(
             async ({ coords }) => {
-                const res = await fetch(`/islands-near?lat=${coords.latitude}&lng=${coords.longitude}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-                this.$refs.results.innerHTML = await res.text();
-                this.state = 'done';
+                try {
+                    const res = await fetch(`/islands-near?lat=${coords.latitude}&lng=${coords.longitude}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                    if (!res.ok) throw new Error(res.status);
+                    this.$refs.results.innerHTML = await res.text();
+                    this.state = 'done';
+                } catch {
+                    this.state = 'error';
+                }
             },
             () => { this.state = 'denied'; },
         );

@@ -32,7 +32,7 @@ function viewStrings(): array
     preg_match_all("/'label' => '((?:[^'\\\\]|\\\\.)*)'/", file_get_contents(resource_path('views/layouts/app.blade.php')), $labels);
 
     // Tour view names and explanations are defined in PHP and translated when shown.
-    $tour = collect(Tour::labels())->flatten()->merge(collect(Tour::labels(true))->flatten())->all();
+    $tour = collect(Tour::labels())->flatten()->merge(collect(Tour::labels(true))->flatten())->merge(['Islands', 'Countries', 'Hectares'])->all();
 
     return array_values(array_unique([...$strings, ...$labels[1], ...$tour]));
 }
@@ -140,7 +140,7 @@ it('translates the island page and the search filters', function () {
 
     $this->get('/locale/fr');
     $this->get('/island/'.$island->slug)->assertSee('Faire une offre')->assertSee('Questions et réponses')->assertSee('Language Cay'); // the listing's own title stays as the host wrote it
-    $this->get('/islands')->assertSee('Appliquer les filtres')->assertSee('Max km jusqu’à un aéroport', false);
+    $this->get('/islands')->assertSee('Appliquer les filtres')->assertSee('Km de l’aéroport', false);
 
     $this->get('/locale/es');
     $this->get('/login')->assertSee('Iniciar sesión')->assertSee('¿Olvidaste tu contraseña?');

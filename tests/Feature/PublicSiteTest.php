@@ -52,7 +52,7 @@ it('serves the listing pages and island detail', function () {
     $this->get('/islands')->assertOk()->assertSee($island->getTranslation('title', 'en'));
     $this->get('/buy?country=PH')->assertOk();
     $this->get('/rent')->assertOk();
-    $this->get('/island/'.$island->slug)->assertOk()->assertSee('Make enquiry')->assertSee('Request to book')->assertSee('application/ld+json', false);
+    $this->get('/island/'.$island->slug)->assertOk()->assertSee('Send enquiry')->assertSee('Request to book')->assertSee('application/ld+json', false);
     $this->get('/island/nope')->assertNotFound();
 });
 

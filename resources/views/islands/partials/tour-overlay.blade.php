@@ -2,7 +2,7 @@
 <script type="application/json" id="tour-data">@json(['panoramas' => $tour['panoramas']])</script>
 <div id="tour-overlay" hidden class="fixed inset-0 z-[100] bg-navy text-white" role="dialog" aria-modal="true" aria-label="{{ __('360 photo tour') }}">
     <div id="tour-viewer" class="h-[100dvh] w-full"></div>
-    <div class="pointer-events-none absolute inset-x-0 top-0 z-[101] bg-gradient-to-b from-navy/80 to-transparent px-4 pb-10 pt-4">
+    <div class="pointer-events-none absolute inset-x-0 top-0 z-[101] bg-navy/45 px-4 pb-10 pt-4">
         <p class="text-xs uppercase tracking-[0.25em] text-gold">{{ __('360 photo tour') }}</p>
         <p id="tour-title" class="mr-14 font-display text-xl font-semibold" aria-live="polite"></p>
     </div>

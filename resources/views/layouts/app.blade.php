@@ -53,7 +53,7 @@
             <nav class="hidden items-center gap-7 text-sm font-medium text-white/90 md:flex" aria-label="{{ __('Main') }}">
                 @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" @if (! empty($item['new_tab'])) target="_blank" rel="noopener" @endif class="hover:text-gold">{{ __($item['label']) }}</a>@endforeach
                 @if (count(config('app.supported_locales')) > 1)
-                    <details class="relative"><summary class="cursor-pointer list-none hover:text-gold" aria-label="Language: {{ config('app.locale_names')[app()->getLocale()] ?? app()->getLocale() }}">🌐 {{ config('app.locale_names')[app()->getLocale()] ?? strtoupper(app()->getLocale()) }}</summary>
+                    <details class="relative"><summary class="cursor-pointer list-none hover:text-gold" aria-label="Language: {{ config('app.locale_names')[app()->getLocale()] ?? app()->getLocale() }}"><svg viewBox="0 0 24 24" class="icon mr-1 align-[-3px]" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>{{ config('app.locale_names')[app()->getLocale()] ?? strtoupper(app()->getLocale()) }}</summary>
                         <div class="absolute right-0 mt-2 rounded-xl bg-white p-2 text-navy shadow-xl">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" hx-boost="false" lang="{{ $code }}" hreflang="{{ $code }}" class="block rounded-lg px-4 py-1.5 hover:bg-sand {{ $code === app()->getLocale() ? 'font-bold' : '' }}">{{ config('app.locale_names')[$code] ?? strtoupper($code) }}</a>@endforeach</div></details>
                 @endif
                 <details class="relative"><summary class="cursor-pointer list-none hover:text-gold">{{ $cur }}</summary>
@@ -108,15 +108,14 @@
 
     <aside x-data x-show="$store.recent.items.length" x-cloak class="border-t border-navy/10 bg-white py-4" aria-label="{{ __('Recently viewed islands') }}"><div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 text-sm sm:px-6"><span class="font-semibold">{{ __('Recently viewed') }}</span>
         <template x-for="i in $store.recent.items" :key="i.slug"><a :href="'/island/' + i.slug" class="underline decoration-gold" x-text="i.title"></a></template></div></aside>
-    <footer class="bg-navy text-white/80">
-        <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
+    <footer class="on-dark bg-navy text-white/80">
+        <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 sm:grid-cols-2 lg:grid-cols-4">
             <div>
                 <p class="font-display text-2xl text-white">{{ $site->site_name }}</p>
-                <div class="gold-rule my-4"></div>
-                <p class="text-sm">{{ $site->footer_text }}</p>
+                <p class="mt-3 max-w-xs text-sm">{{ $site->footer_text }}</p>
             </div>
             <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="{{ __('Footer') }}">@foreach ($footerMenu as $item)<a href="{{ $item['url'] }}">{{ __($item['label']) }}</a>@endforeach</nav>
-            <form method="POST" action="{{ route('newsletter.subscribe') }}" hx-boost="false" class="md:col-span-3 md:max-w-md" aria-label="{{ __('Newsletter') }}">@csrf <x-honeypot />
+            <form method="POST" action="{{ route('newsletter.subscribe') }}" hx-boost="false" class="order-last sm:col-span-2 lg:col-span-4 lg:max-w-md" aria-label="{{ __('Newsletter') }}">@csrf <x-honeypot />
                 <label for="nl-email" class="text-sm font-semibold text-white">{{ __('Occasional news about new islands') }}</label>
                 <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="{{ __('Your email') }}" autocomplete="email" class="field !border-white/30 !bg-white/10 text-white"><x-turnstile /><button class="btn-gold">{{ __('Subscribe') }}</button></div>
                 <p class="mt-1 text-xs text-white/70">{{ __('We email you a link to confirm. Unsubscribe any time.') }}</p></form>

@@ -6,12 +6,12 @@
     @else
         <x-island-media :island="$island" conversion="hero" :priority="true" class="story-bg story-zoom absolute inset-0 h-full w-full object-cover object-[50%_40%] portrait:object-[40%_50%]" />
     @endif
-    <div class="absolute inset-0 bg-gradient-to-t from-navy via-navy/30 to-navy/50" aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-navy/45" aria-hidden="true"></div>
     <div class="relative z-10 w-full px-5 pb-16 sm:px-10">
         <div class="mb-4 flex flex-wrap gap-2">
             @foreach ($tour['modes'] as $mode)<x-badge class="{{ $mode === 'illustrated' ? '!bg-white/20 !text-white' : '!bg-teal-ink !text-white' }}">{{ __(\App\Support\Tour::labels()[$mode][0]) }}</x-badge>@endforeach
         </div>
-        <p class="text-sm font-semibold uppercase tracking-[0.25em] text-gold">{{ $island->country?->flag }} {{ $island->region }}{{ $island->region ? ', ' : '' }}{{ $island->country?->name }}</p>
+        <p class="text-sm font-semibold uppercase tracking-[0.25em] text-gold">{{ $island->region }}{{ $island->region ? ', ' : '' }}{{ $island->country?->name }}</p>
         <h1 class="story-name mt-2 font-display font-extrabold uppercase leading-[0.9] tracking-tight" style="--vw: {{ $vw }}; --vwp: {{ $vwp }}" >@foreach ([$lineOne, $lineTwo] as $line)<span class="block landscape:inline">@foreach (array_filter(explode(' ', $line)) as $word)<span class="story-word" style="--i: {{ $loop->parent->index * 2 + $loop->index }}">{{ $word }}</span> @endforeach</span> @endforeach</h1>
         <div class="mt-6 flex flex-wrap items-center gap-3" data-reveal>
             @if ($island->sale_price)<span class="rounded-full bg-gold px-5 py-2 font-semibold text-navy">{{ \App\Support\Currency::format((float) $island->sale_price, $island->sale_currency) }}</span>@endif

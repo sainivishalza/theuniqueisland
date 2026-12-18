@@ -3,7 +3,6 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource/playfair-display/600.css';
 @import '@fontsource/playfair-display/700.css';
-@import 'aos/dist/aos.css';
 
 @source '../views';
 @source '../js';
@@ -23,7 +22,8 @@
 @theme inline {
     --color-navy: var(--c-navy);
     --color-teal: var(--c-teal);
-    --color-sand: var(--c-sand);
+    /* Warm neutral derived from the admin colour, kept quiet so photographs stay the bright thing. */
+    --color-sand: color-mix(in srgb, var(--c-sand) 40%, #f4f4f3);
     --color-gold: var(--c-gold);
     /* Darkened variants for TEXT and button fills on light backgrounds (the raw brand teal/gold fail WCAG AA there). */
     --color-teal-ink: color-mix(in srgb, var(--c-teal) 68%, #000);
@@ -33,6 +33,14 @@
     --color-success-surface: color-mix(in srgb, var(--c-teal) 10%, white);
     --color-danger: var(--c-danger);
     --color-danger-surface: var(--c-danger-surface);
+    --radius-lg: 0.625rem;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1.25rem;
+    --shadow-sm: 0 1px 2px rgb(11 29 42 / 0.06);
+    --shadow-md: 0 4px 12px rgb(11 29 42 / 0.08);
+    --shadow-xl: 0 12px 32px rgb(11 29 42 / 0.12);
+    --shadow-2xl: 0 16px 40px rgb(11 29 42 / 0.16);
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --animate-heart-pop: heart-pop 450ms var(--ease-out);
     --font-display: 'Playfair Display', Georgia, serif;
@@ -41,7 +49,7 @@
 
 @layer base {
     html { scroll-behavior: smooth; }
-    :focus-visible { outline: 3px solid var(--c-gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--c-navy); border-radius: 4px; }
+    :focus-visible { outline: 3px solid var(--c-teal); outline-offset: 2px; box-shadow: 0 0 0 2px var(--c-navy); border-radius: 4px; }
     ::placeholder { color: color-mix(in srgb, var(--c-navy) 70%, white); opacity: 1; }
     body { @apply bg-white text-navy font-sans antialiased; }
     h1, h2, h3 { @apply font-display; }
@@ -52,7 +60,7 @@
 }
 
 @utility btn {
-    @apply min-h-11 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 active:scale-95;
+    @apply min-h-11 inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-colors duration-200;
 }
 
 @keyframes heart-pop { 0% { transform: scale(0.6); } 55% { transform: scale(1.35); } 100% { transform: scale(1); } }
@@ -77,12 +85,15 @@
     .alert-error { @apply bg-danger-surface text-danger; }
 
     .btn-primary { @apply btn bg-teal-ink text-white hover:bg-navy; }
-    .btn-gold { @apply btn bg-gold text-navy hover:brightness-110; }
+    /* One accent: the main action is deep teal on light pages and white on navy or photographs. */
+    .btn-gold { @apply btn bg-teal-ink text-white hover:bg-navy; }
+    .on-dark .btn-gold, header .btn-gold { @apply bg-white text-navy hover:bg-sand; }
     .btn-ghost { @apply btn border border-navy/20 text-navy hover:bg-navy hover:text-white; }
-    .card { @apply overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-navy/5 transition duration-300 ease-(--ease-out) hover:-translate-y-1 hover:shadow-xl; }
-    .badge { @apply inline-flex min-h-6 items-center rounded-full bg-sand px-3 py-1 text-xs font-semibold text-navy; }
+    .card { @apply overflow-hidden rounded-2xl bg-white ring-1 ring-navy/10 transition-shadow duration-200; }
+    a.card:hover, article.card:hover { @apply shadow-xl; }
+    .badge { @apply inline-flex min-h-6 items-center rounded-md bg-sand px-3 py-1 text-xs font-semibold text-navy; }
     .skeleton { @apply animate-pulse rounded-xl bg-navy/10; }
-    .gold-rule { @apply h-px w-16 bg-gold; }
+    .gold-rule { @apply h-2; }
 }
 
 /* Page transitions from hx-boost (view transitions API); skipped for reduced motion. */
@@ -115,11 +126,11 @@ html.hc :focus-visible { outline: 4px solid #000; outline-offset: 3px; }
 
 /* Picture cards that open a real view of an island (360, video, 3D, story). */
 .exp-card {
-    @apply relative flex aspect-[4/3] w-full cursor-pointer items-end overflow-hidden rounded-2xl bg-navy text-left text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold;
+    @apply relative flex aspect-[4/3] w-full cursor-pointer items-end overflow-hidden rounded-2xl bg-navy text-left text-white shadow-md transition duration-300 hover:shadow-xl focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold;
 }
 .exp-img { @apply absolute inset-0 h-full w-full object-cover transition duration-700; }
-.exp-card:hover .exp-img { scale: 1.08; }
-.exp-shade { @apply absolute inset-0 bg-gradient-to-t from-navy via-navy/30 to-transparent; }
+.exp-card:hover .exp-img { scale: 1.03; }
+.exp-shade { @apply absolute inset-x-0 bottom-0 h-2/5 bg-navy/70; }
 .exp-icon { @apply absolute left-3 top-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-navy/50 text-gold backdrop-blur; }
 .exp-text { @apply relative flex flex-col p-3 sm:p-4; }
 .exp-title { @apply font-display text-lg font-semibold leading-tight sm:text-xl; }
@@ -150,10 +161,18 @@ html.hc :focus-visible { outline: 4px solid #000; outline-offset: 3px; }
 .panel-page { @apply mx-auto w-full; }
 .panel-page > h1, .panel-page > div:first-child > h1 { @apply text-3xl sm:text-4xl; }
 .panel-page .card { @apply rounded-2xl border border-navy/5 bg-white shadow-sm; }
-.panel-hero { @apply rounded-3xl bg-gradient-to-br from-navy to-teal-ink p-6 text-white shadow-lg sm:p-8; }
+.panel-hero { @apply rounded-2xl bg-navy p-6 text-white sm:p-8; }
 .panel-hero h1 { @apply mt-1 text-3xl font-bold sm:text-4xl; }
 .panel-hero p { @apply mt-2 text-sm; }
-.panel-stat { @apply flex flex-col gap-1 rounded-2xl border border-navy/5 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md; }
+.panel-stat { @apply flex flex-col gap-1 rounded-2xl border border-navy/10 bg-white p-5 transition-shadow hover:shadow-md; }
 .panel-stat-n { @apply font-display text-4xl font-bold text-teal-ink; }
 .panel-table { @apply rounded-2xl border border-navy/5 bg-white p-2 shadow-sm; }
 .panel-table tbody tr:hover { @apply bg-sand/60; }
+
+/* Type: one display weight, no spaced capitals. */
+h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+.uppercase { text-transform: none; }
+[class*='tracking-wide'], [class*='tracking-['], [class*='tracking-widest'] { letter-spacing: normal; }
+
+/* A line icon for places and facts, the same size and stroke everywhere. */
+.icon { display: inline-block; width: 1.125rem; height: 1.125rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
