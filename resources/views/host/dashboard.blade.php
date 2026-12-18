@@ -1,9 +1,8 @@
-<x-app-layout title="Host dashboard">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <div class="flex flex-wrap items-end justify-between gap-4"><div><h1 class="text-4xl font-bold">Host dashboard</h1><div class="gold-rule mt-3"></div>
+<x-panel title="Host dashboard">
+    <div class="panel-page max-w-7xl">
+        <div class="panel-hero flex flex-wrap items-end justify-between gap-4"><div><p class="text-xs uppercase tracking-[0.25em] text-gold">Hosting</p><h1>Host dashboard</h1>
             <p class="mt-2 text-sm">{{ $host->display_name }} <x-badge>{{ app(\App\Actions\Plans\PlanLimits::class)->planFor($host)->name }} plan</x-badge> @if ($host->verified_at)<x-badge class="!bg-teal-ink !text-white">Verified</x-badge>@endif</p></div>
-            <form method="POST" action="{{ route('host.islands.create') }}">@csrf<button class="btn-primary">Add an island</button></form></div>
-        <div class="mt-6"><x-host-nav active="dashboard" /></div>
+            <form method="POST" action="{{ route('host.islands.create') }}">@csrf<button class="btn-gold">+ Add an island</button></form></div>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
 
         @if (in_array(false, $checklist, true))
@@ -24,10 +23,10 @@
 
         <dl class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
             @foreach (['Views' => $stats['views'], 'Enquiries' => $stats['enquiries'], 'New enquiries' => $stats['new_enquiries'], 'Favourites' => $stats['favourites']] as $k => $v)
-                <div class="rounded-2xl bg-sand p-5"><dt class="text-xs uppercase tracking-wide text-navy/70">{{ $k }}</dt><dd class="font-display text-3xl font-bold">{{ number_format($v) }}</dd></div>@endforeach
+                <div class="panel-stat"><dt class="text-xs uppercase tracking-wide text-navy/70">{{ $k }}</dt><dd class="font-display text-3xl font-bold">{{ number_format($v) }}</dd></div>@endforeach
         </dl>
 
-        <div class="mt-10 overflow-x-auto"><table class="w-full min-w-[44rem] text-left text-sm">
+        <div class="panel-table mt-10 overflow-x-auto"><table class="w-full min-w-[44rem] text-left text-sm">
             <thead class="text-xs uppercase text-navy/70"><tr><th class="p-3">Island</th><th class="p-3">Status</th><th class="p-3">Views</th><th class="p-3">Enquiries</th><th class="p-3">Saved</th><th class="p-3"></th></tr></thead>
             <tbody class="[&_tr]:border-t [&_tr]:border-navy/10 [&_td]:p-3">
             @forelse ($islands as $i)
@@ -52,4 +51,4 @@
             @endforelse
             </tbody></table></div>
     </div>
-</x-app-layout>
+</x-panel>

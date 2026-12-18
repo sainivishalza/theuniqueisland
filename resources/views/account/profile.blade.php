@@ -1,5 +1,5 @@
-<x-app-layout title="Profile">
-    <div class="mx-auto max-w-xl px-4 py-10"><h1 class="text-4xl font-bold">Profile</h1><div class="gold-rule mt-3"></div>
+<x-panel title="Profile">
+    <div class="panel-page max-w-xl"><h1 class="text-4xl font-bold">Profile</h1><div class="gold-rule mt-3"></div>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         @if ($errors->any())<ul class="mt-4 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
         <form method="POST" action="{{ route('account.profile.update') }}" hx-boost="false" class="mt-8 space-y-4">@csrf @method('PUT')
@@ -14,4 +14,4 @@
             <p class="font-semibold">Delete my account and data</p><p class="mt-1 text-sm">This permanently removes your account{{ $user->host ? ', host profile and listings' : '' }}. Enquiries you sent stay with the host but are no longer linked to you.</p>
             <input name="password" type="password" placeholder="Confirm your password" required class="mt-3 field"><button class="btn-ghost mt-3 !border-danger !text-danger" onclick="return confirm('Delete your account permanently?')">Delete my data</button></form>
     </div>
-</x-app-layout>
+</x-panel>

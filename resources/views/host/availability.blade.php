@@ -1,5 +1,5 @@
-<x-app-layout title="Availability">
-    <div class="mx-auto max-w-3xl px-4 py-10"><h1 class="text-4xl font-bold">Availability</h1><div class="gold-rule mt-3"></div>
+<x-panel title="Availability">
+    <div class="panel-page max-w-3xl"><h1 class="text-4xl font-bold">Availability</h1><div class="gold-rule mt-3"></div>
         <p class="mt-3 text-sm">{{ $island->getTranslation('title', 'en') }} · <a class="underline" href="{{ route('host.dashboard') }}">Back to dashboard</a></p>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         @if ($errors->any())<ul class="mt-4 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
@@ -20,4 +20,4 @@
             <li class="card flex items-center justify-between p-4 text-sm"><span>{{ $b->date_from->toFormattedDateString() }} to {{ $b->date_to->toFormattedDateString() }} <x-badge>{{ $b->status }}</x-badge></span>
                 @if ($b->feed_id)<span class="text-xs text-navy/70">Imported</span>@else<form method="POST" action="{{ route('host.availability.destroy', [$island, $b]) }}">@csrf @method('DELETE')<button class="btn-ghost !py-1.5">Release</button></form>@endif</li>
         @empty<li class="text-navy/70">No blocked dates.</li>@endforelse</ul></div>
-</x-app-layout>
+</x-panel>

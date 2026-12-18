@@ -1,6 +1,5 @@
-<x-app-layout title="Import islands">
-    <div class="mx-auto max-w-5xl px-4 py-10"><h1 class="text-4xl font-bold">Import many islands</h1><div class="gold-rule mt-3"></div>
-        <div class="mt-6"><x-host-nav active="import" /></div>
+<x-panel title="Import islands">
+    <div class="panel-page max-w-5xl"><h1 class="text-4xl font-bold">Import many islands</h1><div class="gold-rule mt-3"></div>
         @if ($errors->any())<ul class="mt-4 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
         <p class="mt-4 text-sm">Upload a CSV or Excel file with up to {{ $maxRows }} islands. Each row becomes a <strong>draft</strong> in your account: add photos and ownership documents, then submit it for review like any other listing. Duplicates of existing listings are skipped.</p>
         <p class="mt-2 text-sm"><a class="underline decoration-gold" href="{{ route('host.import.template') }}">Download the template</a></p>
@@ -12,4 +11,4 @@
                 <p class="mt-2 text-sm">{{ ($checkOnly ?? false) ? 'Rows that would be imported' : 'Created' }}: <strong>{{ ($checkOnly ?? false) ? $report['summary']['valid'] : $report['summary']['created'] }}</strong> · Duplicates skipped: {{ $report['summary']['duplicate'] }} · Rows with problems: {{ $report['summary']['error'] }}</p>
                 @if ($report['rows'])<ul class="mt-3 space-y-1 text-sm">@foreach ($report['rows'] as $r)<li>Row {{ $r['row'] }} {{ $r['title'] ?? '' }}: <strong>{{ $r['status'] }}</strong> {{ $r['message'] ?? '' }}</li>@endforeach</ul>@endif</section>
         @endif</div>
-</x-app-layout>
+</x-panel>

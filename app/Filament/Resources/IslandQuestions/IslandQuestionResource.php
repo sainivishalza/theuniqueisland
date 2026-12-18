@@ -18,6 +18,8 @@ use Filament\Tables\Table;
 /** Visitor questions on listings. Hosts answer them; staff can take a question (or an answer) off the page, or delete it. */
 class IslandQuestionResource extends Resource
 {
+    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
+
     protected static ?string $model = IslandQuestion::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftRight;

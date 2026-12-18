@@ -20,6 +20,8 @@ use Filament\Tables\Table;
 /** Warnings about fraud patterns, written by our team and published on `/scam-alerts`. */
 class ScamAlertResource extends Resource
 {
+    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
+
     protected static ?string $model = ScamAlert::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldExclamation;

@@ -1,5 +1,5 @@
-<x-app-layout title="3D / Tour">
-    <div class="mx-auto max-w-3xl px-4 py-10"><h1 class="text-4xl font-bold">3D / Tour</h1><div class="gold-rule mt-3"></div>
+<x-panel title="3D / Tour">
+    <div class="panel-page max-w-3xl"><h1 class="text-4xl font-bold">3D / Tour</h1><div class="gold-rule mt-3"></div>
         <p class="mt-3 text-sm">{{ $island->getTranslation('title', 'en') }} · <a class="underline" href="{{ route('host.dashboard') }}">Back to dashboard</a></p>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         @if ($errors->any())<ul class="mt-4 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
@@ -41,4 +41,4 @@
             @if ($tour['model'])<p class="mt-2 text-sm">Uploaded ({{ number_format($tour['model']['bytes'] / 1048576, 1) }} MB). <form method="POST" action="{{ route('host.tour.model.destroy', $island) }}" class="inline" hx-boost="false">@csrf @method('DELETE')<button class="underline">Remove</button></form></p>@endif
             <form method="POST" action="{{ route('host.tour.model.store', $island) }}" enctype="multipart/form-data" class="mt-3 flex gap-2" hx-boost="false">@csrf<input type="file" name="model" required accept=".glb" class="field" aria-label="3D scan"><button class="btn-primary">Upload</button></form></section>
     </div>
-</x-app-layout>
+</x-panel>

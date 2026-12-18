@@ -16,6 +16,8 @@ use Filament\Tables\Table;
 
 class HostResource extends Resource
 {
+    protected static string|\UnitEnum|null $navigationGroup = 'Hosts';
+
     protected static ?string $model = Host::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;

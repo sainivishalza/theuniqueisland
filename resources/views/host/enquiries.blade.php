@@ -1,6 +1,5 @@
-<x-app-layout title="Enquiries">
-    <div class="mx-auto max-w-5xl px-4 py-10"><h1 class="text-4xl font-bold">Enquiries</h1><div class="gold-rule mt-3"></div>
-        <div class="mt-6"><x-host-nav active="enquiries" /></div>
+<x-panel title="Enquiries">
+    <div class="panel-page max-w-5xl"><h1 class="text-4xl font-bold">Enquiries</h1><div class="gold-rule mt-3"></div>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         <div class="mt-8 space-y-4">@forelse ($enquiries as $e)
             <article class="card p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div>
@@ -26,4 +25,4 @@
             <ul class="mt-3 space-y-2">@foreach ($templates as $t)<li class="card flex items-start justify-between gap-3 p-4 text-sm"><div><p class="font-semibold">{{ $t->title }}</p><p class="whitespace-pre-line text-navy/70">{{ \Illuminate\Support\Str::limit($t->body, 160) }}</p></div>
                 <form method="POST" action="{{ route('host.templates.destroy', $t) }}">@csrf @method('DELETE')<button class="btn-ghost !py-1.5">Delete</button></form></li>@endforeach</ul>
             <form method="POST" action="{{ route('host.templates.store') }}" class="mt-4 space-y-2">@csrf<input name="title" required maxlength="60" placeholder="Template name" class="field"><textarea name="body" rows="3" required maxlength="3000" placeholder="Template text" class="field"></textarea><button class="btn-ghost !py-2">Save template</button></form></section></div>
-</x-app-layout>
+</x-panel>

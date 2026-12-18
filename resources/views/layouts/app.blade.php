@@ -64,9 +64,13 @@
                     </div></details>
                 <a x-data x-show="$store.compare.slugs.length" x-cloak :href="$store.compare.url" class="hover:text-gold">Compare (<span x-text="$store.compare.slugs.length"></span>)</a>
                 @auth
-                    @if (auth()->user()->host?->status === 'approved')<a href="{{ route('host.dashboard') }}" class="hover:text-gold">{{ __('Host') }}</a>@endif
-                    <a href="{{ route('account.index') }}" class="hover:text-gold">{{ __('Account') }}</a>
-                    <form method="POST" action="{{ route('logout') }}" hx-boost="false">@csrf<button class="hover:text-gold">{{ __('Log out') }}</button></form>
+                    <details class="relative"><summary class="flex cursor-pointer list-none items-center gap-2 hover:text-gold"><span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold font-bold text-navy">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span><span>{{ __('My account') }}</span></summary>
+                        <div class="absolute right-0 mt-2 w-56 rounded-xl bg-white p-2 text-navy shadow-xl">
+                            <a href="{{ route('account.index') }}" class="block rounded-lg px-4 py-2 hover:bg-sand">{{ __('My account') }}</a>
+                            @if (auth()->user()->host?->status === 'approved')<a href="{{ route('host.dashboard') }}" class="block rounded-lg px-4 py-2 hover:bg-sand">{{ __('Host dashboard') }}</a>@endif
+                            @if (auth()->user()->hasAnyRole(['super_admin', 'admin', 'moderator']))<a href="/admin" hx-boost="false" class="block rounded-lg px-4 py-2 hover:bg-sand">{{ __('Admin panel') }}</a>@endif
+                            <form method="POST" action="{{ route('logout') }}" hx-boost="false">@csrf<button class="block w-full rounded-lg px-4 py-2 text-left hover:bg-sand">{{ __('Log out') }}</button></form>
+                        </div></details>
                 @else
                     <a href="{{ route('login') }}" class="hover:text-gold">{{ __('Log in') }}</a>
                 @endauth
@@ -79,7 +83,7 @@
         <nav x-show="menu" x-cloak class="mt-3 grid gap-1 bg-navy px-4 pb-4 text-white md:hidden" aria-label="Mobile">
             @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" class="flex min-h-11 items-center">{{ __($item['label']) }}</a>@endforeach
             @if (count(config('app.supported_locales')) > 1)<div class="flex flex-wrap gap-x-4 gap-y-1 py-2 text-sm" aria-label="Language">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" hx-boost="false" lang="{{ $code }}" class="py-1 {{ $code === app()->getLocale() ? 'font-bold text-gold' : '' }}">{{ config('app.locale_names')[$code] ?? strtoupper($code) }}</a>@endforeach</div>@endif
-            @auth <a href="{{ route('account.index') }}" class="py-2">{{ __('Account') }}</a> @else <a href="{{ route('login') }}" class="py-2">{{ __('Log in') }}</a> @endauth
+            @auth <a href="{{ route('account.index') }}" class="py-2">{{ __('My account') }}</a>@if (auth()->user()->host?->status === 'approved')<a href="{{ route('host.dashboard') }}" class="py-2">{{ __('Host dashboard') }}</a>@endif @if (auth()->user()->hasAnyRole(['super_admin', 'admin', 'moderator']))<a href="/admin" hx-boost="false" class="py-2">{{ __('Admin panel') }}</a>@endif @else <a href="{{ route('login') }}" class="py-2">{{ __('Log in') }}</a> @endauth
             <a href="{{ route('host.become') }}" class="btn-gold mt-2">{{ __('List your island') }}</a>
         </nav>
     </header>

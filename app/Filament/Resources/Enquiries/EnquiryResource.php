@@ -16,6 +16,8 @@ use Filament\Tables\Table;
 
 class EnquiryResource extends Resource
 {
+    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
+
     protected static ?string $model = Enquiry::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;

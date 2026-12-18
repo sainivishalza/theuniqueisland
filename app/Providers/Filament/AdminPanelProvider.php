@@ -12,6 +12,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -32,6 +33,9 @@ class AdminPanelProvider extends PanelProvider
             // Authenticator-app 2FA with recovery codes. Optional; set ADMIN_MFA_REQUIRED=true in .env to force every admin to use it.
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: (bool) config('marketplace.admin_mfa_required'))
             ->brandName('The Unique Island')
+            ->sidebarCollapsibleOnDesktop()
+            ->navigationGroups(['Listings', 'Hosts', 'Content', 'Integrations', 'System'])
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn (): string => view('filament.admin-style')->render())
             ->colors([
                 'primary' => Color::hex('#1AA6B7'),
                 'gray' => Color::Slate,

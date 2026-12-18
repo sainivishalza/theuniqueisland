@@ -16,6 +16,8 @@ use Filament\Tables\Table;
 
 class CountryResource extends Resource
 {
+    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
+
     protected static ?string $model = Country::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;

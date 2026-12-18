@@ -1,6 +1,5 @@
-<x-app-layout title="Your plan">
-    <div class="mx-auto max-w-5xl px-4 py-10"><h1 class="text-4xl font-bold">Your plan</h1><div class="gold-rule mt-3"></div>
-        <div class="mt-6"><x-host-nav active="plan" /></div>
+<x-panel title="Your plan">
+    <div class="panel-page max-w-5xl"><h1 class="text-4xl font-bold">Your plan</h1><div class="gold-rule mt-3"></div>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         @if ($errors->any())<ul class="mt-4 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
         <section class="card mt-6 p-5"><p class="text-sm text-navy/70">Current plan</p><p class="font-display text-3xl font-bold">{{ $current->name }}</p>
@@ -14,4 +13,4 @@
                 @if ($current->id === $p->id)<p class="mt-auto pt-3 text-sm font-semibold">Your current plan</p>
                 @else<form method="POST" action="{{ route('host.plan.request') }}" class="mt-auto space-y-2 pt-3" hx-boost="false">@csrf<input type="hidden" name="plan_id" value="{{ $p->id }}"><input name="note" maxlength="500" placeholder="Note for us (optional)" class="field text-sm"><button class="btn-primary w-full">{{ $pending?->plan_id === $p->id ? 'Update my request' : 'Request this plan' }}</button></form>@endif</article>
         @empty<p class="text-navy/70">No paid plans are on offer right now.</p>@endforelse</div></div>
-</x-app-layout>
+</x-panel>
