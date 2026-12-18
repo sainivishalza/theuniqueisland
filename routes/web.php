@@ -205,6 +205,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/islands/{island}/tour/panoramas', [TourController::class, 'storePanorama'])->middleware('throttle:20,1')->name('tour.panoramas.store');
         Route::patch('/islands/{island}/tour/panoramas/{panorama}', [TourController::class, 'updatePanorama'])->name('tour.panoramas.update');
         Route::delete('/islands/{island}/tour/panoramas/{panorama}', [TourController::class, 'destroyPanorama'])->name('tour.panoramas.destroy');
+        Route::post('/islands/{island}/tour/labels', [TourController::class, 'storeLabel'])->name('tour.labels.store');
+        Route::delete('/islands/{island}/tour/labels/{index}', [TourController::class, 'destroyLabel'])->whereNumber('index')->name('tour.labels.destroy');
         Route::post('/islands/{island}/tour/model', [TourController::class, 'storeModel'])->middleware('throttle:10,1')->name('tour.model.store');
         Route::delete('/islands/{island}/tour/model', [TourController::class, 'destroyModel'])->name('tour.model.destroy');
         Route::get('/plan', [PlanController::class, 'index'])->name('plan');

@@ -51,6 +51,26 @@ class TourController extends Controller
         return back()->with('status', 'Story scenes saved.');
     }
 
+    public function storeLabel(Request $request, Island $island)
+    {
+        $this->authorize('update', $island);
+        $data = $request->validate(['text' => ['required', 'string', 'max:40'], 'position' => ['required', 'regex:/^-?\d+(\.\d+)?( -?\d+(\.\d+)?){2}$/']]);
+        abort_if(count((array) $island->model_labels) >= 10, 422, 'A model can have up to 10 labels.');
+        $island->update(['model_labels' => [...(array) $island->model_labels, ['text' => strip_tags($data['text']), 'position' => $data['position']]]]);
+
+        return back()->with('status', 'Label added.');
+    }
+
+    public function destroyLabel(Island $island, int $index)
+    {
+        $this->authorize('update', $island);
+        $labels = array_values((array) $island->model_labels);
+        unset($labels[$index]);
+        $island->update(['model_labels' => array_values($labels)]);
+
+        return back()->with('status', 'Label removed.');
+    }
+
     public function storePanorama(Request $request, Island $island, AddPanorama $add)
     {
         $this->authorize('update', $island);

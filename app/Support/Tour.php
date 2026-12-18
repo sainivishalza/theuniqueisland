@@ -60,7 +60,7 @@ class Tour
             'modes' => $modes,
             'panoramas' => $panoramas,
             'video' => $video,
-            'model' => $model ? ['url' => $model->getUrl(), 'bytes' => (int) $model->size] : null,
+            'model' => $model ? ['url' => $model->getUrl(), 'bytes' => (int) $model->size, 'labels' => array_values((array) $island->model_labels)] : null,
             'story' => $island->story_enabled && $island->status === 'live',
             'any' => $modes !== [],
         ];

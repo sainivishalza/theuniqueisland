@@ -30,7 +30,7 @@
                     <ul class="mt-1 space-y-1">@foreach ($tour['modes'] as $mode)<li><strong>{{ __($labels[$mode][0]) }}:</strong> {{ __($labels[$mode][1]) }}</li>@endforeach</ul></details>
             </div>
         @endif
-        @if ($tour['model'])<div id="model-stage" hidden data-src="{{ $tour['model']['url'] }}" data-poster="{{ $photos->first()?->getUrl('hero') }}" data-alt="{{ $title }}" data-ar="{{ __('See it in your space (AR)') }}" class="relative mt-3"></div>@endif
+        @if ($tour['model'])<div id="model-stage" hidden data-src="{{ $tour['model']['url'] }}" data-poster="{{ $photos->first()?->getUrl('hero') }}" data-alt="{{ $title }}" data-ar="{{ __('See it in your space (AR)') }}" data-labels="{{ json_encode($tour['model']['labels']) }}" class="relative mt-3"></div>@endif
         <p id="tour-fallback" hidden class="mt-2 text-sm text-navy/80">{{ __('Your device cannot show 360 views. The photos above show the island.') }}</p>
         @include('islands.partials.tour-overlay')
     </section>

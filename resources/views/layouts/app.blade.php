@@ -156,5 +156,6 @@
             <button class="btn-primary !py-2" x-show="choose" @click="keep(analytics)">{{ __('Save choice') }}</button>
         </div>
     </div>
+    @if ($site->whatsapp)<a href="https://wa.me/{{ preg_replace('/\D/', '', $site->whatsapp) }}" rel="noopener" target="_blank" class="no-print fixed bottom-20 end-4 z-30 inline-flex min-h-11 items-center gap-2 rounded-full bg-teal-ink px-4 text-sm font-semibold text-white shadow-xl">{{ __('Chat on WhatsApp') }}</a>@endif
 </body>
 </html>
