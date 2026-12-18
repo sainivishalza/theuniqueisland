@@ -8,6 +8,7 @@ use App\Filament\Resources\Islands\Pages\CreateIsland;
 use App\Filament\Resources\Islands\Pages\EditIsland;
 use App\Filament\Resources\Islands\Pages\ListIslands;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Http\Middleware\ForcePasswordChange;
 use App\Models\Host;
 use App\Models\Island;
 use App\Models\User;
@@ -15,6 +16,8 @@ use Database\Seeders\CountrySeeder;
 use Database\Seeders\DemoSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 
@@ -61,6 +64,19 @@ it('forces a password change for flagged admins', function () {
 
     expect($admin->fresh()->must_change_password)->toBeFalse();
     expect($this->actingAs($admin->fresh())->get('/admin')->headers->get('Location'))->not->toBe(route('filament.admin.auth.profile'));
+});
+
+it('lets a flagged admin reach the two-factor set-up page instead of looping between it and the profile', function () {
+    $admin = userWithRole('super_admin');
+    $admin->forceFill(['must_change_password' => true])->save();
+    $request = Request::create('/admin/multi-factor-authentication/set-up');
+    $request->setUserResolver(fn () => $admin);
+    $route = (new Route('GET', 'admin/multi-factor-authentication/set-up', fn () => null))->name('filament.admin.auth.multi-factor-authentication.set-up-required');
+    $request->setRouteResolver(fn () => $route);
+
+    $response = (new ForcePasswordChange)->handle($request, fn () => response('set-up'));
+
+    expect($response->getContent())->toBe('set-up');
 });
 
 it('scopes island policy to the owning host', function () {
