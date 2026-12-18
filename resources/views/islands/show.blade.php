@@ -56,8 +56,10 @@
                     @foreach ($tour['modes'] as $mode)<x-badge class="{{ $mode === 'illustrated' ? '!bg-navy/70 !text-white' : '!bg-teal-ink !text-white' }}">{{ __(\App\Support\Tour::labels()[$mode][0]) }}</x-badge>@endforeach
                     @if ($tour['panoramas'])<button type="button" class="btn-primary !py-2" data-tour-open>{{ __('Explore in 360') }}</button>@endif
                     @if ($tour['video'])<a href="#video" class="btn-ghost !py-2">{{ __('Watch the video') }}</a>@endif
+                    @if ($tour['model'])<button type="button" class="btn-primary !py-2" data-model-open>{{ __('View the 3D scan') }}</button>@endif
                 </div>
                 <ul class="mt-3 space-y-1 text-xs text-navy/80">@foreach ($tour['modes'] as $mode)<li><strong>{{ __(\App\Support\Tour::labels()[$mode][0]) }}:</strong> {{ __(\App\Support\Tour::labels()[$mode][1]) }}</li>@endforeach</ul>
+                @if ($tour['model'])<div id="model-stage" hidden data-src="{{ $tour['model']['url'] }}" data-poster="{{ $photos->first()?->getUrl('hero') }}" data-alt="{{ $title }}" data-ar="{{ __('See it in your space (AR)') }}" class="relative mt-3"></div>@endif
                 <p id="tour-fallback" hidden class="mt-2 text-xs text-navy/80">{{ __('Your device cannot show 360 views. The photos above show the island.') }}</p>
             </section>
             @if ($tour['panoramas'])

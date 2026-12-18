@@ -180,7 +180,19 @@ class Island extends Model implements HasMedia
     /** Everything a listing card shows beyond the island's own columns, in the fewest queries: rating and price cut. */
     public function scopeForCards(Builder $query): Builder
     {
-        return $query->withRating()->withPriceDrop()->withPlanFeatured();
+        return $query->withRating()->withPriceDrop()->withPlanFeatured()->withTourFlags();
+    }
+
+    /** Adds `has_panoramas` and `has_model` as columns so cards can show tour badges without extra queries. */
+    public function scopeWithTourFlags(Builder $query): Builder
+    {
+        return $query->withExists(['panoramas as has_panoramas', 'media as has_model' => fn ($q) => $q->where('collection_name', 'model')]);
+    }
+
+    /** Islands with at least one real view: 360 photos, a video link or a 3D model. */
+    public function scopeHasTour(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q->whereHas('panoramas')->orWhereNotNull('video_url')->orWhereHas('media', fn ($m) => $m->where('collection_name', 'model')));
     }
 
     /** Sale price per hectare, or null when either number is missing. */

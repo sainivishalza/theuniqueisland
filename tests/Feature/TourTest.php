@@ -118,7 +118,10 @@ it('saves tour settings and a 3D scan, and rejects a fake scan', function () {
 
     $this->post(route('host.tour.model.store', $island), ['model' => glb(2048, 'MZ90')])->assertSessionHasErrors('model');
     $this->post(route('host.tour.model.store', $island), ['model' => glb()])->assertSessionHasNoErrors();
-    expect($island->fresh()->getFirstMedia('model'))->not->toBeNull()->and(app(Tour::class)->for($island->fresh())['modes'])->toContain('scan');
+    expect($island->fresh()->getFirstMedia('model'))->not->toBeNull()
+        ->and(app(Tour::class)->for($island->fresh())['modes'])->toContain('illustrated')->not->toContain('scan'); // not attested as a real scan
+    $island->update(['tour_mode' => 'scan']);
+    expect(app(Tour::class)->for($island->fresh())['modes'])->toContain('scan')->not->toContain('illustrated');
     $this->delete(route('host.tour.model.destroy', $island));
     expect($island->fresh()->getFirstMedia('model'))->toBeNull();
 });

@@ -82,7 +82,7 @@ class IslandForm
                     TextInput::make('video_url')->url()->columnSpanFull(),
                 ]),
                 Tab::make('3D / Tour')->schema([
-                    Select::make('tour_mode')->label('Main view')->options(['none' => 'Automatic (whatever material exists)', 'panorama' => '360 photo tour', 'video' => 'Drone video', 'scan' => 'Real 3D scan', 'illustrated' => 'Illustrated 3D (artwork, labelled as such)'])->default('none')
+                    Select::make('tour_mode')->label('Main view')->options(['none' => 'Automatic (whatever material exists)', 'panorama' => '360 photo tour', 'video' => 'Drone video', 'scan' => 'Real 3D scan (I scanned the real island)', 'illustrated' => 'Illustrated 3D (artwork, labelled as such)'])->default('none')
                         ->helperText('Each view is labelled honestly on the island page. "Illustrated 3D" is shown as artwork, never as a photo.'),
                     Toggle::make('story_enabled')->label('Show the "Island Story" page')->helperText('A cinematic scroll page built from this island\'s photos, tour, map and ownership details.'),
                     Repeater::make('panoramas')->relationship('panoramas')->label('360 photos (up to 8)')->maxItems(IslandPanorama::MAX_PER_ISLAND)->orderColumn('sort')->reorderable()->collapsible()->itemLabel(fn (array $state) => $state['label'] ?? '360 photo')->columnSpanFull()

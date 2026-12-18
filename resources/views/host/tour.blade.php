@@ -8,7 +8,7 @@
         <section class="mt-8" aria-label="Settings"><h2 class="text-xl font-semibold">Settings</h2>
             <form method="POST" action="{{ route('host.tour.settings', $island) }}" class="mt-3 grid gap-3" hx-boost="false">@csrf
                 <label class="text-sm">Drone or tour video link (https, YouTube, Vimeo or a .mp4 file)<input name="video_url" type="url" maxlength="500" value="{{ old('video_url', $island->video_url) }}" class="field mt-1"></label>
-                <label class="text-sm">Main view<select name="tour_mode" class="field mt-1">@foreach (['none' => 'Automatic (whatever exists)', 'panorama' => '360 photo tour', 'video' => 'Drone video', 'scan' => 'Real 3D scan', 'illustrated' => 'Illustrated 3D (artwork, labelled as such)'] as $v => $t)<option value="{{ $v }}" @selected(old('tour_mode', $island->tour_mode) === $v)>{{ $t }}</option>@endforeach</select></label>
+                <label class="text-sm">Main view<select name="tour_mode" class="field mt-1">@foreach (['none' => 'Automatic (whatever exists)', 'panorama' => '360 photo tour', 'video' => 'Drone video', 'scan' => 'Real 3D scan (I scanned the real island)', 'illustrated' => 'Illustrated 3D (artwork, labelled as such)'] as $v => $t)<option value="{{ $v }}" @selected(old('tour_mode', $island->tour_mode) === $v)>{{ $t }}</option>@endforeach</select></label>
                 <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="story_enabled" value="1" @checked(old('story_enabled', $island->story_enabled))> Show the "Island Story" page (a cinematic scroll page for this island)</label>
                 <button class="btn-primary justify-self-start">Save</button></form></section>
 
@@ -28,7 +28,7 @@
                 <input name="label" required maxlength="60" placeholder="Name (The dock, The villa)" class="field" aria-label="Name"><input type="file" name="image" required accept="image/jpeg,image/png,image/webp" class="field" aria-label="360 photo"><button class="btn-primary">Add 360 photo</button></form>@endif</section>
 
         <section class="mt-8" aria-label="3D scan"><h2 class="text-xl font-semibold">Real 3D scan</h2>
-            <p class="mt-1 text-sm text-navy/70">A .glb file from a scanning app (Polycam, RealityScan), at most 25 MB. Compress it first so phones open it quickly.</p>
+            <p class="mt-1 text-sm text-navy/70">A .glb file, at most 25 MB. Compress it first so phones open it quickly. It is labelled "Real 3D scan" only if you choose that as the main view above, which tells visitors it was scanned on the island (Polycam, RealityScan). Any other model is labelled "Illustrated 3D".</p>
             @if ($tour['model'])<p class="mt-2 text-sm">Uploaded ({{ number_format($tour['model']['bytes'] / 1048576, 1) }} MB). <form method="POST" action="{{ route('host.tour.model.destroy', $island) }}" class="inline" hx-boost="false">@csrf @method('DELETE')<button class="underline">Remove</button></form></p>@endif
             <form method="POST" action="{{ route('host.tour.model.store', $island) }}" enctype="multipart/form-data" class="mt-3 flex gap-2" hx-boost="false">@csrf<input type="file" name="model" required accept=".glb" class="field" aria-label="3D scan"><button class="btn-primary">Upload</button></form></section>
     </div>

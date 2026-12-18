@@ -9,7 +9,8 @@ use App\Models\Island;
  *
  * Interface: `for(island) -> array{modes, panoramas, video, model, story, any}` and `labels() -> mode => [name, explanation]`.
  * The modes are honest labels: a mode is listed only when the real material exists. "Illustrated 3D" is listed only when the owner marks it,
- * and it is explained as artwork, never as a photo of the island.
+ * A 3D model counts as a "Real 3D scan" only when the owner has chosen that main view, meaning they say it was scanned on the island; any other model is shown as Illustrated 3D.
+ * It is explained as artwork, never as a photo of the island.
  */
 class Tour
 {
@@ -44,8 +45,8 @@ class Tour
         $modes = array_values(array_filter([
             $panoramas ? 'panorama' : null,
             $video ? 'video' : null,
-            $model ? 'scan' : null,
-            $island->tour_mode === 'illustrated' ? 'illustrated' : null,
+            $model && $island->tour_mode === 'scan' ? 'scan' : null,
+            ($model && $island->tour_mode !== 'scan') || $island->tour_mode === 'illustrated' ? 'illustrated' : null,
         ]));
 
         return [

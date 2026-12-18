@@ -26,6 +26,7 @@
                     <input name="min_price" type="number" min="0" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min {{ $listing === 'rent' ? 'night' : 'price' }} (native)" class="field">
                     <input name="max_price" type="number" min="0" value="{{ $filters['max_price'] ?? '' }}" placeholder="{{ __('Max') }}" class="field">
                     <input name="min_ha" type="number" min="0" step="any" value="{{ $filters['min_ha'] ?? '' }}" placeholder="{{ __('Min ha') }}" class="field">
+                    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="tour" value="1" @checked(! empty($filters['tour']))> {{ __('Virtual tour available') }}</label>
                     <input name="max_airport_km" type="number" min="0" step="any" value="{{ $filters['max_airport_km'] ?? '' }}" placeholder="{{ __('Max km to an airport') }}" class="field" aria-label="{{ __('Maximum distance to an airport in kilometres') }}">
                     @if (! empty($filters['bbox']))<input type="hidden" name="bbox" value="{{ $filters['bbox'] }}">@endif
                     <input name="max_ha" type="number" min="0" step="any" value="{{ $filters['max_ha'] ?? '' }}" placeholder="{{ __('Max ha') }}" class="field">

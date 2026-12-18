@@ -8,6 +8,11 @@
                 @if ($island->is_featured || ! empty($island->plan_featured))<x-badge class="!bg-gold">{{ __('Featured') }}</x-badge>@endif
                 @if ($island->is_verified)<x-badge>{{ __('Verified') }}</x-badge>@endif
             </div>
+            <div class="absolute bottom-3 left-3 flex gap-1.5">
+                @if ($island->has_panoramas ?? false)<x-badge class="!bg-navy/80 !text-white">{{ __('360° tour') }}</x-badge>@endif
+                @if ($island->video_url)<x-badge class="!bg-navy/80 !text-white">{{ __('Video') }}</x-badge>@endif
+                @if ($island->has_model ?? false)<x-badge class="!bg-navy/80 !text-white">{{ __('3D model') }}</x-badge>@endif
+            </div>
         </div>
         <div class="p-5">
             <p class="text-xs font-semibold uppercase tracking-wide text-teal-ink">{{ $island->country?->flag }} {{ $island->country?->name }}@if (($island->rating_count ?? 0) > 0) <span class="ml-1 normal-case tracking-normal text-navy/70" aria-label="Rated {{ number_format($island->rating_avg, 1) }} out of 5 from {{ $island->rating_count }} reviews">★ {{ number_format($island->rating_avg, 1) }} ({{ $island->rating_count }})</span>@endif</p>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Island;
+use App\Support\PageCache;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -81,4 +82,43 @@ it('allows the satellite tiles in the content security policy', function () {
     $island = Island::factory()->create(['status' => 'live']);
 
     expect($this->get(route('islands.show', $island->slug))->headers->get('Content-Security-Policy-Report-Only') ?? $this->get('/')->headers->get('Content-Security-Policy'))->toContain('server.arcgisonline.com');
+});
+
+it('labels an uploaded 3D model Real 3D scan only when the owner says it is one', function () {
+    $island = Island::factory()->create(['status' => 'live', 'video_url' => null, 'tour_mode' => 'none']);
+    $island->addMedia(UploadedFile::fake()->createWithContent('m.glb', 'glTF'.str_repeat('0', 100)))->toMediaCollection('model');
+
+    $this->get(route('islands.show', $island->slug))->assertOk()->assertSee('View the 3D scan')->assertSee('id="model-stage"', false)->assertSee('Illustrated 3D')->assertDontSee('Real 3D scan');
+
+    $island->update(['tour_mode' => 'scan']);
+    app(PageCache::class)::flush();
+    $this->get(route('islands.show', $island->slug))->assertOk()->assertSee('Real 3D scan')->assertSee('A 3D model made from real photographs');
+});
+
+it('filters islands that have a virtual tour on the website and in the API', function () {
+    $withVideo = Island::factory()->create(['status' => 'live', 'video_url' => 'https://example.com/a.mp4']);
+    $withPano = liveIslandWithPanoramas(1);
+    $withModel = Island::factory()->create(['status' => 'live', 'video_url' => null]);
+    $withModel->addMedia(UploadedFile::fake()->createWithContent('m.glb', 'glTF'.str_repeat('0', 100)))->toMediaCollection('model');
+    $plain = Island::factory()->create(['status' => 'live', 'video_url' => null]);
+
+    $slugs = collect($this->getJson('/api/v1/islands?tour=1&per_page=50')->assertOk()->json('data'))->pluck('slug');
+    expect($slugs)->toContain($withVideo->slug, $withPano->slug, $withModel->slug)->not->toContain($plain->slug);
+
+    $this->get(route('islands.index', ['tour' => 1]))->assertOk()->assertSee($withPano->getTranslation('title', 'en'))->assertDontSee($plain->getTranslation('title', 'en'));
+    $this->get(route('islands.index'))->assertOk()->assertSee('Virtual tour available');
+});
+
+it('shows tour badges on cards without extra queries per island', function () {
+    liveIslandWithPanoramas(1);
+    $this->get(route('islands.index'))->assertOk()->assertSee('360° tour');
+
+    Island::factory()->count(6)->create(['status' => 'live'])->each(fn ($i) => $i->panoramas()->create(['label' => 'x']));
+    DB::enableQueryLog();
+    $this->get(route('islands.index', ['q' => 'zzz-no-such']))->assertOk();
+    $few = count(DB::getQueryLog());
+    DB::flushQueryLog();
+    $this->get(route('islands.index'))->assertOk();
+
+    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual($few + 6);
 });
