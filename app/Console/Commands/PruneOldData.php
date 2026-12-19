@@ -9,6 +9,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 
 #[Signature('data:prune')]
 #[Description('Delete personal data that is past its retention period (old enquiries, never-confirmed newsletter signups, old failed jobs)')]
@@ -16,6 +17,13 @@ class PruneOldData extends Command
 {
     public function handle(): int
     {
+        // Unpacked island packs are only needed while their photos are being added.
+        foreach (glob(storage_path('app/private/imports/pack-*'), GLOB_ONLYDIR) ?: [] as $folder) {
+            if (filemtime($folder) < now()->subDays(3)->getTimestamp()) {
+                File::deleteDirectory($folder);
+            }
+        }
+
         $config = config('marketplace.retention');
 
         // Enquiries (and their replies, by cascade). Unsubscribed newsletter addresses are KEPT on purpose: they are the "do not mail" list.

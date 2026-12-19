@@ -38,7 +38,7 @@ it('imports a zipped pack as drafts with photos, for the chosen broker, and igno
     $island = Island::sole();
     expect($island->status)->toBe('draft')->and($island->host_id)->toBe($broker->id)->and($island->getMedia('photos'))->toHaveCount(1)
         ->and(Storage::disk('local')->exists('imports/pack.zip'))->toBeFalse()
-        ->and(Storage::disk('local')->allFiles('imports'))->toHaveCount(1); // only the report remains
+        ->and(Storage::disk('local')->exists('imports/pack.zip'))->toBeFalse(); // the report and the unpacked folder remain
 });
 
 it('refuses a row that does not say who gave permission', function () {
@@ -95,4 +95,25 @@ it('reads picture names from photo_1, photo_2 columns out of one photos folder',
     (new ImportIslandPackJob('imports/flat.zip', $broker->id, '2026-01-15'))->handle(app(ImportPack::class));
 
     expect(Island::sole()->getMedia('photos'))->toHaveCount(2)->and(Island::sole()->status)->toBe('draft');
+});
+
+it('takes the CSV and a ZIP of loose pictures as two files, and adds photos one island at a time', function () {
+    $broker = Host::factory()->create(['is_broker' => true]);
+    ob_start();
+    imagejpeg(imagecreatetruecolor(900, 600));
+    $photo = ob_get_clean();
+    Storage::disk('local')->put('imports/two.csv', "title,country_code,photo_1,photo_2\nOne Cay,PH,a.jpg,b.jpg\nTwo Cay,FJ,c.jpg,\n");
+    $zip = new ZipArchive;
+    $zip->open(Storage::disk('local')->path('imports/pics.zip'), ZipArchive::CREATE);
+    foreach (['island-photos/a.jpg', 'island-photos/b.jpg', 'c.jpg'] as $name) {
+        $zip->addFromString($name, $photo);
+    }
+    $zip->close();
+
+    expect(app(ImportPack::class)->pictureNames(Storage::disk('local')->path('imports/pics.zip')))->toHaveCount(3);
+
+    (new ImportIslandPackJob('imports/pics.zip', $broker->id, '2026-01-15', 'imports/two.csv'))->handle(app(ImportPack::class));
+
+    $counts = Island::with('media')->get()->mapWithKeys(fn ($i) => [$i->getTranslation('title', 'en') => $i->getMedia('photos')->count()]);
+    expect($counts->all())->toBe(['One Cay' => 2, 'Two Cay' => 1])->and(Storage::disk('local')->exists('imports/two.csv'))->toBeFalse();
 });

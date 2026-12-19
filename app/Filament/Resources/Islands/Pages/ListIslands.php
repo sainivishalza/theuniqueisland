@@ -65,10 +65,12 @@ class ListIslands extends ListRecords
                             ->actions([Action::make('report')->label('Download report')->url(URL::temporarySignedRoute('admin.import-report', now()->addHour(), ['file' => $name]), shouldOpenInNewTab: true)])
                             ->send();
                     }),
-                Action::make('pack')->label('Upload island pack (ZIP with photos)')->icon('heroicon-o-archive-box-arrow-down')
-                    ->modalDescription('One ZIP with islands.csv, photos, 360 photos and 3D models. Every row must say who gave permission and when. Islands arrive as DRAFTS. At most '.ImportPack::MAX_ISLANDS.' islands per file.')
+                Action::make('pack')->label('Upload island pack (CSV and photos)')->icon('heroicon-o-archive-box-arrow-down')
+                    ->modalDescription('Choose your CSV file and a ZIP of photos. Each picture goes to the island whose photo_1, photo_2 … columns name it. Islands arrive as DRAFTS. Up to '.ImportPack::MAX_ISLANDS.' islands and '.ImportPack::MAX_PHOTOS.' photos at a time.')
                     ->schema([
-                        FileUpload::make('file')->label('ZIP file')->disk('local')->directory('imports')->required()->maxSize(262144)
+                        FileUpload::make('csv')->label('CSV file (optional if the ZIP has islands.csv)')->disk('local')->directory('imports')->maxSize(10240)
+                            ->acceptedFileTypes(['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel']),
+                        FileUpload::make('file')->label('ZIP with photos')->disk('local')->directory('imports')->required()->maxSize(614400)
                             ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed', 'multipart/x-zip']),
                         Select::make('host_id')->label('Broker or host these islands come from')->required()->searchable()
                             ->options(fn () => Host::orderByDesc('is_broker')->orderBy('display_name')->get()->mapWithKeys(fn (Host $h) => [$h->id => $h->display_name.($h->is_broker ? ' (broker)' : '')])),
@@ -77,8 +79,8 @@ class ListIslands extends ListRecords
                     ])
                     ->action(function (array $data) {
                         if (! $data['dry_run']) {
-                            ImportIslandPackJob::dispatch($data['file'], (int) $data['host_id'], $data['agreed_on']);
-                            Notification::make()->title('Import started')->body('The drafts appear in this list within a few minutes.')->success()->persistent()->send();
+                            ImportIslandPackJob::dispatch($data['file'], (int) $data['host_id'], $data['agreed_on'], $data['csv'] ?? null);
+                            Notification::make()->title('Import started')->body('Islands appear within a few minutes. Their photos are added one island at a time, which can take an hour for a large upload.')->success()->persistent()->send();
 
                             return;
                         }
@@ -86,17 +88,31 @@ class ListIslands extends ListRecords
                         $folder = storage_path('app/private/imports/check-'.Str::random(10));
                         try {
                             $pack = app(ImportPack::class);
-                            $pack->unzip(Storage::disk('local')->path($data['file']), $folder);
+                            // Checking only looks at the names inside the ZIP, so nothing large is unpacked.
+                            $zipPath = Storage::disk('local')->path($data['file']);
+                            $csv = empty($data['csv']) ? null : Storage::disk('local')->path($data['csv']);
+                            if (! $csv) {
+                                $pack->unzip($zipPath, $folder);
+                            } else {
+                                $pack->checkCsv($csv);
+                                File::ensureDirectoryExists($folder);
+                                File::copy($csv, $folder.'/islands.csv');
+                            }
+                            $inside = array_map('strtolower', $pack->pictureNames($zipPath, (bool) $csv));
+                            $lines = array_map('str_getcsv', file($folder.'/islands.csv'));
+                            $columns = preg_grep('/^photo_\\d+$/', array_map(fn ($h) => strtolower(trim((string) $h)), $lines[0]));
+                            $named = collect($lines)->skip(1)->flatMap(fn ($row) => array_map(fn ($i) => strtolower(trim((string) ($row[$i] ?? ''))), array_keys($columns)))->filter()->unique();
+                            $found = $named->intersect($inside)->count();
                             $result = $pack->run($folder, false, (int) $data['host_id'], $data['agreed_on']);
                             $s = $result['summary'];
                             $problems = collect($result['rows'])->where('status', '!=', 'valid')->take(8)->map(fn ($r) => "Row {$r['row']}: {$r['message']}")->implode(' ');
-                            Notification::make()->title('Check finished (nothing imported)')->body("Ready {$s['valid']} (waiting drafts are filled in), duplicates {$s['duplicate']}, errors {$s['error']}. ".$problems)
+                            Notification::make()->title('Check finished (nothing imported)')->body("Photos named in the CSV: {$named->count()}, found in the ZIP: {$found}. Ready {$s['valid']} (waiting drafts are filled in), duplicates {$s['duplicate']}, errors {$s['error']}. ".$problems)
                                 ->color($s['error'] ? 'warning' : 'success')->persistent()->send();
                         } catch (\Throwable $e) {
                             Notification::make()->title('Could not read the pack')->body($e->getMessage())->danger()->send();
                         } finally {
                             File::deleteDirectory($folder);
-                            Storage::disk('local')->delete($data['file']);
+                            Storage::disk('local')->delete(array_filter([$data['file'], $data['csv'] ?? null]));
                         }
                     }),
                 Action::make('template')->label('Download CSV template')->icon('heroicon-o-document-arrow-down')

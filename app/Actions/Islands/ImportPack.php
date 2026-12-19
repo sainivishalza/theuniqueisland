@@ -3,6 +3,7 @@
 namespace App\Actions\Islands;
 
 use App\Actions\Tours\AddPanorama;
+use App\Jobs\AttachPackPhotosJob;
 use App\Models\Island;
 use App\Rules\EquirectangularImage;
 use App\Rules\GlbFile;
@@ -20,9 +21,11 @@ use ZipArchive;
 class ImportPack
 {
     /** More than this in one file would outlast the server's time limit. */
-    public const MAX_ISLANDS = 50;
+    public const MAX_ISLANDS = 350;
 
-    private const MAX_UNPACKED = 600 * 1024 * 1024;
+    public const MAX_PHOTOS = 1500;
+
+    private const MAX_UNPACKED = 900 * 1024 * 1024;
 
     /** Only these paths are ever taken out of a ZIP file, with or without one folder around them. */
     private const WANTED = '#^(?:[^/\\\\]+/)?((?:islands\.csv)|(?:photos/(?:[a-z0-9-]+/)?[^/\\\\]+\.(?:jpe?g|png|webp|avif))|(?:panoramas/[a-z0-9-]+/[^/\\\\]+\.(?:jpe?g|png|webp))|(?:model/[a-z0-9-]+\.glb))$#i';
@@ -36,39 +39,31 @@ class ImportPack
     public function __construct(private IslandImporter $importer, private AddPanorama $addPanorama) {}
 
     /** @return array{summary: array<string, int>, rows: array<int, array{row: int, title: string, status: string, message: string}>} */
-    public function run(string $folder, bool $commit, ?int $hostId = null, ?string $agreedOn = null): array
+    public function run(string $folder, bool $commit, ?int $hostId = null, ?string $agreedOn = null, bool $photosLater = false): array
     {
         $this->importer->requirePermission = true;
         $this->importer->defaults = $agreedOn ? ['asset_source' => 'broker_feed', 'permission_date' => substr($agreedOn, 0, 10)] : [];
         $report = $this->importer->run($folder.DIRECTORY_SEPARATOR.'islands.csv', ! $commit, $hostId);
 
         foreach ($commit ? $this->importer->createdIslands : [] as $row => $island) {
-            $this->attach($island, $folder, $this->importer->photoNames[$row] ?? []);
+            $named = $this->importer->photoNames[$row] ?? [];
+            $photosLater ? AttachPackPhotosJob::dispatch($island->id, $folder, $named) : $this->attach($island, $folder, $named);
         }
 
         return $report;
     }
 
-    /** Takes the wanted files out of a ZIP into an empty folder. Anything else in it, including paths that climb upwards, is left inside. */
-    public function unzip(string $zipPath, string $into): void
+    /**
+     * Takes the wanted files out of a ZIP into an empty folder. Anything else in it, including paths that climb upwards, is left inside.
+     * With a CSV uploaded beside the ZIP, pictures anywhere in the ZIP are taken and sit together in photos/.
+     */
+    public function unzip(string $zipPath, string $into, ?string $csvPath = null): void
     {
-        $zip = new ZipArchive;
-        if ($zip->open($zipPath) !== true) {
-            throw new RuntimeException('That file is not a ZIP file that can be opened.');
-        }
+        $zip = $this->open($zipPath);
+        $wanted = $this->entries($zip, $csvPath !== null);
 
-        $total = 0;
-        for ($i = 0; $i < $zip->numFiles; $i++) {
-            $name = (string) $zip->getNameIndex($i);
-            if (str_contains($name, '..') || ! preg_match(self::WANTED, $name, $m)) {
-                continue;
-            }
-            $total += (int) ($zip->statIndex($i)['size'] ?? 0);
-            if ($total > self::MAX_UNPACKED) {
-                throw new RuntimeException('The pack is too large. Split it into smaller ZIP files.');
-            }
-
-            $target = $into.DIRECTORY_SEPARATOR.strtolower(dirname($m[1])).DIRECTORY_SEPARATOR.basename($m[1]);
+        foreach ($wanted as $name => $path) {
+            $target = $into.DIRECTORY_SEPARATOR.strtolower(dirname($path)).DIRECTORY_SEPARATOR.basename($path);
             if (! is_dir(dirname($target))) {
                 mkdir(dirname($target), 0700, true);
             }
@@ -76,17 +71,80 @@ class ImportPack
         }
         $zip->close();
 
+        if (! is_dir($into)) {
+            mkdir($into, 0700, true);
+        }
         $csv = $into.DIRECTORY_SEPARATOR.'islands.csv';
+        if ($csvPath !== null) {
+            copy($csvPath, $csv);
+        }
+        $this->checkCsv($csv);
+    }
+
+    /** @return array<int, string> The file names of the pictures in a ZIP, without unpacking it. */
+    public function pictureNames(string $zipPath, bool $loose = true): array
+    {
+        $zip = $this->open($zipPath);
+        $names = array_map('basename', array_filter($this->entries($zip, $loose), fn ($path) => str_starts_with($path, 'photos/')));
+        $zip->close();
+
+        return array_values($names);
+    }
+
+    public function checkCsv(string $csv): void
+    {
         if (! is_file($csv)) {
-            throw new RuntimeException('There is no islands.csv in the ZIP file.');
+            throw new RuntimeException('There is no islands.csv. Upload the CSV file beside the ZIP, or put islands.csv inside it.');
         }
         if (count(array_filter(array_map('trim', file($csv)))) - 1 > self::MAX_ISLANDS) {
-            throw new RuntimeException('Put at most '.self::MAX_ISLANDS.' islands in one ZIP file.');
+            throw new RuntimeException('Put at most '.self::MAX_ISLANDS.' islands in one upload.');
         }
     }
 
+    private function open(string $zipPath): ZipArchive
+    {
+        $zip = new ZipArchive;
+        if ($zip->open($zipPath) !== true) {
+            throw new RuntimeException('That file is not a ZIP file that can be opened.');
+        }
+
+        return $zip;
+    }
+
+    /** @return array<string, string> ZIP entry name => where it goes inside the folder */
+    private function entries(ZipArchive $zip, bool $loose): array
+    {
+        $found = [];
+        $total = $pictures = 0;
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = (string) $zip->getNameIndex($i);
+            if (str_contains($name, '..') || str_contains($name, '__MACOSX')) {
+                continue;
+            }
+            if (preg_match(self::WANTED, $name, $m)) {
+                $path = $m[1];
+            } elseif ($loose && preg_match('#(?:^|/)([^/\\\\]+\.(?:jpe?g|png|webp|avif))$#i', $name, $m)) {
+                $path = 'photos/'.$m[1];
+            } else {
+                continue;
+            }
+
+            $total += (int) ($zip->statIndex($i)['size'] ?? 0);
+            $pictures += str_starts_with($path, 'photos/') ? 1 : 0;
+            if ($total > self::MAX_UNPACKED) {
+                throw new RuntimeException('The pack is too large. Split it into smaller ZIP files.');
+            }
+            if ($pictures > self::MAX_PHOTOS) {
+                throw new RuntimeException('Put at most '.self::MAX_PHOTOS.' photos in one upload.');
+            }
+            $found[$name] = $path;
+        }
+
+        return $found;
+    }
+
     /** @param array<int, string> $named Pictures listed in the row; they sit together in photos/. */
-    private function attach(Island $island, string $folder, array $named = []): void
+    public function attach(Island $island, string $folder, array $named = []): void
     {
         $slug = Str::slug($island->getTranslation('title', 'en'));
         $photos = $named
