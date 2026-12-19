@@ -3,7 +3,7 @@
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         @if ($errors->any())<ul class="mt-4 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
         <section class="card mt-6 p-5"><p class="text-sm text-navy/70">{{ __('Current plan') }}</p><p class="font-display text-3xl font-bold">{{ $current->name }}</p>
-            <p class="mt-1 text-sm">{{ __('Islands:') }} <strong>{{ $used }}</strong> of <strong>{{ $limit ?? 'unlimited' }}</strong>@if ($host->plan_ends_at && ! $current->is_default) · runs until {{ $host->plan_ends_at->toFormattedDateString() }}@endif @if ($current->featured) · your islands are featured @endif</p></section>
+            <p class="mt-1 text-sm">{{ __('Islands:') }} <strong>{{ $used }}</strong> {{ __('of') }} <strong>{{ $limit ?? 'unlimited' }}</strong>@if ($host->plan_ends_at && ! $current->is_default) · runs until {{ $host->plan_ends_at->toFormattedDateString() }}@endif @if ($current->featured) · your islands are featured @endif</p></section>
         @if ($pending)<p class="mt-4 rounded-xl bg-gold/10 p-3 text-sm">{{ __('You asked for the') }} <strong>{{ $pending->plan->name }}</strong> plan on {{ $pending->created_at->toFormattedDateString() }}. We will email you an invoice.</p>@endif
         <h2 class="mt-10 text-2xl font-semibold">{{ __('Plans') }}</h2><p class="text-sm text-navy/70">{{ __('No payment is taken on this site. Ask for a plan, we send an invoice, and activate it when it is paid.') }}</p>
         <div class="mt-4 grid gap-4 md:grid-cols-3">@forelse ($plans as $p)

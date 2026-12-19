@@ -1,5 +1,5 @@
-<x-app-layout title="Directory" description="Lawyers, surveyors and services for island buyers.">
-    <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6"><h1 class="text-3xl sm:text-4xl">Directory</h1>
+<x-app-layout title="{{ __('Directory') }}" description="Lawyers, surveyors and services for island buyers.">
+    <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6"><h1 class="text-3xl sm:text-4xl">{{ __('Directory') }}</h1>
         <p class="mt-2 text-sm text-navy/70">{{ __('These people agreed to be listed. We do not employ them or guarantee their work: check their licence yourself.') }}</p>
         @foreach ($groups as $kind => $list)<h2 class="mt-8 text-2xl">{{ \App\Models\Provider::KINDS[$kind] ?? $kind }}</h2>
             <ul class="mt-3 grid gap-4 sm:grid-cols-2">@foreach ($list as $p)<li class="card p-5 text-sm"><p class="font-display text-lg font-semibold">{{ $p->name }}</p>

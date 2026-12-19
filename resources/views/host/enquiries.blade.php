@@ -19,10 +19,10 @@
                         <textarea name="body" x-model="body" rows="4" required minlength="2" maxlength="3000" class="field" placeholder="Write your reply to {{ $e->name }}"></textarea>
                         <label class="flex items-start gap-2 text-xs"><input type="checkbox" name="share_email" value="1" checked> Let {{ $e->name }} answer me directly by email (this shares your email address with them)</label>
                         <button class="btn-primary !py-2">{{ __('Send reply') }}</button></form></details>@endif</article>
-        @empty<p class="text-navy/70">No enquiries yet.</p>@endforelse</div>
+        @empty<p class="text-navy/70">{{ __('No enquiries yet.') }}</p>@endforelse</div>
         <div class="mt-6">{{ $enquiries->links() }}</div>
         <section class="mt-12"><h2 class="text-2xl font-semibold">{{ __('Reply templates') }}</h2><p class="text-sm text-navy/70">{{ __('Save answers you send often. Pick one from the Reply box.') }}</p>
             <ul class="mt-3 space-y-2">@foreach ($templates as $t)<li class="card flex items-start justify-between gap-3 p-4 text-sm"><div><p class="font-semibold">{{ $t->title }}</p><p class="whitespace-pre-line text-navy/70">{{ \Illuminate\Support\Str::limit($t->body, 160) }}</p></div>
-                <form method="POST" action="{{ route('host.templates.destroy', $t) }}">@csrf @method('DELETE')<button class="btn-ghost !py-1.5">Delete</button></form></li>@endforeach</ul>
+                <form method="POST" action="{{ route('host.templates.destroy', $t) }}">@csrf @method('DELETE')<button class="btn-ghost !py-1.5">{{ __('Delete') }}</button></form></li>@endforeach</ul>
             <form method="POST" action="{{ route('host.templates.store') }}" class="mt-4 space-y-2">@csrf<input name="title" required maxlength="60" placeholder="{{ __('Template name') }}" class="field"><textarea name="body" rows="3" required maxlength="3000" placeholder="{{ __('Template text') }}" class="field"></textarea><button class="btn-ghost !py-2">{{ __('Save template') }}</button></form></section></div>
 </x-panel>

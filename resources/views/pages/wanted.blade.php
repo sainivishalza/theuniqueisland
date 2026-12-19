@@ -1,5 +1,5 @@
-<x-app-layout title="Island wanted" description="What buyers and renters are looking for. Owners and brokers can reply.">
-    <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6"><h1 class="text-3xl sm:text-4xl">Island wanted</h1>
+<x-app-layout title="{{ __('Island wanted') }}" description="What buyers and renters are looking for. Owners and brokers can reply.">
+    <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6"><h1 class="text-3xl sm:text-4xl">{{ __('Island wanted') }}</h1>
         <p class="mt-2 text-sm text-navy/70">{{ __('Buyers and renters say what they are looking for. Approved hosts and brokers can reply by email.') }}</p>
         @if (session('status'))<p class="alert-success mt-4" role="status">{{ session('status') }}</p>@endif
         @if ($errors->any())<div class="alert-error mt-4" role="alert">{{ $errors->first() }}</div>@endif
@@ -15,12 +15,12 @@
         <section class="mt-12 card p-6"><h2 class="text-2xl">{{ __('Tell owners what you want') }}</h2>
             <p class="mt-1 text-sm text-navy/70">Your name and email are never shown on this page. Posts stay up for {{ \App\Models\WantedPost::DAYS }} days. Leave contact details out of the description.</p>
             <form method="POST" action="{{ route('wanted.store') }}" hx-boost="false" class="mt-4 grid gap-3 sm:grid-cols-2">@csrf <x-honeypot />
-                <input name="name" required maxlength="120" value="{{ old('name') }}" placeholder="Your name" aria-label="Your name" class="field" autocomplete="name">
-                <input name="email" type="email" required maxlength="160" value="{{ old('email') }}" placeholder="Your email" aria-label="Your email" class="field" autocomplete="email">
+                <input name="name" required maxlength="120" value="{{ old('name') }}" placeholder="{{ __('Your name') }}" aria-label="{{ __('Your name') }}" class="field" autocomplete="name">
+                <input name="email" type="email" required maxlength="160" value="{{ old('email') }}" placeholder="{{ __('Your email') }}" aria-label="{{ __('Your email') }}" class="field" autocomplete="email">
                 <select name="listing_type" class="field" aria-label="{{ __('Buy or rent') }}"><option value="sale">{{ __('I want to buy') }}</option><option value="rent" @selected(old('listing_type') === 'rent')>{{ __('I want to rent') }}</option></select>
-                <select name="country_code" class="field" aria-label="Country"><option value="">{{ __('Any country') }}</option>@foreach ($countries as $code => $name)<option value="{{ $code }}" @selected(old('country_code') === $code)>{{ $name }}</option>@endforeach</select>
+                <select name="country_code" class="field" aria-label="{{ __('Country') }}"><option value="">{{ __('Any country') }}</option>@foreach ($countries as $code => $name)<option value="{{ $code }}" @selected(old('country_code') === $code)>{{ $name }}</option>@endforeach</select>
                 <input name="budget" type="number" min="0" value="{{ old('budget') }}" placeholder="{{ __('Budget (optional)') }}" aria-label="{{ __('Budget') }}" class="field">
-                <select name="currency" class="field" aria-label="Currency">@foreach (\App\Support\Currency::SUPPORTED as $code)<option @selected(old('currency') === $code)>{{ $code }}</option>@endforeach</select>
+                <select name="currency" class="field" aria-label="{{ __('Currency') }}">@foreach (\App\Support\Currency::SUPPORTED as $code)<option @selected(old('currency') === $code)>{{ $code }}</option>@endforeach</select>
                 <input name="min_area_ha" type="number" min="0" step="0.1" value="{{ old('min_area_ha') }}" placeholder="{{ __('Smallest size in hectares (optional)') }}" aria-label="{{ __('Smallest size in hectares') }}" class="field sm:col-span-2">
                 <textarea name="description" required minlength="30" maxlength="1000" rows="4" placeholder="{{ __('What are you looking for, and what will you use it for?') }}" aria-label="{{ __('Description') }}" class="field sm:col-span-2">{{ old('description') }}</textarea>
                 <label class="flex items-start gap-2 text-sm sm:col-span-2"><input type="checkbox" name="consent" value="1" required class="mt-1"> <span>{{ __('Publish this description, and let approved hosts email me through the site.') }}</span></label>

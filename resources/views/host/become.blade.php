@@ -1,9 +1,9 @@
-<x-app-layout title="Become a host" description="List your island for sale or rent.">
-    <div class="mx-auto max-w-3xl px-4 py-10"><h1 class="text-4xl font-bold">List your island</h1><div class="gold-rule mt-3"></div>
+<x-app-layout title="{{ __('Become a host') }}" description="List your island for sale or rent.">
+    <div class="mx-auto max-w-3xl px-4 py-10"><h1 class="text-4xl font-bold">{{ __('List your island') }}</h1><div class="gold-rule mt-3"></div>
         <p class="mt-4">{{ __('Reach buyers and renters worldwide. Every host is reviewed, and every listing is checked before it goes live. We never take payments or deposits on this site.') }}</p>
         @if (session('status'))<p class="mt-6 alert alert-success">{{ session('status') }}</p>@endif
         @guest
-            <div class="mt-8 flex gap-3"><x-button :href="route('register')">{{ __('Create an account') }}</x-button><x-button variant="ghost" :href="route('login')">Log in</x-button></div>
+            <div class="mt-8 flex gap-3"><x-button :href="route('register')">{{ __('Create an account') }}</x-button><x-button variant="ghost" :href="route('login')">{{ __('Log in') }}</x-button></div>
         @elseif ($host && $host->status === 'approved')
             <x-button class="mt-8" :href="route('host.dashboard')">{{ __('Open host dashboard') }}</x-button>
         @elseif ($host)

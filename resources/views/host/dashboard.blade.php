@@ -1,7 +1,7 @@
-<x-panel title="Host dashboard">
+<x-panel title="{{ __('Host dashboard') }}">
     <div class="panel-page max-w-7xl">
-        <div class="panel-hero flex flex-wrap items-end justify-between gap-4"><div><p class="text-xs uppercase tracking-[0.25em] text-gold">{{ __('Hosting') }}</p><h1>Host dashboard</h1>
-            <p class="mt-2 text-sm">{{ $host->display_name }} <x-badge>{{ app(\App\Actions\Plans\PlanLimits::class)->planFor($host)->name }} plan</x-badge> @if ($host->verified_at)<x-badge class="!bg-teal-ink !text-white">Verified</x-badge>@endif</p></div>
+        <div class="panel-hero flex flex-wrap items-end justify-between gap-4"><div><p class="text-xs uppercase tracking-[0.25em] text-gold">{{ __('Hosting') }}</p><h1>{{ __('Host dashboard') }}</h1>
+            <p class="mt-2 text-sm">{{ $host->display_name }} <x-badge>{{ app(\App\Actions\Plans\PlanLimits::class)->planFor($host)->name }} plan</x-badge> @if ($host->verified_at)<x-badge class="!bg-teal-ink !text-white">{{ __('Verified') }}</x-badge>@endif</p></div>
             <form method="POST" action="{{ route('host.islands.create') }}">@csrf<button class="btn-gold">{{ __('+ Add an island') }}</button></form></div>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
 
@@ -14,7 +14,7 @@
             @if ($host->photoUrl())<img src="{{ $host->photoUrl() }}" alt="{{ $host->display_name }}" width="80" height="80" class="h-20 w-20 rounded-full object-cover">@endif
             <div><h2 class="text-lg font-semibold">{{ __('Your public photo') }}</h2><p class="text-navy/70">{{ __('Visitors see it on your profile and listings. JPG, PNG or WebP, at least 200 x 200, up to 5 MB. Never upload your ID here.') }}</p>
                 @error('photo')<p class="mt-2 alert alert-error">{{ $message }}</p>@enderror
-                <form method="POST" action="{{ route('host.photo.store') }}" enctype="multipart/form-data" class="mt-2 flex flex-wrap gap-2" hx-boost="false">@csrf<input type="file" name="photo" required accept="image/jpeg,image/png,image/webp" class="field" aria-label="Photo"><button class="btn-primary">{{ __('Save photo') }}</button></form>
+                <form method="POST" action="{{ route('host.photo.store') }}" enctype="multipart/form-data" class="mt-2 flex flex-wrap gap-2" hx-boost="false">@csrf<input type="file" name="photo" required accept="image/jpeg,image/png,image/webp" class="field" aria-label="{{ __('Photo') }}"><button class="btn-primary">{{ __('Save photo') }}</button></form>
                 @if ($host->photoUrl())<form method="POST" action="{{ route('host.photo.destroy') }}" class="mt-2" hx-boost="false">@csrf @method('DELETE')<button class="underline">{{ __('Remove photo') }}</button></form>@endif</div></section>
 
         <section class="mt-8 card p-5 text-sm" aria-label="{{ __('Invite other hosts') }}"><h2 class="text-lg font-semibold">{{ __('Invite another island owner') }}</h2>
