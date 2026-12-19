@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Actions\Media\StripImageMetadata;
+use App\Actions\Media\WatermarkPhoto;
 use App\Models\Banner;
 use App\Models\Country;
 use App\Models\Faq;
@@ -15,8 +16,8 @@ use App\Models\Review;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Support\PageCache;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Spatie\LaravelSettings\Events\SettingsSaved;
+use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
 use Spatie\MediaLibrary\MediaCollections\Events\MediaHasBeenAddedEvent;
 
 class AppServiceProvider extends ServiceProvider
@@ -52,6 +54,8 @@ class AppServiceProvider extends ServiceProvider
 
         // One password rule everywhere. The breached-password lookup calls an outside service, so it runs in production only.
         Password::defaults(fn () => app()->isProduction() ? Password::min(12)->uncompromised() : Password::min(12));
+
+        Event::listen(ConversionHasBeenCompletedEvent::class, fn (ConversionHasBeenCompletedEvent $e) => app(WatermarkPhoto::class)($e->media, $e->conversion->getName()));
 
         // Camera and location data is removed from every uploaded picture.
         Event::listen(MediaHasBeenAddedEvent::class, fn (MediaHasBeenAddedEvent $e) => app(StripImageMetadata::class)($e->media));

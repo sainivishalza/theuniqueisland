@@ -2,7 +2,7 @@
 @php($media = $island->getFirstMedia('photos'))
 @if ($media)
     <img src="{{ $media->getUrl($conversion) }}"
-         srcset="{{ $media->getUrl('thumb') }} 400w, {{ $media->getUrl('card') }} 800w, {{ $media->getUrl('hero') }} 1600w"
+         srcset="{{ $media->getUrl('thumb') }} 400w, {{ $media->getUrl('card') }} 800w, {{ $media->getUrl('hero') }} {{ app(\App\Settings\SiteSettings::class)->photo_max_width }}w"
          sizes="{{ $sizes }}" alt="{{ $media->getCustomProperty('alt') ?: $island->getTranslation('title', 'en') }}"
          @if ($priority) fetchpriority="high" @else loading="lazy" @endif decoding="async" {{ $attributes }}>
 @else

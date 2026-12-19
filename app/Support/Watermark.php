@@ -29,6 +29,33 @@ class Watermark
         }
     }
 
+    /** A small white line in the lower right corner of a WebP picture, with a soft shadow so it reads on sand and sea alike. */
+    public function corner(string $path, string $text, int $quality): void
+    {
+        $text = (string) iconv('UTF-8', 'ISO-8859-1//TRANSLIT//IGNORE', $text);
+        $picture = is_file($path) && $text !== '' ? @imagecreatefromwebp($path) : false;
+        if (! $picture) {
+            return;
+        }
+        imagepalettetotruecolor($picture);
+        imagealphablending($picture, true);
+        imagesavealpha($picture, true);
+
+        $layer = imagecreatetruecolor(imagefontwidth(5) * strlen($text) + 1, imagefontheight(5) + 1);
+        imagealphablending($layer, false);
+        imagesavealpha($layer, true);
+        imagefill($layer, 0, 0, imagecolorallocatealpha($layer, 0, 0, 0, 127));
+        imagestring($layer, 5, 1, 1, $text, imagecolorallocatealpha($layer, 0, 0, 0, 70));
+        imagestring($layer, 5, 0, 0, $text, imagecolorallocatealpha($layer, 255, 255, 255, 25));
+
+        [$width, $height] = [imagesx($picture), imagesy($picture)];
+        $wide = (int) min($width * 0.4, imagesx($layer) * $width / 300);
+        $tall = max(1, (int) ($wide * imagesy($layer) / imagesx($layer)));
+        $gap = (int) ($width * 0.025);
+        imagecopyresampled($picture, $layer, $width - $wide - $gap, $height - $tall - $gap, 0, 0, $wide, $tall, imagesx($layer), imagesy($layer));
+        imagewebp($picture, $path, $quality);
+    }
+
     private function pdf(string $path, string $text): array
     {
         $pdf = new Fpdi;

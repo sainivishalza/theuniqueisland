@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Jobs\NotifyInstantSearchMatches;
 use App\Jobs\NotifyPriceDrop;
 use App\Notifications\IslandStatusChanged;
+use App\Settings\SiteSettings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
+use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -123,9 +125,10 @@ class Island extends Model implements HasMedia
 
     public function registerMediaConversions(?Media $media = null): void
     {
-        $this->addMediaConversion('thumb')->width(400)->format('webp')->performOnCollections('photos')->nonQueued();
-        $this->addMediaConversion('card')->width(800)->format('webp')->performOnCollections('photos', 'journal')->nonQueued();
-        $this->addMediaConversion('hero')->width(1600)->format('webp')->performOnCollections('photos')->nonQueued();
+        $photos = app(SiteSettings::class);
+        $this->addMediaConversion('thumb')->width(400)->format('webp')->quality($photos->photo_quality)->performOnCollections('photos')->nonQueued();
+        $this->addMediaConversion('card')->width(800)->format('webp')->quality($photos->photo_quality)->performOnCollections('photos', 'journal')->nonQueued();
+        $this->addMediaConversion('hero')->fit(Fit::Max, $photos->photo_max_width, $photos->photo_max_width)->format('webp')->quality($photos->photo_quality)->performOnCollections('photos')->nonQueued();
     }
 
     /** Adds `rating_avg` and `rating_count` (approved reviews only) as columns, so listing pages need no extra queries per island. */

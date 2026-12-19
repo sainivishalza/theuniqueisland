@@ -4,16 +4,19 @@ namespace App\Filament\Pages;
 
 use App\Settings\SiteSettings;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Artisan;
 
 class ManageSite extends SettingsPage
 {
@@ -30,9 +33,26 @@ class ManageSite extends SettingsPage
         return auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false;
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('rebuildPhotos')->label('Apply to existing photos')->requiresConfirmation()
+                ->modalDescription('Rebuilds every listing photo with the saved size, quality and watermark. Save your changes first. It runs in the background and can take a while.')
+                ->action(function () {
+                    Artisan::queue('media-library:regenerate', ['--force' => true]);
+                })->successNotificationTitle('Photos are being rebuilt'),
+        ];
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema->components([
+            Section::make('Listing photos')->description('Use only your own photos, or photos you have written permission to use.')->schema([
+                Select::make('photo_max_width')->label('Largest photo size')->options([1920 => 'HD (1920 px wide)', 3840 => '4K (3840 px wide, slower pages)'])->required(),
+                TextInput::make('photo_quality')->label('Compression quality (60 to 90)')->numeric()->integer()->minValue(60)->maxValue(90)->required()->helperText('Lower makes smaller files.'),
+                Toggle::make('watermark_enabled')->label('Put a watermark on listing photos'),
+                TextInput::make('watermark_text')->label('Watermark text')->maxLength(40)->helperText('Empty uses the site name.'),
+            ])->columns(2),
             Section::make('Brand')->schema([
                 TextInput::make('site_name')->required(),
                 TextInput::make('logo')->helperText('Path or URL'),

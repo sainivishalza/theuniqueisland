@@ -50,6 +50,15 @@ class SiteSettings extends Settings
 
     public ?string $footer_text;
 
+    /** Largest width kept for listing photos: 1920 (HD) or 3840 (4K). Bigger uploads are scaled down, never up. */
+    public int $photo_max_width;
+
+    public int $photo_quality;
+
+    public bool $watermark_enabled;
+
+    public ?string $watermark_text;
+
     /** Home page words. Empty means the built-in, translated text. */
     public ?string $hero_title;
 
