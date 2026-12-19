@@ -77,3 +77,22 @@ it('fills in a waiting draft from the broker pack instead of skipping it', funct
     expect($report['summary']['updated'])->toBe(1)->and(Island::count())->toBe(1)->and($draft->host_id)->toBe($broker->id)
         ->and($draft->status)->toBe('draft')->and($draft->getMedia('photos'))->toHaveCount(1)->and(substr((string) $draft->permission_date, 0, 10))->toBe('2026-01-15');
 });
+
+it('reads picture names from photo_1, photo_2 columns out of one photos folder', function () {
+    $broker = Host::factory()->create(['is_broker' => true]);
+    ob_start();
+    imagejpeg(imagecreatetruecolor(900, 600));
+    $photo = ob_get_clean();
+    Storage::disk('local')->makeDirectory('imports');
+    $zip = new ZipArchive;
+    $zip->open(Storage::disk('local')->path('imports/flat.zip'), ZipArchive::CREATE);
+    $zip->addFromString('islands.csv', "title,country_code,photo_count,photo_1,photo_2,photo_3\nFlat Cay,PH,3,Boogee-1.jpg,Boogee 2.jpg,missing.jpg\n");
+    $zip->addFromString('photos/Boogee-1.jpg', $photo);
+    $zip->addFromString('photos/Boogee 2.jpg', $photo);
+    $zip->addFromString('photos/not-listed.jpg', $photo);
+    $zip->close();
+
+    (new ImportIslandPackJob('imports/flat.zip', $broker->id, '2026-01-15'))->handle(app(ImportPack::class));
+
+    expect(Island::sole()->getMedia('photos'))->toHaveCount(2)->and(Island::sole()->status)->toBe('draft');
+});

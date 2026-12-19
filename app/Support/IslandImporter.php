@@ -34,6 +34,12 @@ class IslandImporter
         ['Blue Lagoon Cay', 'FJ', 'rent', 'Yasawa', '-17.0210', '177.3310', '3', 'atoll', 'leasehold', '', '', '900', 'USD', '', ''],
     ];
 
+    /** Picture file names listed in columns photo_1, photo_2 ... by spreadsheet row. @var array<int, array<int, string>> */
+    public array $photoNames = [];
+
+    /** Used for rows that do not say it themselves, when the person uploading states it for the whole file. @var array<string, string> */
+    public array $defaults = [];
+
     /** @var array<string, int> */
     private array $existingIds = [];
 
@@ -69,6 +75,9 @@ class IslandImporter
             if ($data === []) {
                 continue; // blank line
             }
+            $data += $this->defaults;
+            $photos = array_filter($raw, fn ($value, $key) => preg_match('/^photo_\d+$/', (string) $key) && trim((string) $value) !== '', ARRAY_FILTER_USE_BOTH);
+            $this->photoNames[$row] = array_values(array_map(fn ($value) => basename(trim((string) $value)), $photos));
 
             $title = (string) ($data['title'] ?? '');
             $validator = Validator::make($data, $this->rules());

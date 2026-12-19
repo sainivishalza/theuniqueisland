@@ -18,15 +18,15 @@ class ImportIslandPackJob implements ShouldQueue
 
     public int $tries = 1;
 
-    public function __construct(public string $zip, public ?int $hostId) {}
+    public function __construct(public string $zip, public ?int $hostId, public ?string $agreedOn = null) {}
 
     public function handle(ImportPack $pack): void
     {
         $folder = storage_path('app/private/imports/pack-'.pathinfo($this->zip, PATHINFO_FILENAME));
         try {
             $pack->unzip(Storage::disk('local')->path($this->zip), $folder);
-            $report = $pack->run($folder, true, $this->hostId);
-            Storage::disk('local')->put('imports/reports/pack-'.now()->format('Ymd-His').'.csv', IslandImporter::reportCsv($report['rows']));
+            $report = $pack->run($folder, true, $this->hostId, $this->agreedOn);
+            Storage::disk('local')->put('imports/reports/pack-'.now()->format('Ymd-His').'.csv', IslandImporter::reportCsv($report['rows']).implode("\n", $pack->warnings));
         } finally {
             File::deleteDirectory($folder);
             Storage::disk('local')->delete($this->zip);

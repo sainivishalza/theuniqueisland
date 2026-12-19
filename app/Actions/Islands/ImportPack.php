@@ -20,12 +20,12 @@ use ZipArchive;
 class ImportPack
 {
     /** More than this in one file would outlast the server's time limit. */
-    public const MAX_ISLANDS = 20;
+    public const MAX_ISLANDS = 50;
 
     private const MAX_UNPACKED = 600 * 1024 * 1024;
 
     /** Only these paths are ever taken out of a ZIP file, with or without one folder around them. */
-    private const WANTED = '#^(?:[^/\\\\]+/)?((?:islands\.csv)|(?:(?:photos|panoramas)/[a-z0-9-]+/[^/\\\\]+\.(?:jpe?g|png|webp))|(?:model/[a-z0-9-]+\.glb))$#i';
+    private const WANTED = '#^(?:[^/\\\\]+/)?((?:islands\.csv)|(?:photos/(?:[a-z0-9-]+/)?[^/\\\\]+\.(?:jpe?g|png|webp|avif))|(?:panoramas/[a-z0-9-]+/[^/\\\\]+\.(?:jpe?g|png|webp))|(?:model/[a-z0-9-]+\.glb))$#i';
 
     /** @var array<int, string> */
     public array $warnings = [];
@@ -36,13 +36,14 @@ class ImportPack
     public function __construct(private IslandImporter $importer, private AddPanorama $addPanorama) {}
 
     /** @return array{summary: array<string, int>, rows: array<int, array{row: int, title: string, status: string, message: string}>} */
-    public function run(string $folder, bool $commit, ?int $hostId = null): array
+    public function run(string $folder, bool $commit, ?int $hostId = null, ?string $agreedOn = null): array
     {
         $this->importer->requirePermission = true;
+        $this->importer->defaults = $agreedOn ? ['asset_source' => 'broker_feed', 'permission_date' => substr($agreedOn, 0, 10)] : [];
         $report = $this->importer->run($folder.DIRECTORY_SEPARATOR.'islands.csv', ! $commit, $hostId);
 
-        foreach ($commit ? $this->importer->createdIslands : [] as $island) {
-            $this->attach($island, $folder);
+        foreach ($commit ? $this->importer->createdIslands : [] as $row => $island) {
+            $this->attach($island, $folder, $this->importer->photoNames[$row] ?? []);
         }
 
         return $report;
@@ -84,10 +85,16 @@ class ImportPack
         }
     }
 
-    private function attach(Island $island, string $folder): void
+    /** @param array<int, string> $named Pictures listed in the row; they sit together in photos/. */
+    private function attach(Island $island, string $folder, array $named = []): void
     {
         $slug = Str::slug($island->getTranslation('title', 'en'));
-        $photos = $this->files("{$folder}/photos/{$slug}", ['jpg', 'jpeg', 'png', 'webp']);
+        $photos = $named
+            ? array_values(array_filter(array_map(fn ($name) => "{$folder}/photos/{$name}", $named), 'is_file'))
+            : $this->files("{$folder}/photos/{$slug}", ['jpg', 'jpeg', 'png', 'webp']);
+        if ($missing = count($named) - ($named ? count($photos) : 0)) {
+            $this->warnings[] = "{$island->getTranslation('title', 'en')}: {$missing} picture(s) named in the CSV were not in photos/.";
+        }
         $count = 0;
 
         foreach (array_slice($photos, 0, 30) as $path) {

@@ -12,6 +12,7 @@ use App\Support\IslandImporter;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\CreateAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
@@ -71,11 +72,12 @@ class ListIslands extends ListRecords
                             ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed', 'multipart/x-zip']),
                         Select::make('host_id')->label('Broker or host these islands come from')->required()->searchable()
                             ->options(fn () => Host::orderByDesc('is_broker')->orderBy('display_name')->get()->mapWithKeys(fn (Host $h) => [$h->id => $h->display_name.($h->is_broker ? ' (broker)' : '')])),
+                        DatePicker::make('agreed_on')->label('They agreed on')->required()->maxDate(now())->helperText('The day this broker or owner gave permission to publish these listings and photos.'),
                         Toggle::make('dry_run')->label('Check only (do not import)')->default(true),
                     ])
                     ->action(function (array $data) {
                         if (! $data['dry_run']) {
-                            ImportIslandPackJob::dispatch($data['file'], (int) $data['host_id']);
+                            ImportIslandPackJob::dispatch($data['file'], (int) $data['host_id'], $data['agreed_on']);
                             Notification::make()->title('Import started')->body('The drafts appear in this list within a few minutes.')->success()->persistent()->send();
 
                             return;
@@ -85,7 +87,7 @@ class ListIslands extends ListRecords
                         try {
                             $pack = app(ImportPack::class);
                             $pack->unzip(Storage::disk('local')->path($data['file']), $folder);
-                            $result = $pack->run($folder, false, (int) $data['host_id']);
+                            $result = $pack->run($folder, false, (int) $data['host_id'], $data['agreed_on']);
                             $s = $result['summary'];
                             $problems = collect($result['rows'])->where('status', '!=', 'valid')->take(8)->map(fn ($r) => "Row {$r['row']}: {$r['message']}")->implode(' ');
                             Notification::make()->title('Check finished (nothing imported)')->body("Ready {$s['valid']} (waiting drafts are filled in), duplicates {$s['duplicate']}, errors {$s['error']}. ".$problems)
