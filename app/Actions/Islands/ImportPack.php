@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Actions\Islands;
+
+use App\Actions\Tours\AddPanorama;
+use App\Models\Island;
+use App\Rules\EquirectangularImage;
+use App\Rules\GlbFile;
+use App\Support\IslandImporter;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use RuntimeException;
+use ZipArchive;
+
+/**
+ * A pack of islands someone has the right to publish: `islands.csv` plus photos, 360 photos and a 3D model per island.
+ * Every row must say where its material came from and when permission was given, and everything arrives as a DRAFT.
+ */
+class ImportPack
+{
+    /** More than this in one file would outlast the server's time limit. */
+    public const MAX_ISLANDS = 20;
+
+    private const MAX_UNPACKED = 600 * 1024 * 1024;
+
+    /** Only these paths are ever taken out of a ZIP file, with or without one folder around them. */
+    private const WANTED = '#^(?:[^/\\\\]+/)?((?:islands\.csv)|(?:(?:photos|panoramas)/[a-z0-9-]+/[^/\\\\]+\.(?:jpe?g|png|webp))|(?:model/[a-z0-9-]+\.glb))$#i';
+
+    /** @var array<int, string> */
+    public array $warnings = [];
+
+    /** @var array<int, string> */
+    public array $lines = [];
+
+    public function __construct(private IslandImporter $importer, private AddPanorama $addPanorama) {}
+
+    /** @return array{summary: array<string, int>, rows: array<int, array{row: int, title: string, status: string, message: string}>} */
+    public function run(string $folder, bool $commit, ?int $hostId = null): array
+    {
+        $this->importer->requirePermission = true;
+        $report = $this->importer->run($folder.DIRECTORY_SEPARATOR.'islands.csv', ! $commit, $hostId);
+
+        foreach ($commit ? $this->importer->createdIslands : [] as $island) {
+            $this->attach($island, $folder);
+        }
+
+        return $report;
+    }
+
+    /** Takes the wanted files out of a ZIP into an empty folder. Anything else in it, including paths that climb upwards, is left inside. */
+    public function unzip(string $zipPath, string $into): void
+    {
+        $zip = new ZipArchive;
+        if ($zip->open($zipPath) !== true) {
+            throw new RuntimeException('That file is not a ZIP file that can be opened.');
+        }
+
+        $total = 0;
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = (string) $zip->getNameIndex($i);
+            if (str_contains($name, '..') || ! preg_match(self::WANTED, $name, $m)) {
+                continue;
+            }
+            $total += (int) ($zip->statIndex($i)['size'] ?? 0);
+            if ($total > self::MAX_UNPACKED) {
+                throw new RuntimeException('The pack is too large. Split it into smaller ZIP files.');
+            }
+
+            $target = $into.DIRECTORY_SEPARATOR.strtolower(dirname($m[1])).DIRECTORY_SEPARATOR.basename($m[1]);
+            if (! is_dir(dirname($target))) {
+                mkdir(dirname($target), 0700, true);
+            }
+            copy('zip://'.$zipPath.'#'.$name, $target);
+        }
+        $zip->close();
+
+        $csv = $into.DIRECTORY_SEPARATOR.'islands.csv';
+        if (! is_file($csv)) {
+            throw new RuntimeException('There is no islands.csv in the ZIP file.');
+        }
+        if (count(array_filter(array_map('trim', file($csv)))) - 1 > self::MAX_ISLANDS) {
+            throw new RuntimeException('Put at most '.self::MAX_ISLANDS.' islands in one ZIP file.');
+        }
+    }
+
+    private function attach(Island $island, string $folder): void
+    {
+        $slug = Str::slug($island->getTranslation('title', 'en'));
+        $photos = $this->files("{$folder}/photos/{$slug}", ['jpg', 'jpeg', 'png', 'webp']);
+        $count = 0;
+
+        foreach (array_slice($photos, 0, 30) as $path) {
+            if (! $this->okImage($path, 10 * 1024 * 1024)) {
+                $this->warnings[] = ("  skipped photo {$path} (not a picture, or over 10 MB)");
+
+                continue;
+            }
+            $island->addMedia($path)->preservingOriginal()->withCustomProperties(['alt' => $island->getTranslation('title', 'en')])->toMediaCollection('photos');
+            $count++;
+        }
+
+        $tours = 0;
+        foreach (array_slice($this->files("{$folder}/panoramas/{$slug}", ['jpg', 'jpeg', 'png', 'webp']), 0, 8) as $path) {
+            $file = new UploadedFile($path, basename($path), null, null, true);
+            $check = Validator::make(['i' => $file], ['i' => [new EquirectangularImage]]);
+
+            if ($check->fails()) {
+                $this->warnings[] = ('  skipped 360 photo '.basename($path).': '.$check->errors()->first());
+
+                continue;
+            }
+            ($this->addPanorama)($island, $file, Str::headline(pathinfo($path, PATHINFO_FILENAME)));
+            $tours++;
+        }
+
+        $model = "{$folder}/model/{$slug}.glb";
+        if (is_file($model)) {
+            $file = new UploadedFile($model, basename($model), null, null, true);
+            Validator::make(['m' => $file], ['m' => [new GlbFile]])->passes()
+                ? $island->addMedia($model)->preservingOriginal()->toMediaCollection('model')
+                : $this->warnings[] = ("  skipped 3D model {$model} (not a valid .glb, or over 25 MB)");
+        }
+
+        $this->lines[] = "{$island->getTranslation('title', 'en')}: {$count} photo(s), {$tours} 360 photo(s)";
+    }
+
+    /** @param array<int, string> $extensions @return array<int, string> */
+    private function files(string $dir, array $extensions): array
+    {
+        $found = is_dir($dir) ? glob($dir.'/*.*') : [];
+        $found = array_filter($found ?: [], fn ($f) => is_file($f) && in_array(strtolower(pathinfo($f, PATHINFO_EXTENSION)), $extensions, true));
+        sort($found);
+
+        return array_values($found);
+    }
+
+    private function okImage(string $path, int $maxBytes): bool
+    {
+        return filesize($path) <= $maxBytes && @getimagesize($path) !== false;
+    }
+}

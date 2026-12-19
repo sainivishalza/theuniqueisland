@@ -1,0 +1,79 @@
+<?php
+
+use App\Actions\Islands\ImportPack;
+use App\Filament\Resources\Islands\Tables\IslandsTable;
+use App\Jobs\ImportIslandPackJob;
+use App\Models\Host;
+use App\Models\Island;
+use Database\Seeders\CountrySeeder;
+use Database\Seeders\RolesSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed([RolesSeeder::class, CountrySeeder::class]);
+    Storage::fake('local');
+    Storage::fake('public');
+});
+
+it('imports a zipped pack as drafts with photos, for the chosen broker, and ignores paths that climb out', function () {
+    $broker = Host::factory()->create(['is_broker' => true]);
+    ob_start();
+    imagejpeg(imagecreatetruecolor(1200, 800));
+    $photo = ob_get_clean();
+
+    Storage::disk('local')->makeDirectory('imports');
+    $zip = new ZipArchive;
+    $zip->open(Storage::disk('local')->path('imports/pack.zip'), ZipArchive::CREATE);
+    $zip->addFromString('kit/islands.csv', "title,country_code,asset_source,permission_date\nPack Cay,PH,broker_feed,2026-01-15\n");
+    $zip->addFromString('kit/photos/pack-cay/one.jpg', $photo);
+    $zip->addFromString('kit/photos/pack-cay/../../../evil.jpg', $photo);
+    $zip->addFromString('kit/shell.php', '<?php echo 1;');
+    $zip->close();
+
+    (new ImportIslandPackJob('imports/pack.zip', $broker->id))->handle(app(ImportPack::class));
+
+    $island = Island::sole();
+    expect($island->status)->toBe('draft')->and($island->host_id)->toBe($broker->id)->and($island->getMedia('photos'))->toHaveCount(1)
+        ->and(Storage::disk('local')->exists('imports/pack.zip'))->toBeFalse()
+        ->and(Storage::disk('local')->allFiles('imports'))->toHaveCount(1); // only the report remains
+});
+
+it('refuses a row that does not say who gave permission', function () {
+    $folder = storage_path('framework/testing/pack-'.uniqid());
+    mkdir($folder, 0700, true);
+    file_put_contents($folder.'/islands.csv', "title,country_code\nNo Papers Cay,PH\n");
+
+    $report = app(ImportPack::class)->run($folder, true);
+
+    expect($report['summary']['error'])->toBe(1)->and(Island::count())->toBe(0);
+});
+
+it('publishes in one go only the listings that have a broker and an agreement', function () {
+    $broker = Host::factory()->create(['is_broker' => true]);
+    $agreed = Island::factory()->create(['status' => 'draft', 'host_id' => $broker->id, 'asset_source' => 'broker_feed', 'permission_date' => '2026-01-15', 'published_at' => null]);
+    $waiting = Island::factory()->create(['status' => 'draft', 'host_id' => null, 'asset_source' => null, 'permission_date' => null]);
+
+    [$done, $skipped] = IslandsTable::publishMany(Island::query()->get());
+
+    expect([$done, $skipped])->toBe([1, 1])->and($agreed->fresh()->status)->toBe('live')->and($agreed->fresh()->published_at)->not->toBeNull()->and($waiting->fresh()->status)->toBe('draft');
+});
+
+it('fills in a waiting draft from the broker pack instead of skipping it', function () {
+    $broker = Host::factory()->create(['is_broker' => true]);
+    $draft = Island::factory()->create(['status' => 'draft', 'host_id' => null, 'country_code' => 'PH', 'title' => ['en' => 'Waiting Cay'], 'asset_source' => null, 'permission_date' => null]);
+    $folder = storage_path('framework/testing/pack-'.uniqid());
+    mkdir($folder.'/photos/waiting-cay', 0700, true);
+    file_put_contents($folder.'/islands.csv', "title,country_code,asset_source,permission_date\nWaiting Cay,PH,broker_feed,2026-01-15\n");
+    ob_start();
+    imagejpeg(imagecreatetruecolor(1200, 800));
+    file_put_contents($folder.'/photos/waiting-cay/one.jpg', ob_get_clean());
+
+    $report = app(ImportPack::class)->run($folder, true, $broker->id);
+
+    $draft->refresh();
+    expect($report['summary']['updated'])->toBe(1)->and(Island::count())->toBe(1)->and($draft->host_id)->toBe($broker->id)
+        ->and($draft->status)->toBe('draft')->and($draft->getMedia('photos'))->toHaveCount(1)->and(substr((string) $draft->permission_date, 0, 10))->toBe('2026-01-15');
+});

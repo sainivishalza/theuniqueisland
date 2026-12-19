@@ -57,6 +57,9 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(ConversionHasBeenCompletedEvent::class, fn (ConversionHasBeenCompletedEvent $e) => app(WatermarkPhoto::class)($e->media, $e->conversion->getName()));
 
+        // Island packs uploaded in the admin carry photos, so temporary uploads may be larger than the usual 12 MB.
+        config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:262144']]);
+
         // Camera and location data is removed from every uploaded picture.
         Event::listen(MediaHasBeenAddedEvent::class, fn (MediaHasBeenAddedEvent $e) => app(StripImageMetadata::class)($e->media));
 

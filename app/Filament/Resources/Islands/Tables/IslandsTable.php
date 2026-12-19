@@ -5,12 +5,14 @@ namespace App\Filament\Resources\Islands\Tables;
 use App\Actions\Islands\ChangeIslandStatus;
 use App\Actions\Islands\DuplicateIsland;
 use App\Actions\Islands\IllegalStatusChange;
+use App\Models\Host;
 use App\Models\Island;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -35,6 +37,15 @@ class IslandsTable
 
         Notification::make()->title(ucfirst($verb).'d '.$done.' listing'.($done === 1 ? '' : 's').($skipped ? ", skipped {$skipped} that were not pending" : ''))
             ->color($skipped ? 'warning' : 'success')->send();
+    }
+
+    /** Publishes every chosen listing that has a broker or host and a recorded permission. The rest stay hidden. */
+    public static function publishMany(Collection $records): array
+    {
+        $ready = $records->filter(fn (Island $i) => in_array($i->status, ['draft', 'pending', 'paused'], true) && $i->host_id && $i->asset_source && $i->permission_date);
+        $ready->each(fn (Island $i) => $i->update(['status' => 'live', 'published_at' => $i->published_at ?? now()]));
+
+        return [$ready->count(), $records->count() - $ready->count()];
     }
 
     public static function configure(Table $table): Table
@@ -103,6 +114,19 @@ class IslandsTable
                     BulkAction::make('approve')->icon('heroicon-o-check-circle')->requiresConfirmation()
                         ->modalDescription('Only listings that are pending review are approved; others are skipped.')
                         ->action(fn (Collection $records) => self::moderateMany($records, 'approve')),
+                    BulkAction::make('assignBroker')->label('Assign to broker')->icon('heroicon-o-user-plus')
+                        ->modalDescription('Do this when the broker or owner has agreed. Their answer is recorded on each listing.')
+                        ->schema([
+                            Select::make('host_id')->label('Broker or host')->required()->searchable()->options(fn () => Host::orderByDesc('is_broker')->orderBy('display_name')->pluck('display_name', 'id')),
+                            DatePicker::make('permission_date')->label('They agreed on')->required()->maxDate(now()),
+                        ])
+                        ->action(fn (Collection $records, array $data) => $records->each(fn (Island $i) => $i->update(['host_id' => $data['host_id'], 'permission_date' => $data['permission_date'], 'asset_source' => 'broker_feed']))),
+                    BulkAction::make('publish')->label('Publish')->icon('heroicon-o-globe-alt')->color('success')->requiresConfirmation()
+                        ->modalDescription('Puts the chosen listings on the public site. Listings without a broker and an agreement date are skipped.')
+                        ->action(function (Collection $records) {
+                            [$done, $skipped] = self::publishMany($records);
+                            Notification::make()->title("Published {$done}".($skipped ? ", skipped {$skipped} without a broker or agreement date" : ''))->color($skipped ? 'warning' : 'success')->send();
+                        }),
                     BulkAction::make('reject')->icon('heroicon-o-x-circle')
                         ->modalDescription('Only listings that are pending review are rejected; others are skipped. The same reason is sent to every host.')
                         ->schema([Textarea::make('reason')->required()->minLength(5)->maxLength(1000)->rows(4)])

@@ -15,7 +15,6 @@ Do not copy photos, videos or text from other websites.
 3. 360 photos (optional): panoramas/<island>/ . Each must be twice as wide as tall, at least 2000 px wide (up to 8 per island).
    The file name becomes the scene name (the-dock.jpg -> The Dock).
 4. 3D model (optional): model/<island>.glb , at most 25 MB.
-5. Send the folder (zipped) to the site admin, who runs:
-     php artisan islands:import-pack "path/to/folder"            (check only, creates nothing)
-     php artisan islands:import-pack "path/to/folder" --commit    (imports as DRAFTS)
+5. Zip the folder. In the admin: Islands, Import / export, Upload island pack. Choose the broker, run it with
+   "Check only" first, then again with that switched off. At most 20 islands and 250 MB per ZIP.
 6. Review each draft in the admin, add details, then approve. Contact details on every listing are always the site's own.

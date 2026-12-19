@@ -34,7 +34,18 @@ class IslandImporter
         ['Blue Lagoon Cay', 'FJ', 'rent', 'Yasawa', '-17.0210', '177.3310', '3', 'atoll', 'leasehold', '', '', '900', 'USD', '', ''],
     ];
 
-    /** Islands created by the last real run, by spreadsheet row, so photos can be attached to them. @var array<int, Island> */
+    /** @var array<string, int> */
+    private array $existingIds = [];
+
+    /** A draft with no photos yet, and not already promised to somebody else. */
+    private function waitingDraft(?int $id, ?int $hostId): ?Island
+    {
+        $island = $id ? Island::with('media')->find($id) : null;
+
+        return $island && $island->status === 'draft' && $island->getMedia('photos')->isEmpty() && ($island->host_id === null || $island->host_id === $hostId) ? $island : null;
+    }
+
+    /** Islands created or filled in by the last real run, by spreadsheet row, so photos can be attached to them. @var array<int, Island> */
     public array $createdIslands = [];
 
     /**
@@ -48,7 +59,7 @@ class IslandImporter
         }, $path)[0] ?? [];
 
         $seen = $this->existingKeys();
-        $report = ['created' => 0, 'valid' => 0, 'duplicate' => 0, 'error' => 0, 'rows' => []];
+        $report = ['created' => 0, 'updated' => 0, 'valid' => 0, 'duplicate' => 0, 'error' => 0, 'rows' => []];
 
         foreach ($sheet as $i => $raw) {
             $row = $i + 2; // heading is row 1
@@ -70,6 +81,18 @@ class IslandImporter
 
             $keys = $this->keys($data);
             if ($hit = collect($keys)->first(fn ($k) => isset($seen[$k]))) {
+                // A pack with a broker's permission fills in the hidden draft that was waiting for it.
+                if ($this->requirePermission && ($draft = $this->waitingDraft($this->existingIds[$hit] ?? null, $hostId))) {
+                    if (! $dryRun) {
+                        $draft->update(collect($this->attributes($data, $hostId ?? $draft->host_id))->except(['status', 'title', 'tagline'])
+                            ->reject(fn ($value, $key) => $key === 'description' && ($value['en'] ?? '') === '')->all());
+                        $this->createdIslands[$row] = $draft;
+                    }
+                    unset($this->existingIds[$hit]); // one row per draft
+                    $report = $this->add($report, $row, $title, $dryRun ? 'valid' : 'updated', $dryRun ? "Would fill in draft #{$draft->id}." : "Filled in draft #{$draft->id}.");
+
+                    continue;
+                }
                 $report = $this->add($report, $row, $title, 'duplicate', $seen[$hit]);
 
                 continue;
@@ -158,6 +181,7 @@ class IslandImporter
             $why = "Already exists: \"{$title}\" (island #{$i->id}).";
             foreach ($this->keys(['title' => $title, 'country_code' => (string) $i->country_code, 'lat' => $i->lat, 'lng' => $i->lng]) as $k) {
                 $seen[$k] = $why;
+                $this->existingIds[$k] = $i->id;
             }
         }
 

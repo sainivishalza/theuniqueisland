@@ -2,9 +2,11 @@
 
 namespace App\Filament\Resources\Islands\Pages;
 
+use App\Actions\Islands\ImportPack;
 use App\Exports\ArrayExport;
 use App\Exports\IslandsExport;
 use App\Filament\Resources\Islands\IslandResource;
+use App\Jobs\ImportIslandPackJob;
 use App\Models\Host;
 use App\Support\IslandImporter;
 use Filament\Actions\Action;
@@ -15,6 +17,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
@@ -60,6 +63,39 @@ class ListIslands extends ListRecords
                             ->color($s['error'] ? 'warning' : 'success')->persistent()
                             ->actions([Action::make('report')->label('Download report')->url(URL::temporarySignedRoute('admin.import-report', now()->addHour(), ['file' => $name]), shouldOpenInNewTab: true)])
                             ->send();
+                    }),
+                Action::make('pack')->label('Upload island pack (ZIP with photos)')->icon('heroicon-o-archive-box-arrow-down')
+                    ->modalDescription('One ZIP with islands.csv, photos, 360 photos and 3D models. Every row must say who gave permission and when. Islands arrive as DRAFTS. At most '.ImportPack::MAX_ISLANDS.' islands per file.')
+                    ->schema([
+                        FileUpload::make('file')->label('ZIP file')->disk('local')->directory('imports')->required()->maxSize(262144)
+                            ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed', 'multipart/x-zip']),
+                        Select::make('host_id')->label('Broker or host these islands come from')->required()->searchable()
+                            ->options(fn () => Host::orderByDesc('is_broker')->orderBy('display_name')->get()->mapWithKeys(fn (Host $h) => [$h->id => $h->display_name.($h->is_broker ? ' (broker)' : '')])),
+                        Toggle::make('dry_run')->label('Check only (do not import)')->default(true),
+                    ])
+                    ->action(function (array $data) {
+                        if (! $data['dry_run']) {
+                            ImportIslandPackJob::dispatch($data['file'], (int) $data['host_id']);
+                            Notification::make()->title('Import started')->body('The drafts appear in this list within a few minutes.')->success()->persistent()->send();
+
+                            return;
+                        }
+
+                        $folder = storage_path('app/private/imports/check-'.Str::random(10));
+                        try {
+                            $pack = app(ImportPack::class);
+                            $pack->unzip(Storage::disk('local')->path($data['file']), $folder);
+                            $result = $pack->run($folder, false, (int) $data['host_id']);
+                            $s = $result['summary'];
+                            $problems = collect($result['rows'])->where('status', '!=', 'valid')->take(8)->map(fn ($r) => "Row {$r['row']}: {$r['message']}")->implode(' ');
+                            Notification::make()->title('Check finished (nothing imported)')->body("Ready {$s['valid']} (waiting drafts are filled in), duplicates {$s['duplicate']}, errors {$s['error']}. ".$problems)
+                                ->color($s['error'] ? 'warning' : 'success')->persistent()->send();
+                        } catch (\Throwable $e) {
+                            Notification::make()->title('Could not read the pack')->body($e->getMessage())->danger()->send();
+                        } finally {
+                            File::deleteDirectory($folder);
+                            Storage::disk('local')->delete($data['file']);
+                        }
                     }),
                 Action::make('template')->label('Download CSV template')->icon('heroicon-o-document-arrow-down')
                     ->action(fn () => Excel::download(new ArrayExport(IslandImporter::COLUMNS, IslandImporter::EXAMPLES), 'islands-template.csv', ExcelWriter::CSV)),
