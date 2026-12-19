@@ -32,7 +32,7 @@ function viewStrings(): array
     preg_match_all("/'label' => '((?:[^'\\\\]|\\\\.)*)'/", file_get_contents(resource_path('views/layouts/app.blade.php')), $labels);
 
     // Tour view names and explanations are defined in PHP and translated when shown.
-    $tour = collect(Tour::labels())->flatten()->merge(collect(Tour::labels(true))->flatten())->merge(['Islands', 'Countries', 'Hectares', 'Verified listing', 'Partly checked', 'Not yet verified', 'Explore', 'Buy with care', 'Company', 'Terms', 'Privacy', 'Contact', 'FAQ', 'News', 'Directory', 'How we verify', 'Scam alerts', 'Cost calculator', 'Asking prices', 'Buyer checklist', 'Find my island', 'Island wanted'])->all();
+    $tour = collect(Tour::labels())->flatten()->merge(collect(Tour::labels(true))->flatten())->merge(['Islands', 'Countries', 'Hectares', 'Verified listing', 'Partly checked', 'Not yet verified', 'Explore', 'Buy with care', 'Company', 'Terms', 'Privacy', 'Contact', 'FAQ', 'News', 'Directory', 'How we verify', 'Scam alerts', 'Cost calculator', 'Asking prices', 'Buyer checklist', 'Find my island', 'Island wanted', 'This file cannot be marked with your name, so it is not sent. Ask the host to upload it as a JPG or PNG picture.'])->all();
 
     return array_values(array_unique([...$strings, ...$labels[1], ...$tour]));
 }

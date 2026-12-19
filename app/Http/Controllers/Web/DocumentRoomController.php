@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\DocumentRequest;
 use App\Models\Island;
+use App\Support\Watermark;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 /** Private document room: ask, host decides, read for a few days. Files stay on the private disk. */
 class DocumentRoomController extends Controller
@@ -49,6 +51,14 @@ class DocumentRoomController extends Controller
         $file = $documentRequest->island->getMedia('documents')->firstWhere('id', $media);
         abort_unless($file, 404);
 
-        return response()->download($file->getPath(), $file->file_name, ['Cache-Control' => 'private, no-store']);
+        $copy = app(Watermark::class)->stamp($file->getPath(), (string) $file->mime_type, 'Shared with '.$documentRequest->user->email.' on '.now()->format('j M Y').' - The Unique Island');
+        if (! $copy) {
+            return redirect()->route('documents.index')->with('status', __('This file cannot be marked with your name, so it is not sent. Ask the host to upload it as a JPG or PNG picture.'));
+        }
+
+        return response($copy['body'], 200, [
+            'Content-Type' => $copy['type'], 'Cache-Control' => 'private, no-store',
+            'Content-Disposition' => 'attachment; filename="'.Str::slug(pathinfo($file->file_name, PATHINFO_FILENAME)).'-copy.'.$copy['extension'].'"',
+        ]);
     }
 }

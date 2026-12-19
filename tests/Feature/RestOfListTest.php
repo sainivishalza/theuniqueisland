@@ -6,6 +6,7 @@ use App\Models\Host;
 use App\Models\Island;
 use App\Models\User;
 use App\Support\PageCache;
+use App\Support\Watermark;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,6 +16,16 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
 uses(RefreshDatabase::class);
+
+function onePagePdf(): string
+{
+    $pdf = new FPDF;
+    $pdf->AddPage();
+    $pdf->SetFont('Helvetica', '', 12);
+    $pdf->Cell(40, 10, 'Land title');
+
+    return $pdf->Output('S');
+}
 
 beforeEach(function () {
     $this->seed([RolesSeeder::class, CountrySeeder::class]);
@@ -28,7 +39,7 @@ it('opens the ownership documents only to the person the host approved, and only
     $owner = User::factory()->create();
     $host = Host::factory()->create(['user_id' => $owner->id, 'status' => 'approved']);
     $island = Island::factory()->create(['status' => 'live', 'host_id' => $host->id]);
-    $file = $island->addMedia(UploadedFile::fake()->create('title.pdf', 10, 'application/pdf'))->toMediaCollection('documents');
+    $file = $island->addMedia(UploadedFile::fake()->createWithContent('title.pdf', onePagePdf()))->toMediaCollection('documents');
     $buyer = User::factory()->create();
     $other = User::factory()->create();
 
@@ -109,4 +120,30 @@ it('gives a renter a trip sheet for their own request only', function () {
 
     $this->actingAs($renter)->get(route('account.trip', $enquiry))->assertOk()->assertSee('Arrival')->assertSee('Departure')->assertSee('By boat from the pier')->assertSee('not a confirmed booking');
     $this->actingAs(User::factory()->create())->get(route('account.trip', $enquiry))->assertNotFound();
+});
+
+it('marks every shared copy, and holds back a file it cannot mark', function () {
+    $mark = app(Watermark::class);
+    $path = tempnam(sys_get_temp_dir(), 'doc');
+
+    $original = imagecreatetruecolor(600, 400);
+    imagefill($original, 0, 0, imagecolorallocate($original, 255, 255, 255));
+    imagepng($original, $path);
+    $copy = $mark->stamp($path, 'image/png', 'Shared with buyer@example.test');
+    expect($copy['type'])->toBe('image/jpeg');
+    $stamped = imagecreatefromstring($copy['body']);
+    $marked = 0;
+    for ($x = 0; $x < 600; $x += 2) {
+        for ($y = 185; $y < 215; $y += 2) {
+            $marked += ((imagecolorat($stamped, $x, $y) >> 8) & 255) < 200 ? 1 : 0;
+        }
+    }
+    expect($marked)->toBeGreaterThan(20);
+
+    file_put_contents($path, onePagePdf());
+    expect($mark->stamp($path, 'application/pdf', 'Shared with buyer@example.test')['body'])->toStartWith('%PDF');
+
+    file_put_contents($path, 'not a document at all');
+    expect($mark->stamp($path, 'application/pdf', 'x'))->toBeNull()->and($mark->stamp($path, 'text/plain', 'x'))->toBeNull();
+    unlink($path);
 });

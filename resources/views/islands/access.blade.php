@@ -15,7 +15,7 @@
     ];
 @endphp
 <x-app-layout :title="'Access and infrastructure: '.$title">
-    <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6"><p class="text-sm"><a class="underline" href="{{ route('islands.show', $island->slug) }}">Back to {{ $title }}</a></p>
+    <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6"><p class="text-sm"><a class="underline" href="{{ route('islands.show', $island->slug) }}">{{ __('Back to :name', ['name' => $title]) }}</a></p>
         <h1 class="mt-3 text-3xl sm:text-4xl">{{ __('Access and infrastructure') }}</h1>
         <p class="mt-2 text-sm text-navy/70">{{ __('What the host has stated. We have not checked it. "Not stated" means ask before you rely on it.') }}</p>
         <dl class="mt-6 divide-y divide-navy/10">@foreach ($rows as $label => $value)<div class="grid gap-1 py-3 text-sm sm:grid-cols-2"><dt class="font-semibold">{{ $label }}</dt><dd class="{{ $value ? '' : 'text-navy/60' }}">{{ $value ?: 'Not stated' }}</dd></div>@endforeach</dl>

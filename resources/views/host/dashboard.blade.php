@@ -1,7 +1,7 @@
 <x-panel title="{{ __('Host dashboard') }}">
     <div class="panel-page max-w-7xl">
         <div class="panel-hero flex flex-wrap items-end justify-between gap-4"><div><p class="text-xs uppercase tracking-[0.25em] text-gold">{{ __('Hosting') }}</p><h1>{{ __('Host dashboard') }}</h1>
-            <p class="mt-2 text-sm">{{ $host->display_name }} <x-badge>{{ app(\App\Actions\Plans\PlanLimits::class)->planFor($host)->name }} plan</x-badge> @if ($host->verified_at)<x-badge class="!bg-teal-ink !text-white">{{ __('Verified') }}</x-badge>@endif</p></div>
+            <p class="mt-2 text-sm">{{ $host->display_name }} <x-badge>{{ __(':name plan', ['name' => app(\App\Actions\Plans\PlanLimits::class)->planFor($host)->name]) }}</x-badge> @if ($host->verified_at)<x-badge class="!bg-teal-ink !text-white">{{ __('Verified') }}</x-badge>@endif</p></div>
             <form method="POST" action="{{ route('host.islands.create') }}">@csrf<button class="btn-gold">{{ __('+ Add an island') }}</button></form></div>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
 
@@ -18,7 +18,7 @@
                 @if ($host->photoUrl())<form method="POST" action="{{ route('host.photo.destroy') }}" class="mt-2" hx-boost="false">@csrf @method('DELETE')<button class="underline">{{ __('Remove photo') }}</button></form>@endif</div></section>
 
         <section class="mt-8 card p-5 text-sm" aria-label="{{ __('Invite other hosts') }}"><h2 class="text-lg font-semibold">{{ __('Invite another island owner') }}</h2>
-            <p class="mt-1 text-navy/70">Share this link. When they apply through it we note that you sent them ({{ $referral['total'] }} so far, {{ $referral['approved'] }} approved).</p>
+            <p class="mt-1 text-navy/70">{{ __('Share this link. When they apply through it we note that you sent them (:total so far, :approved approved).', ['total' => $referral['total'], 'approved' => $referral['approved']]) }}</p>
             <p class="mt-2 break-all rounded-xl bg-sand p-3"><code>{{ $referral['url'] }}</code></p></section>
 
         <dl class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -32,10 +32,10 @@
             @forelse ($islands as $i)
                 <tr><td class="font-semibold">{{ $i->getTranslation('title', 'en') }}
                     @php $q = $quality[$i->id]; @endphp
-                    <details class="mt-1 text-xs font-normal"><summary class="cursor-pointer text-navy/70">Listing quality: {{ $q['score'] }}/100</summary>@if ($q['tips'])<ul class="mt-1 list-disc pl-4">@foreach ($q['tips'] as $tip)<li>{{ $tip }}</li>@endforeach</ul>@else<p class="mt-1">{{ __('Nothing to improve. Great listing.') }}</p>@endif</details>
-                    <svg viewBox="0 0 100 26" class="mt-1 h-6 w-28 text-teal-ink" role="img" aria-label="Views in the last 30 days: {{ array_sum($series[$i->id]) }}"><polyline points="{{ $counter->sparkline($series[$i->id]) }}" fill="none" stroke="currentColor" stroke-width="1.5" /></svg><span class="text-xs font-normal text-navy/70">{{ array_sum($series[$i->id]) }} views in 30 days</span>
+                    <details class="mt-1 text-xs font-normal"><summary class="cursor-pointer text-navy/70">{{ __('Listing quality: :score/100', ['score' => $q['score']]) }}</summary>@if ($q['tips'])<ul class="mt-1 list-disc pl-4">@foreach ($q['tips'] as $tip)<li>{{ $tip }}</li>@endforeach</ul>@else<p class="mt-1">{{ __('Nothing to improve. Great listing.') }}</p>@endif</details>
+                    <svg viewBox="0 0 100 26" class="mt-1 h-6 w-28 text-teal-ink" role="img" aria-label="Views in the last 30 days: {{ array_sum($series[$i->id]) }}"><polyline points="{{ $counter->sparkline($series[$i->id]) }}" fill="none" stroke="currentColor" stroke-width="1.5" /></svg><span class="text-xs font-normal text-navy/70">{{ __(':count views in 30 days', ['count' => array_sum($series[$i->id])]) }}</span>
                     @if ($i->status === 'live')<details class="mt-1 text-xs font-normal"><summary class="cursor-pointer text-navy/70">{{ __('Show this island on your website') }}</summary><p class="mt-1">{{ __('Paste this where you want the card to appear:') }}</p><textarea readonly rows="3" class="field text-xs" onclick="this.select()" aria-label="{{ __('Embed code') }}">&lt;iframe src="{{ route('islands.embed', $i->slug) }}" width="360" height="430" style="border:0;max-width:100%" loading="lazy" title="{{ $i->getTranslation('title', 'en') }}"&gt;&lt;/iframe&gt;</textarea></details>@endif</td>
-                    <td><x-badge>{{ ucfirst($i->status) }}</x-badge>@if ($i->status === 'rejected' && $i->rejection_reason)<span class="mt-1 block max-w-xs text-xs text-danger">Reason: {{ $i->rejection_reason }}</span>@endif @if ($i->expires_at && in_array($i->status, ['live', 'expired']))<span class="mt-1 block text-xs text-navy/70">{{ $i->status === 'expired' ? 'Expired' : 'Expires' }} {{ $i->expires_at->toFormattedDateString() }}</span>@endif</td><td>{{ $i->views }}</td><td>{{ $i->enquiries_count }}</td><td>{{ $i->favourited_by_count }}</td>
+                    <td><x-badge>{{ ucfirst($i->status) }}</x-badge>@if ($i->status === 'rejected' && $i->rejection_reason)<span class="mt-1 block max-w-xs text-xs text-danger">{{ __('Reason: :reason', ['reason' => $i->rejection_reason]) }}</span>@endif @if ($i->expires_at && in_array($i->status, ['live', 'expired']))<span class="mt-1 block text-xs text-navy/70">{{ $i->status === 'expired' ? 'Expired' : 'Expires' }} {{ $i->expires_at->toFormattedDateString() }}</span>@endif</td><td>{{ $i->views }}</td><td>{{ $i->enquiries_count }}</td><td>{{ $i->favourited_by_count }}</td>
                     <td><div class="flex flex-wrap justify-end gap-2">
                         <a class="btn-ghost !py-1.5" href="{{ route('host.islands.wizard', [$i, 1]) }}">{{ __('Edit') }}</a>
                         <a class="btn-ghost !py-1.5" href="{{ route('host.availability', $i) }}">{{ __('Calendar') }}</a>
@@ -53,7 +53,7 @@
     </div>
     @if ($host->is_broker)
         <section class="mt-8 card p-5" aria-label="{{ __('Broker terms') }}"><h2 class="text-lg font-semibold">{{ __('Broker terms and deals') }}</h2>
-            <p class="mt-2 text-sm">@if ($host->agreement_signed_on)Commission {{ (float) $host->commission_percent }}% · agreement signed {{ $host->agreement_signed_on->format('j M Y') }}@else No signed agreement on file yet. We will send you the terms. @endif</p>
+            <p class="mt-2 text-sm">@if ($host->agreement_signed_on){{ __('Commission :percent% · agreement signed :date', ['percent' => (float) $host->commission_percent, 'date' => $host->agreement_signed_on->translatedFormat('j M Y')]) }}@else {{ __('No signed agreement on file yet. We will send you the terms.') }} @endif</p>
             @if ($host->deals->isNotEmpty())<div class="mt-3 overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr><th class="py-2">{{ __('Island') }}</th><th>{{ __('Stage') }}</th><th>{{ __('Commission') }}</th></tr></thead><tbody>
                 @foreach ($host->deals as $d)<tr class="border-t border-navy/10"><td class="py-2">{{ $d->island?->getTranslation('title', 'en') }}</td><td>{{ \App\Models\Deal::STAGES[$d->stage] ?? $d->stage }}</td><td>{{ $d->commission_amount === null ? '' : $d->currency.' '.number_format((float) $d->commission_amount, 2) }}</td></tr>@endforeach
             </tbody></table></div>@endif

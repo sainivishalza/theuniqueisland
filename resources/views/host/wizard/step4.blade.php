@@ -2,7 +2,7 @@
     @php($cur = \App\Support\Currency::SUPPORTED)
     @if (in_array($island->listing_type, ['sale', 'both']))
         @php($hint = app(\App\Support\Valuation::class)->estimate($island))
-        @if ($hint)<p class="rounded-xl bg-sand p-3 text-xs">{{ __('Similar listings ask about') }} <strong>{{ \App\Support\Currency::format($hint['low'], $hint['currency']) }} to {{ \App\Support\Currency::format($hint['high'], $hint['currency']) }}</strong> for an island of {{ rtrim(rtrim(number_format((float) $island->area_ha, 1), '0'), '.') }} ha ({{ $hint['count'] }} {{ $hint['scope'] }}). A starting point only: price it for your own island.</p>@endif
+        @if ($hint)<p class="rounded-xl bg-sand p-3 text-xs">{{ __('Similar listings ask about') }} <strong>{{ \App\Support\Currency::format($hint['low'], $hint['currency']) }} – {{ \App\Support\Currency::format($hint['high'], $hint['currency']) }}</strong> {{ __('for an island of :area ha (:count :scope). A starting point only: price it for your own island.', ['area' => rtrim(rtrim(number_format((float) $island->area_ha, 1), '0'), '.'), 'count' => $hint['count'], 'scope' => $hint['scope']]) }}</p>@endif
         <div class="grid gap-3 sm:grid-cols-2"><input name="sale_price" type="number" min="1" step="any" value="{{ old('sale_price', $island->sale_price) }}" placeholder="{{ __('Sale price') }}" required class="field">
             <select name="sale_currency" class="field">@foreach ($cur as $c)<option @selected(old('sale_currency', $island->sale_currency) === $c)>{{ $c }}</option>@endforeach</select></div>
     @else <input type="hidden" name="sale_currency" value="{{ $island->sale_currency }}"> @endif

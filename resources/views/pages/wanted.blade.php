@@ -13,7 +13,7 @@
         </article>@empty<p class="text-navy/70">{{ __('No posts yet. Be the first to say what you are looking for.') }}</p>@endforelse</div>
 
         <section class="mt-12 card p-6"><h2 class="text-2xl">{{ __('Tell owners what you want') }}</h2>
-            <p class="mt-1 text-sm text-navy/70">Your name and email are never shown on this page. Posts stay up for {{ \App\Models\WantedPost::DAYS }} days. Leave contact details out of the description.</p>
+            <p class="mt-1 text-sm text-navy/70">{{ __('Your name and email are never shown on this page. Posts stay up for :days days. Leave contact details out of the description.', ['days' => \App\Models\WantedPost::DAYS]) }}</p>
             <form method="POST" action="{{ route('wanted.store') }}" hx-boost="false" class="mt-4 grid gap-3 sm:grid-cols-2">@csrf <x-honeypot />
                 <input name="name" required maxlength="120" value="{{ old('name') }}" placeholder="{{ __('Your name') }}" aria-label="{{ __('Your name') }}" class="field" autocomplete="name">
                 <input name="email" type="email" required maxlength="160" value="{{ old('email') }}" placeholder="{{ __('Your email') }}" aria-label="{{ __('Your email') }}" class="field" autocomplete="email">

@@ -1,6 +1,6 @@
 <x-wizard :island="$island" :step="$step" :steps="$steps" :files="true">
     @php($photos = $island->getMedia('photos'))
-    <p class="text-sm">{{ __('Photos:') }} <strong>{{ $photos->count() }}</strong> uploaded (minimum {{ \App\Http\Controllers\Host\IslandWizardController::MIN_PHOTOS }}).</p>
+    <p class="text-sm">{{ __('Photos:') }} <strong>{{ $photos->count() }}</strong> {{ __('uploaded (minimum :count).', ['count' => \App\Http\Controllers\Host\IslandWizardController::MIN_PHOTOS]) }}</p>
     <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">@foreach ($photos as $m)
         <figure class="relative"><img src="{{ $m->getUrl('thumb') ?: $m->getUrl() }}" alt="{{ $m->getCustomProperty('alt') }}" class="aspect-square w-full rounded-xl object-cover" loading="lazy">
             <button type="submit" form="del-{{ $m->id }}" class="absolute right-1 top-1 rounded-full bg-white/90 px-2 text-xs" aria-label="{{ __('Delete photo') }}">✕</button>
