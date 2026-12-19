@@ -6,7 +6,7 @@
             @if ($errors->any())<ul class="mt-3 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
             <form method="POST" action="{{ route('callback.store') }}" class="mt-4 grid gap-3 sm:grid-cols-2" hx-boost="false">@csrf <x-honeypot />
                 <input name="name" required maxlength="120" placeholder="Your name" class="field"><input name="phone" required maxlength="40" placeholder="Phone number with country code" class="field" autocomplete="tel">
-                <input name="email" type="email" required maxlength="160" placeholder="Email" class="field"><select name="topic" required class="field" aria-label="Topic">@foreach (\App\Models\CallbackRequest::TOPICS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
+                <input name="email" type="email" required maxlength="160" placeholder="Email" class="field"><select name="topic" required class="field" aria-label="Topic" x-data x-init="const t = new URLSearchParams(location.search).get('topic'); if (t && [...$el.options].some(o => o.value === t)) $el.value = t">@foreach (\App\Models\CallbackRequest::TOPICS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
                 <input name="preferred_time" maxlength="120" placeholder="Best time and time zone (optional)" class="field sm:col-span-2"><textarea name="message" rows="3" maxlength="1000" placeholder="Anything we should know (optional)" class="field sm:col-span-2"></textarea>
                 <div class="sm:col-span-2"><x-turnstile /><button class="btn-primary">Request a call</button><p class="mt-2 text-xs text-navy/70">We use your number only to call you about this request.</p></div></form></section></div>
 </x-app-layout>

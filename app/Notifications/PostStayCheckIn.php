@@ -26,7 +26,7 @@ class PostStayCheckIn extends Notification implements ShouldQueue
 
         return (new MailMessage)->subject('How was '.$island->getTranslation('title', 'en').'?')
             ->line('The dates you asked about have passed. If you stayed, we would like to know how it went, good or bad.')
-            ->action('Reply on the contact page', route('contact'))
+            ->action('Reply on the contact page', url('/contact'))
             ->line('This is the only message about those dates.');
     }
 }
