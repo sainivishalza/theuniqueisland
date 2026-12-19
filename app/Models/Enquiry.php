@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Enquiry extends Model
 {
@@ -23,6 +24,11 @@ class Enquiry extends Model
     public function scopeVisibleToHost(Builder $query): Builder
     {
         return $query->where('type', '!=', 'report')->where('status', '!=', 'flagged');
+    }
+
+    public function deal(): HasOne
+    {
+        return $this->hasOne(Deal::class);
     }
 
     public function replies(): HasMany

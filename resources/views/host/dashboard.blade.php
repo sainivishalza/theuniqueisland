@@ -51,4 +51,12 @@
             @endforelse
             </tbody></table></div>
     </div>
+    @if ($host->is_broker)
+        <section class="mt-8 card p-5" aria-label="Broker terms"><h2 class="text-lg font-semibold">Broker terms and deals</h2>
+            <p class="mt-2 text-sm">@if ($host->agreement_signed_on)Commission {{ (float) $host->commission_percent }}% · agreement signed {{ $host->agreement_signed_on->format('j M Y') }}@else No signed agreement on file yet. We will send you the terms. @endif</p>
+            @if ($host->deals->isNotEmpty())<div class="mt-3 overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr><th class="py-2">Island</th><th>Stage</th><th>Commission</th></tr></thead><tbody>
+                @foreach ($host->deals as $d)<tr class="border-t border-navy/10"><td class="py-2">{{ $d->island?->getTranslation('title', 'en') }}</td><td>{{ \App\Models\Deal::STAGES[$d->stage] ?? $d->stage }}</td><td>{{ $d->commission_amount === null ? '' : $d->currency.' '.number_format((float) $d->commission_amount, 2) }}</td></tr>@endforeach
+            </tbody></table></div>@endif
+        </section>
+    @endif
 </x-panel>

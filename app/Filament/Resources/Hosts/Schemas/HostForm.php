@@ -2,11 +2,13 @@
 
 namespace App\Filament\Resources\Hosts\Schemas;
 
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 
 class HostForm
@@ -26,6 +28,10 @@ class HostForm
                 Textarea::make('bio')
                     ->columnSpanFull(),
                 DateTimePicker::make('verified_at'),
+                Toggle::make('is_broker')->label('Broker account'),
+                TextInput::make('commission_percent')->label('Our commission %')->numeric()->minValue(0)->maxValue(100)->step(0.01),
+                DatePicker::make('agreement_signed_on')->label('Commission agreement signed on')->maxDate(now()),
+                TextInput::make('agreement_ref')->label('Where the signed agreement is kept')->maxLength(160),
                 TextInput::make('status')
                     ->required()
                     ->default('pending'),

@@ -38,6 +38,7 @@ use App\Http\Controllers\Web\ScamAlertController;
 use App\Http\Controllers\Web\SocialAuthController;
 use App\Http\Controllers\Web\StoryController;
 use App\Http\Controllers\Web\TwoFactorController;
+use App\Http\Controllers\Web\WantedController;
 use App\Models\Island;
 use App\Support\HealthCheck;
 use App\Support\IslandVocab;
@@ -76,6 +77,9 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/guides/{slug}', [GuideController::class, 'show'])->name('guides.show');
     Route::get('/faq', [PageController::class, 'faq'])->name('faq');
     Route::get('/cost-calculator', [PageController::class, 'costCalculator'])->name('cost-calculator');
+    Route::get('/wanted', [WantedController::class, 'index'])->name('wanted');
+    Route::post('/wanted', [WantedController::class, 'store'])->middleware(['throttle:3,10', ProtectAgainstSpam::class])->name('wanted.store');
+    Route::post('/wanted/{post}/reply', [WantedController::class, 'reply'])->whereNumber('post')->middleware(['auth', 'verified', 'throttle:10,60'])->name('wanted.reply');
     Route::post('/call-request', [CallbackController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('callback.store');
     Route::get('/scam-alerts', ScamAlertController::class)->name('scam-alerts');
     Route::get('/plans', PlansController::class)->name('plans');

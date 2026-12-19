@@ -27,6 +27,7 @@ class BecomeHostController extends Controller
             'display_name' => 'required|string|max:120',
             'company' => 'nullable|string|max:160',
             'licence_no' => 'nullable|string|max:80',
+            'is_broker' => 'nullable|boolean',
             'bio' => 'required|string|min:30|max:1500',
             'id_document' => 'required|file|mimes:pdf,jpg,jpeg,png|max:10240',
         ]);

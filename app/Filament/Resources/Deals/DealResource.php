@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Filament\Resources\Deals;
+
+use App\Filament\Resources\Deals\Pages\ManageDeals;
+use App\Models\Deal;
+use App\Models\Host;
+use App\Models\Island;
+use App\Support\Currency;
+use BackedEnum;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+
+class DealResource extends Resource
+{
+    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
+
+    protected static ?string $model = Deal::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
+
+    protected static ?string $navigationLabel = 'Deal pipeline';
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextInput::make('buyer_name')->required()->maxLength(120),
+            TextInput::make('buyer_email')->email()->maxLength(160),
+            Select::make('island_id')->label('Island')->options(fn () => Island::get()->mapWithKeys(fn (Island $i) => [$i->id => $i->getTranslation('title', 'en')]))->searchable(),
+            Select::make('host_id')->label('Host or broker')->options(fn () => Host::orderBy('display_name')->pluck('display_name', 'id'))->searchable(),
+            Select::make('stage')->options(Deal::STAGES)->default('lead')->required(),
+            Select::make('currency')->options(array_combine(Currency::SUPPORTED, Currency::SUPPORTED))->default('USD')->required(),
+            TextInput::make('sale_value')->label('Sale or rental value')->numeric()->minValue(0),
+            TextInput::make('commission_percent')->label('Commission %')->numeric()->minValue(0)->maxValue(100),
+            DatePicker::make('paid_on')->label('Commission received on'),
+            Textarea::make('notes')->helperText('Staff only. The broker never sees this.')->columnSpanFull(),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table->modifyQueryUsing(fn ($query) => $query->with(['island', 'host']))->filters([SelectFilter::make('stage')->options(Deal::STAGES)])->defaultSort('created_at', 'desc')->columns([
+            TextColumn::make('buyer_name')->searchable(),
+            TextColumn::make('island.title')->label('Island'),
+            TextColumn::make('host.display_name')->label('Host or broker'),
+            TextColumn::make('stage')->badge()->formatStateUsing(fn (string $state) => Deal::STAGES[$state] ?? $state),
+            TextColumn::make('sale_value')->label('Value')->state(fn (Deal $r) => $r->sale_value === null ? null : $r->currency.' '.number_format((float) $r->sale_value)),
+            TextColumn::make('commission_amount')->label('Commission')->state(fn (Deal $r) => $r->commission_amount === null ? null : $r->currency.' '.number_format((float) $r->commission_amount, 2)),
+            TextColumn::make('paid_on')->date(),
+        ])->recordActions([EditAction::make(), DeleteAction::make()]);
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => ManageDeals::route('/')];
+    }
+}

@@ -14,6 +14,7 @@
                 <input name="display_name" value="{{ old('display_name') }}" placeholder="Display name" required class="field">
                 <input name="company" value="{{ old('company') }}" placeholder="Company (optional)" class="field">
                 <input name="licence_no" value="{{ old('licence_no') }}" placeholder="Broker licence number (optional)" class="field">
+                <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="is_broker" value="1" @checked(old('is_broker'))> I am a broker listing islands for owners. We agree commission terms in writing before any sale.</label>
                 <textarea name="bio" rows="4" required minlength="30" placeholder="Tell buyers about yourself and your experience" class="field">{{ old('bio') }}</textarea>
                 <label class="block text-sm font-semibold">ID or business licence (PDF, JPG or PNG, max 10 MB)<input type="file" name="id_document" required accept=".pdf,.jpg,.jpeg,.png" class="mt-1 w-full"></label>
                 <p class="text-xs text-navy/70">Your document is stored privately and only seen by our review team.</p>

@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
+
+/** One buyer we are taking towards a sale or rental, and the commission we expect. A record only: no money moves on this site. */
+class Deal extends Model
+{
+    use LogsActivity;
+
+    public const STAGES = ['lead' => 'Lead', 'viewing' => 'Viewing', 'offer' => 'Offer', 'contract' => 'Contract', 'closed' => 'Closed', 'lost' => 'Lost'];
+
+    protected $fillable = ['island_id', 'host_id', 'enquiry_id', 'buyer_name', 'buyer_email', 'stage', 'currency', 'sale_value', 'commission_percent', 'paid_on', 'notes'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logOnly(['stage', 'sale_value', 'commission_percent', 'paid_on'])->logOnlyDirty();
+    }
+
+    protected static function booted(): void
+    {
+        // Worked out in whole cents and hundredths of a percent, so the rounding is exact.
+        static::saving(function (Deal $deal) {
+            $deal->commission_amount = $deal->sale_value === null || $deal->commission_percent === null ? null
+                : number_format(intdiv((int) round($deal->sale_value * 100) * (int) round($deal->commission_percent * 100) + 5000, 10000) / 100, 2, '.', '');
+        });
+    }
+
+    protected function casts(): array
+    {
+        return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date'];
+    }
+
+    public function island(): BelongsTo
+    {
+        return $this->belongsTo(Island::class);
+    }
+
+    public function host(): BelongsTo
+    {
+        return $this->belongsTo(Host::class);
+    }
+
+    public function enquiry(): BelongsTo
+    {
+        return $this->belongsTo(Enquiry::class);
+    }
+
+    /** Starts a deal from an enquiry, filling in what is already known. Asking twice gives the same deal. */
+    public static function fromEnquiry(Enquiry $enquiry): self
+    {
+        $island = $enquiry->island;
+        $offer = $enquiry->offer_amount;
+        $sale = $enquiry->type !== 'rent';
+
+        return self::firstOrCreate(['enquiry_id' => $enquiry->id], [
+            'island_id' => $island?->id,
+            'host_id' => $island?->host_id,
+            'buyer_name' => $enquiry->name,
+            'buyer_email' => $enquiry->email,
+            'currency' => ($offer ? $enquiry->offer_currency : $island?->sale_currency) ?: 'USD',
+            'sale_value' => $offer ?: ($sale ? $island?->sale_price : null),
+            'commission_percent' => $island?->host?->commission_percent,
+        ]);
+    }
+}

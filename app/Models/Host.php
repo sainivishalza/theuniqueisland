@@ -21,16 +21,17 @@ class Host extends Model implements HasMedia
     protected $fillable = [
         'user_id', 'display_name', 'company', 'licence_no', 'bio', 'verified_at',
         'status', 'plan', 'referred_by', 'plan_id', 'plan_ends_at', 'plan_warned_at',
+        'is_broker', 'commission_percent', 'agreement_signed_on', 'agreement_ref',
     ];
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnly(['status', 'plan', 'verified_at'])->logOnlyDirty();
+        return LogOptions::defaults()->logOnly(['status', 'plan', 'verified_at', 'is_broker', 'commission_percent', 'agreement_signed_on'])->logOnlyDirty();
     }
 
     protected function casts(): array
     {
-        return ['verified_at' => 'datetime', 'plan_ends_at' => 'datetime', 'plan_warned_at' => 'datetime'];
+        return ['verified_at' => 'datetime', 'plan_ends_at' => 'datetime', 'plan_warned_at' => 'datetime', 'is_broker' => 'boolean', 'commission_percent' => 'decimal:2', 'agreement_signed_on' => 'date'];
     }
 
     public function registerMediaCollections(): void
@@ -101,6 +102,11 @@ class Host extends Model implements HasMedia
             $m <= 4320 => 'Usually replies within 3 days',
             default => null,
         };
+    }
+
+    public function deals(): HasMany
+    {
+        return $this->hasMany(Deal::class)->latest();
     }
 
     public function user(): BelongsTo

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Enquiries\Tables;
 
 use App\Actions\Enquiries\SubmitEnquiry;
+use App\Models\Deal;
 use App\Models\Enquiry;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -11,12 +12,14 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 
 class EnquiriesTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['island.host', 'user', 'deal']))
             ->columns([
                 TextColumn::make('island.title')
                     ->searchable(),
@@ -62,6 +65,9 @@ class EnquiriesTable
                     ->visible(fn (Enquiry $r) => $r->status === 'flagged')->requiresConfirmation()
                     ->modalDescription('The scam screen held this message. Release it only if it looks genuine: the host will receive it by email.')
                     ->action(fn (Enquiry $r) => app(SubmitEnquiry::class)->release($r)),
+                Action::make('pipeline')->label('Add to pipeline')->icon('heroicon-o-banknotes')
+                    ->visible(fn (Enquiry $r) => ! $r->deal && $r->type !== 'report' && $r->status !== 'flagged' && Gate::allows('create', Deal::class))
+                    ->action(fn (Enquiry $r) => Deal::fromEnquiry($r))->successNotificationTitle('Added to the pipeline'),
                 EditAction::make(),
             ])
             ->toolbarActions([

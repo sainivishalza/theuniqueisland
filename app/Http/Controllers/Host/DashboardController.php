@@ -12,6 +12,9 @@ class DashboardController extends Controller
     public function __invoke(Request $request, ViewCounter $counter)
     {
         $host = $request->user()->host;
+        if ($host->is_broker) {
+            $host->load('deals.island');
+        }
 
         $islands = $host->islands()->withCount(['enquiries', 'favouritedBy'])->with('media')->latest()->get();
 

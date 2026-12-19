@@ -117,7 +117,7 @@
             'Explore' => $footerMenu,
             'Buy with care' => \App\Models\Menu::items('footer_safety', [
                 $link('How we verify', '/how-we-verify'), $link('Buyer checklist', '/due-diligence'), $link('Scam alerts', '/scam-alerts'),
-                $link('Find my island', '/find-my-island'), $link('Cost calculator', '/cost-calculator'), $link('Asking prices', '/market'),
+                $link('Find my island', '/find-my-island'), $link('Cost calculator', '/cost-calculator'), $link('Asking prices', '/market'), $link('Island wanted', '/wanted'),
             ]),
             'Company' => \App\Models\Menu::items('footer_company', array_values(array_filter([
                 $link('Contact', '/contact'), $link('Countries', '/countries'), $link('FAQ', '/faq'),
