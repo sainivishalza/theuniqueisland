@@ -1,4 +1,5 @@
 @php
+    $site = app(\App\Settings\SiteSettings::class);
     // Show well-known places before asking for anyone's location.
     $a = array_search('near_you', $sections, true);
     $b = array_search('destinations', $sections, true);
@@ -12,11 +13,12 @@
             @case('hero')
                 <section class="on-dark relative flex min-h-[40rem] items-end overflow-hidden bg-navy text-white lg:min-h-[44rem]">
                     @if ($heroVideo)<video class="absolute inset-0 h-full w-full object-cover" src="{{ $heroVideo }}" autoplay muted loop playsinline aria-hidden="true"></video>
+                    @elseif ($site->hero_image)<img src="{{ $site->hero_image }}" alt="" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover">
                     @elseif ($heroIsland)<img src="{{ $heroIsland->getFirstMediaUrl('photos', 'hero') }}" alt="" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover">@endif
                     <div class="absolute inset-0 bg-navy/55" aria-hidden="true"></div>
                     <div class="relative mx-auto w-full max-w-7xl px-4 pb-10 pt-28 sm:px-6">
-                        <h1 class="max-w-2xl text-4xl leading-tight sm:text-5xl lg:text-6xl">{{ __('Find an island of your own.') }}</h1>
-                        <p class="mt-4 max-w-xl text-lg text-white">{{ __('Buy or rent private islands worldwide, with honest ownership information.') }}</p>
+                        <h1 class="max-w-2xl text-4xl leading-tight sm:text-5xl lg:text-6xl">{{ $site->hero_title ?: __('Find an island of your own.') }}</h1>
+                        <p class="mt-4 max-w-xl text-lg text-white">{{ $site->hero_subtitle ?: __('Buy or rent private islands worldwide, with honest ownership information.') }}</p>
                         <form action="{{ route('islands.buy') }}" method="GET" x-data="{ mode: 'buy' }" :action="mode === 'buy' ? '{{ route('islands.buy') }}' : '{{ route('islands.rent') }}'"
                               class="mt-8 max-w-4xl rounded-2xl bg-white p-4 text-navy shadow-2xl">
                             <div class="mb-3 inline-flex gap-1 rounded-lg bg-sand p-1">
@@ -38,7 +40,7 @@
                                 <a href="{{ $q === 'rent' ? route('islands.rent') : route('islands.buy', $q) }}" class="inline-flex min-h-11 items-center rounded-lg border border-white/50 bg-navy/40 px-4 text-sm text-white hover:bg-white hover:text-navy">{{ $label }}</a>
                             @endforeach
                         </div>
-                        @if ($heroIsland && ! $heroVideo)<a href="{{ route('islands.show', $heroIsland->slug) }}" class="mt-4 inline-flex min-h-11 items-center text-xs text-white underline">{{ __('Photo') }}: {{ $heroIsland->getTranslation('title', 'en') }}</a>@endif
+                        @if ($heroIsland && ! $heroVideo && ! $site->hero_image)<a href="{{ route('islands.show', $heroIsland->slug) }}" class="mt-4 inline-flex min-h-11 items-center text-xs text-white underline">{{ __('Photo') }}: {{ $heroIsland->getTranslation('title', 'en') }}</a>@endif
                     </div>
                 </section>
                 @if ($stats['Islands'] > 0)
@@ -85,7 +87,7 @@
                         <li class="border-t border-navy/20 pt-4"><p class="text-sm font-semibold tabular-nums text-teal-ink">{{ $loop->iteration }}</p><h3 class="mt-2 text-xl font-semibold">{{ $t }}</h3><p class="mt-2 text-sm text-navy/70">{{ $d }}</p></li>@endforeach</ol></section>
                 @break
             @case('host_cta')
-                <section class="on-dark bg-navy px-4 py-16 text-center text-white"><h2 class="text-3xl">{{ __('Own an island? List it with us.') }}</h2><p class="mx-auto mt-4 max-w-xl text-white/80">{{ __('Reach buyers and renters worldwide. Every listing is reviewed before it goes live.') }}</p>
+                <section class="on-dark bg-navy px-4 py-16 text-center text-white"><h2 class="text-3xl">{{ $site->host_cta_title ?: __('Own an island? List it with us.') }}</h2><p class="mx-auto mt-4 max-w-xl text-white/80">{{ $site->host_cta_text ?: __('Reach buyers and renters worldwide. Every listing is reviewed before it goes live.') }}</p>
                     <x-button variant="gold" :href="route('host.become')" class="mt-8">{{ __('Become a host') }}</x-button></section>
                 @break
             @case('testimonials')

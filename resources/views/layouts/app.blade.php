@@ -6,8 +6,8 @@
         ['label' => 'Guides', 'url' => route('guides.index')], ['label' => 'FAQ', 'url' => route('faq')],
     ]);
     $footerMenu = \App\Models\Menu::items('footer', [
-        ['label' => 'Islands for sale', 'url' => route('islands.buy')], ['label' => 'Islands to rent', 'url' => route('islands.rent')], ['label' => 'Hosts', 'url' => route('hosts.index')],
-        ['label' => 'Guides', 'url' => route('guides.index')], ['label' => 'About', 'url' => route('page', 'about')], ['label' => 'Contact', 'url' => route('page', 'contact')],
+        ['label' => 'Islands for sale', 'url' => '/buy'], ['label' => 'Islands to rent', 'url' => '/rent'],
+        ['label' => 'Hosts', 'url' => '/hosts'], ['label' => 'Guides', 'url' => '/guides'], ['label' => 'About', 'url' => '/about'],
     ]);
     $path = '/'.ltrim(request()->path(), '/');
     $banners = \App\Models\Banner::visibleOn($path === '//' ? '/' : $path)->get();
@@ -32,7 +32,7 @@
     <meta property="og:description" content="{{ $description ?? '' }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
-    @php($ogImage = ($image ?? null) ?: ($site->logo ?: null))
+    @php $ogImage = ($image ?? null) ?: ($site->logo ?: null); @endphp
     @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
     <meta name="twitter:card" content="summary_large_image">
     <style>:root{--c-navy:{{ $site->color_navy }};--c-teal:{{ $site->color_teal }};--c-sand:{{ $site->color_sand }};--c-gold:{{ $site->color_gold }};}[x-cloak]{display:none!important}</style>
@@ -108,22 +108,54 @@
 
     <aside x-data x-show="$store.recent.items.length" x-cloak class="border-t border-navy/10 bg-white py-4" aria-label="{{ __('Recently viewed islands') }}"><div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 text-sm sm:px-6"><span class="font-semibold">{{ __('Recently viewed') }}</span>
         <template x-for="i in $store.recent.items" :key="i.slug"><a :href="'/island/' + i.slug" class="inline-flex min-h-11 items-center underline decoration-teal" x-text="i.title"></a></template></div></aside>
+    @php
+        $hasNews = \Illuminate\Support\Facades\Cache::remember('has_news', 300, fn () => \App\Models\Page::where('kind', 'news')->where('is_published', true)->exists());
+        $hasProviders = \Illuminate\Support\Facades\Cache::remember('has_providers', 300, fn () => \App\Models\Provider::published()->exists());
+        $link = fn (string $label, string $url) => ['label' => $label, 'url' => $url];
+        // Each column is a menu the admin can edit (Admin → Content → Menus). These are the links until one is saved.
+        $footerColumns = [
+            'Explore' => $footerMenu,
+            'Buy with care' => \App\Models\Menu::items('footer_safety', [
+                $link('How we verify', '/how-we-verify'), $link('Buyer checklist', '/due-diligence'), $link('Scam alerts', '/scam-alerts'),
+                $link('Find my island', '/find-my-island'), $link('Cost calculator', '/cost-calculator'), $link('Asking prices', '/market'),
+            ]),
+            'Company' => \App\Models\Menu::items('footer_company', array_values(array_filter([
+                $link('Contact', '/contact'), $link('Countries', '/countries'), $link('FAQ', '/faq'),
+                $hasNews ? $link('News', '/news') : null, $hasProviders ? $link('Directory', '/directory') : null,
+            ]))),
+        ];
+        $social = array_filter(['Facebook' => $site->facebook, 'Instagram' => $site->instagram, 'YouTube' => $site->youtube]);
+    @endphp
     <footer class="on-dark bg-navy text-white/80">
-        <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
+        <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12">
+            <div class="lg:col-span-5">
                 <p class="font-display text-2xl text-white">{{ $site->site_name }}</p>
-                <p class="mt-3 max-w-xs text-sm">{{ $site->footer_text }}</p>
+                <p class="mt-2 max-w-sm text-sm">{{ $site->footer_text }}</p>
+                <form method="POST" action="{{ route('newsletter.subscribe') }}" hx-boost="false" class="mt-6 max-w-sm" aria-label="{{ __('Newsletter') }}">@csrf <x-honeypot />
+                    <label for="nl-email" class="text-sm font-semibold text-white">{{ __('Occasional news about new islands') }}</label>
+                    <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="{{ __('Your email') }}" autocomplete="email" class="field min-h-11 min-w-0 flex-1 !border-white/30 !bg-white/10 text-white"><button class="btn-gold shrink-0">{{ __('Subscribe') }}</button></div>
+                    <x-turnstile />
+                    <p class="mt-2 text-xs text-white/70">{{ __('We email you a link to confirm. Unsubscribe any time.') }}</p></form>
             </div>
-            <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="{{ __('Footer') }}">@foreach ($footerMenu as $item)<a href="{{ $item['url'] }}">{{ __($item['label']) }}</a>@endforeach</nav>
-            <form method="POST" action="{{ route('newsletter.subscribe') }}" hx-boost="false" class="order-last sm:col-span-2 lg:col-span-4 lg:max-w-md" aria-label="{{ __('Newsletter') }}">@csrf <x-honeypot />
-                <label for="nl-email" class="text-sm font-semibold text-white">{{ __('Occasional news about new islands') }}</label>
-                <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="{{ __('Your email') }}" autocomplete="email" class="field !border-white/30 !bg-white/10 text-white"><x-turnstile /><button class="btn-gold">{{ __('Subscribe') }}</button></div>
-                <p class="mt-1 text-xs text-white/70">{{ __('We email you a link to confirm. Unsubscribe any time.') }}</p></form>
-            <nav class="grid gap-1 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" aria-label="{{ __('Legal') }}">
-                <a href="{{ route('countries.index') }}">{{ __('Countries') }}</a><a href="{{ route('faq') }}">{{ __('FAQ') }}</a><a href="{{ route('due-diligence') }}">{{ __('Buyer checklist') }}</a><a href="{{ route('market') }}">Asking prices</a>@if (\Illuminate\Support\Facades\Cache::remember('has_providers', 300, fn () => \App\Models\Provider::published()->exists()))<a href="{{ route('directory') }}">Directory</a>@endif<button type="button" x-data @click="$dispatch('cookie-settings')" class="flex min-h-11 items-center">{{ __('Cookie settings') }}</button>@if (\Illuminate\Support\Facades\Cache::remember('has_news', 300, fn () => \App\Models\Page::where('kind', 'news')->where('is_published', true)->exists()))<a href="{{ route('news.index') }}">{{ __('News') }}</a>@endif<a href="{{ route('how-we-verify') }}">{{ __('How we verify') }}</a><a href="{{ route('scam-alerts') }}">{{ __('Scam alerts') }}</a><button type="button" class="flex min-h-11 items-center text-left" x-data="{ on: document.documentElement.classList.contains('hc') }" @click="on = !on; document.documentElement.classList.toggle('hc', on); try { localStorage.setItem('contrast', on ? 'high' : 'normal') } catch (e) {}" :aria-pressed="on.toString()">{{ __('High contrast') }}</button><a href="{{ route('page', 'terms') }}">{{ __('Terms') }}</a><a href="{{ route('page', 'privacy') }}">{{ __('Privacy') }}</a>
-            </nav>
+            <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+                @foreach ($footerColumns as $heading => $links)
+                    <nav aria-label="{{ __($heading) }}"><p class="text-sm font-semibold text-white">{{ __($heading) }}</p>
+                        <ul class="mt-2 text-sm">@foreach ($links as $item)<li><a href="{{ $item['url'] }}" class="inline-flex min-h-11 items-center hover:text-white hover:underline lg:min-h-9" @if (! empty($item['new_tab'])) target="_blank" rel="noopener" @endif>{{ __($item['label']) }}</a></li>@endforeach</ul></nav>
+                @endforeach
+            </div>
         </div>
-        <p class="border-t border-white/10 py-4 text-center text-xs text-white/50">&copy; {{ date('Y') }} {{ $site->site_name }} · <a href="https://www.exchangerate-api.com" rel="noopener nofollow" class="underline">{{ __('Exchange rates by ExchangeRate-API') }}</a></p>
+        <div class="border-t border-white/15">
+            <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3 text-xs text-white/70 sm:px-6 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:min-h-11">
+                <p>&copy; {{ date('Y') }} {{ $site->site_name }}</p>
+                <p class="flex flex-wrap items-center gap-x-5">
+                    <a href="{{ url('/terms') }}">{{ __('Terms') }}</a><a href="{{ url('/privacy') }}">{{ __('Privacy') }}</a>
+                    <button type="button" x-data @click="$dispatch('cookie-settings')">{{ __('Cookie settings') }}</button>
+                    <button type="button" x-data="{ on: document.documentElement.classList.contains('hc') }" @click="on = !on; document.documentElement.classList.toggle('hc', on); try { localStorage.setItem('contrast', on ? 'high' : 'normal') } catch (e) {}" :aria-pressed="on.toString()">{{ __('High contrast') }}</button>
+                    @foreach ($social as $name => $url)<a href="{{ $url }}" target="_blank" rel="noopener">{{ $name }}</a>@endforeach
+                </p>
+                <p><a href="https://www.exchangerate-api.com" rel="noopener nofollow" class="underline">{{ __('Exchange rates by ExchangeRate-API') }}</a></p>
+            </div>
+        </div>
     </footer>
 
     @if ($site->plausible_domain)

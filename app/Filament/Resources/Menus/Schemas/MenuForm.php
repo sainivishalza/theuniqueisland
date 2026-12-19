@@ -13,7 +13,7 @@ class MenuForm
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
-            Select::make('location')->options(['header' => 'Header', 'footer' => 'Footer'])->required()->unique(ignoreRecord: true),
+            Select::make('location')->options(['header' => 'Header', 'footer' => 'Footer: Explore', 'footer_safety' => 'Footer: Buy with care', 'footer_company' => 'Footer: Company'])->required()->unique(ignoreRecord: true),
             Repeater::make('items')->label('Links (drag to reorder)')->reorderable()->collapsible()->columnSpanFull()
                 ->itemLabel(fn (array $state) => $state['label'] ?? 'Link')->schema([
                     TextInput::make('label')->required()->maxLength(40),

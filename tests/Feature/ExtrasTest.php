@@ -45,7 +45,7 @@ it('shows a News link in the footer only when there is something to read', funct
     newsPost();
     Cache::forget('has_news');
     PageCache::flush(); // the first request above was kept in the page cache
-    $this->get('/')->assertSee('href="'.route('news.index').'">News</a>', false);
+    $this->get('/')->assertSee('href="/news"', false)->assertSee('>News</a>', false);
 });
 
 // ---------- cookie-free analytics ----------

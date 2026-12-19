@@ -50,6 +50,17 @@ class SiteSettings extends Settings
 
     public ?string $footer_text;
 
+    /** Home page words. Empty means the built-in, translated text. */
+    public ?string $hero_title;
+
+    public ?string $hero_subtitle;
+
+    public ?string $hero_image;
+
+    public ?string $host_cta_title;
+
+    public ?string $host_cta_text;
+
     public ?string $cookie_text;
 
     public static function group(): string

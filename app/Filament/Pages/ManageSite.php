@@ -57,6 +57,11 @@ class ManageSite extends SettingsPage
                 KeyValue::make('fx_rates')->keyLabel('Currency')->valueLabel('Units per 1 USD'),
             ]),
             Section::make('Home page and footer')->schema([
+                TextInput::make('hero_title')->label('Home headline')->maxLength(80)->helperText('Leave empty for the standard headline in every language. Your own text shows as written in all languages.'),
+                TextInput::make('hero_subtitle')->label('Text under the headline')->maxLength(160),
+                TextInput::make('hero_image')->label('Hero picture (path or https URL)')->maxLength(255)->helperText('Empty uses the photo of a featured listing.'),
+                TextInput::make('host_cta_title')->label('"Own an island" heading')->maxLength(80),
+                Textarea::make('host_cta_text')->label('Text under it')->rows(2)->maxLength(240),
                 TagsInput::make('home_sections')->helperText('Order of home page sections'),
                 Textarea::make('footer_text'),
                 Textarea::make('cookie_text'),
