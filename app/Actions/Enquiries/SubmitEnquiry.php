@@ -27,6 +27,13 @@ class SubmitEnquiry
     public function __invoke(Island $island, array $data, ?User $user = null): Enquiry
     {
         unset($data['cf-turnstile-response']);
+        if ($needs = array_values(array_intersect_key(Enquiry::NEEDS, array_flip((array) ($data['needs'] ?? []))))) {
+            $data['message'] = trim(($data['message'] ?? '')."\n\nPlease help arrange: ".implode(', ', $needs).'.');
+        }
+        unset($data['needs']);
+        if (app()->bound('session.store')) {
+            $data['ref'] = session('ref');
+        }
 
         $isReport = ($data['type'] ?? null) === 'report';
         $held = ! $isReport && $this->screening->flagged((string) ($data['message'] ?? ''));

@@ -21,6 +21,8 @@ class StoreEnquiryRequest extends FormRequest
             'message' => ['required', 'string', 'min:10', 'max:3000'],
             'check_in' => ['nullable', 'date', 'after_or_equal:today', 'required_if:type,rent'],
             'check_out' => ['nullable', 'date', 'after:check_in', 'required_if:type,rent'],
+            'needs' => ['sometimes', 'array', 'max:8'],
+            'needs.*' => ['string', 'max:20'],
             'guests' => ['nullable', 'integer', 'min:1', 'max:100'],
             'cf-turnstile-response' => [new Turnstile],
         ];

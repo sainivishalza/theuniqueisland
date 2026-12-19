@@ -19,5 +19,10 @@
         <h1 class="mt-3 text-3xl sm:text-4xl">Access and infrastructure</h1>
         <p class="mt-2 text-sm text-navy/70">What the host has stated. We have not checked it. "Not stated" means ask before you rely on it.</p>
         <dl class="mt-6 divide-y divide-navy/10">@foreach ($rows as $label => $value)<div class="grid gap-1 py-3 text-sm sm:grid-cols-2"><dt class="font-semibold">{{ $label }}</dt><dd class="{{ $value ? '' : 'text-navy/60' }}">{{ $value ?: 'Not stated' }}</dd></div>@endforeach</dl>
+        @if ($island->lat && $island->lng)<div class="no-print mt-6 text-sm" x-data="{ km: null, error: '', go() { navigator.geolocation.getCurrentPosition(p => { const r = d => d * Math.PI / 180, a = Math.sin(r({{ (float) $island->lat }} - p.coords.latitude) / 2) ** 2 + Math.cos(r(p.coords.latitude)) * Math.cos(r({{ (float) $island->lat }})) * Math.sin(r({{ (float) $island->lng }} - p.coords.longitude) / 2) ** 2; this.km = Math.round(12742 * Math.asin(Math.sqrt(a))) }, () => this.error = 'We could not read your location.') } }">
+            <button type="button" class="btn-ghost" @click="go()">How far is it from me?</button>
+            <p class="mt-2" x-show="km !== null" x-cloak>About <span x-text="km?.toLocaleString()"></span> km in a straight line. Travel is longer. Your location stays in your browser.</p><p class="mt-2" x-show="error" x-text="error" x-cloak></p></div>@endif
+        @if ($weather)<h2 class="mt-10 text-2xl">Typical weather by month</h2><p class="mt-1 text-xs text-navy/70">Long-term averages near this place, from NASA POWER. Not a forecast.</p>
+            <div class="mt-3 overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr><th class="py-2">Month</th><th>Average temperature</th><th>Rain</th></tr></thead><tbody>@foreach ($weather as $w)<tr class="border-t border-navy/10"><td class="py-2">{{ $w['month'] }}</td><td>{{ $w['temp'] }} °C</td><td>{{ $w['rain'] }} mm</td></tr>@endforeach</tbody></table></div>@endif
         <button type="button" class="no-print btn-ghost mt-6" onclick="window.print()">Print or save as PDF</button></div>
 </x-app-layout>

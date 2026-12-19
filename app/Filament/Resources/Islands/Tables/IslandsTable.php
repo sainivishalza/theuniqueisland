@@ -16,10 +16,13 @@ use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\HtmlString;
 
 class IslandsTable
 {
@@ -55,6 +58,7 @@ class IslandsTable
                 IconColumn::make('is_demo')->boolean()->label('Demo')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Filter::make('recheck')->label('Checked over a year ago')->query(fn ($query) => $query->where('verified_at', '<', now()->subYear())),
                 SelectFilter::make('status')->options(['draft' => 'Draft', 'pending' => 'Pending', 'live' => 'Live', 'paused' => 'Paused', 'sold' => 'Sold', 'expired' => 'Expired', 'rejected' => 'Rejected']),
                 SelectFilter::make('listing_type')->options(['sale' => 'Sale', 'rent' => 'Rent', 'both' => 'Both']),
                 SelectFilter::make('country_code')->label('Country')->relationship('country', 'name'),
@@ -62,6 +66,9 @@ class IslandsTable
                 TernaryFilter::make('is_demo')->label('Demo data'),
             ])
             ->recordActions([
+                Action::make('privateLink')->label('Private link')->icon('heroicon-o-link')->visible(fn ($record) => $record->is_private)
+                    ->modalHeading('Private link, valid for 30 days')->modalContent(fn ($record) => new HtmlString('<p class="break-all text-sm">'.e(URL::temporarySignedRoute('islands.private', now()->addDays(30), ['island' => $record])).'</p>'))
+                    ->modalSubmitAction(false),
                 Action::make('approve')->icon('heroicon-o-check-circle')->color('success')
                     ->visible(fn (Island $r) => app(ChangeIslandStatus::class)->canModerate($r))
                     ->action(fn (Island $r) => app(ChangeIslandStatus::class)->approve($r)),

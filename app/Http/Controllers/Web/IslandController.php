@@ -101,6 +101,11 @@ class IslandController extends Controller
             ->with(['host.user', 'host.media', 'country', 'media', 'availability', 'priceChanges', 'questions', 'seasonalPrices', 'reviews' => fn ($q) => $q->where('status', 'approved')->with('user')])
             ->firstOrFail();
 
+        // A shared link like ?ref=newsletter is remembered, so an enquiry can say where the visitor came from.
+        if (is_string($ref = request()->query('ref')) && preg_match('/^[a-z0-9_-]{2,40}$/i', $ref)) {
+            session(['ref' => $ref]);
+        }
+
         $similar = Island::live()->forCards()->where('id', '!=', $island->id)
             ->where('country_code', $island->country_code)->with(['country', 'media'])->take(3)->get();
 

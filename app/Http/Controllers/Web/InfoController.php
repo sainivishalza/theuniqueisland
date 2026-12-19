@@ -7,6 +7,7 @@ use App\Models\Country;
 use App\Models\Island;
 use App\Models\Page;
 use App\Models\Provider;
+use App\Support\Climate;
 
 /** Read-only pages built only from what people have really entered. Each stays hidden or says "not yet" when there is nothing true to show. */
 class InfoController extends Controller
@@ -24,7 +25,27 @@ class InfoController extends Controller
 
     public function access(string $slug)
     {
-        return view('islands.access', ['island' => Island::live()->where('slug', $slug)->with('country')->firstOrFail()]);
+        $island = Island::live()->where('slug', $slug)->with('country')->firstOrFail();
+
+        return view('islands.access', ['island' => $island, 'weather' => $island->lat && $island->lng ? app(Climate::class)->monthly((float) $island->lat, (float) $island->lng) : []]);
+    }
+
+    public function brochure(string $slug)
+    {
+        return view('islands.brochure', ['island' => Island::live()->where('slug', $slug)->with(['country', 'media'])->firstOrFail()]);
+    }
+
+    public function sold()
+    {
+        $islands = Island::where('status', 'sold')->where('is_demo', false)->where('is_private', false)->with('country')->latest('updated_at')->get();
+        abort_if($islands->isEmpty(), 404);
+
+        return view('pages.sold', ['islands' => $islands]);
+    }
+
+    public function yield()
+    {
+        return view('pages.yield');
     }
 
     public function stories()

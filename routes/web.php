@@ -16,6 +16,7 @@ use App\Http\Controllers\Web\CallbackController;
 use App\Http\Controllers\Web\CompareController;
 use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\CurrencyController;
+use App\Http\Controllers\Web\DocumentRoomController;
 use App\Http\Controllers\Web\EnquiryController;
 use App\Http\Controllers\Web\FavouriteController;
 use App\Http\Controllers\Web\GuideController;
@@ -84,6 +85,9 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/scam-alerts', ScamAlertController::class)->name('scam-alerts');
     Route::get('/plans', PlansController::class)->name('plans');
     Route::get('/how-we-verify', [PageController::class, 'howWeVerify'])->name('how-we-verify');
+    Route::get('/island/{slug}/brochure', [InfoController::class, 'brochure'])->name('islands.brochure');
+    Route::get('/sold', [InfoController::class, 'sold'])->name('sold');
+    Route::get('/rental-calculator', [InfoController::class, 'yield'])->name('yield');
     Route::get('/directory', [InfoController::class, 'directory'])->name('directory');
     Route::get('/island/{slug}/access', [InfoController::class, 'access'])->name('islands.access');
     Route::get('/stories', [InfoController::class, 'stories'])->name('stories.index');
@@ -132,6 +136,11 @@ Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middlewa
 Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
 
+Route::get('/private/{island}', function (Island $island) {
+    session()->push('unlocked_islands', $island->id);
+
+    return redirect()->route('islands.show', $island->slug);
+})->middleware('signed')->name('islands.private');
 Route::get('/compare', [CompareController::class, 'index'])->name('compare');
 Route::get('/currency/{code}', CurrencyController::class)->name('currency');
 
@@ -172,6 +181,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/security/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('security.confirm');
     Route::post('/account/security/disable', [TwoFactorController::class, 'disable'])->middleware('throttle:5,1')->name('security.disable');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/account/documents', [DocumentRoomController::class, 'index'])->name('documents.index');
+    Route::post('/island/{slug}/documents', [DocumentRoomController::class, 'store'])->middleware('throttle:10,60')->name('documents.request');
+    Route::post('/documents/{documentRequest}/decide', [DocumentRoomController::class, 'decide'])->name('documents.decide');
+    Route::get('/documents/{documentRequest}/{media}', [DocumentRoomController::class, 'download'])->whereNumber('media')->name('documents.download');
     Route::get('/account/favourites', [FavouriteController::class, 'index'])->name('favourites.index');
     Route::get('/account/searches', [SavedSearchController::class, 'index'])->name('searches.index');
     Route::post('/account/searches', [SavedSearchController::class, 'store'])->name('searches.store');
@@ -215,6 +228,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/islands/{island}/tour/panoramas', [TourController::class, 'storePanorama'])->middleware('throttle:20,1')->name('tour.panoramas.store');
         Route::patch('/islands/{island}/tour/panoramas/{panorama}', [TourController::class, 'updatePanorama'])->name('tour.panoramas.update');
         Route::delete('/islands/{island}/tour/panoramas/{panorama}', [TourController::class, 'destroyPanorama'])->name('tour.panoramas.destroy');
+        Route::post('/islands/{island}/updates', [TourController::class, 'storeUpdate'])->middleware('throttle:20,1')->name('updates.store');
+        Route::delete('/islands/{island}/updates/{media}', [TourController::class, 'destroyUpdate'])->whereNumber('media')->name('updates.destroy');
         Route::post('/islands/{island}/tour/labels', [TourController::class, 'storeLabel'])->name('tour.labels.store');
         Route::delete('/islands/{island}/tour/labels/{index}', [TourController::class, 'destroyLabel'])->whereNumber('index')->name('tour.labels.destroy');
         Route::post('/islands/{island}/tour/model', [TourController::class, 'storeModel'])->middleware('throttle:10,1')->name('tour.model.store');

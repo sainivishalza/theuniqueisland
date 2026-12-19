@@ -51,6 +51,24 @@ class TourController extends Controller
         return back()->with('status', 'Story scenes saved.');
     }
 
+    public function storeUpdate(Request $request, Island $island)
+    {
+        $this->authorize('update', $island);
+        $data = $request->validate(['photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'], 'note' => ['required', 'string', 'max:300']]);
+        abort_if($island->getMedia('journal')->count() >= 30, 422, 'Remove an old update first.');
+        $island->addMediaFromRequest('photo')->withCustomProperties(['note' => strip_tags($data['note'])])->toMediaCollection('journal');
+
+        return back()->with('status', 'Update added.');
+    }
+
+    public function destroyUpdate(Island $island, int $media)
+    {
+        $this->authorize('update', $island);
+        $island->getMedia('journal')->firstWhere('id', $media)?->delete();
+
+        return back()->with('status', 'Update removed.');
+    }
+
     public function storeLabel(Request $request, Island $island)
     {
         $this->authorize('update', $island);

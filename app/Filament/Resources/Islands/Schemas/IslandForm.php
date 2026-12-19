@@ -113,6 +113,8 @@ class IslandForm
                     SpatieMediaLibraryFileUpload::make('model')->collection('model')->label('Real 3D scan (.glb, at most 25 MB)')->acceptedFileTypes(['model/gltf-binary', 'application/octet-stream', 'application/x-binary'])
                         ->maxSize(25600)->rules([new GlbFile])->columnSpanFull()
                         ->helperText('From a scanning app such as Polycam or RealityScan. Compress it first so phones can open it quickly.'),
+                    Toggle::make('rent_to_buy')->label('Open to rent first, buy later'),
+                    Toggle::make('is_private')->label('Private listing (hidden; share with its private link)'),
                     Repeater::make('model_labels')->label('Labels on the 3D model')->maxItems(10)->defaultItems(0)->collapsible()->columnSpanFull()
                         ->helperText('The spot is three numbers, x y z. The host page fills them in by clicking the model.')
                         ->schema([TextInput::make('text')->required()->maxLength(40), TextInput::make('position')->required()->regex('/^-?\d+(\.\d+)?( -?\d+(\.\d+)?){2}$/')])->columns(2),

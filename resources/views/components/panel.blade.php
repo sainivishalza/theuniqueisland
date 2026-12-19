@@ -5,6 +5,7 @@
     $groups = ['My account' => [
         ['account.index', 'Overview', 'M3 12l9-8 9 8M5 10v10h14V10'],
         ['favourites.index', 'Favourites', 'M12 20s-7-4.6-9-9c-1.2-3 .8-6 4-6 2 0 3.6 1 5 3 1.4-2 3-3 5-3 3.2 0 5.2 3 4 6-2 4.400-9 9-9 9z'],
+        ['documents.index', 'Documents', 'M7 3h7l5 5v13H7zM14 3v5h5M9 13h6M9 17h6'],
         ['searches.index', 'Saved searches', 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4'],
         ['account.enquiries', 'My enquiries', 'M4 5h16v12H8l-4 4z'],
         ['account.profile', 'Profile', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.500-4 4.500-6 8-6s6.500 2 8 6'],

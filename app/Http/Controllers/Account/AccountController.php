@@ -27,7 +27,7 @@ class AccountController extends Controller
 
     public function enquiries(Request $request)
     {
-        $enquiries = $request->user()->enquiries()->with('island')->latest()->paginate(15);
+        $enquiries = $request->user()->enquiries()->with(['island', 'deal', 'replies'])->latest()->paginate(15);
         $reviewed = $request->user()->reviews()->pluck('island_id')->all();
 
         return view('account.enquiries', compact('enquiries', 'reviewed'));

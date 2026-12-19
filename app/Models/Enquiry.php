@@ -13,7 +13,11 @@ class Enquiry extends Model
 {
     use HasFactory;
 
+    /** Extras a renter can ask the host about. */
+    public const NEEDS = ['transfer' => 'boat or air transfer', 'food' => 'food and drink provisioning', 'chef' => 'a chef', 'dive' => 'diving or fishing'];
+
     protected $fillable = [
+        'ref',
         'review_invited_at', 'follow_up_consent', 'follow_up_sent_at', 'post_stay_sent_at',
         'island_id', 'user_id', 'type', 'name', 'email', 'phone',
         'message', 'check_in', 'check_out', 'guests', 'status', 'offer_amount',

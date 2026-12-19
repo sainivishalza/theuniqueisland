@@ -43,6 +43,7 @@ class EnquiriesTable
                 TextColumn::make('guests')
                     ->numeric()
                     ->sortable(),
+                TextColumn::make('ref')->label('Came from')->toggleable(),
                 TextColumn::make('status')->badge()->color(fn (string $state) => $state === 'flagged' ? 'danger' : 'gray')
                     ->searchable(),
                 TextColumn::make('offer_amount')->label('Offer')->state(fn (Enquiry $r) => $r->offer_amount ? $r->offer_currency.' '.number_format((float) $r->offer_amount) : null)->placeholder('')->toggleable(),

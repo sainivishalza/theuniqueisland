@@ -1,0 +1,8 @@
+<x-app-layout title="Rental and building calculator" description="Work out rental return and building cost from your own figures.">
+    <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6" x-data="{ price: '', area: '', rate: '', night: '', nights: '', costs: '', n(v) { return Number(v) || 0 }, get build() { return this.n(this.area) * this.n(this.rate) }, get total() { return this.n(this.price) + this.build }, get income() { return this.n(this.night) * this.n(this.nights) }, get net() { return this.income - this.n(this.costs) } }">
+        <h1 class="text-3xl sm:text-4xl">Rental and building calculator</h1>
+        <p class="mt-2 text-sm text-navy/70">Every number is yours. We suggest none, and this is not financial advice. Ask a local builder and accountant.</p>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">@foreach (['price' => 'Island price', 'area' => 'Building area (m²)', 'rate' => 'Building cost per m²', 'night' => 'Rent per night', 'nights' => 'Nights booked per year', 'costs' => 'Running costs per year'] as $key => $label)<label class="text-sm font-semibold">{{ $label }}<input type="number" min="0" x-model="{{ $key }}" class="field mt-1"></label>@endforeach</div>
+        <dl class="card mt-6 grid gap-3 p-5 sm:grid-cols-2">@foreach (['Building cost' => 'build.toLocaleString()', 'Total outlay' => 'total.toLocaleString()', 'Rental income a year' => 'income.toLocaleString()', 'After running costs' => 'net.toLocaleString()', 'Return a year' => "total ? (net / total * 100).toFixed(1) + '%' : '—'"] as $label => $expr)<div><dt class="text-sm text-navy/70">{{ $label }}</dt><dd class="text-xl font-semibold" x-text="{{ $expr }}"></dd></div>@endforeach</dl>
+    </div>
+</x-app-layout>

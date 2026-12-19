@@ -35,7 +35,7 @@ class Island extends Model implements HasMedia
         'expires_at', 'meta_title', 'meta_description', 'expiry_warned_at', 'rejection_reason', 'verification',
         'verified_at', 'nearest_airport', 'airport_distance_km', 'airport_minutes', 'model_labels', 'boat_access', 'climate', 'documents_expire_on',
         'documents_reminder_sent_at', 'site_visited_on', 'guest_info', 'rent_price_month', 'tour_mode', 'story_enabled',
-        'story_scenes', 'asset_source', 'permission_date',
+        'story_scenes', 'asset_source', 'permission_date', 'rent_to_buy', 'is_private',
     ];
 
     protected function casts(): array
@@ -53,6 +53,8 @@ class Island extends Model implements HasMedia
             'published_at' => 'datetime',
             'expiry_warned_at' => 'datetime',
             'documents_expire_on' => 'date',
+            'rent_to_buy' => 'boolean',
+            'is_private' => 'boolean',
             'site_visited_on' => 'date',
             'rent_price_month' => 'decimal:2',
             'documents_reminder_sent_at' => 'datetime',
@@ -109,6 +111,8 @@ class Island extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('photos');
+        // Photo updates from the host: each with a short note, shown with the day it was added.
+        $this->addMediaCollection('journal');
         // A real 3D scan (.glb, at most 25 MB). One per island.
         $this->addMediaCollection('model')->singleFile();
         // Captions (.vtt) for an .mp4 video, so it can be followed without sound.
@@ -120,7 +124,7 @@ class Island extends Model implements HasMedia
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('thumb')->width(400)->format('webp')->performOnCollections('photos')->nonQueued();
-        $this->addMediaConversion('card')->width(800)->format('webp')->performOnCollections('photos')->nonQueued();
+        $this->addMediaConversion('card')->width(800)->format('webp')->performOnCollections('photos', 'journal')->nonQueued();
         $this->addMediaConversion('hero')->width(1600)->format('webp')->performOnCollections('photos')->nonQueued();
     }
 
@@ -217,7 +221,10 @@ class Island extends Model implements HasMedia
 
     public function scopeLive(Builder $query): Builder
     {
-        return $query->where('status', 'live');
+        // A private listing is only "live" for a visitor who opened its private link.
+        $unlocked = app()->bound('session.store') ? (array) session('unlocked_islands', []) : [];
+
+        return $query->where('status', 'live')->where(fn ($q) => $q->where($q->qualifyColumn('is_private'), false)->orWhereIn($q->qualifyColumn('id'), $unlocked));
     }
 
     public function host(): BelongsTo
