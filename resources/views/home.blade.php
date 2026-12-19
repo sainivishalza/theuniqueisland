@@ -54,6 +54,10 @@
                     <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6"><h2 class="text-3xl">{{ __('Featured islands') }}</h2><div class="gold-rule mt-3"></div>
                         <div class="-mx-4 mt-8 flex snap-x gap-6 overflow-x-auto px-4 pb-4">@foreach ($featured as $island)<div class="w-80 shrink-0 snap-start"><x-island-card :island="$island" /></div>@endforeach</div></section>
                 @endif
+                @if ($justListed->isNotEmpty())
+                    <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6"><h2 class="text-3xl">{{ __('Just listed') }}</h2><div class="gold-rule mt-3"></div>
+                        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">@foreach ($justListed as $island)<x-island-card :island="$island" />@endforeach</div></section>
+                @endif
                 @break
             @case('near_you')
                 <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6" x-data="nearYou">

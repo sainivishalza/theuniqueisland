@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class IslandPriceChange extends Model
 {
@@ -11,6 +12,11 @@ class IslandPriceChange extends Model
     protected $fillable = [
         'island_id', 'old_price', 'new_price', 'currency',
     ];
+
+    public function island(): BelongsTo
+    {
+        return $this->belongsTo(Island::class);
+    }
 
     protected function casts(): array
     {

@@ -86,6 +86,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/plans', PlansController::class)->name('plans');
     Route::get('/how-we-verify', [PageController::class, 'howWeVerify'])->name('how-we-verify');
     Route::get('/island/{slug}/brochure', [InfoController::class, 'brochure'])->name('islands.brochure');
+    Route::get('/price-changes', [InfoController::class, 'priceChanges'])->name('price-changes');
     Route::get('/sold', [InfoController::class, 'sold'])->name('sold');
     Route::get('/rental-calculator', [InfoController::class, 'yield'])->name('yield');
     Route::get('/directory', [InfoController::class, 'directory'])->name('directory');

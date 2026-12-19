@@ -16,6 +16,7 @@ class HomeController extends Controller
         return view('home', [
             'sections' => $site->home_sections,
             'featured' => Island::live()->forCards()->featuredAnyWay()->with(['country', 'media'])->latest('published_at')->take(8)->get(),
+            'justListed' => Island::live()->forCards()->where('published_at', '>=', now()->subDays(30))->with(['country', 'media'])->latest('published_at')->take(4)->get(),
             'destinations' => Country::withCount(['islands' => fn ($q) => $q->live()])->whereHas('islands', fn ($q) => $q->live())->orderByDesc('islands_count')->take(8)->get(),
             // The hero shows a real listing photo (featured first); destination tiles show one photo per country.
             'heroIsland' => Island::live()->whereHas('media', fn ($q) => $q->where('collection_name', 'photos'))->with('media')->orderBy('is_demo')->orderByDesc('is_featured')->latest()->first(),

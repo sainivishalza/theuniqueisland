@@ -6,6 +6,7 @@ use App\Actions\Islands\SearchIslands;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Island;
+use App\Support\Currency;
 use App\Support\IslandVocab;
 
 /** A page per country: how many islands, typical sizes and prices, and the best of them. Built from live data, no hand-written claims. */
@@ -15,7 +16,11 @@ class CountryController extends Controller
     {
         $countries = Country::query()->whereHas('islands', fn ($q) => $q->where('status', 'live'))->withCount(['islands as live_count' => fn ($q) => $q->where('status', 'live')])->orderByDesc('live_count')->orderBy('name')->get();
 
-        return view('countries.index', compact('countries'));
+        // The lowest asking price per country, compared after converting to the visitor's currency.
+        $from = Island::live()->where('sale_price', '>', 0)->get(['country_code', 'sale_price', 'sale_currency'])
+            ->groupBy('country_code')->map(fn ($group) => $group->min(fn (Island $i) => Currency::convert((float) $i->sale_price, $i->sale_currency ?: 'USD')));
+
+        return view('countries.index', compact('countries', 'from'));
     }
 
     public function show(SearchIslands $search, string $code)

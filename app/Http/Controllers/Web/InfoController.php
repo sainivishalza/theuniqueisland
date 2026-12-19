@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Island;
+use App\Models\IslandPriceChange;
 use App\Models\Page;
 use App\Models\Provider;
 use App\Support\Climate;
@@ -56,6 +57,16 @@ class InfoController extends Controller
     public function story(string $slug)
     {
         return view('pages.stories', ['stories' => collect(), 'story' => Page::where('kind', 'story')->where('is_published', true)->where('slug', $slug)->firstOrFail()]);
+    }
+
+    /** Changes a host made to an asking price in the last six months. Demo listings are left out. */
+    public function priceChanges()
+    {
+        $changes = IslandPriceChange::where('created_at', '>=', now()->subMonths(6))
+            ->whereHas('island', fn ($q) => $q->live()->where('is_demo', false))
+            ->with('island.country')->latest('created_at')->limit(100)->get();
+
+        return view('pages.price-changes', ['changes' => $changes]);
     }
 
     public function market()
