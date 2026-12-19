@@ -101,3 +101,12 @@ it('lets only the island host add a dated photo update', function () {
     PageCache::flush();
     $this->get(route('islands.show', $island->slug))->assertOk()->assertSee('New dock finished');
 });
+
+it('gives a renter a trip sheet for their own request only', function () {
+    $island = Island::factory()->create(['status' => 'live', 'boat_access' => 'By boat from the pier']);
+    $renter = User::factory()->create();
+    $enquiry = Enquiry::factory()->create(['island_id' => $island->id, 'user_id' => $renter->id, 'check_in' => now()->addMonth(), 'check_out' => now()->addMonth()->addDays(2)]);
+
+    $this->actingAs($renter)->get(route('account.trip', $enquiry))->assertOk()->assertSee('Arrival')->assertSee('Departure')->assertSee('By boat from the pier')->assertSee('not a confirmed booking');
+    $this->actingAs(User::factory()->create())->get(route('account.trip', $enquiry))->assertNotFound();
+});

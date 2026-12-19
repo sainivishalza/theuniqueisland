@@ -6,6 +6,7 @@ use App\Actions\Account\DeleteAccount;
 use App\Actions\Account\ExportAccountData;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
+use App\Models\Enquiry;
 use App\Support\Currency;
 use App\Support\Recommendations;
 use Illuminate\Http\Request;
@@ -23,6 +24,14 @@ class AccountController extends Controller
             'enquiries' => $user->enquiries()->count(),
             'recommended' => app(Recommendations::class)->for($user),
         ]);
+    }
+
+    /** A printable trip sheet for a renter's own request: the dates they asked for and how to get there. */
+    public function trip(Request $request, Enquiry $enquiry)
+    {
+        abort_unless($enquiry->user_id === $request->user()->id && $enquiry->check_in && $enquiry->check_out, 404);
+
+        return view('account.trip', ['enquiry' => $enquiry->load('island.country'), 'island' => $enquiry->island]);
     }
 
     public function enquiries(Request $request)

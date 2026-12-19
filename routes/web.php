@@ -194,6 +194,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/account/price-alerts', [FavouriteController::class, 'priceAlerts'])->name('favourites.alerts');
     Route::post('/island/{island:slug}/favourite', [FavouriteController::class, 'toggle'])->name('favourites.toggle');
     Route::get('/account', [AccountController::class, 'index'])->name('account.index');
+    Route::get('/account/trips/{enquiry}', [AccountController::class, 'trip'])->name('account.trip');
     Route::get('/account/enquiries', [AccountController::class, 'enquiries'])->name('account.enquiries');
     Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
     Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
