@@ -104,7 +104,6 @@ php artisan app:flush-page-cache
 if [ -n "$PUBLIC" ]; then
   cp -R public/build/. "$PUBLIC/build/" 2>/dev/null || { mkdir -p "$PUBLIC/build" && cp -R public/build/. "$PUBLIC/build/"; }
   cp public/.htaccess "$PUBLIC/.htaccess"
-  cp public/.user.ini "$PUBLIC/.user.ini"
   echo "Copied public/build and .htaccess to $PUBLIC"
 fi
 php artisan app:preflight || echo "(preflight reported items to fix, see above)"

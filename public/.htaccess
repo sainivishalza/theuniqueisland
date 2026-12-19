@@ -69,3 +69,9 @@ AddType model/gltf-binary .glb
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Island packs carry photos, so uploads may be larger than the host default.
+<IfModule LiteSpeed>
+    php_value upload_max_filesize 600M
+    php_value post_max_size 620M
+</IfModule>
