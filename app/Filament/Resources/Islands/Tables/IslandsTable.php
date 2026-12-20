@@ -48,6 +48,31 @@ class IslandsTable
         return [$ready->count(), $records->count() - $ready->count()];
     }
 
+    /** One island: put it on the public site, or take it off again. */
+    private static function visibility(string $name): Action
+    {
+        return Action::make($name)
+            ->label(fn (Island $record) => $record->status === 'live' ? 'Hide' : 'Publish')
+            ->icon(fn (Island $record) => $record->status === 'live' ? 'heroicon-o-eye-slash' : 'heroicon-o-globe-alt')
+            ->color(fn (Island $record) => $record->status === 'live' ? 'gray' : 'success')
+            ->visible(fn (Island $record) => in_array($record->status, ['draft', 'paused', 'live'], true) && (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false))
+            ->requiresConfirmation()
+            ->modalDescription(fn (Island $record) => $record->status === 'live' ? 'Takes this listing off the public site. You can publish it again.' : 'Puts this listing on the public site.')
+            ->action(function (Island $record) {
+                if ($record->status === 'live') {
+                    $record->update(['status' => 'paused']);
+                    Notification::make()->title('Hidden from the public site')->success()->send();
+
+                    return;
+                }
+
+                [$done] = self::publishMany(new Collection([$record]));
+                $done
+                    ? Notification::make()->title('Published')->success()->send()
+                    : Notification::make()->title('Not published')->body('This listing needs a broker or host and the date they agreed. Select it and use Assign to broker first.')->warning()->persistent()->send();
+            });
+    }
+
     public static function configure(Table $table): Table
     {
         return $table
@@ -59,7 +84,9 @@ class IslandsTable
                 TextColumn::make('listing_type')->badge(),
                 TextColumn::make('status')->badge()->color(fn (string $state) => match ($state) {
                     'live' => 'success', 'pending' => 'warning', 'rejected', 'expired' => 'danger', default => 'gray',
-                })->sortable(),
+                })->sortable()->action(self::visibility('toggleStatus'))->tooltip(fn (Island $record) => match ($record->status) {
+                    'draft', 'paused' => 'Click to publish', 'live' => 'Click to hide', default => null,
+                }),
                 TextColumn::make('sale_price')->money(fn (Island $r) => $r->sale_currency)->sortable(),
                 TextColumn::make('rent_price_night')->label('Per night')->money(fn (Island $r) => $r->rent_currency)->sortable(),
                 TextColumn::make('area_ha')->label('Area (ha)')->numeric(1)->sortable(),
@@ -77,6 +104,7 @@ class IslandsTable
                 TernaryFilter::make('is_demo')->label('Demo data'),
             ])
             ->recordActions([
+                self::visibility('publishOne'),
                 Action::make('privateLink')->label('Private link')->icon('heroicon-o-link')->visible(fn ($record) => $record->is_private)
                     ->modalHeading('Private link, valid for 30 days')->modalContent(fn ($record) => new HtmlString('<p class="break-all text-sm">'.e(URL::temporarySignedRoute('islands.private', now()->addDays(30), ['island' => $record])).'</p>'))
                     ->modalSubmitAction(false),

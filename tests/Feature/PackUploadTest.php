@@ -140,3 +140,20 @@ it('checks a ZIP already on the server without removing it', function () {
 
     expect(Storage::disk('local')->exists('imports/inbox/big.zip'))->toBeTrue()->and(Island::count())->toBe(0);
 });
+
+it('publishes and hides one listing from its row', function () {
+    $admin = User::factory()->create();
+    $admin->assignRole('super_admin');
+    $broker = Host::factory()->create();
+    $ready = Island::factory()->create(['status' => 'draft', 'host_id' => $broker->id, 'asset_source' => 'broker_feed', 'permission_date' => '2026-01-15']);
+    $unready = Island::factory()->create(['status' => 'draft', 'host_id' => null, 'asset_source' => null, 'permission_date' => null]);
+    $page = Livewire\Livewire::actingAs($admin)->test(ListIslands::class);
+
+    $page->callTableAction('publishOne', $ready);
+    expect($ready->fresh()->status)->toBe('live');
+    $page->callTableAction('publishOne', $ready->fresh());
+    expect($ready->fresh()->status)->toBe('paused');
+    $page->callTableAction('publishOne', $unready);
+    expect($unready->fresh()->status)->toBe('draft');
+    $page->assertTableColumnExists('status');
+});
