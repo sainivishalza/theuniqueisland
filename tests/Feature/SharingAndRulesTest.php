@@ -25,3 +25,15 @@ it('gives the home page a sharing picture when a hero picture is set', function 
 
     $this->get('/')->assertOk()->assertSee('<meta property="og:image" content="https://example.test/hero.jpg">', false);
 });
+
+it('shows the guide and the country rule in the visitor language when a translation exists', function () {
+    Island::factory()->create(['status' => 'live', 'country_code' => 'PH']);
+    $blocks = fn (string $text) => [['type' => 'heading', 'data' => ['text' => 'Philippines']], ['type' => 'text', 'data' => ['text' => $text]]];
+    Page::create(['slug' => 'can-foreigners-buy-an-island', 'kind' => 'guide', 'is_published' => true, 'title' => ['en' => 'Can foreigners buy an island?'], 'blocks' => $blocks('English rule')]);
+    Page::create(['slug' => 'can-foreigners-buy-an-island--es', 'kind' => 'language', 'is_published' => true, 'title' => ['en' => 'Título español'], 'blocks' => $blocks('Regla en español')]);
+
+    $this->withSession(['locale' => 'es'])->get('/guides/can-foreigners-buy-an-island')->assertOk()->assertSee('Regla en español')->assertSee('Título español')->assertDontSee('English rule');
+    $this->withSession(['locale' => 'es'])->get('/countries/ph')->assertSee('Regla en español');
+    $this->withSession(['locale' => 'fr'])->get('/guides/can-foreigners-buy-an-island')->assertSee('English rule');
+    $this->get('/guides/can-foreigners-buy-an-island--es')->assertNotFound();
+});

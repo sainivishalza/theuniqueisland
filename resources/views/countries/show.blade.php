@@ -12,7 +12,7 @@
         @if ($rule)
             <section class="mt-8 max-w-3xl space-y-3 rounded-2xl bg-sand p-5 text-sm leading-relaxed [&_a]:underline">
                 <h2 class="text-2xl font-semibold">{{ __('Can foreigners buy an island?') }}</h2>
-                <div class="space-y-3" lang="en">{!! \Illuminate\Support\Str::markdown($rule, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}</div>
+                <div class="space-y-3">{!! \Illuminate\Support\Str::markdown($rule, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}</div>
                 <p><a href="{{ route('guides.show', 'can-foreigners-buy-an-island') }}">{{ __('Guides') }}: {{ __('Can foreigners buy an island?') }}</a></p>
             </section>
         @endif

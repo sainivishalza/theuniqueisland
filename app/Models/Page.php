@@ -24,6 +24,15 @@ class Page extends Model
         return LogOptions::defaults()->logOnly(['slug', 'is_published', 'kind'])->logOnlyDirty();
     }
 
+    /**
+     * The same guide written in the visitor's language: a page of kind "language" whose address is this one plus "--es", "--fr" and so on.
+     * Falls back to this page when there is none.
+     */
+    public function inLocale(string $locale): self
+    {
+        return $locale === 'en' ? $this : (self::where('kind', 'language')->where('is_published', true)->where('slug', $this->slug.'--'.$locale)->first() ?? $this);
+    }
+
     protected function casts(): array
     {
         return ['blocks' => 'array', 'is_published' => 'boolean'];

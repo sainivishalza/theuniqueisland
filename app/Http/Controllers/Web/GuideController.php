@@ -14,6 +14,15 @@ class GuideController extends Controller
 
     public function show(string $slug)
     {
-        return view('guides.show', ['guide' => Page::where('kind', 'guide')->where('is_published', true)->where('slug', $slug)->firstOrFail()]);
+        $guide = Page::where('kind', 'guide')->where('is_published', true)->where('slug', $slug)->firstOrFail();
+        $text = $guide->inLocale(app()->getLocale());
+        if (! $text->is($guide)) {
+            $guide->blocks = $text->blocks;
+            $guide->meta_title = null;
+            $guide->meta_description = $text->meta_description ?: $guide->meta_description;
+            $guide->setTranslation('title', app()->getLocale(), $text->getTranslation('title', 'en'));
+        }
+
+        return view('guides.show', ['guide' => $guide]);
     }
 }

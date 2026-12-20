@@ -53,10 +53,13 @@ class CountryController extends Controller
     private function ownershipRule(Country $country): ?string
     {
         $heading = $country->code === 'GB' ? 'Scotland' : $country->name;
-        $blocks = array_values(Page::where('slug', 'can-foreigners-buy-an-island')->where('is_published', true)->value('blocks') ?? []);
+        $guide = Page::where('slug', 'can-foreigners-buy-an-island')->where('is_published', true)->first();
+        $blocks = array_values($guide?->blocks ?? []);
+        // A translation has the same sections in the same order, so the position found in English is the position there.
+        $shown = array_values($guide?->inLocale(app()->getLocale())->blocks ?? []);
         foreach ($blocks as $n => $block) {
             if ($block['type'] === 'heading' && ($block['data']['text'] ?? '') === $heading) {
-                return $blocks[$n + 1]['data']['text'] ?? null;
+                return $shown[$n + 1]['data']['text'] ?? $blocks[$n + 1]['data']['text'] ?? null;
             }
         }
 
