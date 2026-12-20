@@ -1,10 +1,12 @@
 <?php
 
 use App\Actions\Islands\ImportPack;
+use App\Filament\Resources\Islands\Pages\ListIslands;
 use App\Filament\Resources\Islands\Tables\IslandsTable;
 use App\Jobs\ImportIslandPackJob;
 use App\Models\Host;
 use App\Models\Island;
+use App\Models\User;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -116,4 +118,25 @@ it('takes the CSV and a ZIP of loose pictures as two files, and adds photos one 
 
     $counts = Island::with('media')->get()->mapWithKeys(fn ($i) => [$i->getTranslation('title', 'en') => $i->getMedia('photos')->count()]);
     expect($counts->all())->toBe(['One Cay' => 2, 'Two Cay' => 1])->and(Storage::disk('local')->exists('imports/two.csv'))->toBeFalse();
+});
+
+it('checks a ZIP already on the server without removing it', function () {
+    $admin = User::factory()->create();
+    $admin->assignRole('super_admin');
+    $broker = Host::factory()->create(['is_broker' => true]);
+    ob_start();
+    imagejpeg(imagecreatetruecolor(900, 600));
+    $photo = ob_get_clean();
+    Storage::disk('local')->makeDirectory('imports/inbox');
+    $zip = new ZipArchive;
+    $zip->open(Storage::disk('local')->path('imports/inbox/big.zip'), ZipArchive::CREATE);
+    $zip->addFromString('islands.csv', "title,country_code,photo_1\nInbox Cay,PH,a.jpg\n");
+    $zip->addFromString('photos/a.jpg', $photo);
+    $zip->close();
+
+    Livewire\Livewire::actingAs($admin)->test(ListIslands::class)
+        ->callAction('pack', ['stored' => 'imports/inbox/big.zip', 'host_id' => $broker->id, 'agreed_on' => '2026-01-15', 'dry_run' => true])
+        ->assertHasNoActionErrors();
+
+    expect(Storage::disk('local')->exists('imports/inbox/big.zip'))->toBeTrue()->and(Island::count())->toBe(0);
 });

@@ -18,6 +18,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -70,7 +71,11 @@ class ListIslands extends ListRecords
                     ->schema([
                         FileUpload::make('csv')->label('CSV file (optional if the ZIP has islands.csv)')->disk('local')->directory('imports')->maxSize(10240)
                             ->acceptedFileTypes(['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel']),
-                        FileUpload::make('file')->label('ZIP with photos')->disk('local')->directory('imports')->required()->maxSize(614400)
+                        Select::make('stored')->label('ZIP already on the server')->live()
+                            ->options(fn () => collect(Storage::disk('local')->files('imports/inbox'))->filter(fn (string $f) => str_ends_with(strtolower($f), '.zip'))
+                                ->mapWithKeys(fn (string $f) => [$f => basename($f).' ('.round(Storage::disk('local')->size($f) / 1048576).' MB)']))
+                            ->helperText('For large ZIPs, which often fail to upload in a browser: put them in storage/app/private/imports/inbox with the hosting file manager.'),
+                        FileUpload::make('file')->label('ZIP with photos')->hidden(fn (Get $get) => filled($get('stored')))->disk('local')->directory('imports')->required(fn (Get $get) => blank($get('stored')))->maxSize(614400)
                             ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed', 'multipart/x-zip']),
                         Select::make('host_id')->label('Broker or host these islands come from')->required()->searchable()
                             ->options(fn () => Host::orderByDesc('is_broker')->orderBy('display_name')->get()->mapWithKeys(fn (Host $h) => [$h->id => $h->display_name.($h->is_broker ? ' (broker)' : '')])),
@@ -78,6 +83,12 @@ class ListIslands extends ListRecords
                         Toggle::make('dry_run')->label('Check only (do not import)')->default(true),
                     ])
                     ->action(function (array $data) {
+                        $stored = $data['stored'] ?? null;
+                        // Only a name from the inbox list is accepted.
+                        if ($stored && ! in_array($stored, Storage::disk('local')->files('imports/inbox'), true)) {
+                            return;
+                        }
+                        $data['file'] = $stored ?: $data['file'];
                         if (! $data['dry_run']) {
                             ImportIslandPackJob::dispatch($data['file'], (int) $data['host_id'], $data['agreed_on'], $data['csv'] ?? null);
                             Notification::make()->title('Import started')->body('Islands appear within a few minutes. Their photos are added one island at a time, which can take an hour for a large upload.')->success()->persistent()->send();
@@ -112,7 +123,7 @@ class ListIslands extends ListRecords
                             Notification::make()->title('Could not read the pack')->body($e->getMessage())->danger()->send();
                         } finally {
                             File::deleteDirectory($folder);
-                            Storage::disk('local')->delete(array_filter([$data['file'], $data['csv'] ?? null]));
+                            Storage::disk('local')->delete(array_filter([$stored ? null : $data['file'], $data['csv'] ?? null]));
                         }
                     }),
                 Action::make('template')->label('Download CSV template')->icon('heroicon-o-document-arrow-down')
