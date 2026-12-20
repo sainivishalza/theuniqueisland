@@ -7,7 +7,7 @@
         [$sections[$a], $sections[$b]] = [$sections[$b], $sections[$a]];
     }
 @endphp
-<x-app-layout title="{{ __('Private islands for sale and rent') }}" description="Buy or rent a private island anywhere in the world, with honest ownership information." :transparent="true">
+<x-app-layout title="{{ __('Private islands for sale and rent') }}" description="Buy or rent a private island anywhere in the world, with honest ownership information." :transparent="true" :image="$image">
     @foreach ($sections as $section)
         @switch($section)
             @case('hero')

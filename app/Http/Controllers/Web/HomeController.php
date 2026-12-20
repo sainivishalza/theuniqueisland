@@ -13,7 +13,11 @@ class HomeController extends Controller
 {
     public function __invoke(SiteSettings $site)
     {
+        // The picture shown when the home page is shared: the site's hero picture, else a listing photo.
+        $share = $site->hero_image ?: Island::live()->whereHas('media', fn ($q) => $q->where('collection_name', 'photos'))->latest('published_at')->first()?->getFirstMediaUrl('photos', 'hero');
+
         return view('home', [
+            'image' => $share ? url($share) : null,
             'sections' => $site->home_sections,
             'featured' => Island::live()->forCards()->featuredAnyWay()->with(['country', 'media'])->latest('published_at')->take(8)->get(),
             'justListed' => Island::live()->forCards()->where('published_at', '>=', now()->subDays(30))->with(['country', 'media'])->latest('published_at')->take(4)->get(),

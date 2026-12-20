@@ -6,6 +6,7 @@ use App\Actions\Islands\SearchIslands;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Island;
+use App\Models\Page;
 use App\Support\Currency;
 use App\Support\IslandVocab;
 
@@ -44,6 +45,21 @@ class CountryController extends Controller
                 'types' => (clone $live)->whereNotNull('island_type')->selectRaw('island_type, count(*) as total')->groupBy('island_type')->pluck('total', 'island_type'),
             ],
             'typeLabels' => IslandVocab::ISLAND_TYPES,
+            'rule' => $this->ownershipRule($country),
         ]);
+    }
+
+    /** The country's part of the foreign ownership guide, so the text is kept in one place (Admin, Pages). */
+    private function ownershipRule(Country $country): ?string
+    {
+        $heading = $country->code === 'GB' ? 'Scotland' : $country->name;
+        $blocks = array_values(Page::where('slug', 'can-foreigners-buy-an-island')->where('is_published', true)->value('blocks') ?? []);
+        foreach ($blocks as $n => $block) {
+            if ($block['type'] === 'heading' && ($block['data']['text'] ?? '') === $heading) {
+                return $blocks[$n + 1]['data']['text'] ?? null;
+            }
+        }
+
+        return null;
     }
 }

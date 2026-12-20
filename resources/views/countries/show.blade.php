@@ -9,6 +9,13 @@
             <div class="rounded-2xl bg-sand p-4"><dt class="text-xs uppercase text-navy/70">{{ __('Island types') }}</dt><dd>@foreach ($stats['types'] as $t => $n)<span class="mr-2">{{ $typeLabels[$t] ?? $t }} ({{ $n }})</span>@endforeach</dd></div>
         </dl>
         <p class="mt-4 text-xs text-navy/70">{{ __('Figures come from the live listings on this site and are asking prices, not sale prices. Ownership rules for foreigners differ by country: ask an independent local lawyer before you pay anything.') }}</p>
+        @if ($rule)
+            <section class="mt-8 max-w-3xl space-y-3 rounded-2xl bg-sand p-5 text-sm leading-relaxed [&_a]:underline">
+                <h2 class="text-2xl font-semibold">{{ __('Can foreigners buy an island?') }}</h2>
+                <div class="space-y-3" lang="en">{!! \Illuminate\Support\Str::markdown($rule, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}</div>
+                <p><a href="{{ route('guides.show', 'can-foreigners-buy-an-island') }}">{{ __('Guides') }}: {{ __('Can foreigners buy an island?') }}</a></p>
+            </section>
+        @endif
         <div class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">@foreach ($islands as $island)<x-island-card :island="$island" :level="2" />@endforeach</div>
         <p class="mt-8"><a class="btn-ghost" href="{{ route('islands.index', ['country' => $country->code]) }}">Filter all islands in {{ $country->name }}</a></p>
     </div>
