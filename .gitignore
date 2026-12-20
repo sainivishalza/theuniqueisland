@@ -35,3 +35,4 @@ __pycache__/
 
 /release-dry-run.tar.gz
 /public/sitemap.xml
+/storage/media-library/temp
