@@ -116,7 +116,7 @@
         $footerColumns = [
             'Explore' => $footerMenu,
             'Buy with care' => \App\Models\Menu::items('footer_safety', [
-                $link('How we verify', '/how-we-verify'), $link('Buyer checklist', '/due-diligence'), $link('Scam alerts', '/scam-alerts'),
+                $link('How we verify', '/how-we-verify'), $link('Buyer checklist', '/due-diligence'), $link('Can foreigners buy an island?', '/guides/can-foreigners-buy-an-island'), $link('Scam alerts', '/scam-alerts'),
                 $link('Find my island', '/find-my-island'), $link('Cost calculator', '/cost-calculator'), $link('Asking prices', '/market'), $link('Price changes', '/price-changes'), $link('Island wanted', '/wanted'), $link('Rental calculator', '/rental-calculator'),
             ]),
             'Company' => \App\Models\Menu::items('footer_company', array_values(array_filter([
