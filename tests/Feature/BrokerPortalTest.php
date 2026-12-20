@@ -90,3 +90,8 @@ it('sends an attachment and keeps it for download', function () {
     Storage::disk('local')->assertExists($file['path']);
     expect(Mail::mailer('array')->getSymfonyTransport()->messages()->first()->getOriginalMessage()->getAttachments())->toHaveCount(1);
 });
+
+it("shows the private page in the broker's language", function () {
+    $this->broker->update(['language' => 'es']);
+    $this->get(($this->links)())->assertOk()->assertSee('¿Podemos mantener estos anuncios?')->assertDontSee('May we keep these listings?');
+});

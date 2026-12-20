@@ -48,7 +48,14 @@ class ChaseBrokers extends Command
             $views = array_sum(array_map('array_sum', app(ViewCounter::class)->series($ids, 30)));
             $enquiries = Enquiry::whereIn('island_id', $ids)->where('status', '!=', 'flagged')->where('created_at', '>=', now()->subDays(30))->count();
             try {
-                $mail->send($host->user->email, 'Your listings in the last 30 days', "Hello {$host->user->name},\n\nIn the last 30 days your listings on The Unique Island had {$views} views and {$enquiries} enquiries.\n\nYour page: ".$mail->link($host)."\n\nThe Unique Island");
+                $say = fn (string $text, array $values = []) => __($text, $values, $host->language);
+                $mail->send($host->user->email, $say('Your listings in the last 30 days'), $say('Hello :name', ['name' => $host->user->name]).'
+
+'.$say('In the last 30 days your listings on The Unique Island had :views views and :enquiries enquiries.', ['views' => $views, 'enquiries' => $enquiries]).'
+
+'.$say('Your page:').' '.$mail->link($host).'
+
+The Unique Island');
                 $host->update(['reported_at' => now()]);
             } catch (\Throwable $e) {
                 report($e);

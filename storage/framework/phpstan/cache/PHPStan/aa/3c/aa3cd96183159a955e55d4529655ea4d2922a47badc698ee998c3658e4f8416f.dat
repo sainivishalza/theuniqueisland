@@ -1,1 +1,0 @@
-O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:74:"v2-8ff2b04c7984d2f213d6e8601782543a93fff57d6400b48b629c7c56cf4fea31-8.4.28";s:4:"data";a:3:{s:7:"classes";a:1:{s:51:"spatie\responsecache\cacheprofiles\basecacheprofile";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

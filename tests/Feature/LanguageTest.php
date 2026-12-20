@@ -34,7 +34,10 @@ function viewStrings(): array
     // Tour view names and explanations are defined in PHP and translated when shown.
     $tour = collect(Tour::labels())->flatten()->merge(collect(Tour::labels(true))->flatten())->merge(['Islands', 'Countries', 'Hectares', 'Verified listing', 'Partly checked', 'Not yet verified', 'Explore', 'Buy with care', 'Company', 'Terms', 'Privacy', 'Contact', 'FAQ', 'News', 'Directory', 'How we verify', 'Scam alerts', 'Cost calculator', 'Asking prices', 'Buyer checklist', 'Find my island', 'Island wanted', 'Can foreigners buy an island?', 'This file cannot be marked with your name, so it is not sent. Ask the host to upload it as a JPG or PNG picture.'])->all();
 
-    return array_values(array_unique([...$strings, ...$labels[1], ...$tour]));
+    // Private broker and buyer pages: stage names, checklist, messages and emails written in PHP.
+    $private = ['Lead', 'Viewing', 'Offer', 'Contract', 'Closed', 'Lost', 'Passport or ID ready', 'Proof of funds ready', 'Independent local lawyer appointed', 'Checked whether a foreign buyer permit is needed', 'Island visited or live walkthrough done', 'Title and boundaries checked by your lawyer', 'Thank you. Your listings stay on the site.', 'Done. Your listings have been removed from the public site.', 'Thank you. We have your answer.', 'Thank you. The agreement is accepted.', 'Thank you. We received your files.', 'Saved.', 'Your listings in the last 30 days', 'In the last 30 days your listings on The Unique Island had :views views and :enquiries enquiries.', 'Your page:', 'Your commission agreement with The Unique Island', 'Thank you. A copy of the agreement you accepted is attached.'];
+
+    return array_values(array_unique([...$strings, ...$labels[1], ...$tour, ...$private]));
 }
 
 function languageFile(string $code): array

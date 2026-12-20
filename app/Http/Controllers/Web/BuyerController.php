@@ -25,7 +25,7 @@ class BuyerController extends Controller
         $done = $request->validate(['done' => ['nullable', 'array'], 'done.*' => ['in:'.implode(',', array_keys(Deal::CHECKLIST))]])['done'] ?? [];
         $deal->update(['checklist' => array_values($done)]);
 
-        return $this->back($deal, 'Saved.');
+        return $this->back($deal, __('Saved.'));
     }
 
     public function upload(Request $request, ReceiveUpload $receive, Deal $deal): RedirectResponse
@@ -33,7 +33,7 @@ class BuyerController extends Controller
         $request->validate(ReceiveUpload::RULES);
         $receive($request->file('files'), (string) $deal->buyer_email, $deal->buyer_name);
 
-        return $this->back($deal, 'Thank you. We received your files.');
+        return $this->back($deal, __('Thank you. We received your files.'));
     }
 
     private function back(Deal $deal, string $message): RedirectResponse

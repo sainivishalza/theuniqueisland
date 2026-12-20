@@ -23,6 +23,8 @@ class BrokerController extends Controller
 
     public function show(Host $host): View
     {
+        $this->speak($host);
+
         return view('broker.page', [
             'host' => $host,
             'islands' => $host->islands()->with('country')->orderBy('country_code')->get(),
@@ -33,6 +35,7 @@ class BrokerController extends Controller
 
     public function answer(Request $request, Host $host): RedirectResponse
     {
+        $this->speak($host);
         $answer = $request->validate(['answer' => ['required', Rule::in(['yes', 'no'])]])['answer'];
         $host->update(['permission_status' => $answer === 'yes' ? 'agreed' : 'refused', 'permission_at' => now()]);
         $hidden = 0;
@@ -46,20 +49,22 @@ class BrokerController extends Controller
             ? $host->display_name.' agreed to the listings through their private page.'
             : $host->display_name." refused. {$hidden} island(s) were hidden.");
 
-        return redirect()->to($this->mail->link($host))->with('status', $answer === 'yes' ? 'Thank you. Your listings stay on the site.' : 'Done. Your listings have been removed from the public site.');
+        return redirect()->to($this->mail->link($host))->with('status', $answer === 'yes' ? __('Thank you. Your listings stay on the site.') : __('Done. Your listings have been removed from the public site.'));
     }
 
     public function confirm(Request $request, Host $host): RedirectResponse
     {
+        $this->speak($host);
         $changes = trim((string) ($request->validate(['changes' => ['nullable', 'string', 'max:3000']])['changes'] ?? ''));
         $host->update(['availability_confirmed_at' => now()]);
         $this->note($host, $changes === '' ? 'Availability confirmed' : 'Listing changes reported', $changes === '' ? $host->display_name.' confirmed all listings and prices.' : $changes);
 
-        return redirect()->to($this->mail->link($host))->with('status', 'Thank you. We have your answer.');
+        return redirect()->to($this->mail->link($host))->with('status', __('Thank you. We have your answer.'));
     }
 
     public function accept(Request $request, Host $host): RedirectResponse
     {
+        $this->speak($host);
         abort_if($host->agreement_accepted_at || $host->commission_percent === null || $host->rent_commission_percent === null, 403);
         $data = $request->validate(['name' => ['required', 'string', 'max:160'], 'agree' => ['accepted'], 'drawing' => ['nullable', 'string', 'max:200000', 'starts_with:data:image/png;base64,']]);
         $name = $data['name'];
@@ -78,21 +83,22 @@ class BrokerController extends Controller
             $path = 'mail-attachments/out/agreement-'.$host->id.'-'.Str::random(12).'.pdf';
             Storage::disk('local')->put($path, Agreement::pdf($host));
             try {
-                $this->mail->send($email, 'Your commission agreement with The Unique Island', "Hello,\n\nThank you. A copy of the agreement you accepted is attached.\n\nThe Unique Island", [['path' => $path, 'name' => 'commission-agreement.pdf']]);
+                $this->mail->send($email, __('Your commission agreement with The Unique Island'), __('Thank you. A copy of the agreement you accepted is attached.')."\n\nThe Unique Island", [['path' => $path, 'name' => 'commission-agreement.pdf']]);
             } catch (\Throwable $e) {
                 report($e);
             }
         }
 
-        return redirect()->to($this->mail->link($host))->with('status', 'Thank you. The agreement is accepted.');
+        return redirect()->to($this->mail->link($host))->with('status', __('Thank you. The agreement is accepted.'));
     }
 
     public function upload(Request $request, ReceiveUpload $receive, Host $host): RedirectResponse
     {
+        $this->speak($host);
         $request->validate(ReceiveUpload::RULES);
         $receive($request->file('files'), (string) $host->user?->email, $host->display_name, $host->id);
 
-        return redirect()->to($this->mail->link($host))->with('status', 'Thank you. We received your files.');
+        return redirect()->to($this->mail->link($host))->with('status', __('Thank you. We received your files.'));
     }
 
     public function pdf(Host $host): Response
@@ -100,6 +106,13 @@ class BrokerController extends Controller
         abort_if($host->commission_percent === null || $host->rent_commission_percent === null, 404);
 
         return response(Agreement::pdf($host), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="commission-agreement.pdf"']);
+    }
+
+    private function speak(Host $host): void
+    {
+        if ($host->language !== 'en') {
+            app()->setLocale($host->language);
+        }
     }
 
     /** What the broker did shows up in the admin inbox. */

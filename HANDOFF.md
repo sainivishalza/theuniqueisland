@@ -1,4 +1,27 @@
 # HANDOFF
+
+## Current state (20 December 2026)
+Live on Hostinger. 336 imported listings are public; broker permission is still being collected.
+
+**Working notes**
+- Local PHP: `C:/Users/user/php84`. Full tests: `php -d memory_limit=2G vendor/bin/pest --compact` (5 to 10 minutes).
+- Deploy from a clean `main`: `bash scripts/deploy.sh` (about 30 minutes; packages `git archive HEAD`, so do not edit until it says "Installing production PHP packages"). Run `npm run build` and commit `public/build` first.
+- SQLite locally is looser than MySQL live: column lengths (`pages.kind` is 10) and bound numbers compared as text have both caused bugs.
+- A signed URL uses the request key `signature`; do not name a form field that.
+- Live sitemap: `public_html/sitemap.xml` is a symlink to `laravel/public/sitemap.xml`.
+
+**Built since the phases** (main places)
+- Broker mail and inbox: `app/Actions/Mail`, Filament `MailMessages`; private broker page `/broker/{host}` and buyer page `/deal/{deal}` (signed links).
+- Scheduled: `mail:fetch`, `brokers:chase` (follow-ups, monthly check, monthly report, hides listings unconfirmed 90 days), `summary:weekly`, description translation. See `routes/console.php`.
+- Editable in Site settings: email templates, agreement text, call booking times.
+- Ownership guide: page `can-foreigners-buy-an-island`; translations are pages of kind `language`, slug ending `--es` and so on.
+- Currency and ha/acres follow the visitor; `?lang=xx` is each language's address.
+
+**Open, needs the owner**
+- Written broker permission; lawyer review of terms, privacy, guide and agreement; native check of translations.
+- Off-site backup keys (`BACKUP_S3_*`, `BACKUP_OFFSITE=true`); WhatsApp alerts need a paid service.
+
+## Build history
 - Current phase: Phase 2 done (core slice), awaiting review. Next: nothing planned (all six phases done); see 'Before launch' below.
 - Stack as built: Laravel 13.48, **Filament 5.12** (not 3: Filament 3's Spatie plugins don't support Laravel 13), **PHP 8.4** (spatie packages need it; confirm Hostinger plan offers 8.4), Livewire 4, Tailwind 4 (Vite), Pest 4. Translatable admin plugin = `lara-zeus/spatie-translatable` (installed, not yet wired into forms; Island form edits `title.en` etc).
 - Done: migrations (all data-model tables in `2026_12_17_120000_create_marketplace_tables.php`), models, policies (AdminPolicy base; IslandPolicy scopes hosts to own islands), factories, seeders (roles, admin, 10 countries, 30 demo islands, 3 hosts, 5 users, FAQs, testimonials), `php artisan demo:purge`, Filament panel `/admin` (Island/Host/User/Enquiry/Country resources, Island tabs + approve/reject/feature actions, SiteSettings page), forced password change for the seeded admin, base layout + Blade components + design system, cookie banner, 14 Pest tests passing.
