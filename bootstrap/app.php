@@ -6,6 +6,7 @@ use App\Actions\Reviews\ReviewEligibility;
 use App\Actions\Reviews\ReviewNotAllowed;
 use App\Http\Middleware\ApiCacheHeaders;
 use App\Http\Middleware\ApiKeyAuth;
+use App\Http\Middleware\DecoyForCopiers;
 use App\Http\Middleware\EnsureHost;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SetLocale::class]);
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(DecoyForCopiers::class);
         // The partner key must be resolved before throttling so the limiter can use the key's own limit.
         $middleware->prependToPriorityList(before: ThrottleRequests::class, prepend: ApiKeyAuth::class);
 

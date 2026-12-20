@@ -157,6 +157,7 @@
             </div>
         </div>
     </footer>
+    <a href="/members-archive" rel="nofollow" tabindex="-1" aria-hidden="true" class="hidden" hx-boost="false"></a>
 
     @if ($site->plausible_domain)
         <script defer data-domain="{{ $site->plausible_domain }}" src="https://plausible.io/js/script.js"></script>

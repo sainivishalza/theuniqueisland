@@ -15,6 +15,17 @@
     Header always unset X-Powered-By
 </IfModule>
 
+# Listing photos: not for website copying tools, and not to be displayed on other people's sites.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_USER_AGENT} (HTTrack|WebCopier|WebZIP|Offline\ Explorer|SiteSnagger|WebReaper|WebStripper|Cyotek|Wget) [NC]
+    RewriteRule ^storage/ - [F,L]
+
+    RewriteCond %{HTTP_REFERER} !^$
+    RewriteCond %{HTTP_REFERER} !^https?://([^/]+\.)?(theuniqueisland\.com|google\.[a-z.]+|bing\.com|localhost|127\.0\.0\.1)(:\d+)?(/|$) [NC]
+    RewriteRule ^storage/.*\.(webp|jpe?g|png|avif)$ - [F,L,NC]
+</IfModule>
+
 # 3D models are served with their proper type so phones can open them in AR.
 AddType model/gltf-binary .glb
 
