@@ -22,7 +22,7 @@
             @php($held = \App\Support\IslandVocab::OWNERSHIP_NOTES[$island->ownership_type][0] ?? null)
             <p class="mt-3 flex items-center gap-2 border-t border-navy/10 pt-3 text-xs text-navy/80"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg><span>{{ $held ?? __('Ownership type not stated') }} · {{ $island->is_verified ? __('Verified listing') : __('Not yet verified') }}</span></p>
             <div class="mt-3 flex items-end justify-between text-sm">
-                <span class="text-navy/70">{{ rtrim(rtrim(number_format((float) $island->area_ha, 1), '0'), '.') }} ha</span>
+                <span class="text-navy/70">{{ \App\Support\Area::format($island->area_ha) }}</span>
                 <span class="text-right font-semibold">
                     @if ($island->sale_price){{ \App\Support\Currency::format((float) $island->sale_price, $island->sale_currency) }}@endif
                     @if (! empty($island->dropped_from))<span class="block text-xs font-semibold text-success">Price reduced from {{ \App\Support\Currency::format((float) $island->dropped_from, $island->sale_currency) }}</span>@endif

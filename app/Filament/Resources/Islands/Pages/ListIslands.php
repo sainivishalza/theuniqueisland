@@ -7,7 +7,9 @@ use App\Exports\ArrayExport;
 use App\Exports\IslandsExport;
 use App\Filament\Resources\Islands\IslandResource;
 use App\Jobs\ImportIslandPackJob;
+use App\Models\Country;
 use App\Models\Host;
+use App\Support\Catalogue;
 use App\Support\IslandImporter;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -33,6 +35,15 @@ class ListIslands extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('catalogue')->label('Catalogue PDF')->icon('heroicon-o-book-open')->color('gray')
+                ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false)
+                ->schema([Select::make('country')->options(fn () => Country::whereHas('islands', fn ($q) => $q->live())->orderBy('name')->pluck('name', 'code'))->required()->searchable()])
+                ->modalDescription('Up to 60 live islands, cheapest first, with photo, size, price and link.')
+                ->action(function (array $data) {
+                    $country = Country::where('code', $data['country'])->firstOrFail();
+
+                    return response()->streamDownload(fn () => print (Catalogue::pdf($country)), 'islands-'.strtolower($country->code).'.pdf');
+                }),
             ActionGroup::make([
                 Action::make('import')->label('Import CSV / Excel')->icon('heroicon-o-arrow-up-tray')
                     ->modalDescription('Rows are imported as DRAFTS. Duplicates (same title and country, or same country and place within about 1 km) are skipped. Tick "Check only" first to get a report without importing.')

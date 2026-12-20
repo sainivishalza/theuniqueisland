@@ -23,6 +23,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\URL;
 
 class DealResource extends Resource
@@ -65,6 +66,10 @@ class DealResource extends Resource
             Action::make('invoice')->label('Invoice PDF')->icon('heroicon-o-document-text')
                 ->visible(fn (Deal $record) => $record->stage === 'closed' && $record->commission_amount !== null)
                 ->action(fn (Deal $record) => response()->streamDownload(fn () => print (Invoice::pdf($record)), 'invoice-'.$record->id.'.pdf')),
+            Action::make('markSold')->label('Mark island sold')->icon('heroicon-o-check-badge')->requiresConfirmation()
+                ->modalDescription('Takes the listing off sale and shows it on the Sold page. Use it for sales, not rentals.')
+                ->visible(fn (Deal $record) => $record->stage === 'closed' && $record->island && $record->island->status !== 'sold')
+                ->action(fn (Deal $record) => $record->island->update(['status' => 'sold'])),
             Action::make('buyerPage')->label('Buyer page')->icon('heroicon-o-link')->url(fn (Deal $record) => URL::temporarySignedRoute('deal.status', now()->addDays(60), ['deal' => $record->id]))->openUrlInNewTab(),
             MailMessageResource::compose('emailBuyer')->label('Email buyer')->visible(fn (Deal $record) => filled($record->buyer_email))
                 ->fillForm(fn (Deal $record) => ['to' => $record->buyer_email, 'subject' => 'Your island enquiry'.($record->island ? ': '.$record->island->getTranslation('title', 'en') : '')]), EditAction::make(), DeleteAction::make()]);
@@ -73,5 +78,21 @@ class DealResource extends Resource
     public static function getPages(): array
     {
         return ['index' => ManageDeals::route('/')];
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['buyer_name', 'buyer_email'];
+    }
+
+    public static function getGlobalSearchResultTitle(Model $record): string
+    {
+        return (string) ('Deal: '.$record->buyer_name);
+    }
+
+    /** Opens the list filtered to this record. */
+    public static function getGlobalSearchResultUrl(Model $record): ?string
+    {
+        return static::getUrl('index', ['search' => (string) ($record->buyer_name)]);
     }
 }

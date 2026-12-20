@@ -11,9 +11,21 @@ class Currency
 
     public static function current(): string
     {
-        $c = session('currency', app(SiteSettings::class)->default_currency);
+        $c = session('currency') ?? self::fromBrowser() ?? app(SiteSettings::class)->default_currency;
 
         return in_array($c, self::SUPPORTED, true) ? $c : 'USD';
+    }
+
+    /** The currency of the country in the browser's first language choice, such as en-GB. Null when it does not say one we offer. */
+    private static function fromBrowser(): ?string
+    {
+        $region = strtoupper((string) (explode('_', str_replace('-', '_', request()->getLanguages()[0] ?? ''))[1] ?? ''));
+
+        return match (true) {
+            $region === 'GB' => 'GBP', $region === 'PH' => 'PHP', $region === 'IN' => 'INR', $region === 'AE' => 'AED', $region === 'AU' => 'AUD',
+            in_array($region, ['AT', 'BE', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK'], true) => 'EUR',
+            default => null,
+        };
     }
 
     public static function convert(float $amount, string $from, ?string $to = null): float

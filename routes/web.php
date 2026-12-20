@@ -43,6 +43,7 @@ use App\Http\Controllers\Web\StoryController;
 use App\Http\Controllers\Web\TwoFactorController;
 use App\Http\Controllers\Web\WantedController;
 use App\Models\Island;
+use App\Support\Area;
 use App\Support\HealthCheck;
 use App\Support\IslandVocab;
 use App\Support\ViewCounter;
@@ -164,6 +165,12 @@ Route::get('/private/{island}', function (Island $island) {
 })->middleware('signed')->name('islands.private');
 Route::get('/compare', [CompareController::class, 'index'])->name('compare');
 Route::get('/currency/{code}', CurrencyController::class)->name('currency');
+Route::get('/units/{unit}', function (string $unit) {
+    abort_unless(in_array($unit, Area::UNITS, true), 404);
+    session(['units' => $unit]);
+
+    return back();
+})->name('units');
 
 Route::get('/islands-near', NearbyController::class)->name('islands.near');
 Route::get('/locale/{code}', function (string $code) {

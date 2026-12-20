@@ -74,7 +74,7 @@
                 </div>
 
                 <dl class="mt-8 grid grid-cols-2 gap-4 rounded-2xl bg-sand p-6 sm:grid-cols-4">
-                    @foreach ([['Area', $island->area_ha ? rtrim(rtrim(number_format((float) $island->area_ha, 1), '0'), '.').' ha' : null], ['Type', $island->island_type ? ucfirst($island->island_type) : null], ['Bedrooms', $island->bedrooms], ['Max guests', $island->max_guests], ['Nearest city', $island->nearest_city], ['Distance', $island->distance_to_city_km ? $island->distance_to_city_km.' km' : null]] as [$k, $v])
+                    @foreach ([['Area', \App\Support\Area::format($island->area_ha)], ['Type', $island->island_type ? ucfirst($island->island_type) : null], ['Bedrooms', $island->bedrooms], ['Max guests', $island->max_guests], ['Nearest city', $island->nearest_city], ['Distance', $island->distance_to_city_km ? $island->distance_to_city_km.' km' : null]] as [$k, $v])
                         @if ($v)<div><dt class="text-xs uppercase tracking-wide text-navy/70">{{ $k }}</dt><dd class="font-semibold">{{ $v }}</dd></div>@endif
                     @endforeach
                 </dl>

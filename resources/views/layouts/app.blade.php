@@ -63,6 +63,7 @@
                         @foreach (\App\Support\Currency::SUPPORTED as $code)
                             <a href="{{ route('currency', $code) }}" hx-boost="false" class="block rounded-lg px-4 py-1.5 hover:bg-sand {{ $code === $cur ? 'font-bold' : '' }}">{{ $code }}</a>
                         @endforeach
+                            <p class="mt-1 flex gap-3 border-t border-navy/10 px-4 pt-2">@foreach (\App\Support\Area::UNITS as $unit)<a href="{{ route('units', $unit) }}" hx-boost="false" class="{{ $unit === \App\Support\Area::current() ? 'font-bold' : '' }}">{{ $unit }}</a>@endforeach</p>
                     </div></details>
                 <a x-data x-show="$store.compare.slugs.length" x-cloak :href="$store.compare.url" class="hover:text-gold">Compare (<span x-text="$store.compare.slugs.length"></span>)</a>
                 @auth

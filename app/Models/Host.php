@@ -110,6 +110,12 @@ class Host extends Model implements HasMedia
         };
     }
 
+    /** True while the broker has confirmed their listings within the last 45 days. */
+    public function confirmsListings(): bool
+    {
+        return (bool) $this->availability_confirmed_at?->gt(now()->subDays(45));
+    }
+
     public function deals(): HasMany
     {
         return $this->hasMany(Deal::class)->latest();

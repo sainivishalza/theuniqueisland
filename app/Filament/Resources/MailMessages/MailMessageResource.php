@@ -21,6 +21,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
 
@@ -126,5 +127,21 @@ class MailMessageResource extends Resource
     public static function getPages(): array
     {
         return ['index' => ManageMailMessages::route('/')];
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['email', 'subject'];
+    }
+
+    public static function getGlobalSearchResultTitle(Model $record): string
+    {
+        return (string) ('Mail: '.($record->subject ?: $record->email));
+    }
+
+    /** Opens the list filtered to this record. */
+    public static function getGlobalSearchResultUrl(Model $record): ?string
+    {
+        return static::getUrl('index', ['search' => (string) ($record->email)]);
     }
 }

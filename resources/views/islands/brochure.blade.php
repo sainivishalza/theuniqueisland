@@ -5,7 +5,7 @@
         <p class="mt-1">{{ implode(', ', array_filter([$island->region, $island->country?->name])) }}@if ($island->is_demo) · {{ __('Demo listing') }} @endif</p>
         <div class="mt-6 grid grid-cols-2 gap-3">@foreach ($island->getMedia('photos')->take(4) as $photo)<img src="{{ $photo->getAvailableUrl(['card']) }}" alt="" class="aspect-[4/3] w-full rounded-lg object-cover">@endforeach</div>
         <dl class="mt-6 grid gap-3 text-sm sm:grid-cols-2">@foreach (array_filter([
-            __('Size') => $island->area_ha ? (float) $island->area_ha.' ha' : null,
+            __('Size') => \App\Support\Area::format($island->area_ha),
             __('Ownership') => $island->ownership_type ? (\App\Support\IslandVocab::OWNERSHIP_TYPES[$island->ownership_type] ?? $island->ownership_type) : null,
             __('Asking price') => $island->sale_price ? $island->sale_currency.' '.number_format((float) $island->sale_price) : null,
             __('Rent per night') => $island->rent_price_night ? $island->rent_currency.' '.number_format((float) $island->rent_price_night) : null,
