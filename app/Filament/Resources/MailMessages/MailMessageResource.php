@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Filament\Resources\MailMessages;
+
+use App\Actions\Mail\BrokerMail;
+use App\Filament\Resources\MailMessages\Pages\ManageMailMessages;
+use App\Models\Host;
+use App\Models\MailMessage;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
+
+class MailMessageResource extends Resource
+{
+    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
+
+    protected static ?string $model = MailMessage::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInbox;
+
+    protected static ?string $navigationLabel = 'Mail';
+
+    protected static ?string $modelLabel = 'email';
+
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) MailMessage::where('direction', 'in')->whereNull('read_at')->count() ?: null;
+    }
+
+    /** The same form writes a new message and a reply. */
+    public static function compose(string $name): Action
+    {
+        return Action::make($name)->icon('heroicon-o-paper-airplane')
+            ->schema([
+                Select::make('host_id')->label('Broker')->searchable()->live()
+                    ->options(fn () => Host::with('user')->orderByDesc('is_broker')->orderBy('display_name')->get()->filter(fn (Host $h) => $h->user)->mapWithKeys(fn (Host $h) => [$h->id => $h->display_name.' ('.$h->user->email.')']))
+                    ->afterStateUpdated(fn (Set $set, $state) => $set('to', Host::with('user')->find($state)?->user?->email)),
+                TextInput::make('to')->label('To')->email()->required()->maxLength(160),
+                TextInput::make('subject')->required()->maxLength(200),
+                Textarea::make('body')->label('Message')->rows(10)->required()->maxLength(10000),
+                Toggle::make('with_islands')->label('Add the list of this broker\'s islands under the message'),
+            ])
+            ->action(function (array $data) {
+                $mail = app(BrokerMail::class);
+                $host = $mail->hostFor($data['to']);
+                $body = $data['body'].($data['with_islands'] && $host ? "\n\nYour listings on our site:\n".$mail->listingLines($host) : '');
+                try {
+                    $mail->send($data['to'], $data['subject'], $body);
+                } catch (\Throwable $e) {
+                    report($e);
+                    Notification::make()->title('Not sent')->body('The mail server refused it. Check the address and the mailbox password.')->danger()->send();
+
+                    return;
+                }
+                Notification::make()->title('Sent to '.$data['to'])->success()->send();
+            });
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['host' => fn ($q) => $q->withCount('islands')]))
+            ->defaultSort('sent_at', 'desc')
+            ->columns([
+                TextColumn::make('direction')->label('')->badge()->formatStateUsing(fn (string $state) => $state === 'in' ? 'Received' : 'Sent')->color(fn (string $state) => $state === 'in' ? 'success' : 'gray'),
+                TextColumn::make('email')->label('From / to')->searchable(),
+                TextColumn::make('host.display_name')->label('Broker')->description(fn (MailMessage $r) => $r->host ? $r->host->islands_count.' islands' : null),
+                TextColumn::make('subject')->searchable()->limit(60)->weight(fn (MailMessage $r) => $r->read_at ? null : 'bold'),
+                TextColumn::make('sent_at')->label('Date')->dateTime('j M Y H:i')->sortable(),
+            ])
+            ->filters([SelectFilter::make('direction')->options(['in' => 'Received', 'out' => 'Sent'])])
+            ->recordActions([
+                Action::make('open')->icon('heroicon-o-envelope-open')->modalHeading(fn (MailMessage $r) => $r->subject ?: '(no subject)')
+                    ->modalContent(fn (MailMessage $r) => new HtmlString('<p class="text-sm">'.e(($r->direction === 'in' ? 'From ' : 'To ').$r->email).'</p><div style="white-space:pre-wrap;overflow-wrap:anywhere" class="mt-3 text-sm">'.e($r->body).'</div>'))
+                    ->modalSubmitAction(false)->mountUsing(fn (MailMessage $record) => $record->read_at ?: $record->update(['read_at' => now()])),
+                static::compose('reply')->fillForm(fn (MailMessage $r) => ['host_id' => $r->host_id, 'to' => $r->email, 'subject' => str_starts_with($r->subject, 'Re: ') ? $r->subject : 'Re: '.$r->subject]),
+            ]);
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => ManageMailMessages::route('/')];
+    }
+}

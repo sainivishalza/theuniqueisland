@@ -2,6 +2,9 @@
 
 return [
 
+    // The mailbox the admin inbox reads. It signs in with the same account that sends mail.
+    'imap' => ['host' => env('IMAP_HOST', 'imap.hostinger.com'), 'port' => (int) env('IMAP_PORT', 993)],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

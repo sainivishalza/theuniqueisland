@@ -97,6 +97,7 @@ class IslandsTable
             ])
             ->filters([
                 Filter::make('recheck')->label('Checked over a year ago')->query(fn ($query) => $query->where('verified_at', '<', now()->subYear())),
+                SelectFilter::make('host_id')->label('Broker or host')->relationship('host', 'display_name')->searchable()->preload(),
                 SelectFilter::make('status')->options(['draft' => 'Draft', 'pending' => 'Pending', 'live' => 'Live', 'paused' => 'Paused', 'sold' => 'Sold', 'expired' => 'Expired', 'rejected' => 'Rejected']),
                 SelectFilter::make('listing_type')->options(['sale' => 'Sale', 'rent' => 'Rent', 'both' => 'Both']),
                 SelectFilter::make('country_code')->label('Country')->relationship('country', 'name'),

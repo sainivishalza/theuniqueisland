@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Hosts\Tables;
 
 use App\Actions\Hosts\ReviewHostApplication;
 use App\Actions\Plans\ActivatePlan;
+use App\Filament\Resources\Islands\IslandResource;
 use App\Models\Host;
 use App\Models\Plan;
 use Filament\Actions\Action;
@@ -22,6 +23,8 @@ class HostsTable
     {
         return $table
             ->columns([
+                TextColumn::make('islands_count')->label('Islands')->counts('islands')->sortable()
+                    ->url(fn ($record) => IslandResource::getUrl('index', ['filters' => ['host_id' => ['value' => $record->id]]])),
                 TextColumn::make('user.name')
                     ->searchable(),
                 TextColumn::make('display_name')
