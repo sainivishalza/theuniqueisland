@@ -13,7 +13,9 @@ class StoryController extends Controller
 {
     public function show(string $slug, Tour $tourBuilder, StoryScenes $storyScenes)
     {
-        $island = Island::live()->where('slug', $slug)->where('story_enabled', true)
+        // Staff may look at the story of any island, hidden drafts included, before deciding to show it. Signed-in pages are never cached.
+        $preview = (bool) auth()->user()?->hasAnyRole(['super_admin', 'admin']);
+        $island = ($preview ? Island::query() : Island::live()->where('story_enabled', true))->where('slug', $slug)
             ->with(['host.user', 'country', 'media'])
             ->firstOrFail();
 

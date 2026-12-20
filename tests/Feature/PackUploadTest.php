@@ -10,7 +10,9 @@ use App\Models\User;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 uses(RefreshDatabase::class);
 
@@ -162,7 +164,26 @@ it('does not let in-page navigation open a gallery photo as a web page', functio
     $island = Island::factory()->create(['status' => 'live']);
     ob_start();
     imagejpeg(imagecreatetruecolor(900, 600));
-    $island->addMedia(Illuminate\Http\UploadedFile::fake()->createWithContent('a.jpg', ob_get_clean()))->toMediaCollection('photos');
+    $island->addMedia(UploadedFile::fake()->createWithContent('a.jpg', ob_get_clean()))->toMediaCollection('photos');
 
     $this->get(route('islands.show', $island->slug))->assertOk()->assertSee('hx-boost="false" class="glightbox', false);
+});
+
+it('lets only staff preview the story of a hidden draft', function () {
+    $admin = User::factory()->create();
+    $admin->assignRole('super_admin');
+    $island = Island::factory()->create(['status' => 'draft', 'story_enabled' => false]);
+
+    $this->get(route('islands.story', $island->slug))->assertNotFound();
+    $this->actingAs(User::factory()->create())->get(route('islands.story', $island->slug))->assertNotFound();
+    $this->actingAs($admin)->get(route('islands.story', $island->slug))->assertOk();
+});
+
+it('never shows a private listing to the next visitor from the page cache', function () {
+    $island = Island::factory()->create(['status' => 'live', 'is_private' => true, 'title' => ['en' => 'Secret Cay']]);
+    $this->get(URL::temporarySignedRoute('islands.private', now()->addDay(), ['island' => $island]));
+    $this->get(route('islands.show', $island->slug))->assertOk()->assertSee('Secret Cay');
+
+    $this->flushSession();
+    $this->get(route('islands.show', $island->slug))->assertNotFound();
 });

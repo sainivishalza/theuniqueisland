@@ -105,6 +105,9 @@ class IslandsTable
             ])
             ->recordActions([
                 self::visibility('publishOne'),
+                Action::make('story')->label('Preview story')->icon('heroicon-o-film')->color('gray')
+                    ->url(fn (Island $record) => route('islands.story', $record->slug), shouldOpenInNewTab: true)
+                    ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false),
                 Action::make('privateLink')->label('Private link')->icon('heroicon-o-link')->visible(fn ($record) => $record->is_private)
                     ->modalHeading('Private link, valid for 30 days')->modalContent(fn ($record) => new HtmlString('<p class="break-all text-sm">'.e(URL::temporarySignedRoute('islands.private', now()->addDays(30), ['island' => $record])).'</p>'))
                     ->modalSubmitAction(false),

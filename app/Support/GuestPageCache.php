@@ -33,6 +33,11 @@ class GuestPageCache extends CacheAllSuccessfulGetRequests
 
         $session = $request->hasSession() ? $request->session() : null;
 
+        // A visitor who opened a private link sees listings others must not, so nothing of theirs is kept or served from the cache.
+        if ($session?->has('unlocked_islands')) {
+            return false;
+        }
+
         return ! ($session && ($session->has('status') || $session->has('_old_input') || $session->get('errors')?->any()));
     }
 
