@@ -191,3 +191,20 @@ it('never shows a private listing to the next visitor from the page cache', func
 it('offers the story view on a new listing by default', function () {
     expect((new Island)->story_enabled)->toBeTrue();
 });
+
+it('shows a photo for every trending destination, not only the countries listed last', function () {
+    $photo = function (Island $island) {
+        ob_start();
+        imagejpeg(imagecreatetruecolor(900, 600));
+        $island->addMedia(UploadedFile::fake()->createWithContent($island->id.'.jpg', ob_get_clean()))->toMediaCollection('photos');
+
+        return $island;
+    };
+    $older = $photo(Island::factory()->create(['status' => 'live', 'country_code' => 'FJ']));
+    foreach (range(1, 61) as $n) {
+        Island::factory()->create(['status' => 'live', 'country_code' => 'PH']);
+    }
+    $photo(Island::where('country_code', 'PH')->first());
+
+    $this->get('/')->assertOk()->assertSee($older->getFirstMediaUrl('photos', 'card'), false);
+});
