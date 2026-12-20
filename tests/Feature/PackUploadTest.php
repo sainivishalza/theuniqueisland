@@ -187,3 +187,7 @@ it('never shows a private listing to the next visitor from the page cache', func
     $this->flushSession();
     $this->get(route('islands.show', $island->slug))->assertNotFound();
 });
+
+it('offers the story view on a new listing by default', function () {
+    expect((new Island)->story_enabled)->toBeTrue();
+});

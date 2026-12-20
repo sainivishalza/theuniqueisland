@@ -27,6 +27,9 @@ class Island extends Model implements HasMedia
 
     public array $translatable = ['title', 'tagline', 'description'];
 
+    /** New listings offer the story view beside the photos; a host can switch it off. */
+    protected $attributes = ['story_enabled' => true];
+
     protected $fillable = [
         'slug', 'host_id', 'title', 'tagline', 'description', 'listing_type',
         'status', 'country_code', 'region', 'lat', 'lng', 'nearest_city',
