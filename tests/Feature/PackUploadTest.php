@@ -157,3 +157,12 @@ it('publishes and hides one listing from its row', function () {
     expect($unready->fresh()->status)->toBe('draft');
     $page->assertTableColumnExists('status');
 });
+
+it('does not let in-page navigation open a gallery photo as a web page', function () {
+    $island = Island::factory()->create(['status' => 'live']);
+    ob_start();
+    imagejpeg(imagecreatetruecolor(900, 600));
+    $island->addMedia(Illuminate\Http\UploadedFile::fake()->createWithContent('a.jpg', ob_get_clean()))->toMediaCollection('photos');
+
+    $this->get(route('islands.show', $island->slug))->assertOk()->assertSee('hx-boost="false" class="glightbox', false);
+});
