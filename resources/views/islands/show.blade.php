@@ -168,7 +168,7 @@
                     @endauth</section>
             </div>
 
-            <aside id="enquire" class="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
+            <aside id="enquire" class="scroll-mt-24 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
                 <div class="rounded-2xl bg-white p-6 shadow-xl ring-1 ring-navy/10" x-data="{ tab: '{{ $isSale ? 'buy' : 'rent' }}' }">
                     @if ($isSale && $isRent)
                         <div class="mb-4 flex gap-2"><button class="btn-ghost !py-2 flex-1" :class="tab==='buy' && '!bg-navy !text-white'" @click="tab='buy'">{{ __('Buy') }}</button><button class="btn-ghost !py-2 flex-1" :class="tab==='rent' && '!bg-navy !text-white'" @click="tab='rent'">{{ __('Rent') }}</button></div>
