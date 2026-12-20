@@ -6,6 +6,7 @@ use App\Actions\Mail\BrokerMail;
 use App\Filament\Resources\MailMessages\Pages\ManageMailMessages;
 use App\Models\Host;
 use App\Models\MailMessage;
+use App\Settings\SiteSettings;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -46,15 +47,27 @@ class MailMessageResource extends Resource
                 Select::make('host_id')->label('Broker')->searchable()->live()
                     ->options(fn () => Host::with('user')->orderByDesc('is_broker')->orderBy('display_name')->get()->filter(fn (Host $h) => $h->user)->mapWithKeys(fn (Host $h) => [$h->id => $h->display_name.' ('.$h->user->email.')']))
                     ->afterStateUpdated(fn (Set $set, $state) => $set('to', Host::with('user')->find($state)?->user?->email)),
+                Select::make('template')->label('Ready template')->live()->dehydrated(false)
+                    ->options(fn () => collect(app(SiteSettings::class)->mail_templates)->pluck('name')->all())
+                    ->afterStateUpdated(function (Set $set, $state) {
+                        if ($template = array_values(app(SiteSettings::class)->mail_templates)[$state] ?? null) {
+                            $set('subject', $template['subject']);
+                            $set('body', $template['body']);
+                            $set('with_islands', (bool) ($template['with_islands'] ?? false));
+                        }
+                    }),
                 TextInput::make('to')->label('To')->email()->required()->maxLength(160),
-                TextInput::make('subject')->required()->maxLength(200),
-                Textarea::make('body')->label('Message')->rows(10)->required()->maxLength(10000),
+                TextInput::make('subject')->required()->maxLength(200)->rule(self::filledIn()),
+                Textarea::make('body')->label('Message')->rows(14)->required()->maxLength(10000)->rule(self::filledIn())
+                    ->helperText('{name}, {company} and {sender} are filled in when sent. Replace anything in [square brackets] yourself.'),
                 Toggle::make('with_islands')->label('Add the list of this broker\'s islands under the message'),
             ])
             ->action(function (array $data) {
                 $mail = app(BrokerMail::class);
                 $host = $mail->hostFor($data['to']);
-                $body = $data['body'].($data['with_islands'] && $host ? "\n\nYour listings on our site:\n".$mail->listingLines($host) : '');
+                $sender = (string) auth()->user()?->name;
+                $data['subject'] = $mail->personalise($data['subject'], $host, $sender);
+                $body = $mail->personalise($data['body'], $host, $sender).($data['with_islands'] && $host ? "\n\nYour listings on our site:\n".$mail->listingLines($host) : '');
                 try {
                     $mail->send($data['to'], $data['subject'], $body);
                 } catch (\Throwable $e) {
@@ -65,6 +78,16 @@ class MailMessageResource extends Resource
                 }
                 Notification::make()->title('Sent to '.$data['to'])->success()->send();
             });
+    }
+
+    /** Stops an email going out with a blank like [percentage] still in it. */
+    private static function filledIn(): \Closure
+    {
+        return fn () => function (string $attribute, mixed $value, \Closure $fail) {
+            if (preg_match('/\[[^\]\n]{2,40}\]/', (string) $value, $blank)) {
+                $fail('Fill in '.$blank[0].' first.');
+            }
+        };
     }
 
     public static function table(Table $table): Table

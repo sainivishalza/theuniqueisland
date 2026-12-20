@@ -72,6 +72,9 @@ class SiteSettings extends Settings
 
     public ?string $cookie_text;
 
+    // Ready emails offered in Admin, Mail: name, subject, body, with_islands.
+    public array $mail_templates;
+
     public static function group(): string
     {
         return 'site';

@@ -61,3 +61,17 @@ it('does nothing when no mailbox password is set', function () {
     config(['mail.mailers.smtp.password' => null]);
     $this->artisan('mail:fetch')->assertSuccessful();
 });
+
+it('offers ready templates, fills in the names and refuses a blank left open', function () {
+    config(['mail.default' => 'array']);
+    $user = User::factory()->create(['name' => 'Jane Broker', 'email' => 'jane@example.test']);
+    Host::factory()->create(['user_id' => $user->id, 'display_name' => 'Jane Islands', 'is_broker' => true]);
+
+    Livewire::actingAs($this->admin)->test(ManageMailMessages::class)->mountAction('write')->fillForm(['template' => 3, 'to' => 'jane@example.test'])
+        ->callMountedAction()->assertHasFormErrors(['body']);
+    expect(MailMessage::count())->toBe(0);
+
+    Livewire::actingAs($this->admin)->test(ManageMailMessages::class)->mountAction('write')->fillForm(['template' => 1, 'to' => 'jane@example.test'])
+        ->callMountedAction()->assertHasNoFormErrors();
+    expect(MailMessage::sole()->body)->toContain('Hello Jane Broker')->toContain('Jane Islands')->toContain($this->admin->name)->not->toContain('{');
+});

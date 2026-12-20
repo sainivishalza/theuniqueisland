@@ -24,6 +24,12 @@ class BrokerMail
             ->map(fn ($i) => '- '.$i->getTranslation('title', 'en').': '.($i->status === 'live' ? route('islands.show', $i->slug) : 'not published yet'))->implode("\n");
     }
 
+    /** Puts the broker's and the sender's names into {name}, {company} and {sender}. */
+    public function personalise(string $text, ?Host $host, string $sender): string
+    {
+        return strtr($text, ['{name}' => $host?->user?->name ?? 'there', '{company}' => $host?->display_name ?? 'your company', '{sender}' => $sender]);
+    }
+
     public function send(string $to, string $subject, string $body): MailMessage
     {
         Mail::raw($body, fn ($message) => $message->to($to)->subject($subject));

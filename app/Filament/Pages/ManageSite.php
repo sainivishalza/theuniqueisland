@@ -7,6 +7,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
@@ -53,6 +54,14 @@ class ManageSite extends SettingsPage
                 Toggle::make('watermark_enabled')->label('Put a watermark on listing photos'),
                 TextInput::make('watermark_text')->label('Watermark text')->maxLength(40)->helperText('Empty uses the site name.'),
             ])->columns(2),
+            Section::make('Email templates')->description('Ready emails offered under Admin, Mail. {name}, {company} and {sender} are filled in when sending.')->collapsed()->schema([
+                Repeater::make('mail_templates')->hiddenLabel()->itemLabel(fn (array $state): ?string => $state['name'] ?? null)->collapsed()->addActionLabel('Add template')->schema([
+                    TextInput::make('name')->required()->maxLength(80),
+                    TextInput::make('subject')->required()->maxLength(200),
+                    Textarea::make('body')->required()->rows(12)->maxLength(8000),
+                    Toggle::make('with_islands')->label('Add the broker\'s island list under it'),
+                ]),
+            ]),
             Section::make('Brand')->schema([
                 TextInput::make('site_name')->required(),
                 TextInput::make('logo')->helperText('Path or URL'),
