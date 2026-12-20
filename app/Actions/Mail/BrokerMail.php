@@ -41,8 +41,12 @@ class BrokerMail
     /** Sends one template to one broker. Refuses (false) while a [blank] is still to be filled in. */
     public function sendTemplate(Host $host, array $template, string $sender = 'The Unique Island'): bool
     {
+        // The same email written in the broker's language, when there is one.
+        if (($key = $template['key'] ?? null) && $host->language !== 'en') {
+            $template = collect(app(SiteSettings::class)->mail_templates)->first(fn (array $t) => ($t['key'] ?? null) === $key && ($t['language'] ?? null) === $host->language) ?? $template;
+        }
         $email = $host->user?->email;
-        if (! $email || preg_match('/\[[^\]\n]{2,40}\]/', $template['subject'].$template['body'])) {
+        if (! $email || $host->email_bounced_at || preg_match('/\[[^\]\n]{2,40}\]/', $template['subject'].$template['body'])) {
             return false;
         }
         $body = $this->personalise($template['body'], $host, $sender);
@@ -86,7 +90,14 @@ class BrokerMail
             return null;
         }
 
+        if (preg_match('/^(mailer-daemon|postmaster)@/i', $from)) {
+            preg_match_all('/[\w.+-]+@[\w-]+(\.[\w-]+)+/', $body, $found);
+            foreach (array_unique($found[0]) as $address) {
+                $this->hostFor($address)?->update(['email_bounced_at' => now()]);
+            }
+        }
         $host = $this->hostFor($from);
+        $host?->email_bounced_at && $host->update(['email_bounced_at' => null]);
         if ($host?->permission_status === 'sent') {
             $host->update(['permission_status' => 'replied']);
         }

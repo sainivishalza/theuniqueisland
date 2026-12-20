@@ -95,7 +95,9 @@
                 @endif
 
                 <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('About this island') }}</h2><div class="gold-rule my-3"></div>
-                    <div class="prose max-w-none whitespace-pre-line">{{ $island->getTranslation('description', 'en') }}</div></section>
+                    <div class="prose max-w-none whitespace-pre-line">{{ $island->getTranslation('description', app()->getLocale()) }}</div></section>
+
+                @include('islands.partials.questions-about')
 
                 @if ($island->amenities)
                     <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Amenities') }}</h2><div class="gold-rule my-3"></div>

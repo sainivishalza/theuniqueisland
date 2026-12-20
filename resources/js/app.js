@@ -300,3 +300,13 @@ Alpine.data('rentCard', ({ nightly, currency, blocked, minNights }) => ({
 }));
 
 Alpine.start();
+
+// Analytics events. window.gtag exists only for visitors who accepted cookies; nothing typed into a form is sent.
+document.addEventListener('click', (event) => {
+    if (event.target.closest?.('a[href*="wa.me"], a[href*="whatsapp"]')) window.gtag?.('event', 'whatsapp_click');
+});
+document.addEventListener('submit', (event) => {
+    const path = new URL(event.target.action || location.href, location.href).pathname;
+    if (/enquir/.test(path)) window.gtag?.('event', 'enquiry_sent');
+    else if (/call-request/.test(path)) window.gtag?.('event', 'call_request');
+});

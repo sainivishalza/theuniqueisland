@@ -10,6 +10,7 @@ use App\Support\Agreement;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -62,6 +63,16 @@ class BrokerController extends Controller
         $name = $request->validate(['name' => ['required', 'string', 'max:160'], 'agree' => ['accepted']])['name'];
         $host->update(['agreement_accepted_at' => now(), 'agreement_accepted_name' => $name, 'agreement_signed_on' => now(), 'agreement_ref' => 'ONLINE-'.$host->id.'-'.now()->format('Ymd')]);
         $this->note($host, 'Commission agreement accepted', $name.' accepted: '.implode(' ', Agreement::lines($host)));
+
+        if ($email = $host->user?->email) {
+            $path = 'mail-attachments/out/agreement-'.$host->id.'-'.Str::random(12).'.pdf';
+            Storage::disk('local')->put($path, Agreement::pdf($host));
+            try {
+                $this->mail->send($email, 'Your commission agreement with The Unique Island', "Hello,\n\nThank you. A copy of the agreement you accepted is attached.\n\nThe Unique Island", [['path' => $path, 'name' => 'commission-agreement.pdf']]);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
         return redirect()->to($this->mail->link($host))->with('status', 'Thank you. The agreement is accepted.');
     }

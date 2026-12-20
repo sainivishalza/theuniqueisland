@@ -77,7 +77,7 @@ it('asks brokers who agreed once a month whether the islands are still available
     $this->broker->update(['permission_status' => 'agreed', 'permission_at' => now()->subDays(31)]);
     $this->artisan('brokers:chase');
     $this->artisan('brokers:chase');
-    expect(MailMessage::sole()->subject)->toBe('Are your islands still available?');
+    expect(MailMessage::where('subject', 'Are your islands still available?')->count())->toBe(1);
 });
 
 it('sends an attachment and keeps it for download', function () {

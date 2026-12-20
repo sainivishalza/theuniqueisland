@@ -37,7 +37,7 @@ class HostsTable
                     ->color(fn (string $state) => match ($state) {
                         'agreed' => 'success', 'refused' => 'danger', 'replied' => 'info', 'sent' => 'warning', default => 'gray',
                     })
-                    ->description(fn (Host $r) => $r->contacted_at ? 'Last email '.$r->contacted_at->format('j M') : null),
+                    ->description(fn (Host $r) => $r->email_bounced_at ? 'Email bounced: check the address' : ($r->contacted_at ? 'Last email '.$r->contacted_at->format('j M') : null)),
                 TextColumn::make('agreement_accepted_at')->label('Agreement')->date()->placeholder('Not signed'),
                 TextColumn::make('availability_confirmed_at')->label('Confirmed')->date()->placeholder('Never')->toggleable(),
                 TextColumn::make('user.name')
@@ -95,6 +95,10 @@ class HostsTable
                         }
                         $r->save();
                     }),
+                Action::make('language')->icon('heroicon-o-language')
+                    ->fillForm(fn (Host $r) => ['language' => $r->language])
+                    ->schema([Select::make('language')->options(['en' => 'English', 'es' => 'Spanish', 'fr' => 'French', 'fil' => 'Filipino', 'zh' => 'Chinese', 'ar' => 'Arabic'])->required()])
+                    ->action(fn (Host $r, array $data) => $r->update($data)),
                 Action::make('brokerPage')->label('Their page')->icon('heroicon-o-link')->url(fn (Host $r) => app(BrokerMail::class)->link($r))->openUrlInNewTab(),
                 EditAction::make(),
             ])

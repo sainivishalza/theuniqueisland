@@ -159,10 +159,10 @@
     </footer>
     <a href="/members-archive" rel="nofollow" tabindex="-1" aria-hidden="true" class="hidden" hx-boost="false"></a>
 
-    @if ($site->plausible_domain && ! request()->is('broker/*'))
+    @if ($site->plausible_domain && ! request()->is('broker/*', 'deal/*'))
         <script defer data-domain="{{ $site->plausible_domain }}" src="https://plausible.io/js/script.js"></script>
     @endif
-    @if ($site->analytics_id && ! request()->is('broker/*'))
+    @if ($site->analytics_id && ! request()->is('broker/*', 'deal/*'))
         {{-- Analytics is loaded only for visitors who accepted cookies (the choice is remembered in localStorage). --}}
         <script>
             if (localStorage.getItem('cookies') === 'accepted') {

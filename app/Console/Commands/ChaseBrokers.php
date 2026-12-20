@@ -3,9 +3,14 @@
 namespace App\Console\Commands;
 
 use App\Actions\Mail\BrokerMail;
+use App\Models\Deal;
+use App\Models\Enquiry;
 use App\Models\Host;
+use App\Settings\SiteSettings;
+use App\Support\ViewCounter;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Mail;
 
 /** Reminds brokers who have not answered after 5 days (once), and asks brokers who agreed, monthly, whether their islands are still available. */
 class ChaseBrokers extends Command
@@ -23,7 +28,59 @@ class ChaseBrokers extends Command
             ->where(fn (Builder $q) => $q->whereNull('availability_asked_at')->orWhere('availability_asked_at', '<=', $due))
             ->where(fn (Builder $q) => $q->whereNull('availability_confirmed_at')->orWhere('availability_confirmed_at', '<=', $due)));
 
+        $this->report($mail);
+        $this->hideUnconfirmed();
+        $this->remindDeals($mail);
+
         return self::SUCCESS;
+    }
+
+    /** Once a month, brokers who agreed are told how their listings did in the last 30 days. */
+    private function report(BrokerMail $mail): void
+    {
+        $hosts = Host::where('permission_status', 'agreed')->whereNull('email_bounced_at')->where('permission_at', '<=', now()->subDays(30))
+            ->where(fn (Builder $q) => $q->whereNull('reported_at')->orWhere('reported_at', '<=', now()->subDays(30)))->with('user')->limit(20)->get();
+        foreach ($hosts as $host) {
+            $ids = $host->islands()->pluck('id')->all();
+            if (! $ids || ! $host->user?->email) {
+                continue;
+            }
+            $views = array_sum(array_map('array_sum', app(ViewCounter::class)->series($ids, 30)));
+            $enquiries = Enquiry::whereIn('island_id', $ids)->where('status', '!=', 'flagged')->where('created_at', '>=', now()->subDays(30))->count();
+            try {
+                $mail->send($host->user->email, 'Your listings in the last 30 days', "Hello {$host->user->name},\n\nIn the last 30 days your listings on The Unique Island had {$views} views and {$enquiries} enquiries.\n\nYour page: ".$mail->link($host)."\n\nThe Unique Island");
+                $host->update(['reported_at' => now()]);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+    }
+
+    /** A broker who has been asked and has not confirmed for 90 days: their listings come off the site until they do. */
+    private function hideUnconfirmed(): void
+    {
+        $limit = now()->subDays(90);
+        $hosts = Host::where('permission_status', 'agreed')->where('permission_at', '<=', $limit)->whereNotNull('availability_asked_at')
+            ->where(fn (Builder $q) => $q->whereNull('availability_confirmed_at')->orWhere('availability_confirmed_at', '<=', $limit))->get();
+        foreach ($hosts as $host) {
+            $islands = $host->islands()->where('status', 'live')->get();
+            $islands->each(fn ($island) => $island->update(['status' => 'paused']));
+            if ($islands->isNotEmpty()) {
+                $this->info("{$host->display_name}: {$islands->count()} unconfirmed listing(s) hidden.");
+            }
+        }
+    }
+
+    /** Mondays: one email to the site's address listing deals nobody has touched for a week. */
+    private function remindDeals(BrokerMail $mail): void
+    {
+        $to = app(SiteSettings::class)->contact_email;
+        $quiet = Deal::with('island')->whereNotIn('stage', ['closed', 'lost'])->where('updated_at', '<=', now()->subDays(7))->limit(50)->get();
+        if (! $to || $quiet->isEmpty() || ! now()->isMonday()) {
+            return;
+        }
+        Mail::raw("These deals have had no change for a week:\n\n".$quiet->map(fn (Deal $d) => '- '.$d->buyer_name.' | '.($d->island?->getTranslation('title', 'en') ?? 'no island').' | '.(Deal::STAGES[$d->stage] ?? $d->stage))->implode("\n"),
+            fn ($message) => $message->to($to)->subject($quiet->count().' deal(s) need a follow-up'));
     }
 
     private function send(BrokerMail $mail, string $use, string $stamp, Builder $hosts): void

@@ -8,7 +8,9 @@ use App\Models\Deal;
 use App\Models\Host;
 use App\Models\Island;
 use App\Support\Currency;
+use App\Support\Invoice;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
@@ -21,6 +23,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\URL;
 
 class DealResource extends Resource
 {
@@ -59,6 +62,10 @@ class DealResource extends Resource
             TextColumn::make('commission_amount')->label('Commission')->state(fn (Deal $r) => $r->commission_amount === null ? null : $r->currency.' '.number_format((float) $r->commission_amount, 2)),
             TextColumn::make('paid_on')->date(),
         ])->recordActions([
+            Action::make('invoice')->label('Invoice PDF')->icon('heroicon-o-document-text')
+                ->visible(fn (Deal $record) => $record->stage === 'closed' && $record->commission_amount !== null)
+                ->action(fn (Deal $record) => response()->streamDownload(fn () => print (Invoice::pdf($record)), 'invoice-'.$record->id.'.pdf')),
+            Action::make('buyerPage')->label('Buyer page')->icon('heroicon-o-link')->url(fn (Deal $record) => URL::temporarySignedRoute('deal.status', now()->addDays(60), ['deal' => $record->id]))->openUrlInNewTab(),
             MailMessageResource::compose('emailBuyer')->label('Email buyer')->visible(fn (Deal $record) => filled($record->buyer_email))
                 ->fillForm(fn (Deal $record) => ['to' => $record->buyer_email, 'subject' => 'Your island enquiry'.($record->island ? ': '.$record->island->getTranslation('title', 'en') : '')]), EditAction::make(), DeleteAction::make()]);
     }

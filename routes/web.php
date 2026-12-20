@@ -41,6 +41,7 @@ use App\Http\Controllers\Web\SocialAuthController;
 use App\Http\Controllers\Web\StoryController;
 use App\Http\Controllers\Web\TwoFactorController;
 use App\Http\Controllers\Web\WantedController;
+use App\Models\Deal;
 use App\Models\Island;
 use App\Support\HealthCheck;
 use App\Support\IslandVocab;
@@ -146,6 +147,9 @@ Route::middleware(['signed', 'throttle:30,1'])->prefix('broker/{host}')->name('b
     Route::post('/accept', [BrokerController::class, 'accept'])->name('accept');
     Route::get('/agreement.pdf', [BrokerController::class, 'pdf'])->name('pdf');
 });
+
+// A buyer's own status page, reached through a signed link sent by our team.
+Route::get('/deal/{deal}', fn (Deal $deal) => view('broker.deal', ['deal' => $deal->load('island')]))->middleware(['signed', 'throttle:30,1'])->name('deal.status');
 
 Route::get('/private/{island}', function (Island $island) {
     session()->push('unlocked_islands', $island->id);

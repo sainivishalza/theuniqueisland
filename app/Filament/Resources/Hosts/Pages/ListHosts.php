@@ -2,15 +2,18 @@
 
 namespace App\Filament\Resources\Hosts\Pages;
 
+use App\Actions\Mail\ImportBrokers;
 use App\Filament\Resources\Hosts\HostResource;
 use App\Models\Host;
 use App\Models\MailMessage;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ListHosts extends ListRecords
@@ -20,6 +23,14 @@ class ListHosts extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('importBrokers')->label('Import brokers')->icon('heroicon-o-arrow-up-tray')->color('gray')
+                ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false)
+                ->schema([FileUpload::make('file')->label('CSV file with the columns: name, email, company, language')->disk('local')->directory('imports')->acceptedFileTypes(['text/csv', 'text/plain', 'application/vnd.ms-excel'])->maxSize(1024)->required()])
+                ->action(function (array $data) {
+                    [$added, $skipped] = app(ImportBrokers::class)(Storage::disk('local')->path($data['file']));
+                    Storage::disk('local')->delete($data['file']);
+                    Notification::make()->title("{$added} broker(s) added")->body($skipped ? "{$skipped} row(s) skipped: no valid email, or already on file." : null)->success()->send();
+                }),
             Action::make('addBroker')->label('Add broker')->icon('heroicon-o-user-plus')
                 ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false)
                 ->schema([
