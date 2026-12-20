@@ -18,7 +18,7 @@ use Filament\Tables\Table;
 
 class WantedPostResource extends Resource
 {
-    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
+    protected static string|\UnitEnum|null $navigationGroup = 'Sales';
 
     protected static ?string $model = WantedPost::class;
 

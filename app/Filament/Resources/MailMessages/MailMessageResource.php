@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Storage;
 
 class MailMessageResource extends Resource
 {
-    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
+    protected static string|\UnitEnum|null $navigationGroup = 'Brokers';
 
     protected static ?string $model = MailMessage::class;
 

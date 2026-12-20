@@ -21,7 +21,7 @@ use Filament\Tables\Table;
 
 class ProviderResource extends Resource
 {
-    protected static string|\UnitEnum|null $navigationGroup = 'Content';
+    protected static string|\UnitEnum|null $navigationGroup = 'Brokers';
 
     protected static ?string $model = Provider::class;
 

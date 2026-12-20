@@ -24,7 +24,7 @@ class PlanRequestResource extends Resource
 
     protected static ?string $navigationLabel = 'Plan requests';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Hosts';
+    protected static string|\UnitEnum|null $navigationGroup = 'Brokers';
 
     public static function canCreate(): bool
     {

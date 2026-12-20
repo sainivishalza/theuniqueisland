@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Help;
 use App\Http\Middleware\ForcePasswordChange;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
@@ -28,6 +29,13 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->navigationGroups(['Listings', 'Sales', 'Brokers', 'Content', 'System'])
+            ->renderHook(PanelsRenderHook::PAGE_HEADER_WIDGETS_BEFORE, function (): string {
+                $name = (string) request()->route()?->getName();
+                $help = preg_match('/^filament\.admin\.resources\.([a-z-]+)\.index$/', $name, $found) ? (Help::TEXT[$found[1]] ?? null) : null;
+
+                return $help ? '<p style="font-size:14px;opacity:.7">'.e($help).'</p>' : '';
+            })
             ->login()
             ->profile()
             // Authenticator-app 2FA with recovery codes. Optional; set ADMIN_MFA_REQUIRED=true in .env to force every admin to use it.

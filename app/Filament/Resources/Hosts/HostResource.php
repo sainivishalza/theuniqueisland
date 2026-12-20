@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class HostResource extends Resource
 {
-    protected static string|\UnitEnum|null $navigationGroup = 'Hosts';
+    protected static string|\UnitEnum|null $navigationGroup = 'Brokers';
 
     protected static ?string $model = Host::class;
 

@@ -16,7 +16,7 @@ use Filament\Tables\Table;
 
 class ScrapeQueueResource extends Resource
 {
-    protected static string|\UnitEnum|null $navigationGroup = 'Integrations';
+    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
 
     protected static ?string $navigationLabel = 'Leads';
 

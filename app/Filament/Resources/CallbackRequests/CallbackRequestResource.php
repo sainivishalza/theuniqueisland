@@ -16,7 +16,7 @@ use Filament\Tables\Table;
 /** People who asked to be called. Mark them done once you have phoned; delete after the retention period you set for yourself. */
 class CallbackRequestResource extends Resource
 {
-    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
+    protected static string|\UnitEnum|null $navigationGroup = 'Sales';
 
     protected static ?string $model = CallbackRequest::class;
 

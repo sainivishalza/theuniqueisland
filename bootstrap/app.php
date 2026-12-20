@@ -13,6 +13,7 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Models\Redirect;
 use App\Support\ApiError;
+use App\Support\ErrorLog;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -45,6 +46,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (Throwable $e) {
+            ErrorLog::record($e);
+        });
         // Admin-managed redirects: a 404 on a known old path sends visitors to the new URL.
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
             if ($request->is('api/*') || ! $request->isMethod('GET')) {

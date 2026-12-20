@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class EnquiryResource extends Resource
 {
-    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
+    protected static string|\UnitEnum|null $navigationGroup = 'Sales';
 
     protected static ?string $model = Enquiry::class;
 

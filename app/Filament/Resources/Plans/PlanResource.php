@@ -27,7 +27,7 @@ class PlanResource extends Resource
 
     protected static ?string $navigationLabel = 'Plans';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Hosts';
+    protected static string|\UnitEnum|null $navigationGroup = 'Brokers';
 
     public static function form(Schema $schema): Schema
     {

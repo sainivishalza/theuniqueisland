@@ -20,7 +20,7 @@ use Filament\Tables\Table;
 
 class TaskResource extends Resource
 {
-    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
+    protected static string|\UnitEnum|null $navigationGroup = 'Sales';
 
     protected static ?string $model = Task::class;
 

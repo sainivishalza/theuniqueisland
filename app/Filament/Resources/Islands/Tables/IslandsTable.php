@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Islands\Tables;
 use App\Actions\Islands\ChangeIslandStatus;
 use App\Actions\Islands\DuplicateIsland;
 use App\Actions\Islands\IllegalStatusChange;
+use App\Actions\Islands\UndoStatus;
 use App\Actions\Mail\BrokerMail;
 use App\Models\Host;
 use App\Models\Island;
@@ -51,6 +52,7 @@ class IslandsTable
     public static function publishMany(Collection $records): array
     {
         $ready = $records->filter(fn (Island $i) => in_array($i->status, ['draft', 'pending', 'paused'], true) && $i->host_id && $i->asset_source && $i->permission_date);
+        app(UndoStatus::class)->remember($ready);
         $ready->each(fn (Island $i) => $i->update(['status' => 'live', 'published_at' => $i->published_at ?? now()]));
 
         return [$ready->count(), $records->count() - $ready->count()];
@@ -68,6 +70,7 @@ class IslandsTable
             ->modalDescription(fn (Island $record) => $record->status === 'live' ? 'Takes this listing off the public site. You can publish it again.' : 'Puts this listing on the public site.')
             ->action(function (Island $record) {
                 if ($record->status === 'live') {
+                    app(UndoStatus::class)->remember([$record]);
                     $record->update(['status' => 'paused']);
                     Notification::make()->title('Hidden from the public site')->success()->send();
 
@@ -196,6 +199,14 @@ class IslandsTable
                             DatePicker::make('permission_date')->label('They agreed on')->required()->maxDate(now()),
                         ])
                         ->action(fn (Collection $records, array $data) => $records->each(fn (Island $i) => $i->update(['host_id' => $data['host_id'], 'permission_date' => $data['permission_date'], 'asset_source' => 'broker_feed']))),
+                    BulkAction::make('hide')->label('Hide')->icon('heroicon-o-eye-slash')->requiresConfirmation()
+                        ->modalDescription('Takes the chosen live listings off the public site. You can undo it from the button above the list.')
+                        ->action(function (Collection $records) {
+                            $live = $records->where('status', 'live');
+                            app(UndoStatus::class)->remember($live);
+                            $live->each(fn (Island $i) => $i->update(['status' => 'paused']));
+                            Notification::make()->title('Hidden '.$live->count())->success()->send();
+                        }),
                     BulkAction::make('publish')->label('Publish')->icon('heroicon-o-globe-alt')->color('success')->requiresConfirmation()
                         ->modalDescription('Puts the chosen listings on the public site. Listings without a broker and an agreement date are skipped.')
                         ->action(function (Collection $records) {

@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\URL;
 
 class DealResource extends Resource
 {
-    protected static string|\UnitEnum|null $navigationGroup = 'Listings';
+    protected static string|\UnitEnum|null $navigationGroup = 'Sales';
 
     protected static ?string $model = Deal::class;
 

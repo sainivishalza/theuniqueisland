@@ -28,7 +28,7 @@ die() { printf '\033[31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 if [ "$DRY_RUN" != "1" ]; then
   for v in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH; do [ -n "${!v:-}" ] || die "$v is not set (see the top of this file)"; done
 fi
-for tool in git npm php tar; do command -v "$tool" >/dev/null || die "$tool is required but not installed"; done
+for tool in git php tar; do command -v "$tool" >/dev/null || die "$tool is required but not installed"; done
 # shellcheck disable=SC2086
 php -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' || die "PHP 8.4 or newer is required on this computer (found $(php -r 'echo PHP_VERSION;')); the packages need it."
 $COMPOSER_CMD --version >/dev/null 2>&1 || die "composer not found: set COMPOSER_CMD (see the top of this file)"
@@ -43,20 +43,28 @@ if [ "$SKIP_TESTS" != "1" ]; then
   php artisan test --compact
 fi
 
-say "Building front-end assets (local only)"
-npm ci --silent
-npm run build
 
 TMP="$(mktemp -d)"      # the code being packaged
 OUT="$(mktemp -d)"      # where the archive is written (must be OUTSIDE $TMP, or tar reads its own output)
 trap 'rm -rf "$TMP" "$OUT"' EXIT
 say "Packaging the committed code into a temporary folder"
 git archive HEAD | tar -x -C "$TMP"
-rm -rf "$TMP/public/build" && cp -R public/build "$TMP/public/build"
 rm -rf "$TMP/scrapers" "$TMP/prompts" "$TMP/tests" "$TMP/.claude" "$TMP/docs/openapi.json.bak" 2>/dev/null || true
 
-say "Installing production PHP packages (no dev tools)"
-( cd "$TMP" && $COMPOSER_CMD install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress )
+KEY_OPTS=()
+[ -n "${DEPLOY_KEY:-}" ] && KEY_OPTS=(-i "$DEPLOY_KEY" -o IdentitiesOnly=yes -o BatchMode=yes)
+LOCK="$(sha256sum composer.lock | cut -d' ' -f1)"
+SERVER_LOCK=""
+if [ "$DRY_RUN" != "1" ] && [ "${FULL:-0}" != "1" ]; then
+  SERVER_LOCK="$(ssh -p "$DEPLOY_PORT" "${KEY_OPTS[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "cat '$DEPLOY_PATH/vendor/.lock-hash' 2>/dev/null" || true)"
+fi
+if [ "$SERVER_LOCK" = "$LOCK" ]; then
+  say "PHP packages unchanged: the server keeps its own (FULL=1 to send them again)"
+else
+  say "Installing production PHP packages (no dev tools)"
+  ( cd "$TMP" && $COMPOSER_CMD install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress )
+  echo "$LOCK" > "$TMP/vendor/.lock-hash"
+fi
 
 ARCHIVE="$OUT/release.tar.gz"
 tar -czf "$ARCHIVE" -C "$TMP" --exclude=.env --exclude='storage/logs' --exclude='storage/framework/cache' --exclude='storage/framework/sessions' --exclude='storage/framework/views' --exclude='database/*.sqlite' .
@@ -70,8 +78,6 @@ if [ "$DRY_RUN" = "1" ]; then
   exit 0
 fi
 
-KEY_OPTS=()
-[ -n "${DEPLOY_KEY:-}" ] && KEY_OPTS=(-i "$DEPLOY_KEY" -o IdentitiesOnly=yes -o BatchMode=yes)
 SSH=(ssh -p "$DEPLOY_PORT" "${KEY_OPTS[@]}" "$DEPLOY_USER@$DEPLOY_HOST")
 REMOTE_TMP="/tmp/tui-release-$$.tar.gz"
 
@@ -85,15 +91,24 @@ APP="$1"; PKG="$2"; PUBLIC="$3"; PHPDIR="$4"
 [ -n "$PHPDIR" ] && export PATH="$PHPDIR:$PATH"
 cd "$APP"
 [ -f .env ] || { echo "No .env in $APP. Do DEPLOY.md steps 6-7 first." >&2; exit 1; }
+# A package without the PHP packages is only good on a server that already has them.
+if ! tar -tzf "$PKG" | grep -c '^\./vendor/autoload.php$' >/dev/null; then
+  [ -f vendor/autoload.php ] || { echo "No PHP packages on the server: deploy again with FULL=1." >&2; exit 1; }
+  KEEP_VENDOR=1
+fi
 php artisan down --retry=30 || true
 trap 'php artisan up || true' EXIT
 # Replace code folders (keeps .env, storage/ and everything else the site created).
-rm -rf app bootstrap/app.php bootstrap/providers.php config database/migrations database/seeders database/factories database/settings lang resources routes vendor public/build
+rm -rf app bootstrap/app.php bootstrap/providers.php config database/migrations database/seeders database/factories database/settings lang resources routes public/build
+[ -n "${KEEP_VENDOR:-}" ] || rm -rf vendor
+# the list of packages is rebuilt below from what is really there
+rm -f bootstrap/cache/packages.php bootstrap/cache/services.php
 tar -xzf "$PKG" -C "$APP"
 rm -f "$PKG"
 mkdir -p storage/app/public storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
 # First deploy: the app key is created once and then never changed (changing it would log everyone out and break encrypted data).
 grep -q '^APP_KEY=.\+' .env || php artisan key:generate --force
+php artisan package:discover --ansi
 php artisan migrate --force
 php artisan storage:link 2>/dev/null || true
 php artisan optimize:clear
