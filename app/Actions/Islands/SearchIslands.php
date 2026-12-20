@@ -3,6 +3,7 @@
 namespace App\Actions\Islands;
 
 use App\Models\Island;
+use App\Support\Currency;
 use App\Support\IslandVocab;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,6 +25,7 @@ class SearchIslands
             'listing' => ['nullable', Rule::in(['sale', 'rent'])],
             'q' => 'nullable|string|max:80', 'country' => 'nullable|string|size:2',
             'min_price' => 'nullable|numeric|min:0', 'max_price' => 'nullable|numeric|min:0',
+            'price_currency' => ['nullable', Rule::in(Currency::SUPPORTED)],
             'min_ha' => 'nullable|numeric|min:0', 'max_ha' => 'nullable|numeric|min:0',
             'island_type' => ['nullable', IslandVocab::in('ISLAND_TYPES')],
             'ownership_type' => ['nullable', IslandVocab::in('OWNERSHIP_TYPES')],
@@ -43,6 +45,8 @@ class SearchIslands
     {
         $rent = ($f['listing'] ?? null) === 'rent';
         $priceColumn = $rent ? 'rent_price_night' : 'sale_price';
+        // Amounts typed by a visitor are in the currency they chose; each listing's price is converted to it before comparing.
+        [$price, $rates] = Currency::priceSql($priceColumn, $rent ? 'rent_currency' : 'sale_currency', $f['price_currency'] ?? Currency::current());
 
         $query = Island::query()->live()->forCards()->with(['host', 'country', 'media']);
 
@@ -54,8 +58,8 @@ class SearchIslands
             $q->where('title', 'like', "%{$term}%")->orWhere('region', 'like', "%{$term}%")->orWhere('nearest_city', 'like', "%{$term}%");
         }))
             ->when($f['country'] ?? null, fn (Builder $q, string $c) => $q->where('country_code', strtoupper($c)))
-            ->when($f['min_price'] ?? null, fn (Builder $q, $v) => $q->where($priceColumn, '>=', $v))
-            ->when($f['max_price'] ?? null, fn (Builder $q, $v) => $q->where($priceColumn, '<=', $v))
+            ->when($f['min_price'] ?? null, fn (Builder $q, $v) => $q->whereNotNull($priceColumn)->whereRaw("{$price} >= ? + 0", [...$rates, (float) $v]))
+            ->when($f['max_price'] ?? null, fn (Builder $q, $v) => $q->whereNotNull($priceColumn)->whereRaw("{$price} <= ? + 0", [...$rates, (float) $v]))
             ->when($f['min_ha'] ?? null, fn (Builder $q, $v) => $q->where('area_ha', '>=', $v))
             ->when($f['max_ha'] ?? null, fn (Builder $q, $v) => $q->where('area_ha', '<=', $v))
             ->when($f['island_type'] ?? null, fn (Builder $q, string $v) => $q->where('island_type', $v))
@@ -85,10 +89,10 @@ class SearchIslands
 
         match ($f['sort'] ?? 'featured') {
             'newest' => $query->latest('published_at'),
-            'price_asc' => $query->orderBy($priceColumn),
-            'price_desc' => $query->orderByDesc($priceColumn),
+            'price_asc' => $query->orderByRaw("{$price} asc", $rates),
+            'price_desc' => $query->orderByRaw("{$price} desc", $rates),
             'size_desc' => $query->orderByDesc('area_ha'),
-            'ppha_asc' => $query->whereNotNull('sale_price')->where('area_ha', '>', 0)->orderByRaw('sale_price / area_ha'),
+            'ppha_asc' => $query->whereNotNull('sale_price')->where('area_ha', '>', 0)->orderByRaw(Currency::priceSql('sale_price', 'sale_currency', 'USD')[0].' / area_ha', Currency::priceSql('sale_price', 'sale_currency', 'USD')[1]),
             default => $query->orderByRaw('(is_featured = 1 or coalesce(plan_featured, 0) = 1) desc')->latest('published_at'),
         };
 

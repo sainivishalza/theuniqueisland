@@ -28,6 +28,27 @@ class Currency
         return $amount / $rates[$from] * $rates[$to];
     }
 
+    /**
+     * SQL for a listing's price turned into one currency, so prices in different currencies can be compared and sorted.
+     * The column names come from our own code, never from a visitor.
+     *
+     * @return array{0: string, 1: array<int, string|float>} expression and its bindings
+     */
+    public static function priceSql(string $price, string $currency, string $to): array
+    {
+        $rates = app(SiteSettings::class)->fx_rates;
+        $cases = '';
+        $bindings = [];
+        foreach (self::SUPPORTED as $from) {
+            if ($from !== $to && ! empty($rates[$from]) && isset($rates[$to])) {
+                $cases .= " when ? then {$price} * ?";
+                array_push($bindings, $from, (float) $rates[$to] / (float) $rates[$from]);
+            }
+        }
+
+        return [$cases === '' ? $price : "(case {$currency}{$cases} else {$price} end)", $bindings];
+    }
+
     public static function format(?float $amount, string $from): ?string
     {
         if ($amount === null) {

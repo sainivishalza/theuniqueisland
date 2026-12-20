@@ -30,7 +30,10 @@ class CountryController extends Controller
         $live = Island::live()->where('country_code', $country->code);
         abort_unless((clone $live)->exists(), 404);
 
-        $perHa = (clone $live)->where('sale_currency', 'USD')->where('sale_price', '>', 0)->where('area_ha', '>', 0)->get(['sale_price', 'area_ha'])->map(fn ($i) => (float) $i->sale_price / (float) $i->area_ha)->sort()->values();
+        $priced = (clone $live)->where('sale_price', '>', 0)->get(['sale_price', 'sale_currency', 'area_ha']);
+        // In US dollars here; the page shows them in the visitor's currency.
+        $usd = $priced->map(fn ($i) => Currency::convert((float) $i->sale_price, (string) $i->sale_currency, 'USD'));
+        $perHa = $priced->filter(fn ($i) => $i->area_ha > 0)->map(fn ($i) => Currency::convert((float) $i->sale_price, (string) $i->sale_currency, 'USD') / (float) $i->area_ha)->sort()->values();
 
         return view('countries.show', [
             'country' => $country,
@@ -39,8 +42,8 @@ class CountryController extends Controller
                 'count' => (clone $live)->count(),
                 'sale' => (clone $live)->whereIn('listing_type', ['sale', 'both'])->count(),
                 'rent' => (clone $live)->whereIn('listing_type', ['rent', 'both'])->count(),
-                'min_price' => (clone $live)->where('sale_currency', 'USD')->where('sale_price', '>', 0)->min('sale_price'),
-                'max_price' => (clone $live)->where('sale_currency', 'USD')->where('sale_price', '>', 0)->max('sale_price'),
+                'min_price' => $usd->min(),
+                'max_price' => $usd->max(),
                 'median_per_ha' => $perHa->isEmpty() ? null : $perHa[intdiv($perHa->count(), 2)],
                 'types' => (clone $live)->whereNotNull('island_type')->selectRaw('island_type, count(*) as total')->groupBy('island_type')->pluck('total', 'island_type'),
             ],

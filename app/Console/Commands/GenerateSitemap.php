@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\Islands\SearchIslands;
 use App\Http\Controllers\Web\IslandController;
 use App\Models\Country;
 use App\Models\Host;
@@ -48,7 +49,7 @@ class GenerateSitemap extends Command
         Host::where('status', 'approved')->each(fn (Host $h) => $sitemap->add(Url::create(route('hosts.show', $h))));
 
         foreach (IslandController::BUDGETS as $budget) {
-            foreach (Island::live()->whereIn('listing_type', ['sale', 'both'])->where('sale_currency', 'USD')->whereBetween('sale_price', [1, (int) $budget])->distinct()->pluck('country_code') as $code) {
+            foreach (app(SearchIslands::class)->query(['listing' => 'sale', 'max_price' => (int) $budget, 'price_currency' => 'USD'])->reorder()->distinct()->pluck('country_code') as $code) {
                 $sitemap->add(Url::create(route('islands.country-under', [strtolower($code), $budget])));
             }
         }

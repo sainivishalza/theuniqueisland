@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Support\Currency;
 use Illuminate\Http\Request;
 
 class SavedSearchController extends Controller
@@ -23,7 +24,7 @@ class SavedSearchController extends Controller
 
         $request->user()->savedSearches()->create([
             'name' => $request->input('name'),
-            'filters' => $filters,
+            'filters' => isset($filters['min_price']) || isset($filters['max_price']) ? $filters + ['price_currency' => Currency::current()] : $filters,
             'email_alerts' => $request->boolean('email_alerts', true),
         ]);
 
