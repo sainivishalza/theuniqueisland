@@ -12,6 +12,7 @@ use App\Http\Controllers\Host\PlanController;
 use App\Http\Controllers\Host\RenewLinkController;
 use App\Http\Controllers\Host\TourController;
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\BrokerController;
 use App\Http\Controllers\Web\CallbackController;
 use App\Http\Controllers\Web\CompareController;
 use App\Http\Controllers\Web\CountryController;
@@ -136,6 +137,15 @@ Route::get('/admin/import-reports/{file}', function (string $file) {
 Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('newsletter.subscribe');
 Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
+
+// A broker's private page, reached only through the signed link we email them. Opening it changes nothing.
+Route::middleware(['signed', 'throttle:30,1'])->prefix('broker/{host}')->name('broker.')->group(function () {
+    Route::get('/', [BrokerController::class, 'show'])->name('page');
+    Route::post('/answer', [BrokerController::class, 'answer'])->name('answer');
+    Route::post('/confirm', [BrokerController::class, 'confirm'])->name('confirm');
+    Route::post('/accept', [BrokerController::class, 'accept'])->name('accept');
+    Route::get('/agreement.pdf', [BrokerController::class, 'pdf'])->name('pdf');
+});
 
 Route::get('/private/{island}', function (Island $island) {
     session()->push('unlocked_islands', $island->id);

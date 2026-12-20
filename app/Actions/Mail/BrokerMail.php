@@ -5,8 +5,11 @@ namespace App\Actions\Mail;
 use App\Models\Host;
 use App\Models\MailMessage;
 use App\Models\User;
+use App\Settings\SiteSettings;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 /** Sending to, and filing mail from, brokers. A message is tied to a broker by the address on their account. */
@@ -24,32 +27,72 @@ class BrokerMail
             ->map(fn ($i) => '- '.$i->getTranslation('title', 'en').': '.($i->status === 'live' ? route('islands.show', $i->slug) : 'not published yet'))->implode("\n");
     }
 
+    /** A private page for this broker, good for 60 days. Opening it changes nothing; only its buttons do. */
+    public function link(Host $host, string $route = 'broker.page'): string
+    {
+        return URL::temporarySignedRoute($route, now()->addDays(60), ['host' => $host->id]);
+    }
+
+    public function template(string $use): ?array
+    {
+        return collect(app(SiteSettings::class)->mail_templates)->firstWhere('use', $use);
+    }
+
+    /** Sends one template to one broker. Refuses (false) while a [blank] is still to be filled in. */
+    public function sendTemplate(Host $host, array $template, string $sender = 'The Unique Island'): bool
+    {
+        $email = $host->user?->email;
+        if (! $email || preg_match('/\[[^\]\n]{2,40}\]/', $template['subject'].$template['body'])) {
+            return false;
+        }
+        $body = $this->personalise($template['body'], $host, $sender);
+        if ($template['with_islands'] ?? false) {
+            $body .= "\n\nYour listings on our site:\n".$this->listingLines($host);
+        }
+        $this->send($email, $this->personalise($template['subject'], $host, $sender), $body);
+
+        return true;
+    }
+
     /** Puts the broker's and the sender's names into {name}, {company} and {sender}. */
     public function personalise(string $text, ?Host $host, string $sender): string
     {
-        return strtr($text, ['{name}' => $host?->user?->name ?? 'there', '{company}' => $host?->display_name ?? 'your company', '{sender}' => $sender]);
+        return strtr($text, ['{permission_link}' => $host ? $this->link($host) : url('/'), '{name}' => $host?->user?->name ?? 'there', '{company}' => $host?->display_name ?? 'your company', '{sender}' => $sender]);
     }
 
-    public function send(string $to, string $subject, string $body): MailMessage
+    /** @param  array<int, array{path: string, name: string}>  $files  stored on the private disk */
+    public function send(string $to, string $subject, string $body, array $files = []): MailMessage
     {
-        Mail::raw($body, fn ($message) => $message->to($to)->subject($subject));
+        Mail::raw($body, function ($message) use ($to, $subject, $files) {
+            $message->to($to)->subject($subject);
+            foreach ($files as $file) {
+                $message->attach(Storage::disk('local')->path($file['path']), ['as' => $file['name']]);
+            }
+        });
+        $host = $this->hostFor($to);
+        $host?->update(['contacted_at' => now(), 'permission_status' => $host->permission_status === 'not_contacted' ? 'sent' : $host->permission_status]);
 
         return MailMessage::create([
-            'host_id' => $this->hostFor($to)?->id, 'direction' => 'out', 'email' => Str::lower($to), 'subject' => Str::limit($subject, 250, ''),
+            'host_id' => $host?->id, 'attachments' => $files ?: null, 'direction' => 'out', 'email' => Str::lower($to), 'subject' => Str::limit($subject, 250, ''),
             'body' => $body, 'read_at' => now(), 'sent_at' => now(),
         ]);
     }
 
     /** Files one received message. The same message is never filed twice. */
-    public function receive(string $messageId, string $from, ?string $name, string $subject, string $body, CarbonInterface $date): ?MailMessage
+    public function receive(string $messageId, string $from, ?string $name, string $subject, string $body, CarbonInterface $date, array $files = []): ?MailMessage
     {
         $messageId = Str::limit($messageId, 190, '');
         if ($messageId === '' || MailMessage::where('message_id', $messageId)->exists()) {
             return null;
         }
 
+        $host = $this->hostFor($from);
+        if ($host?->permission_status === 'sent') {
+            $host->update(['permission_status' => 'replied']);
+        }
+
         return MailMessage::create([
-            'host_id' => $this->hostFor($from)?->id, 'direction' => 'in', 'email' => Str::limit(Str::lower($from), 158, ''), 'name' => Str::limit((string) $name, 158, ''),
+            'host_id' => $host?->id, 'attachments' => $files ?: null, 'direction' => 'in', 'email' => Str::limit(Str::lower($from), 158, ''), 'name' => Str::limit((string) $name, 158, ''),
             'subject' => Str::limit($subject, 250, ''), 'body' => Str::limit($body, 20000, ''), 'message_id' => $messageId, 'sent_at' => $date,
         ]);
     }

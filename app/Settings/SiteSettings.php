@@ -75,6 +75,9 @@ class SiteSettings extends Settings
     // Ready emails offered in Admin, Mail: name, subject, body, with_islands.
     public array $mail_templates;
 
+    // The commission agreement brokers accept online. {company}, {sale} and {rent} are filled in.
+    public string $agreement_terms;
+
     public static function group(): string
     {
         return 'site';

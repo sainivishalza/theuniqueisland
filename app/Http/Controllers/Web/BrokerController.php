@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Actions\Mail\BrokerMail;
+use App\Http\Controllers\Controller;
+use App\Models\Host;
+use App\Models\MailMessage;
+use App\Support\Agreement;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+/** The broker's private page, reached only through a signed link from our email. Every route is behind the signed middleware. */
+class BrokerController extends Controller
+{
+    public function __construct(private BrokerMail $mail) {}
+
+    public function show(Host $host): View
+    {
+        return view('broker.page', [
+            'host' => $host,
+            'islands' => $host->islands()->with('country')->orderBy('country_code')->get(),
+            'terms' => $host->commission_percent !== null && $host->rent_commission_percent !== null ? Agreement::lines($host) : null,
+            'links' => collect(['answer', 'confirm', 'accept', 'pdf'])->mapWithKeys(fn (string $name) => [$name => $this->mail->link($host, 'broker.'.$name)]),
+        ]);
+    }
+
+    public function answer(Request $request, Host $host): RedirectResponse
+    {
+        $answer = $request->validate(['answer' => ['required', Rule::in(['yes', 'no'])]])['answer'];
+        $host->update(['permission_status' => $answer === 'yes' ? 'agreed' : 'refused', 'permission_at' => now()]);
+        $hidden = 0;
+        if ($answer === 'no') {
+            foreach ($host->islands()->where('status', 'live')->get() as $island) {
+                $island->update(['status' => 'paused']);
+                $hidden++;
+            }
+        }
+        $this->note($host, $answer === 'yes' ? 'Permission given' : 'Permission refused', $answer === 'yes'
+            ? $host->display_name.' agreed to the listings through their private page.'
+            : $host->display_name." refused. {$hidden} island(s) were hidden.");
+
+        return redirect()->to($this->mail->link($host))->with('status', $answer === 'yes' ? 'Thank you. Your listings stay on the site.' : 'Done. Your listings have been removed from the public site.');
+    }
+
+    public function confirm(Request $request, Host $host): RedirectResponse
+    {
+        $changes = trim((string) ($request->validate(['changes' => ['nullable', 'string', 'max:3000']])['changes'] ?? ''));
+        $host->update(['availability_confirmed_at' => now()]);
+        $this->note($host, $changes === '' ? 'Availability confirmed' : 'Listing changes reported', $changes === '' ? $host->display_name.' confirmed all listings and prices.' : $changes);
+
+        return redirect()->to($this->mail->link($host))->with('status', 'Thank you. We have your answer.');
+    }
+
+    public function accept(Request $request, Host $host): RedirectResponse
+    {
+        abort_if($host->agreement_accepted_at || $host->commission_percent === null || $host->rent_commission_percent === null, 403);
+        $name = $request->validate(['name' => ['required', 'string', 'max:160'], 'agree' => ['accepted']])['name'];
+        $host->update(['agreement_accepted_at' => now(), 'agreement_accepted_name' => $name, 'agreement_signed_on' => now(), 'agreement_ref' => 'ONLINE-'.$host->id.'-'.now()->format('Ymd')]);
+        $this->note($host, 'Commission agreement accepted', $name.' accepted: '.implode(' ', Agreement::lines($host)));
+
+        return redirect()->to($this->mail->link($host))->with('status', 'Thank you. The agreement is accepted.');
+    }
+
+    public function pdf(Host $host): Response
+    {
+        abort_if($host->commission_percent === null || $host->rent_commission_percent === null, 404);
+
+        return response(Agreement::pdf($host), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="commission-agreement.pdf"']);
+    }
+
+    /** What the broker did shows up in the admin inbox. */
+    private function note(Host $host, string $subject, string $body): void
+    {
+        MailMessage::create(['host_id' => $host->id, 'direction' => 'in', 'email' => Str::lower((string) $host->user?->email), 'name' => $host->display_name, 'subject' => $subject, 'body' => $body, 'sent_at' => now()]);
+    }
+}

@@ -9,6 +9,7 @@ use App\Models\MailMessage;
 use App\Settings\SiteSettings;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -20,6 +21,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
 
 class MailMessageResource extends Resource
@@ -60,6 +62,7 @@ class MailMessageResource extends Resource
                 TextInput::make('subject')->required()->maxLength(200)->rule(self::filledIn()),
                 Textarea::make('body')->label('Message')->rows(14)->required()->maxLength(10000)->rule(self::filledIn())
                     ->helperText('{name}, {company} and {sender} are filled in when sent. Replace anything in [square brackets] yourself.'),
+                FileUpload::make('files')->label('Attachments (10 MB each at most)')->disk('local')->directory('mail-attachments/out')->visibility('private')->multiple()->maxFiles(5)->maxSize(10240)->storeFileNamesIn('file_names'),
                 Toggle::make('with_islands')->label('Add the list of this broker\'s islands under the message'),
             ])
             ->action(function (array $data) {
@@ -69,7 +72,8 @@ class MailMessageResource extends Resource
                 $data['subject'] = $mail->personalise($data['subject'], $host, $sender);
                 $body = $mail->personalise($data['body'], $host, $sender).($data['with_islands'] && $host ? "\n\nYour listings on our site:\n".$mail->listingLines($host) : '');
                 try {
-                    $mail->send($data['to'], $data['subject'], $body);
+                    $files = collect($data['files'] ?? [])->map(fn (string $path) => ['path' => $path, 'name' => $data['file_names'][$path] ?? basename($path)])->values()->all();
+                    $mail->send($data['to'], $data['subject'], $body, $files);
                 } catch (\Throwable $e) {
                     report($e);
                     Notification::make()->title('Not sent')->body('The mail server refused it. Check the address and the mailbox password.')->danger()->send();
@@ -107,6 +111,14 @@ class MailMessageResource extends Resource
                 Action::make('open')->icon('heroicon-o-envelope-open')->modalHeading(fn (MailMessage $r) => $r->subject ?: '(no subject)')
                     ->modalContent(fn (MailMessage $r) => new HtmlString('<p class="text-sm">'.e(($r->direction === 'in' ? 'From ' : 'To ').$r->email).'</p><div style="white-space:pre-wrap;overflow-wrap:anywhere" class="mt-3 text-sm">'.e($r->body).'</div>'))
                     ->modalSubmitAction(false)->mountUsing(fn (MailMessage $record) => $record->read_at ?: $record->update(['read_at' => now()])),
+                Action::make('files')->icon('heroicon-o-paper-clip')->label(fn (MailMessage $r) => count($r->attachments ?? []).' file(s)')
+                    ->visible(fn (MailMessage $r) => ! empty($r->attachments))->modalSubmitActionLabel('Download')
+                    ->schema(fn (MailMessage $r) => [Select::make('file')->options(collect($r->attachments)->pluck('name')->all())->default(0)->required()])
+                    ->action(function (MailMessage $r, array $data) {
+                        $file = $r->attachments[(int) $data['file']];
+
+                        return Storage::disk('local')->download($file['path'], $file['name']);
+                    }),
                 static::compose('reply')->fillForm(fn (MailMessage $r) => ['host_id' => $r->host_id, 'to' => $r->email, 'subject' => str_starts_with($r->subject, 'Re: ') ? $r->subject : 'Re: '.$r->subject]),
             ]);
     }

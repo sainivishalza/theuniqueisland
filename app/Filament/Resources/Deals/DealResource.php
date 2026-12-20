@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Deals;
 
 use App\Filament\Resources\Deals\Pages\ManageDeals;
+use App\Filament\Resources\MailMessages\MailMessageResource;
 use App\Models\Deal;
 use App\Models\Host;
 use App\Models\Island;
@@ -57,7 +58,9 @@ class DealResource extends Resource
             TextColumn::make('sale_value')->label('Value')->state(fn (Deal $r) => $r->sale_value === null ? null : $r->currency.' '.number_format((float) $r->sale_value)),
             TextColumn::make('commission_amount')->label('Commission')->state(fn (Deal $r) => $r->commission_amount === null ? null : $r->currency.' '.number_format((float) $r->commission_amount, 2)),
             TextColumn::make('paid_on')->date(),
-        ])->recordActions([EditAction::make(), DeleteAction::make()]);
+        ])->recordActions([
+            MailMessageResource::compose('emailBuyer')->label('Email buyer')->visible(fn (Deal $record) => filled($record->buyer_email))
+                ->fillForm(fn (Deal $record) => ['to' => $record->buyer_email, 'subject' => 'Your island enquiry'.($record->island ? ': '.$record->island->getTranslation('title', 'en') : '')]), EditAction::make(), DeleteAction::make()]);
     }
 
     public static function getPages(): array

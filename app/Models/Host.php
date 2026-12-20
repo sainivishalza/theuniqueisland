@@ -22,16 +22,21 @@ class Host extends Model implements HasMedia
         'user_id', 'display_name', 'company', 'licence_no', 'bio', 'verified_at',
         'status', 'plan', 'referred_by', 'plan_id', 'plan_ends_at', 'plan_warned_at',
         'is_broker', 'commission_percent', 'agreement_signed_on', 'agreement_ref',
+        'permission_status', 'contacted_at', 'followed_up_at', 'permission_at', 'availability_asked_at', 'availability_confirmed_at',
+        'agreement_accepted_at', 'agreement_accepted_name', 'rent_commission_percent',
     ];
+
+    public const PERMISSION = ['not_contacted' => 'Not contacted', 'sent' => 'Sent', 'replied' => 'Replied', 'agreed' => 'Agreed', 'refused' => 'Refused'];
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnly(['status', 'plan', 'verified_at', 'is_broker', 'commission_percent', 'agreement_signed_on'])->logOnlyDirty();
+        return LogOptions::defaults()->logOnly(['permission_status', 'agreement_accepted_at', 'status', 'plan', 'verified_at', 'is_broker', 'commission_percent', 'agreement_signed_on'])->logOnlyDirty();
     }
 
     protected function casts(): array
     {
-        return ['verified_at' => 'datetime', 'plan_ends_at' => 'datetime', 'plan_warned_at' => 'datetime', 'is_broker' => 'boolean', 'commission_percent' => 'decimal:2', 'agreement_signed_on' => 'date'];
+        return ['verified_at' => 'datetime', 'plan_ends_at' => 'datetime', 'plan_warned_at' => 'datetime', 'is_broker' => 'boolean', 'commission_percent' => 'decimal:2', 'agreement_signed_on' => 'date', 'rent_commission_percent' => 'decimal:2',
+            'contacted_at' => 'datetime', 'followed_up_at' => 'datetime', 'permission_at' => 'datetime', 'availability_asked_at' => 'datetime', 'availability_confirmed_at' => 'datetime', 'agreement_accepted_at' => 'datetime'];
     }
 
     public function registerMediaCollections(): void

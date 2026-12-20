@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** One email between the site and a broker or anyone who wrote to the site's address. Text only: nothing from outside is ever rendered as a page. */
 class MailMessage extends Model
 {
-    protected $fillable = ['host_id', 'direction', 'email', 'name', 'subject', 'body', 'message_id', 'read_at', 'sent_at'];
+    protected $fillable = ['host_id', 'direction', 'email', 'name', 'subject', 'body', 'message_id', 'read_at', 'sent_at', 'attachments'];
 
     protected function casts(): array
     {
-        return ['read_at' => 'datetime', 'sent_at' => 'datetime'];
+        return ['read_at' => 'datetime', 'sent_at' => 'datetime', 'attachments' => 'array'];
     }
 
     public function host(): BelongsTo
