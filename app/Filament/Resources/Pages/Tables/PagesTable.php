@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Pages\Tables;
 
 use App\Models\Page;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -22,7 +23,7 @@ class PagesTable
             IconColumn::make('is_published')->boolean(),
             TextColumn::make('updated_at')->dateTime()->sortable(),
         ])->filters([SelectFilter::make('kind')->options(['page' => 'Page', 'guide' => 'Guide'])])
-            ->recordActions([EditAction::make()])
+            ->recordActions([Action::make('preview')->icon('heroicon-o-eye')->color('gray')->url(fn (Page $record) => route('admin.page-preview', $record->id))->openUrlInNewTab(), EditAction::make()])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
     }
 }

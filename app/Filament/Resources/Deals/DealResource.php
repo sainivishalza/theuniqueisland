@@ -7,6 +7,7 @@ use App\Filament\Resources\MailMessages\MailMessageResource;
 use App\Models\Deal;
 use App\Models\Host;
 use App\Models\Island;
+use App\Models\Task;
 use App\Support\BuyerRecord;
 use App\Support\Currency;
 use App\Support\Invoice;
@@ -64,6 +65,24 @@ class DealResource extends Resource
             TextColumn::make('commission_amount')->label('Commission')->state(fn (Deal $r) => $r->commission_amount === null ? null : $r->currency.' '.number_format((float) $r->commission_amount, 2)),
             TextColumn::make('paid_on')->date(),
         ])->recordActions([
+            Action::make('offers')->icon('heroicon-o-arrows-right-left')->color('gray')->modalHeading('Offers and counter offers')->modalSubmitActionLabel('Add')
+                ->modalContent(fn (Deal $record) => view('filament.deal-offers', ['offers' => $record->offers()->get()]))
+                ->fillForm(fn (Deal $record) => ['by' => 'buyer', 'currency' => $record->currency])
+                ->schema([
+                    Select::make('by')->options(['buyer' => 'Buyer offers', 'seller' => 'Seller counters'])->required(),
+                    TextInput::make('amount')->numeric()->minValue(1)->required(),
+                    Select::make('currency')->options(array_combine(Currency::SUPPORTED, Currency::SUPPORTED))->required(),
+                    TextInput::make('note')->maxLength(500),
+                ])
+                ->action(function (Deal $record, array $data) {
+                    $record->offers()->create($data);
+                    if ($record->stage === 'lead' || $record->stage === 'viewing') {
+                        $record->update(['stage' => 'offer']);
+                    }
+                }),
+            Action::make('task')->label('Add task')->icon('heroicon-o-clock')->color('gray')
+                ->schema([TextInput::make('title')->required()->maxLength(200), DatePicker::make('due_on')->required()->default(now()->addDay())])
+                ->action(fn (Deal $record, array $data) => Task::create($data + ['deal_id' => $record->id, 'host_id' => $record->host_id])),
             Action::make('buyer')->label('Buyer record')->icon('heroicon-o-user-circle')->color('gray')->modalSubmitAction(false)
                 ->visible(fn ($record) => filled($record->buyer_email) && (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false))
                 ->modalContent(fn ($record) => view('filament.buyer-record', BuyerRecord::for((string) $record->buyer_email))),

@@ -262,6 +262,42 @@ Alpine.data('signature', () => ({
     clear() { this.$refs.pad.getContext('2d').clearRect(0, 0, this.$refs.pad.width, this.$refs.pad.height); this.$refs.out.value = ''; },
 }));
 
+// Photos of one listing, slowly zooming and fading into each other on a canvas, so the browser can also record them as a video.
+Alpine.data('slideshow', (urls, name) => ({
+    playing: true, recording: false, canRecord: !!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream, images: [], start_: 0, held: 0,
+    init() {
+        this.images = urls.map((url) => { const i = new Image(); i.src = url; return i; });
+        this.playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.start_ = performance.now();
+        const tick = (now) => { if (!this.$refs.screen?.isConnected) return; this.draw(this.playing ? now - this.start_ : this.held); requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+    },
+    draw(time) {
+        const canvas = this.$refs.screen, c = canvas.getContext('2d'), each = 3500, index = Math.floor(time / each) % this.images.length, part = (time % each) / each;
+        const paint = (image, alpha, zoom) => {
+            if (!image.complete || !image.naturalWidth) return;
+            const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight) * zoom;
+            c.globalAlpha = alpha;
+            c.drawImage(image, (canvas.width - image.naturalWidth * scale) / 2, (canvas.height - image.naturalHeight * scale) / 2, image.naturalWidth * scale, image.naturalHeight * scale);
+        };
+        c.globalAlpha = 1; c.fillStyle = '#000000'; c.fillRect(0, 0, canvas.width, canvas.height);
+        paint(this.images[index], 1, 1 + part * 0.08);
+        if (part > 0.8) paint(this.images[(index + 1) % this.images.length], (part - 0.8) / 0.2, 1);
+        c.globalAlpha = 1; c.font = '600 26px sans-serif'; c.fillStyle = '#ffffff'; c.shadowColor = '#000000'; c.shadowBlur = 8; c.fillText(name, 24, canvas.height - 24); c.shadowBlur = 0;
+    },
+    toggle() {
+        if (this.playing) { this.held = performance.now() - this.start_; this.playing = false; return; }
+        this.start_ = performance.now() - this.held; this.playing = true;
+    },
+    record() {
+        const recorder = new MediaRecorder(this.$refs.screen.captureStream(30)), parts = [];
+        recorder.ondataavailable = (e) => parts.push(e.data);
+        recorder.onstop = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts, { type: recorder.mimeType })); a.download = name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + (recorder.mimeType.includes('mp4') ? '.mp4' : '.webm'); a.click(); this.recording = false; };
+        this.recording = true; this.playing = true; this.start_ = performance.now(); recorder.start();
+        setTimeout(() => recorder.stop(), this.images.length * 3500);
+    },
+}));
+
 Alpine.data('gallery', () => ({
     lightbox: null,
     init() {

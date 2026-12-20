@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -35,6 +36,11 @@ class Deal extends Model
     protected function casts(): array
     {
         return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date', 'checklist' => 'array'];
+    }
+
+    public function offers(): HasMany
+    {
+        return $this->hasMany(DealOffer::class)->latest()->latest('id');
     }
 
     public function island(): BelongsTo

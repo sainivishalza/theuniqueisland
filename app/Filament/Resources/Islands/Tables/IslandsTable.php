@@ -10,6 +10,7 @@ use App\Models\Host;
 use App\Models\Island;
 use App\Support\Catalogue;
 use App\Support\Duplicates;
+use App\Support\IslandTimeline;
 use App\Support\ListingQuality;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -145,6 +146,9 @@ class IslandsTable
                             Notification::make()->title('Not sent')->body('The mail server refused it.')->danger()->send();
                         }
                     }),
+                Action::make('timeline')->icon('heroicon-o-clock')->color('gray')->modalSubmitAction(false)
+                    ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false)
+                    ->modalContent(fn (Island $record) => view('filament.island-timeline', ['events' => IslandTimeline::for($record)])),
                 Action::make('story')->label('Preview story')->icon('heroicon-o-film')->color('gray')
                     ->url(fn (Island $record) => route('islands.story', $record->slug), shouldOpenInNewTab: true)
                     ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false),

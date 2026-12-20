@@ -44,6 +44,7 @@ use App\Http\Controllers\Web\StoryController;
 use App\Http\Controllers\Web\TwoFactorController;
 use App\Http\Controllers\Web\WantedController;
 use App\Models\Island;
+use App\Models\Page;
 use App\Support\Area;
 use App\Support\HealthCheck;
 use App\Support\IslandVocab;
@@ -166,6 +167,22 @@ Route::post('/impersonate/stop', function (Impersonate $impersonate) {
 
     return redirect($impersonate->stop() ? '/admin/hosts' : '/');
 })->middleware('auth')->name('impersonate.stop');
+
+// Staff see a page as it will look, published or not.
+Route::get('/admin/page-preview/{page}', function (Page $page) {
+    abort_unless(auth()->user()->can('update', $page), 403);
+
+    return view('guides.show', ['guide' => $page]);
+})->middleware('auth')->name('admin.page-preview');
+
+// A full screen slideshow made from a listing's own photos.
+Route::get('/island/{slug}/slideshow', function (string $slug) {
+    $island = Island::live()->where('slug', $slug)->where('is_private', false)->firstOrFail();
+    $photos = $island->getMedia('photos')->take(12)->map(fn ($m) => $m->getUrl('card'))->values();
+    abort_if($photos->count() < 2, 404);
+
+    return view('islands.slideshow', ['island' => $island, 'photos' => $photos]);
+})->name('islands.slideshow');
 
 Route::get('/private/{island}', function (Island $island) {
     session()->push('unlocked_islands', $island->id);
