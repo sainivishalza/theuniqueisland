@@ -130,7 +130,7 @@ it('keeps cached pages apart by language, and shows untranslated text in English
 it('only declares the default language to search engines, because languages are chosen per visitor', function () {
     $html = $this->get('/')->getContent();
 
-    expect($html)->toContain('hreflang="en"')->toContain('hreflang="x-default"')->not->toContain('hreflang="es" href=')->not->toContain('hreflang="ar" href=');
+    expect($html)->toContain('hreflang="en"')->toContain('hreflang="x-default"')->toContain('?lang=es')->toContain('?lang=ar');
 });
 
 // ---------- translated pages ----------

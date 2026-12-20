@@ -64,6 +64,10 @@ class ManageSite extends SettingsPage
                 ]),
                 Textarea::make('agreement_terms')->label('Commission agreement text')->rows(10)->required()->helperText('One point per line. {company}, {sale} and {rent} are filled in. Ask a lawyer to check it.'),
             ]),
+            Section::make('Call booking')->description('Times visitors can pick on the contact page, Monday to Saturday. Each time can be booked once.')->schema([
+                TagsInput::make('booking_times')->placeholder('10:00'),
+                Select::make('booking_timezone')->options(fn () => array_combine(timezone_identifiers_list(), timezone_identifiers_list()))->searchable()->required(),
+            ])->columns(2),
             Section::make('Brand')->schema([
                 TextInput::make('site_name')->required(),
                 TextInput::make('logo')->helperText('Path or URL'),

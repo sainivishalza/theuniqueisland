@@ -14,7 +14,9 @@ class Deal extends Model
 
     public const STAGES = ['lead' => 'Lead', 'viewing' => 'Viewing', 'offer' => 'Offer', 'contract' => 'Contract', 'closed' => 'Closed', 'lost' => 'Lost'];
 
-    protected $fillable = ['island_id', 'host_id', 'enquiry_id', 'buyer_name', 'buyer_email', 'stage', 'currency', 'sale_value', 'commission_percent', 'paid_on', 'notes'];
+    protected $fillable = ['island_id', 'host_id', 'enquiry_id', 'buyer_name', 'buyer_email', 'stage', 'currency', 'sale_value', 'commission_percent', 'paid_on', 'notes', 'checklist'];
+
+    public const CHECKLIST = ['id' => 'Passport or ID ready', 'funds' => 'Proof of funds ready', 'lawyer' => 'Independent local lawyer appointed', 'permit' => 'Checked whether a foreign buyer permit is needed', 'visit' => 'Island visited or live walkthrough done', 'title' => 'Title and boundaries checked by your lawyer'];
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -32,7 +34,7 @@ class Deal extends Model
 
     protected function casts(): array
     {
-        return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date'];
+        return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date', 'checklist' => 'array'];
     }
 
     public function island(): BelongsTo

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Actions\Mail\BrokerMail;
+use App\Actions\Mail\ReceiveUpload;
 use App\Http\Controllers\Controller;
 use App\Models\Host;
 use App\Models\MailMessage;
@@ -26,7 +27,7 @@ class BrokerController extends Controller
             'host' => $host,
             'islands' => $host->islands()->with('country')->orderBy('country_code')->get(),
             'terms' => $host->commission_percent !== null && $host->rent_commission_percent !== null ? Agreement::lines($host) : null,
-            'links' => collect(['answer', 'confirm', 'accept', 'pdf'])->mapWithKeys(fn (string $name) => [$name => $this->mail->link($host, 'broker.'.$name)]),
+            'links' => collect(['answer', 'confirm', 'accept', 'pdf', 'upload'])->mapWithKeys(fn (string $name) => [$name => $this->mail->link($host, 'broker.'.$name)]),
         ]);
     }
 
@@ -60,7 +61,16 @@ class BrokerController extends Controller
     public function accept(Request $request, Host $host): RedirectResponse
     {
         abort_if($host->agreement_accepted_at || $host->commission_percent === null || $host->rent_commission_percent === null, 403);
-        $name = $request->validate(['name' => ['required', 'string', 'max:160'], 'agree' => ['accepted']])['name'];
+        $data = $request->validate(['name' => ['required', 'string', 'max:160'], 'agree' => ['accepted'], 'drawing' => ['nullable', 'string', 'max:200000', 'starts_with:data:image/png;base64,']]);
+        $name = $data['name'];
+        // Kept only if it really is a picture of the expected kind and size.
+        if ($png = base64_decode(substr((string) ($data['drawing'] ?? ''), 22), true)) {
+            $size = @getimagesizefromstring($png);
+            if ($size && $size[2] === IMAGETYPE_PNG && $size[0] <= 1200 && $size[1] <= 500) {
+                Storage::disk('local')->put($path = 'signatures/host-'.$host->id.'-'.Str::random(20).'.png', $png);
+                $host->agreement_signature = $path;
+            }
+        }
         $host->update(['agreement_accepted_at' => now(), 'agreement_accepted_name' => $name, 'agreement_signed_on' => now(), 'agreement_ref' => 'ONLINE-'.$host->id.'-'.now()->format('Ymd')]);
         $this->note($host, 'Commission agreement accepted', $name.' accepted: '.implode(' ', Agreement::lines($host)));
 
@@ -75,6 +85,14 @@ class BrokerController extends Controller
         }
 
         return redirect()->to($this->mail->link($host))->with('status', 'Thank you. The agreement is accepted.');
+    }
+
+    public function upload(Request $request, ReceiveUpload $receive, Host $host): RedirectResponse
+    {
+        $request->validate(ReceiveUpload::RULES);
+        $receive($request->file('files'), (string) $host->user?->email, $host->display_name, $host->id);
+
+        return redirect()->to($this->mail->link($host))->with('status', 'Thank you. We received your files.');
     }
 
     public function pdf(Host $host): Response

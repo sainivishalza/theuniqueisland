@@ -17,6 +17,7 @@
             </section>
         @endif
         <div class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">@foreach ($islands as $island)<x-island-card :island="$island" :level="2" />@endforeach</div>
+        <p class="mt-8 flex flex-wrap gap-3 text-sm">@foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $budget)@if ($stats['min_price'] && $stats['min_price'] <= $budget)<a class="underline" href="{{ route('islands.country-under', [strtolower($country->code), $budget]) }}">Under {{ \App\Support\Currency::format((float) $budget, 'USD') }}</a>@endif @endforeach</p>
         <p class="mt-8"><a class="btn-ghost" href="{{ route('islands.index', ['country' => $country->code]) }}">Filter all islands in {{ $country->name }}</a></p>
     </div>
 </x-app-layout>

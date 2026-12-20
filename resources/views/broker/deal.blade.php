@@ -8,6 +8,19 @@
                 <li class="rounded-xl p-3 {{ $deal->stage === $key ? 'bg-sand font-semibold' : 'border border-navy/10' }}">{{ $label }}@if ($deal->stage === $key) (now)@endif</li>
             @endforeach
         </ol>
+        @if (session('status'))<p class="rounded-xl bg-sand p-3" role="status">{{ session('status') }}</p>@endif
+        @if ($errors->any())<p class="rounded-xl bg-sand p-3" role="alert">{{ $errors->first() }}</p>@endif
+        <form method="post" action="{{ $checklistUrl }}" class="space-y-2">@csrf
+            <h2 class="text-xl font-semibold">Before you buy</h2>
+            @foreach (\App\Models\Deal::CHECKLIST as $key => $label)<label class="flex items-start gap-2 text-sm"><input type="checkbox" name="done[]" value="{{ $key }}" class="mt-1" @checked(in_array($key, $deal->checklist ?? [], true))> {{ $label }}</label>@endforeach
+            <button class="btn-ghost">Save</button>
+        </form>
+        <form method="post" action="{{ $uploadUrl }}" enctype="multipart/form-data" class="space-y-2">@csrf
+            <h2 class="text-xl font-semibold">Send us documents</h2>
+            <label class="block text-sm" for="files">PDF, JPG or PNG; 10 MB each, 5 at most</label>
+            <input id="files" type="file" name="files[]" multiple required accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm">
+            <button class="btn-ghost">Send files</button>
+        </form>
         <p class="text-sm text-navy/70">Questions? Reply to our last email. We never ask you to pay a deposit through this site.</p>
     </div>
 </x-app-layout>

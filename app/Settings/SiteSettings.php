@@ -78,6 +78,11 @@ class SiteSettings extends Settings
     // The commission agreement brokers accept online. {company}, {sale} and {rent} are filled in.
     public string $agreement_terms;
 
+    // Call and viewing times offered on the contact page, Monday to Saturday, in this time zone.
+    public array $booking_times;
+
+    public string $booking_timezone;
+
     public static function group(): string
     {
         return 'site';

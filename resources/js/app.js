@@ -252,6 +252,16 @@ Alpine.data('pinMap', (lat, lng) => ({
 }));
 
 // Gallery lightbox: loaded on the first click, then opened at the clicked photo.
+// A signature drawn with mouse or finger, sent with the form as a small PNG.
+Alpine.data('signature', () => ({
+    drawing: false,
+    point(e) { const r = this.$refs.pad.getBoundingClientRect(); return [(e.clientX - r.left) * (this.$refs.pad.width / r.width), (e.clientY - r.top) * (this.$refs.pad.height / r.height)]; },
+    start(e) { this.drawing = true; const c = this.$refs.pad.getContext('2d'); c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(...this.point(e)); },
+    move(e) { if (!this.drawing) return; const c = this.$refs.pad.getContext('2d'); c.lineTo(...this.point(e)); c.stroke(); },
+    stop() { if (!this.drawing) return; this.drawing = false; this.$refs.out.value = this.$refs.pad.toDataURL('image/png'); },
+    clear() { this.$refs.pad.getContext('2d').clearRect(0, 0, this.$refs.pad.width, this.$refs.pad.height); this.$refs.out.value = ''; },
+}));
+
 Alpine.data('gallery', () => ({
     lightbox: null,
     init() {

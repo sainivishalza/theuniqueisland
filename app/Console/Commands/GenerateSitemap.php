@@ -47,6 +47,18 @@ class GenerateSitemap extends Command
         Island::live()->where('story_enabled', true)->each(fn (Island $i) => $sitemap->add(Url::create(route('islands.story', $i->slug))->setLastModificationDate($i->updated_at)->setPriority(0.6)));
         Host::where('status', 'approved')->each(fn (Host $h) => $sitemap->add(Url::create(route('hosts.show', $h))));
 
+        foreach (IslandController::BUDGETS as $budget) {
+            foreach (Island::live()->whereIn('listing_type', ['sale', 'both'])->where('sale_currency', 'USD')->whereBetween('sale_price', [1, (int) $budget])->distinct()->pluck('country_code') as $code) {
+                $sitemap->add(Url::create(route('islands.country-under', [strtolower($code), $budget])));
+            }
+        }
+
+        // Every address is also listed in each other language.
+        foreach ($sitemap->getTags() as $tag) {
+            foreach (array_diff(config('app.supported_locales'), ['en']) as $code) {
+                $tag->addAlternate($tag->url.'?lang='.$code, $code);
+            }
+        }
         $sitemap->writeToFile(public_path('sitemap.xml'));
         $this->info('Sitemap written.');
 

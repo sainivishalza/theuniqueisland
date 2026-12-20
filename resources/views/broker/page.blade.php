@@ -51,11 +51,25 @@
                         <label class="block text-sm" for="name">Your full name</label>
                         <input id="name" name="name" required maxlength="160" class="w-full rounded-xl border border-navy/20 p-3">
                         <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="agree" value="1" required class="mt-1"> I may sign for {{ $host->display_name }} and I accept these terms.</label>
+                        <div x-data="signature"><p class="text-sm">Draw your signature with mouse or finger (optional)</p>
+                            <canvas x-ref="pad" width="600" height="180" class="mt-1 w-full max-w-xl touch-none rounded-xl border border-navy/20 bg-white" @pointerdown="start" @pointermove="move" @pointerup.window="stop" aria-label="Signature box"></canvas>
+                            <input type="hidden" name="drawing" x-ref="out"><button type="button" class="btn-ghost mt-2 !py-1" @click="clear">Clear</button></div>
                         <button class="btn-primary">Accept agreement</button>
                     </form>
                 @endif
                 <p class="mt-3"><a class="underline" href="{{ $links['pdf'] }}">Download as PDF</a></p>
             </section>
         @endif
+
+        <section>
+            <h2 class="text-xl font-semibold">Send us files</h2>
+            <form method="post" action="{{ $links['upload'] }}" enctype="multipart/form-data" class="mt-3 space-y-3">@csrf
+                <label class="block text-sm" for="files">Photos or documents (PDF, JPG, PNG; 10 MB each, 5 at most)</label>
+                <input id="files" type="file" name="files[]" multiple required accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm">
+                <button class="btn-ghost">Send files</button>
+            </form>
+        </section>
+
+        <p class="text-sm">Have an account? <a class="underline" href="{{ route('host.dashboard') }}">Sign in to see views and enquiries</a></p>
     </div>
 </x-app-layout>

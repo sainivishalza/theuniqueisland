@@ -20,12 +20,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ isset($title) && $title ? $title.' · ' : '' }}{{ $site->site_name }}</title>
     <meta name="description" content="{{ $description ?? 'Buy or rent a private island anywhere in the world.' }}">
-    <link rel="canonical" href="{{ url()->current() }}">
+    @php $lang = in_array(request()->query('lang'), config('app.supported_locales'), true) && request()->query('lang') !== 'en' ? request()->query('lang') : null; @endphp
+    <link rel="canonical" href="{{ url()->current().($lang ? '?lang='.$lang : '') }}">
     @if (\App\Http\Middleware\SecurityHeaders::isPrivatePath(request()))<meta name="robots" content="noindex, nofollow">@endif
     <meta name="theme-color" content="{{ $site->color_navy }}">
     <link rel="manifest" href="/site.webmanifest">
-    {{-- Languages are chosen per visitor, not by address, so only the default language is declared: telling search engines another address exists for each language would be false. --}}
-    <link rel="alternate" hreflang="{{ config('app.default_locale') }}" href="{{ url()->current() }}">
+    {{-- Each language has its own address (?lang=es); the plain address is English for search engines. --}}
+    @foreach (config('app.supported_locales') as $code)<link rel="alternate" hreflang="{{ $code }}" href="{{ url()->current().($code === 'en' ? '' : '?lang='.$code) }}">
+    @endforeach
     <link rel="alternate" hreflang="x-default" href="{{ url()->current() }}">
     <meta property="og:site_name" content="{{ $site->site_name }}">
     <meta property="og:title" content="{{ $title ?? $site->site_name }}">

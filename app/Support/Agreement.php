@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Host;
 use App\Settings\SiteSettings;
+use Illuminate\Support\Facades\Storage;
 
 /** The commission agreement for one broker: the same lines are shown online and printed to PDF. */
 class Agreement
@@ -33,6 +34,9 @@ class Agreement
         $pdf->MultiCell(0, 6, $latin($host->agreement_accepted_at
             ? 'Accepted online by '.$host->agreement_accepted_name.' for '.$host->display_name.' on '.$host->agreement_accepted_at->format('j F Y, H:i').' UTC.'
             : 'Not yet accepted.'));
+        if ($host->agreement_accepted_at && $host->agreement_signature && Storage::disk('local')->exists($host->agreement_signature)) {
+            $pdf->Image(Storage::disk('local')->path($host->agreement_signature), $pdf->GetX(), $pdf->GetY() + 3, 60);
+        }
 
         return $pdf->Output('S');
     }

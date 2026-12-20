@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\DescriptionTranslator;
 use App\Support\HealthCheck;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -35,3 +36,5 @@ Schedule::command('enquiries:chase')->dailyAt('10:00');
 Schedule::command('plans:expire')->dailyAt('09:30');
 Schedule::command('mail:fetch')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground();
 Schedule::command('brokers:chase')->dailyAt('10:00');
+Schedule::command('summary:weekly')->weeklyOn(1, '07:00');
+Schedule::call(fn () => DescriptionTranslator::fillMissing())->dailyAt('05:00')->name('translate-descriptions');

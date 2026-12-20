@@ -15,7 +15,8 @@ class SetLocale
     public function handle(Request $request, Closure $next): Response
     {
         $supported = config('app.supported_locales');
-        $locale = session('locale');
+        // ?lang=es is the language's own address, so it can be linked and indexed. It applies to that page only.
+        $locale = $request->query('lang') ?? session('locale');
 
         if (! in_array($locale, $supported, true)) {
             $locale = $this->fromBrowser($request, $supported) ?? config('app.default_locale');

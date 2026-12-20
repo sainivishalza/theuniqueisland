@@ -13,6 +13,7 @@ use App\Http\Controllers\Host\RenewLinkController;
 use App\Http\Controllers\Host\TourController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BrokerController;
+use App\Http\Controllers\Web\BuyerController;
 use App\Http\Controllers\Web\CallbackController;
 use App\Http\Controllers\Web\CompareController;
 use App\Http\Controllers\Web\CountryController;
@@ -41,7 +42,6 @@ use App\Http\Controllers\Web\SocialAuthController;
 use App\Http\Controllers\Web\StoryController;
 use App\Http\Controllers\Web\TwoFactorController;
 use App\Http\Controllers\Web\WantedController;
-use App\Models\Deal;
 use App\Models\Island;
 use App\Support\HealthCheck;
 use App\Support\IslandVocab;
@@ -69,6 +69,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/countries', [CountryController::class, 'index'])->name('countries.index');
     Route::get('/countries/{code}', [CountryController::class, 'show'])->where('code', '[A-Za-z]{2}')->name('countries.show');
     Route::get('/islands/type/{type}', [IslandController::class, 'byType'])->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.type');
+    Route::get('/countries/{code}/under/{amount}', [IslandController::class, 'countryUnder'])->where('code', '[A-Za-z]{2}')->whereIn('amount', IslandController::BUDGETS)->name('islands.country-under');
     Route::get('/buy/under/{amount}', [IslandController::class, 'underBudget'])->whereIn('amount', IslandController::BUDGETS)->name('islands.under');
     Route::get('/island/{slug}/passport', [PassportController::class, 'show'])->name('islands.passport');
     Route::get('/island/{slug}', [IslandController::class, 'show'])->name('islands.show');
@@ -145,11 +146,16 @@ Route::middleware(['signed', 'throttle:30,1'])->prefix('broker/{host}')->name('b
     Route::post('/answer', [BrokerController::class, 'answer'])->name('answer');
     Route::post('/confirm', [BrokerController::class, 'confirm'])->name('confirm');
     Route::post('/accept', [BrokerController::class, 'accept'])->name('accept');
+    Route::post('/upload', [BrokerController::class, 'upload'])->name('upload');
     Route::get('/agreement.pdf', [BrokerController::class, 'pdf'])->name('pdf');
 });
 
 // A buyer's own status page, reached through a signed link sent by our team.
-Route::get('/deal/{deal}', fn (Deal $deal) => view('broker.deal', ['deal' => $deal->load('island')]))->middleware(['signed', 'throttle:30,1'])->name('deal.status');
+Route::middleware(['signed', 'throttle:30,1'])->prefix('deal/{deal}')->name('deal.')->group(function () {
+    Route::get('/', [BuyerController::class, 'show'])->name('status');
+    Route::post('/checklist', [BuyerController::class, 'checklist'])->name('checklist');
+    Route::post('/upload', [BuyerController::class, 'upload'])->name('upload');
+});
 
 Route::get('/private/{island}', function (Island $island) {
     session()->push('unlocked_islands', $island->id);

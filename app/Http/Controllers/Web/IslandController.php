@@ -41,6 +41,16 @@ class IslandController extends Controller
         return $this->render($request, $search, 'sale', ['max_price' => (int) $amount], "Private islands for sale under {$price}", "Private islands for sale up to {$price}: prices, size, ownership type and location.");
     }
 
+    /** /countries/bs/under/1000000: islands for sale in one country up to a price. Empty combinations do not exist. */
+    public function countryUnder(Request $request, SearchIslands $search, string $code, string $amount)
+    {
+        $country = Country::where('code', strtoupper($code))->firstOrFail();
+        abort_unless(Island::live()->where('country_code', $country->code)->whereIn('listing_type', ['sale', 'both'])->where('sale_currency', 'USD')->whereBetween('sale_price', [1, (int) $amount])->exists(), 404);
+        $price = Currency::format((float) $amount, 'USD');
+
+        return $this->render($request, $search, 'sale', ['country' => $country->code, 'max_price' => (int) $amount], "Private islands for sale in {$country->name} under {$price}", "Private islands for sale in {$country->name} up to {$price}: size, ownership type and location.");
+    }
+
     /** @param array<string, mixed> $preset */
     private function render(Request $request, SearchIslands $search, ?string $listing, array $preset = [], ?string $heading = null, ?string $intro = null)
     {

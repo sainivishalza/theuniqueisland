@@ -23,6 +23,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Password;
 
 class HostsTable
 {
@@ -99,6 +100,13 @@ class HostsTable
                     ->fillForm(fn (Host $r) => ['language' => $r->language])
                     ->schema([Select::make('language')->options(['en' => 'English', 'es' => 'Spanish', 'fr' => 'French', 'fil' => 'Filipino', 'zh' => 'Chinese', 'ar' => 'Arabic'])->required()])
                     ->action(fn (Host $r, array $data) => $r->update($data)),
+                Action::make('login')->label('Send sign-in link')->icon('heroicon-o-key')->requiresConfirmation()
+                    ->modalDescription('Emails this broker a link to set their password. They then see views, enquiries and listings in the host area.')
+                    ->action(function (Host $r) {
+                        $r->user->assignRole('host');
+                        $status = Password::sendResetLink(['email' => $r->user->email]);
+                        Notification::make()->title($status === Password::RESET_LINK_SENT ? 'Sign-in link sent' : 'Not sent: try again in a minute')->{$status === Password::RESET_LINK_SENT ? 'success' : 'warning'}()->send();
+                    })->visible(fn (Host $r) => $r->user !== null && $r->status === 'approved'),
                 Action::make('brokerPage')->label('Their page')->icon('heroicon-o-link')->url(fn (Host $r) => app(BrokerMail::class)->link($r))->openUrlInNewTab(),
                 EditAction::make(),
             ])

@@ -7,6 +7,7 @@ use App\Actions\Islands\DuplicateIsland;
 use App\Actions\Islands\IllegalStatusChange;
 use App\Models\Host;
 use App\Models\Island;
+use App\Support\Duplicates;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -25,6 +26,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 class IslandsTable
 {
@@ -96,6 +98,7 @@ class IslandsTable
                 IconColumn::make('is_demo')->boolean()->label('Demo')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Filter::make('duplicates')->label('Possible duplicates')->query(fn ($query) => $query->whereIn('islands.id', Duplicates::ids())),
                 Filter::make('recheck')->label('Checked over a year ago')->query(fn ($query) => $query->where('verified_at', '<', now()->subYear())),
                 SelectFilter::make('host_id')->label('Broker or host')->relationship('host', 'display_name')->searchable()->preload(),
                 SelectFilter::make('status')->options(['draft' => 'Draft', 'pending' => 'Pending', 'live' => 'Live', 'paused' => 'Paused', 'sold' => 'Sold', 'expired' => 'Expired', 'rejected' => 'Rejected']),
@@ -106,6 +109,13 @@ class IslandsTable
             ])
             ->recordActions([
                 self::visibility('publishOne'),
+                Action::make('post')->label('Post text')->icon('heroicon-o-megaphone')->color('gray')->modalSubmitAction(false)->modalHeading('Ready-made post: copy and paste')
+                    ->modalContent(function (Island $record) {
+                        $price = $record->sale_price ? $record->sale_currency.' '.number_format((float) $record->sale_price) : 'Price on request';
+                        $text = $record->getTranslation('title', 'en')."\n".($record->region ?: $record->country?->name).($record->area_ha ? ' | '.rtrim(rtrim((string) $record->area_ha, '0'), '.').' ha' : '')." | {$price}\n".route('islands.show', $record->slug)."\n#privateisland #islandforsale #".Str::of((string) $record->country?->name)->replaceMatches('/[^A-Za-z]/', '')->lower();
+
+                        return new HtmlString('<textarea readonly rows="6" class="w-full rounded-lg border p-3 text-sm" onclick="this.select()">'.e($text).'</textarea>');
+                    }),
                 Action::make('story')->label('Preview story')->icon('heroicon-o-film')->color('gray')
                     ->url(fn (Island $record) => route('islands.story', $record->slug), shouldOpenInNewTab: true)
                     ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false),
