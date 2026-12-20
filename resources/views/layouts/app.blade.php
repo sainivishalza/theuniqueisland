@@ -193,5 +193,9 @@
         </div>
     </div>
     @if ($site->whatsapp)<a href="https://wa.me/{{ preg_replace('/\D/', '', $site->whatsapp) }}" rel="noopener" target="_blank" class="no-print fixed bottom-20 end-4 z-30 inline-flex min-h-11 items-center gap-2 rounded-full bg-teal-ink px-4 text-sm font-semibold text-white shadow-xl">{{ __('Chat on WhatsApp') }}</a>@endif
+    @if (session()->has('impersonator'))
+        <form method="POST" action="{{ route('impersonate.stop') }}" hx-boost="false" class="fixed bottom-4 left-4 z-[60] flex items-center gap-3 rounded-xl bg-navy px-4 py-3 text-sm text-white shadow-xl">@csrf
+            <span>Viewing as {{ auth()->user()?->name }}. Changes are off.</span><button class="rounded-lg bg-white px-3 py-1 font-semibold text-navy">Back to admin</button></form>
+    @endif
 </body>
 </html>

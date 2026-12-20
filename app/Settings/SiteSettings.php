@@ -81,6 +81,9 @@ class SiteSettings extends Settings
     // Call and viewing times offered on the contact page, Monday to Saturday, in this time zone.
     public array $booking_times;
 
+    // Short ready answers offered while writing an email: name, text.
+    public array $reply_snippets;
+
     public string $booking_timezone;
 
     public static function group(): string

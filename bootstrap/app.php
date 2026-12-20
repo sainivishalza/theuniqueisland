@@ -8,6 +8,7 @@ use App\Http\Middleware\ApiCacheHeaders;
 use App\Http\Middleware\ApiKeyAuth;
 use App\Http\Middleware\DecoyForCopiers;
 use App\Http\Middleware\EnsureHost;
+use App\Http\Middleware\LookOnlyWhileImpersonating;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Models\Redirect;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->appendToGroup('web', LookOnlyWhileImpersonating::class);
         $middleware->web(append: [SetLocale::class]);
         $middleware->append(SecurityHeaders::class);
         $middleware->append(DecoyForCopiers::class);

@@ -7,6 +7,7 @@ use App\Models\Host;
 use App\Models\Island;
 use App\Models\MailMessage;
 use App\Models\User;
+use App\Support\MailText;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -74,4 +75,16 @@ it('offers ready templates, fills in the names and refuses a blank left open', f
     Livewire::actingAs($this->admin)->test(ManageMailMessages::class)->mountAction('write')->fillForm(['template' => 1, 'to' => 'jane@example.test'])
         ->callMountedAction()->assertHasNoFormErrors();
     expect(MailMessage::sole()->body)->toContain('Hello Jane Broker')->toContain('Jane Islands')->toContain($this->admin->name)->not->toContain('{');
+});
+
+it('shows a message tidily and prepares a reply with the island link, to the person who enquired', function () {
+    config(['mail.from.address' => 'info@example.test']);
+    $island = Island::factory()->create(['status' => 'live', 'title' => ['en' => 'Boogee Boogee Island']]);
+    $message = app(BrokerMail::class)->receive('<e@x>', 'info@example.test', 'Site', 'New buy enquiry: Boogee Boogee Island', "The Unique Island: https://example.test\n\n# New buy enquiry\n\n\n\n**From:** Sam Buyer (sam@example.test)\n\n<b>I want it</b>\n\n© 2026 The Unique Island. All rights reserved.", now());
+
+    $reply = MailText::reply($message, 'Vishal');
+    expect($reply['to'])->toBe('sam@example.test')->and($reply['body'])->toContain('Hello Sam Buyer,')->toContain(route('islands.show', $island->slug))->and($reply['subject'])->toBe('Your enquiry: Boogee Boogee Island');
+    expect(MailText::html($message->body))->toContain('&lt;b&gt;')->not->toContain('All rights reserved')->not->toContain('**');
+
+    expect(view('filament.mail-message', ['message' => $message])->render())->toContain('View listing')->toContain('sam@example.test')->not->toContain('<b>I want it');
 });

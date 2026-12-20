@@ -7,6 +7,7 @@ use App\Filament\Resources\MailMessages\Pages\ManageMailMessages;
 use App\Models\Host;
 use App\Models\MailMessage;
 use App\Settings\SiteSettings;
+use App\Support\MailText;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -16,14 +17,15 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\HtmlString;
 
 class MailMessageResource extends Resource
 {
@@ -39,7 +41,7 @@ class MailMessageResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        return (string) MailMessage::where('direction', 'in')->whereNull('read_at')->count() ?: null;
+        return (string) MailMessage::where('direction', 'in')->where('is_spam', false)->whereNull('read_at')->count() ?: null;
     }
 
     /** The same form writes a new message and a reply. */
@@ -58,6 +60,18 @@ class MailMessageResource extends Resource
                             $set('body', $template['body']);
                             $set('with_islands', (bool) ($template['with_islands'] ?? false));
                         }
+                    }),
+                Select::make('snippet')->label('Quick reply')->live()->dehydrated(false)
+                    ->options(fn () => collect(app(SiteSettings::class)->reply_snippets)->pluck('name')->all())
+                    ->afterStateUpdated(function (Set $set, Get $get, $state) {
+                        if ($state === null || ! ($snippet = array_values(app(SiteSettings::class)->reply_snippets)[$state] ?? null)) {
+                            return;
+                        }
+                        // Goes above the signature when there is one, else at the end.
+                        $body = (string) $get('body');
+                        $at = strpos($body, 'Kind regards');
+                        $set('body', $at === false ? trim($body."\n\n".$snippet['text']) : rtrim(substr($body, 0, $at))."\n\n".$snippet['text']."\n\n".substr($body, $at));
+                        $set('snippet', null);
                     }),
                 TextInput::make('to')->label('To')->email()->required()->maxLength(160),
                 TextInput::make('subject')->required()->maxLength(200)->rule(self::filledIn()),
@@ -102,15 +116,20 @@ class MailMessageResource extends Resource
             ->defaultSort('sent_at', 'desc')
             ->columns([
                 TextColumn::make('direction')->label('')->badge()->formatStateUsing(fn (string $state) => $state === 'in' ? 'Received' : 'Sent')->color(fn (string $state) => $state === 'in' ? 'success' : 'gray'),
-                TextColumn::make('email')->label('From / to')->searchable(),
+                TextColumn::make('email')->label('From / to')->searchable()->state(fn (MailMessage $r) => MailText::correspondent($r)['name'] ?: MailText::correspondent($r)['email'])
+                    ->description(fn (MailMessage $r) => MailText::correspondent($r)['name'] ? MailText::correspondent($r)['email'] : null),
                 TextColumn::make('host.display_name')->label('Broker')->description(fn (MailMessage $r) => $r->host ? $r->host->islands_count.' islands' : null),
                 TextColumn::make('subject')->searchable()->limit(60)->weight(fn (MailMessage $r) => $r->read_at ? null : 'bold'),
                 TextColumn::make('sent_at')->label('Date')->dateTime('j M Y H:i')->sortable(),
             ])
-            ->filters([SelectFilter::make('direction')->options(['in' => 'Received', 'out' => 'Sent'])])
+            ->filters([
+                SelectFilter::make('direction')->options(['in' => 'Received', 'out' => 'Sent']),
+                TernaryFilter::make('is_spam')->label('Junk')->placeholder('Without junk')->trueLabel('Junk only')->falseLabel('Without junk')
+                    ->queries(true: fn ($query) => $query->where('is_spam', true), false: fn ($query) => $query->where('is_spam', false), blank: fn ($query) => $query->where('is_spam', false)),
+            ])
             ->recordActions([
                 Action::make('open')->icon('heroicon-o-envelope-open')->modalHeading(fn (MailMessage $r) => $r->subject ?: '(no subject)')
-                    ->modalContent(fn (MailMessage $r) => new HtmlString('<p class="text-sm">'.e(($r->direction === 'in' ? 'From ' : 'To ').$r->email).'</p><div style="white-space:pre-wrap;overflow-wrap:anywhere" class="mt-3 text-sm">'.e($r->body).'</div>'))
+                    ->modalContent(fn (MailMessage $r) => view('filament.mail-message', ['message' => $r->load('host')]))
                     ->modalSubmitAction(false)->mountUsing(fn (MailMessage $record) => $record->read_at ?: $record->update(['read_at' => now()])),
                 Action::make('files')->icon('heroicon-o-paper-clip')->label(fn (MailMessage $r) => count($r->attachments ?? []).' file(s)')
                     ->visible(fn (MailMessage $r) => ! empty($r->attachments))->modalSubmitActionLabel('Download')
@@ -120,7 +139,14 @@ class MailMessageResource extends Resource
 
                         return Storage::disk('local')->download($file['path'], $file['name']);
                     }),
-                static::compose('reply')->fillForm(fn (MailMessage $r) => ['host_id' => $r->host_id, 'to' => $r->email, 'subject' => str_starts_with($r->subject, 'Re: ') ? $r->subject : 'Re: '.$r->subject]),
+                Action::make('junk')->icon('heroicon-o-no-symbol')->color('gray')
+                    ->label(fn (MailMessage $r) => $r->is_spam ? 'Not junk' : 'Junk')
+                    ->visible(fn (MailMessage $r) => $r->direction === 'in')
+                    // Everything from the same sender moves with it, and their next messages arrive as junk too.
+                    ->action(fn (MailMessage $r) => strcasecmp($r->email, (string) config('mail.from.address')) === 0
+                        ? $r->update(['is_spam' => ! $r->is_spam])
+                        : MailMessage::where('direction', 'in')->where('email', $r->email)->update(['is_spam' => ! $r->is_spam])),
+                static::compose('reply')->fillForm(fn (MailMessage $r) => MailText::reply($r, (string) auth()->user()?->name)),
             ]);
     }
 

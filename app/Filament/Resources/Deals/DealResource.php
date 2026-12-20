@@ -68,8 +68,13 @@ class DealResource extends Resource
                 ->action(fn (Deal $record) => response()->streamDownload(fn () => print (Invoice::pdf($record)), 'invoice-'.$record->id.'.pdf')),
             Action::make('markSold')->label('Mark island sold')->icon('heroicon-o-check-badge')->requiresConfirmation()
                 ->modalDescription('Takes the listing off sale and shows it on the Sold page. Use it for sales, not rentals.')
+                ->fillForm(fn (Deal $record) => ['sale_value' => $record->sale_value])
+                ->schema([TextInput::make('sale_value')->label('Final price (private, kept on the deal)')->numeric()->minValue(0)->required()])
                 ->visible(fn (Deal $record) => $record->stage === 'closed' && $record->island && $record->island->status !== 'sold')
-                ->action(fn (Deal $record) => $record->island->update(['status' => 'sold'])),
+                ->action(function (Deal $record, array $data) {
+                    $record->update(['sale_value' => $data['sale_value']]);
+                    $record->island->update(['status' => 'sold']);
+                }),
             Action::make('buyerPage')->label('Buyer page')->icon('heroicon-o-link')->url(fn (Deal $record) => URL::temporarySignedRoute('deal.status', now()->addDays(60), ['deal' => $record->id]))->openUrlInNewTab(),
             MailMessageResource::compose('emailBuyer')->label('Email buyer')->visible(fn (Deal $record) => filled($record->buyer_email))
                 ->fillForm(fn (Deal $record) => ['to' => $record->buyer_email, 'subject' => 'Your island enquiry'.($record->island ? ': '.$record->island->getTranslation('title', 'en') : '')]), EditAction::make(), DeleteAction::make()]);

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Hosts\Tables;
 
+use App\Actions\Account\Impersonate;
 use App\Actions\Hosts\ReviewHostApplication;
 use App\Actions\Mail\BrokerMail;
 use App\Actions\Plans\ActivatePlan;
@@ -107,6 +108,15 @@ class HostsTable
                         $status = Password::sendResetLink(['email' => $r->user->email]);
                         Notification::make()->title($status === Password::RESET_LINK_SENT ? 'Sign-in link sent' : 'Not sent: try again in a minute')->{$status === Password::RESET_LINK_SENT ? 'success' : 'warning'}()->send();
                     })->visible(fn (Host $r) => $r->user !== null && $r->status === 'approved'),
+                Action::make('viewAs')->label('View as broker')->icon('heroicon-o-eye')->requiresConfirmation()
+                    ->modalDescription('Opens their host area as they see it. You cannot change anything while viewing.')
+                    ->visible(fn (Host $r) => $r->status === 'approved' && $r->user && ! $r->user->hasAnyRole(['super_admin', 'admin']) && (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false))
+                    ->action(function (Host $r) {
+                        $r->user->assignRole('host');
+                        app(Impersonate::class)->start(auth()->user(), $r->user);
+
+                        return redirect()->route('host.dashboard');
+                    }),
                 Action::make('brokerPage')->label('Their page')->icon('heroicon-o-link')->url(fn (Host $r) => app(BrokerMail::class)->link($r))->openUrlInNewTab(),
                 EditAction::make(),
             ])

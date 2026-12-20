@@ -11,4 +11,12 @@
 @endif
 
 {{ $enquiry->message }}
+
+<x-mail::button :url="route('islands.show', $enquiry->island->slug)">
+View the island
+</x-mail::button>
+
+Island link: {{ route('islands.show', $enquiry->island->slug) }}
+
+Reply to this email to answer {{ $enquiry->name }}.
 </x-mail::message>

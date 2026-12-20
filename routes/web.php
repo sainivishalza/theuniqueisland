@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Account\Impersonate;
 use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Host\AvailabilityController;
 use App\Http\Controllers\Host\BecomeHostController;
@@ -157,6 +158,13 @@ Route::middleware(['signed', 'throttle:30,1'])->prefix('deal/{deal}')->name('dea
     Route::post('/checklist', [BuyerController::class, 'checklist'])->name('checklist');
     Route::post('/upload', [BuyerController::class, 'upload'])->name('upload');
 });
+
+// Back to the staff account after viewing a broker's area.
+Route::post('/impersonate/stop', function (Impersonate $impersonate) {
+    abort_unless(session()->has('impersonator'), 404);
+
+    return redirect($impersonate->stop() ? '/admin/hosts' : '/');
+})->middleware('auth')->name('impersonate.stop');
 
 Route::get('/private/{island}', function (Island $island) {
     session()->push('unlocked_islands', $island->id);
