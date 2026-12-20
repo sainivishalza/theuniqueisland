@@ -10,6 +10,8 @@ use App\Settings\SiteSettings;
 use App\Support\MailText;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -25,6 +27,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 class MailMessageResource extends Resource
@@ -78,6 +81,7 @@ class MailMessageResource extends Resource
                 Textarea::make('body')->label('Message')->rows(14)->required()->maxLength(10000)->rule(self::filledIn())
                     ->helperText('{name}, {company} and {sender} are filled in when sent. Replace anything in [square brackets] yourself.'),
                 FileUpload::make('files')->label('Attachments (10 MB each at most)')->disk('local')->directory('mail-attachments/out')->visibility('private')->multiple()->maxFiles(5)->maxSize(10240)->storeFileNamesIn('file_names'),
+                DateTimePicker::make('send_at')->label('Send later (optional, UTC)')->seconds(false)->minDate(fn () => now()),
                 Toggle::make('with_islands')->label('Add the list of this broker\'s islands under the message'),
             ])
             ->action(function (array $data) {
@@ -88,6 +92,12 @@ class MailMessageResource extends Resource
                 $body = $mail->personalise($data['body'], $host, $sender).($data['with_islands'] && $host ? "\n\nYour listings on our site:\n".$mail->listingLines($host) : '');
                 try {
                     $files = collect($data['files'] ?? [])->map(fn (string $path) => ['path' => $path, 'name' => $data['file_names'][$path] ?? basename($path)])->values()->all();
+                    if (! empty($data['send_at']) && Carbon::parse($data['send_at'])->isFuture()) {
+                        $mail->schedule($data['to'], $data['subject'], $body, Carbon::parse($data['send_at']), $files);
+                        Notification::make()->title('Scheduled')->body('It is in the list, marked Scheduled. Delete it there to cancel.')->success()->send();
+
+                        return;
+                    }
                     $mail->send($data['to'], $data['subject'], $body, $files);
                 } catch (\Throwable $e) {
                     report($e);
@@ -115,7 +125,7 @@ class MailMessageResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->with(['host' => fn ($q) => $q->withCount('islands')]))
             ->defaultSort('sent_at', 'desc')
             ->columns([
-                TextColumn::make('direction')->label('')->badge()->formatStateUsing(fn (string $state) => $state === 'in' ? 'Received' : 'Sent')->color(fn (string $state) => $state === 'in' ? 'success' : 'gray'),
+                TextColumn::make('direction')->label('')->badge()->formatStateUsing(fn (string $state) => ['in' => 'Received', 'due' => 'Scheduled'][$state] ?? 'Sent')->color(fn (string $state) => ['in' => 'success', 'due' => 'warning'][$state] ?? 'gray'),
                 TextColumn::make('email')->label('From / to')->searchable()->state(fn (MailMessage $r) => MailText::correspondent($r)['name'] ?: MailText::correspondent($r)['email'])
                     ->description(fn (MailMessage $r) => MailText::correspondent($r)['name'] ? MailText::correspondent($r)['email'] : null),
                 TextColumn::make('host.display_name')->label('Broker')->description(fn (MailMessage $r) => $r->host ? $r->host->islands_count.' islands' : null),
@@ -123,7 +133,7 @@ class MailMessageResource extends Resource
                 TextColumn::make('sent_at')->label('Date')->dateTime('j M Y H:i')->sortable(),
             ])
             ->filters([
-                SelectFilter::make('direction')->options(['in' => 'Received', 'out' => 'Sent']),
+                SelectFilter::make('direction')->options(['in' => 'Received', 'out' => 'Sent', 'due' => 'Scheduled']),
                 TernaryFilter::make('is_spam')->label('Junk')->placeholder('Without junk')->trueLabel('Junk only')->falseLabel('Without junk')
                     ->queries(true: fn ($query) => $query->where('is_spam', true), false: fn ($query) => $query->where('is_spam', false), blank: fn ($query) => $query->where('is_spam', false)),
             ])
@@ -146,6 +156,7 @@ class MailMessageResource extends Resource
                     ->action(fn (MailMessage $r) => strcasecmp($r->email, (string) config('mail.from.address')) === 0
                         ? $r->update(['is_spam' => ! $r->is_spam])
                         : MailMessage::where('direction', 'in')->where('email', $r->email)->update(['is_spam' => ! $r->is_spam])),
+                DeleteAction::make('cancel')->label('Cancel')->visible(fn (MailMessage $r) => $r->direction === 'due'),
                 static::compose('reply')->fillForm(fn (MailMessage $r) => MailText::reply($r, (string) auth()->user()?->name)),
             ]);
     }

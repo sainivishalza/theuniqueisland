@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Mail\BrokerMail;
 use App\Support\DescriptionTranslator;
 use App\Support\HealthCheck;
 use Illuminate\Foundation\Inspiring;
@@ -38,3 +39,4 @@ Schedule::command('mail:fetch')->everyFiveMinutes()->withoutOverlapping(10)->run
 Schedule::command('brokers:chase')->dailyAt('10:00');
 Schedule::command('summary:weekly')->weeklyOn(1, '07:00');
 Schedule::call(fn () => DescriptionTranslator::fillMissing())->dailyAt('05:00')->name('translate-descriptions');
+Schedule::call(fn () => app(BrokerMail::class)->sendDue())->everyMinute()->name('send-scheduled-mail')->withoutOverlapping(5);

@@ -65,8 +65,30 @@ class BrokerMail
         return strtr($text, ['{permission_link}' => $host ? $this->link($host) : url('/'), '{name}' => $host?->user?->name ?? 'there', '{company}' => $host?->display_name ?? 'your company', '{sender}' => $sender]);
     }
 
-    /** @param  array<int, array{path: string, name: string}>  $files  stored on the private disk */
-    public function send(string $to, string $subject, string $body, array $files = []): MailMessage
+    /** Keeps a message to be sent at a later time. */
+    public function schedule(string $to, string $subject, string $body, CarbonInterface $at, array $files = []): MailMessage
+    {
+        return MailMessage::create(['host_id' => $this->hostFor($to)?->id, 'direction' => 'due', 'email' => Str::lower($to), 'subject' => Str::limit($subject, 250, ''), 'body' => $body, 'attachments' => $files ?: null, 'read_at' => now(), 'sent_at' => $at]);
+    }
+
+    /** Sends whatever has fallen due. A message that fails is tried again on the next run. */
+    public function sendDue(): int
+    {
+        $sent = 0;
+        foreach (MailMessage::where('direction', 'due')->where('sent_at', '<=', now())->orderBy('sent_at')->limit(20)->get() as $message) {
+            try {
+                $this->deliver($message->email, $message->subject, $message->body, $message->attachments ?? []);
+                $message->update(['direction' => 'out', 'sent_at' => now()]);
+                $sent++;
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return $sent;
+    }
+
+    private function deliver(string $to, string $subject, string $body, array $files): void
     {
         Mail::raw($body, function ($message) use ($to, $subject, $files) {
             $message->to($to)->subject($subject);
@@ -74,6 +96,12 @@ class BrokerMail
                 $message->attach(Storage::disk('local')->path($file['path']), ['as' => $file['name']]);
             }
         });
+    }
+
+    /** @param  array<int, array{path: string, name: string}>  $files  stored on the private disk */
+    public function send(string $to, string $subject, string $body, array $files = []): MailMessage
+    {
+        $this->deliver($to, $subject, $body, $files);
         $host = $this->hostFor($to);
         $host?->update(['contacted_at' => now(), 'permission_status' => $host->permission_status === 'not_contacted' ? 'sent' : $host->permission_status]);
 

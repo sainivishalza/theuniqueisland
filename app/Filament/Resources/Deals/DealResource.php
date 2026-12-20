@@ -7,6 +7,7 @@ use App\Filament\Resources\MailMessages\MailMessageResource;
 use App\Models\Deal;
 use App\Models\Host;
 use App\Models\Island;
+use App\Support\BuyerRecord;
 use App\Support\Currency;
 use App\Support\Invoice;
 use BackedEnum;
@@ -63,6 +64,9 @@ class DealResource extends Resource
             TextColumn::make('commission_amount')->label('Commission')->state(fn (Deal $r) => $r->commission_amount === null ? null : $r->currency.' '.number_format((float) $r->commission_amount, 2)),
             TextColumn::make('paid_on')->date(),
         ])->recordActions([
+            Action::make('buyer')->label('Buyer record')->icon('heroicon-o-user-circle')->color('gray')->modalSubmitAction(false)
+                ->visible(fn ($record) => filled($record->buyer_email) && (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false))
+                ->modalContent(fn ($record) => view('filament.buyer-record', BuyerRecord::for((string) $record->buyer_email))),
             Action::make('invoice')->label('Invoice PDF')->icon('heroicon-o-document-text')
                 ->visible(fn (Deal $record) => $record->stage === 'closed' && $record->commission_amount !== null)
                 ->action(fn (Deal $record) => response()->streamDownload(fn () => print (Invoice::pdf($record)), 'invoice-'.$record->id.'.pdf')),

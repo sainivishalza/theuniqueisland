@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Enquiries\Tables;
 use App\Actions\Enquiries\SubmitEnquiry;
 use App\Models\Deal;
 use App\Models\Enquiry;
+use App\Support\BuyerRecord;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -62,6 +63,9 @@ class EnquiriesTable
                 SelectFilter::make('status')->options(['new' => 'New', 'flagged' => 'Held by the scam screen', 'contacted' => 'Contacted', 'completed' => 'Completed', 'closed' => 'Closed']),
             ])
             ->recordActions([
+                Action::make('buyer')->label('Buyer record')->icon('heroicon-o-user-circle')->color('gray')->modalSubmitAction(false)
+                    ->visible(fn ($record) => filled($record->email) && (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false))
+                    ->modalContent(fn ($record) => view('filament.buyer-record', BuyerRecord::for((string) $record->email))),
                 Action::make('release')->label('Release to host')->icon('heroicon-o-paper-airplane')->color('warning')
                     ->visible(fn (Enquiry $r) => $r->status === 'flagged')->requiresConfirmation()
                     ->modalDescription('The scam screen held this message. Release it only if it looks genuine: the host will receive it by email.')

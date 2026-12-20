@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Hosts\Pages;
 
 use App\Actions\Mail\ImportBrokers;
+use App\Exports\Lists;
 use App\Filament\Resources\Hosts\HostResource;
 use App\Models\Host;
 use App\Models\MailMessage;
@@ -15,6 +16,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ListHosts extends ListRecords
 {
@@ -23,6 +25,9 @@ class ListHosts extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('export')->label('Export to Excel')->icon('heroicon-o-arrow-down-tray')->color('gray')
+                ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false)
+                ->action(fn () => Excel::download(Lists::brokers(), 'brokers-'.now()->format('Ymd').'.xlsx')),
             Action::make('importBrokers')->label('Import brokers')->icon('heroicon-o-arrow-up-tray')->color('gray')
                 ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false)
                 ->schema([FileUpload::make('file')->label('CSV file with the columns: name, email, company, language')->disk('local')->directory('imports')->acceptedFileTypes(['text/csv', 'text/plain', 'application/vnd.ms-excel'])->maxSize(1024)->required()])

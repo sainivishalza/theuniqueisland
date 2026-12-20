@@ -7,6 +7,7 @@ use App\Actions\Mail\ReceiveUpload;
 use App\Http\Controllers\Controller;
 use App\Models\Host;
 use App\Models\MailMessage;
+use App\Models\PriceProposal;
 use App\Support\Agreement;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class BrokerController extends Controller
             'host' => $host,
             'islands' => $host->islands()->with('country')->orderBy('country_code')->get(),
             'terms' => $host->commission_percent !== null && $host->rent_commission_percent !== null ? Agreement::lines($host) : null,
-            'links' => collect(['answer', 'confirm', 'accept', 'pdf', 'upload'])->mapWithKeys(fn (string $name) => [$name => $this->mail->link($host, 'broker.'.$name)]),
+            'links' => collect(['answer', 'confirm', 'accept', 'pdf', 'upload', 'price'])->mapWithKeys(fn (string $name) => [$name => $this->mail->link($host, 'broker.'.$name)]),
         ]);
     }
 
@@ -99,6 +100,18 @@ class BrokerController extends Controller
         $receive($request->file('files'), (string) $host->user?->email, $host->display_name, $host->id);
 
         return redirect()->to($this->mail->link($host))->with('status', __('Thank you. We received your files.'));
+    }
+
+    public function price(Request $request, Host $host): RedirectResponse
+    {
+        $this->speak($host);
+        $data = $request->validate(['island' => ['required', 'integer'], 'price' => ['required', 'numeric', 'min:1', 'max:1000000000000']]);
+        // Only the broker's own listings; a second proposal replaces the one still waiting.
+        $island = $host->islands()->findOrFail($data['island']);
+        PriceProposal::updateOrCreate(['island_id' => $island->id, 'status' => 'waiting'], ['host_id' => $host->id, 'old_price' => $island->sale_price, 'new_price' => $data['price'], 'currency' => $island->sale_currency ?: 'USD']);
+        $this->note($host, 'Price change proposed', $island->getTranslation('title', 'en').': '.($island->sale_currency ?: 'USD').' '.number_format((float) $data['price']));
+
+        return redirect()->to($this->mail->link($host))->with('status', __('Thank you. We will check the new price before it changes on the site.'));
     }
 
     public function pdf(Host $host): Response

@@ -40,6 +40,15 @@
             </section>
         @endif
 
+        <section>
+            <h2 class="text-xl font-semibold">{{ __('Suggest a new price') }}</h2>
+            <form method="post" action="{{ $links['price'] }}" class="mt-3 flex flex-wrap items-end gap-3">@csrf
+                <label class="text-sm">{{ __('Island') }}<select name="island" class="field mt-1 block">@foreach ($islands as $island)<option value="{{ $island->id }}">{{ $island->getTranslation('title', 'en') }} ({{ $island->sale_currency }} {{ number_format((float) $island->sale_price) }})</option>@endforeach</select></label>
+                <label class="text-sm">{{ __('New price') }}<input type="number" name="price" min="1" step="any" required class="field mt-1 block"></label>
+                <button class="btn-ghost">{{ __('Send') }}</button>
+            </form>
+        </section>
+
         @if ($terms)
             <section>
                 <h2 class="text-xl font-semibold">{{ __('Commission agreement') }}</h2>

@@ -5,9 +5,12 @@ namespace App\Filament\Resources\Islands\Tables;
 use App\Actions\Islands\ChangeIslandStatus;
 use App\Actions\Islands\DuplicateIsland;
 use App\Actions\Islands\IllegalStatusChange;
+use App\Actions\Mail\BrokerMail;
 use App\Models\Host;
 use App\Models\Island;
+use App\Support\Catalogue;
 use App\Support\Duplicates;
+use App\Support\ListingQuality;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -16,6 +19,7 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -24,6 +28,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
@@ -81,6 +86,10 @@ class IslandsTable
             ->modifyQueryUsing(fn ($query) => $query->with(['host', 'country']))
             ->defaultSort('created_at', 'desc')
             ->columns([
+                TextColumn::make('completeness')->label('Complete')->badge()
+                    ->state(fn (Island $record) => app(ListingQuality::class)->assess($record->loadMissing('media'))['score'].' %')
+                    ->color(fn (string $state) => (int) $state >= 75 ? 'success' : ((int) $state >= 50 ? 'warning' : 'danger'))
+                    ->tooltip(fn (Island $record) => implode(' ', app(ListingQuality::class)->assess($record)['tips']) ?: 'Nothing missing'),
                 TextColumn::make('title')->state(fn (Island $r) => $r->getTranslation('title', 'en'))->searchable(query: fn ($query, $search) => $query->where('title', 'like', "%{$search}%")),
                 TextColumn::make('country.name')->label('Country')->sortable(),
                 TextColumn::make('listing_type')->badge(),
@@ -98,6 +107,8 @@ class IslandsTable
                 IconColumn::make('is_demo')->boolean()->label('Demo')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Filter::make('incomplete')->label('Missing photos, price or map point')->query(fn ($query) => $query->where(fn ($q) => $q->whereDoesntHave('media', fn ($m) => $m->where('collection_name', 'photos'))
+                    ->orWhere(fn ($q) => $q->whereNull('sale_price')->whereNull('rent_price_night'))->orWhereNull('lat')->orWhereNull('lng'))),
                 Filter::make('duplicates')->label('Possible duplicates')->query(fn ($query) => $query->whereIn('islands.id', Duplicates::ids())),
                 Filter::make('recheck')->label('Checked over a year ago')->query(fn ($query) => $query->where('verified_at', '<', now()->subYear())),
                 SelectFilter::make('host_id')->label('Broker or host')->relationship('host', 'display_name')->searchable()->preload(),
@@ -115,6 +126,24 @@ class IslandsTable
                         $text = $record->getTranslation('title', 'en')."\n".($record->region ?: $record->country?->name).($record->area_ha ? ' | '.rtrim(rtrim((string) $record->area_ha, '0'), '.').' ha' : '')." | {$price}\n".route('islands.show', $record->slug)."\n#privateisland #islandforsale #".Str::of((string) $record->country?->name)->replaceMatches('/[^A-Za-z]/', '')->lower();
 
                         return new HtmlString('<textarea readonly rows="6" class="w-full rounded-lg border p-3 text-sm" onclick="this.select()">'.e($text).'</textarea>');
+                    }),
+                Action::make('brochure')->label('Email brochure')->icon('heroicon-o-envelope')->color('gray')
+                    ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false)
+                    ->schema([
+                        TextInput::make('to')->label('Buyer email')->email()->required()->maxLength(160),
+                        Textarea::make('note')->label('Message')->rows(4)->required()->default('Hello, here is the brochure of the island we spoke about.')->maxLength(2000),
+                    ])
+                    ->action(function (Island $record, array $data) {
+                        $title = $record->getTranslation('title', 'en');
+                        $path = 'mail-attachments/out/brochure-'.$record->id.'-'.Str::random(12).'.pdf';
+                        Storage::disk('local')->put($path, Catalogue::render($title, [$record->loadMissing('media')]));
+                        try {
+                            app(BrokerMail::class)->send($data['to'], 'Brochure: '.$title, $data['note']."\n\n".route('islands.show', $record->slug)."\n\nThe Unique Island", [['path' => $path, 'name' => Str::slug($title).'.pdf']]);
+                            Notification::make()->title('Brochure sent')->success()->send();
+                        } catch (\Throwable $e) {
+                            report($e);
+                            Notification::make()->title('Not sent')->body('The mail server refused it.')->danger()->send();
+                        }
                     }),
                 Action::make('story')->label('Preview story')->icon('heroicon-o-film')->color('gray')
                     ->url(fn (Island $record) => route('islands.story', $record->slug), shouldOpenInNewTab: true)

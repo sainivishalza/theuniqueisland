@@ -14,19 +14,25 @@ class Catalogue
 
     public static function pdf(Country $country): string
     {
+        return self::render('Private islands in '.$country->name, Island::live()->where('country_code', $country->code)->where('is_private', false)->with('media')->orderBy('sale_price')->limit(self::LIMIT)->get());
+    }
+
+    /** @param iterable<int, Island> $islands */
+    public static function render(string $heading, iterable $islands): string
+    {
         $latin = fn (?string $text) => (string) iconv('UTF-8', 'windows-1252//TRANSLIT//IGNORE', (string) $text);
         $site = app(SiteSettings::class);
         $pdf = new \FPDF;
         $pdf->SetAutoPageBreak(false);
         $pdf->AddPage();
         $pdf->SetFont('Helvetica', 'B', 18);
-        $pdf->Cell(0, 10, $latin('Private islands in '.$country->name), 0, 1);
+        $pdf->Cell(0, 10, $latin($heading), 0, 1);
         $pdf->SetFont('Helvetica', '', 10);
         $pdf->Cell(0, 6, $latin($site->site_name.' | '.$site->contact_email.' | '.now()->format('j F Y')), 0, 1);
         $pdf->MultiCell(0, 5, $latin('Asking prices and details can change. Check title and availability with an independent lawyer. Never pay a deposit before verifying title.'));
         $temporary = [];
 
-        foreach (Island::live()->where('country_code', $country->code)->where('is_private', false)->with('media')->orderBy('sale_price')->limit(self::LIMIT)->get() as $island) {
+        foreach ($islands as $island) {
             if ($pdf->GetY() > 245) {
                 $pdf->AddPage();
             }
