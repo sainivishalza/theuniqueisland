@@ -128,9 +128,9 @@ class MailMessageResource extends Resource
                 TextColumn::make('direction')->label('')->badge()->formatStateUsing(fn (string $state) => ['in' => 'Received', 'due' => 'Scheduled'][$state] ?? 'Sent')->color(fn (string $state) => ['in' => 'success', 'due' => 'warning'][$state] ?? 'gray'),
                 TextColumn::make('email')->label('From / to')->searchable()->state(fn (MailMessage $r) => MailText::correspondent($r)['name'] ?: MailText::correspondent($r)['email'])
                     ->description(fn (MailMessage $r) => MailText::correspondent($r)['name'] ? MailText::correspondent($r)['email'] : null),
-                TextColumn::make('host.display_name')->label('Broker')->description(fn (MailMessage $r) => $r->host ? $r->host->islands_count.' islands' : null),
+                TextColumn::make('host.display_name')->label('Broker')->visibleFrom('md')->description(fn (MailMessage $r) => $r->host ? $r->host->islands_count.' islands' : null),
                 TextColumn::make('subject')->searchable()->limit(60)->weight(fn (MailMessage $r) => $r->read_at ? null : 'bold'),
-                TextColumn::make('sent_at')->label('Date')->dateTime('j M Y H:i')->sortable(),
+                TextColumn::make('sent_at')->label('Date')->visibleFrom('sm')->dateTime('j M Y H:i')->sortable(),
             ])
             ->filters([
                 SelectFilter::make('direction')->options(['in' => 'Received', 'out' => 'Sent', 'due' => 'Scheduled']),

@@ -81,6 +81,9 @@ class SiteSettings extends Settings
     // Call and viewing times offered on the contact page, Monday to Saturday, in this time zone.
     public array $booking_times;
 
+    // The listing shown as the island of the week on the home page and in the drafted newsletter; null for none.
+    public ?int $island_of_week;
+
     // Short ready answers offered while writing an email: name, text.
     public array $reply_snippets;
 

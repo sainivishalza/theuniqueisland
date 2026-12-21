@@ -6,6 +6,7 @@ use App\Actions\Enquiries\SubmitEnquiry;
 use App\Models\Deal;
 use App\Models\Enquiry;
 use App\Support\BuyerRecord;
+use App\Support\LeadScore;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -22,6 +23,10 @@ class EnquiriesTable
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with(['island.host', 'user', 'deal']))
             ->columns([
+                TextColumn::make('interest')->label('Interest')->badge()
+                    ->state(fn ($record) => ['strong' => 'Hot', 'normal' => 'Warm', 'low' => 'Cold'][app(LeadScore::class)->label($record)])
+                    ->color(fn (string $state) => ['Hot' => 'danger', 'Warm' => 'warning'][$state] ?? 'gray')
+                    ->tooltip('From the message: phone, offer, details, words about visiting or price. A guide for who to answer first.'),
                 TextColumn::make('island.title')
                     ->searchable(),
                 TextColumn::make('user.name')
@@ -63,6 +68,8 @@ class EnquiriesTable
                 SelectFilter::make('status')->options(['new' => 'New', 'flagged' => 'Held by the scam screen', 'contacted' => 'Contacted', 'completed' => 'Completed', 'closed' => 'Closed']),
             ])
             ->recordActions([
+                Action::make('whatsapp')->label('WhatsApp')->icon('heroicon-o-chat-bubble-left-right')->color('gray')
+                    ->visible(fn ($record) => self::whatsappLink($record) !== null)->url(fn ($record) => self::whatsappLink($record), shouldOpenInNewTab: true),
                 Action::make('buyer')->label('Buyer record')->icon('heroicon-o-user-circle')->color('gray')->modalSubmitAction(false)
                     ->visible(fn ($record) => filled($record->email) && (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false))
                     ->modalContent(fn ($record) => view('filament.buyer-record', BuyerRecord::for((string) $record->email))),
@@ -80,5 +87,17 @@ class EnquiriesTable
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /** The buyer's number needs its country code (+...) for the link to be safe. */
+    private static function whatsappLink($record): ?string
+    {
+        $digits = preg_replace('/\D/', '', (string) $record->phone);
+        if (! $record->phone || (! str_starts_with(trim((string) $record->phone), '+') && strlen($digits) < 11)) {
+            return null;
+        }
+        $title = $record->island?->getTranslation('title', 'en');
+
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode('Hello '.$record->name.', thank you for your enquiry'.($title ? ' about '.$title.".\n".route('islands.show', $record->island->slug) : '.'));
     }
 }

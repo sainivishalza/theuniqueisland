@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Actions\Islands\SearchIslands;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
+use App\Models\Host;
 use App\Models\Island;
 use App\Models\Page;
 use App\Support\Currency;
@@ -48,6 +49,9 @@ class CountryController extends Controller
                 'types' => (clone $live)->whereNotNull('island_type')->selectRaw('island_type, count(*) as total')->groupBy('island_type')->pluck('total', 'island_type'),
             ],
             'typeLabels' => IslandVocab::ISLAND_TYPES,
+            // Only people who agreed to be listed: owners and brokers who said yes.
+            'experts' => Host::where('status', 'approved')->where(fn ($q) => $q->where('is_broker', false)->orWhere('permission_status', 'agreed'))
+                ->whereHas('islands', fn ($q) => $q->live()->where('country_code', $country->code))->withCount(['islands' => fn ($q) => $q->live()->where('country_code', $country->code)])->orderByDesc('islands_count')->limit(8)->get(),
             'rule' => $this->ownershipRule($country),
         ]);
     }

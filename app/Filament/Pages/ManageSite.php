@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\Island;
 use App\Settings\SiteSettings;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -69,6 +70,11 @@ class ManageSite extends SettingsPage
                     TextInput::make('name')->required()->maxLength(60),
                     Textarea::make('text')->required()->rows(3)->maxLength(1000),
                 ]),
+            ]),
+            Section::make('Island of the week')->description('Shown near the top of the home page. Leave empty to hide it.')->collapsed()->schema([
+                Select::make('island_of_week')->label('Island')->searchable()->placeholder('None')
+                    ->getSearchResultsUsing(fn (string $search) => Island::live()->where('title', 'like', "%{$search}%")->limit(20)->get()->mapWithKeys(fn (Island $i) => [$i->id => $i->getTranslation('title', 'en')])->all())
+                    ->getOptionLabelUsing(fn ($value) => Island::find($value)?->getTranslation('title', 'en')),
             ]),
             Section::make('Call booking')->description('Times visitors can pick on the contact page, Monday to Saturday. Each time can be booked once.')->schema([
                 TagsInput::make('booking_times')->placeholder('10:00'),

@@ -49,6 +49,14 @@
                 </dl></section>
                 @endif
                 @break
+            @case('island_of_week')
+                @if ($weekIsland)
+                    <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6" aria-label="{{ __('Island of the week') }}">
+                        <h2 class="text-2xl font-semibold">{{ __('Island of the week') }}</h2><div class="gold-rule my-3"></div>
+                        <div class="max-w-xl"><x-island-card :island="$weekIsland" :level="2" /></div>
+                    </section>
+                @endif
+                @break
             @case('featured')
                 @if ($featured->isNotEmpty())
                     <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6"><h2 class="text-3xl">{{ __('Featured islands') }}</h2><div class="gold-rule mt-3"></div>

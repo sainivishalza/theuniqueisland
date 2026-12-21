@@ -33,6 +33,22 @@ class MailText
             ->sortByDesc(fn (Island $i) => mb_strlen($i->getTranslation('title', 'en')))->first();
     }
 
+    /** A WhatsApp link to the buyer's number, when the message carries one with its country code. */
+    public static function whatsapp(MailMessage $message, string $text = ''): ?string
+    {
+        if (! preg_match('/From:\**\s*[^(]+\([^,()]+,\s*(\+?[\d\s().-]{9,20})\)/', $message->body, $found)) {
+            return null;
+        }
+        $digits = preg_replace('/\D/', '', $found[1]);
+        if (! str_starts_with(trim($found[1]), '+') && strlen($digits) < 11) {
+            return null; // no country code: not safe to guess
+        }
+        $island = self::island($message);
+        $text = $text ?: 'Hello '.(self::correspondent($message)['name'] ?: '').', thank you for your enquiry'.($island ? ' about '.$island->getTranslation('title', 'en').".\n".route('islands.show', $island->slug) : '.');
+
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode($text);
+    }
+
     /** Other messages to or from the same person, newest first. */
     public static function conversation(MailMessage $message): Collection
     {

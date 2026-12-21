@@ -16,6 +16,8 @@
             @if ($message->host)<div>Broker: {{ $message->host->display_name }}</div>@endif
         </div>
     </div>
+    @php $wa = \App\Support\MailText::whatsapp($message); @endphp
+    @if ($wa)<a href="{{ $wa }}" target="_blank" rel="noopener noreferrer" style="{{ $box }};text-decoration:none;font-weight:600">Reply on WhatsApp</a>@endif
     @if ($island)
         <a href="{{ route('islands.show', $island->slug) }}" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;{{ $box }}">
             @if ($island->getFirstMediaUrl('photos', 'thumb'))<img src="{{ $island->getFirstMediaUrl('photos', 'thumb') }}" alt="" style="width:96px;height:68px;object-fit:cover;border-radius:8px">@endif
