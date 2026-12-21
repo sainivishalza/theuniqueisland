@@ -7,6 +7,16 @@
         @if (session('status'))<p class="rounded-xl bg-sand p-4" role="status">{{ session('status') }}</p>@endif
         @if ($errors->any())<p class="rounded-xl bg-sand p-4" role="alert">{{ $errors->first() }}</p>@endif
 
+        @php $steps = [
+            [__('Check your islands below'), $islands->isNotEmpty()],
+            [__('Tell us if we may keep them'), in_array($host->permission_status, ['agreed', 'refused'], true)],
+            [__('Accept the commission agreement'), (bool) $host->agreement_accepted_at],
+            [__('Send better photos or documents'), false],
+        ]; @endphp
+        <ol class="grid gap-2 sm:grid-cols-2" aria-label="{{ __('Your steps') }}">@foreach ($steps as $n => [$label, $done])
+            <li class="flex items-center gap-3 rounded-xl border border-navy/10 p-3 text-sm"><span class="flex h-7 w-7 flex-none items-center justify-center rounded-full {{ $done ? 'bg-teal-ink text-white' : 'bg-sand' }}">{{ $done ? '✓' : $n + 1 }}</span>{{ $label }}</li>
+        @endforeach</ol>
+
         <section>
             <h2 class="text-xl font-semibold">{{ __('Your islands on our site') }} ({{ $islands->count() }})</h2>
             <ul class="mt-3 divide-y divide-navy/10 text-sm">

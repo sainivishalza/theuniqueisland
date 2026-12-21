@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class HostResource extends Resource
@@ -49,9 +50,14 @@ class HostResource extends Resource
         ];
     }
 
+    public static function getGlobalSearchEloquentQuery(): Builder
+    {
+        return parent::getGlobalSearchEloquentQuery()->with(['user']);
+    }
+
     public static function getGloballySearchableAttributes(): array
     {
-        return ['display_name', 'company', 'user.email'];
+        return ['display_name', 'company', 'user.email', 'user.name'];
     }
 
     public static function getGlobalSearchResultTitle(Model $record): string

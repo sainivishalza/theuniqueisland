@@ -12,6 +12,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 /** People who asked to be called. Mark them done once you have phoned; delete after the retention period you set for yourself. */
 class CallbackRequestResource extends Resource
@@ -32,7 +33,7 @@ class CallbackRequestResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->defaultSort('created_at', 'desc')->columns([
-            TextColumn::make('name')->searchable(), TextColumn::make('phone'), TextColumn::make('email'),
+            TextColumn::make('name')->searchable(), TextColumn::make('phone')->searchable(), TextColumn::make('email'),
             TextColumn::make('topic')->formatStateUsing(fn ($state) => CallbackRequest::TOPICS[$state] ?? $state),
             TextColumn::make('preferred_time')->placeholder('-'), TextColumn::make('message')->limit(60)->placeholder('-'),
             TextColumn::make('status')->badge()->color(fn ($state) => $state === 'new' ? 'warning' : 'success'), TextColumn::make('created_at')->dateTime()->sortable(),
@@ -43,5 +44,15 @@ class CallbackRequestResource extends Resource
     public static function getPages(): array
     {
         return ['index' => ListCallbackRequests::route('/')];
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'phone', 'email'];
+    }
+
+    public static function getGlobalSearchResultTitle(Model $record): string
+    {
+        return 'Call: '.$record->name;
     }
 }

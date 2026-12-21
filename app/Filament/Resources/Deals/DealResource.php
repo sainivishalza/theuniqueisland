@@ -25,6 +25,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\URL;
 
@@ -58,7 +59,7 @@ class DealResource extends Resource
     {
         return $table->modifyQueryUsing(fn ($query) => $query->with(['island', 'host']))->filters([SelectFilter::make('stage')->options(Deal::STAGES)])->defaultSort('created_at', 'desc')->columns([
             TextColumn::make('buyer_name')->searchable(),
-            TextColumn::make('island.title')->label('Island'),
+            TextColumn::make('island.title')->label('Island')->searchable(),
             TextColumn::make('host.display_name')->label('Host or broker'),
             TextColumn::make('stage')->badge()->formatStateUsing(fn (string $state) => Deal::STAGES[$state] ?? $state),
             TextColumn::make('sale_value')->label('Value')->state(fn (Deal $r) => $r->sale_value === null ? null : $r->currency.' '.number_format((float) $r->sale_value)),
@@ -108,9 +109,14 @@ class DealResource extends Resource
         return ['index' => ManageDeals::route('/')];
     }
 
+    public static function getGlobalSearchEloquentQuery(): Builder
+    {
+        return parent::getGlobalSearchEloquentQuery()->with(['island']);
+    }
+
     public static function getGloballySearchableAttributes(): array
     {
-        return ['buyer_name', 'buyer_email'];
+        return ['buyer_name', 'buyer_email', 'island.title'];
     }
 
     public static function getGlobalSearchResultTitle(Model $record): string

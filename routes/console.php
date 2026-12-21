@@ -42,3 +42,4 @@ Schedule::call(fn () => DescriptionTranslator::fillMissing())->dailyAt('05:00')-
 Schedule::call(fn () => app(BrokerMail::class)->sendDue())->everyMinute()->name('send-scheduled-mail')->withoutOverlapping(5);
 Schedule::command('reminders:daily')->dailyAt('07:30');
 Schedule::command('errors:daily')->dailyAt('06:30');
+Schedule::command('backup:verify')->monthlyOn(1, '03:30');
