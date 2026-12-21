@@ -55,6 +55,7 @@ it('lists on a country page only owners and brokers who agreed', function () {
 it('reports broken links and thin listings by email', function () {
     Http::fake(['https://dead.example/*' => Http::response('', 404), '*' => Http::response('', 200)]);
     Page::create(['slug' => 'g', 'kind' => 'guide', 'is_published' => true, 'title' => ['en' => 'G'], 'blocks' => [['type' => 'text', 'data' => ['text' => 'See [x](https://dead.example/a) and [y](https://fine.example/b).']]]]);
+    Island::factory()->create(['status' => 'live', 'lat' => null]);
     Island::factory()->create(['status' => 'live', 'sale_price' => null, 'rent_price_night' => null]);
-    $this->artisan('links:check')->expectsOutput('1 broken link(s), 1 incomplete listing(s).')->assertSuccessful();
+    $this->artisan('links:check')->expectsOutput('1 broken link(s), 2 incomplete listing(s).')->assertSuccessful();
 });

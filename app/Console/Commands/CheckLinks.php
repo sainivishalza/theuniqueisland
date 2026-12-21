@@ -21,6 +21,7 @@ class CheckLinks extends Command
     {
         $urls = Page::where('is_published', true)->get()->flatMap(fn (Page $p) => collect($p->blocks)->flatMap(fn ($b) => $this->links((string) json_encode($b))))->unique()->take(120)->values();
         $broken = [];
+        $unreached = []; // some sites refuse this server but open fine for visitors
         foreach ($urls as $url) {
             try {
                 $status = Http::timeout(8)->withHeaders(['User-Agent' => 'TheUniqueIsland link check'])->head($url)->status();
@@ -31,15 +32,21 @@ class CheckLinks extends Command
                     $broken[] = "{$status} {$url}";
                 }
             } catch (\Throwable) {
-                $broken[] = "no answer {$url}";
+                $unreached[] = $url;
             }
         }
-        $thin = Island::live()->with('media')->get()->filter(fn (Island $i) => $i->media->where('collection_name', 'photos')->isEmpty() || ! $i->sale_price && ! $i->rent_price_night || $i->lat === null)
-            ->map(fn (Island $i) => $i->getTranslation('title', 'en').' ('.$i->slug.')')->take(40);
+        $live = Island::live()->with('media')->get();
+        $name = fn (Island $i) => $i->getTranslation('title', 'en').' ('.$i->slug.')';
+        // Missing photos or a map point needs doing. No asking price can be right: the seller may not state one.
+        $thin = $live->filter(fn (Island $i) => $i->media->where('collection_name', 'photos')->isEmpty() || $i->lat === null)->map($name)->take(40);
+        $unpriced = $live->filter(fn (Island $i) => ! $i->sale_price && ! $i->rent_price_night)->map($name)->take(40);
 
         $this->info(count($broken).' broken link(s), '.$thin->count().' incomplete listing(s).');
         if (($broken || $thin->isNotEmpty()) && $site->contact_email) {
-            Mail::raw('Checked '.count($urls)." links in guides and pages.\n\nBroken links:\n".($broken ? implode("\n", $broken) : 'none')."\n\nLive listings missing photos, price or map point:\n".($thin->isNotEmpty() ? $thin->implode("\n") : 'none'), fn ($m) => $m->to($site->contact_email)->subject('Weekly check: '.count($broken).' broken link(s), '.$thin->count().' incomplete listing(s)'));
+            $list = fn (iterable $lines) => implode("\n", [...$lines]) ?: 'none';
+            Mail::raw('Checked '.count($urls)." links in guides and pages.\n\nBroken links:\n".$list($broken)."\n\nSites that did not answer this server (open them to check):\n".$list($unreached)
+                ."\n\nLive listings missing photos or a map point:\n".$list($thin->all())."\n\nListings showing \"Price on request\":\n".$list($unpriced->all()),
+                fn ($m) => $m->to($site->contact_email)->subject('Weekly check: '.count($broken).' broken link(s), '.$thin->count().' incomplete listing(s)'));
         }
 
         return self::SUCCESS;
