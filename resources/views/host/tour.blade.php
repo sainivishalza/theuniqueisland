@@ -1,6 +1,6 @@
 <x-panel title="{{ __('3D / Tour') }}">
     <div class="panel-page max-w-3xl"><div class="panel-hero"><p class="text-xs uppercase tracking-[0.25em] text-gold">{{ __('Hosting') }}</p><h1>{{ __('3D / Tour') }}</h1></div>
-        <p class="mt-3 text-sm">{{ $island->getTranslation('title', 'en') }} · <a class="underline" href="{{ route('host.dashboard') }}">{{ __('Back to dashboard') }}</a></p>
+        <p class="mt-3 text-sm">{{ $island->getTranslation('title', 'en') }} · <a class="inline-flex min-h-11 items-center underline" href="{{ route('host.dashboard') }}">{{ __('Back to dashboard') }}</a></p>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         @if ($errors->any())<ul class="mt-4 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
         <p class="mt-4 rounded-xl bg-sand p-3 text-xs">{{ __('Visitors see only what really exists: a 360 tour needs 360 photos, a drone video needs a video link, a 3D scan needs a .glb file. Each is labelled honestly on the island page.') }}</p>

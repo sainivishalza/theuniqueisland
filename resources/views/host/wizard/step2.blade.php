@@ -1,8 +1,8 @@
 <x-wizard :island="$island" :step="$step" :steps="$steps">
     <div class="grid gap-3 sm:grid-cols-2">
         <input name="area_ha" type="number" step="any" min="0" value="{{ old('area_ha', $island->area_ha) }}" placeholder="{{ __('Area (hectares)') }}" required class="field">
-        <select name="island_type" required class="field"><option value="">{{ __('Island type') }}</option>@foreach (array_keys(\App\Support\IslandVocab::ISLAND_TYPES) as $t)<option value="{{ $t }}" @selected(old('island_type', $island->island_type) === $t)>{{ ucfirst($t) }}</option>@endforeach</select>
-        <select name="ownership_type" required class="field"><option value="">{{ __('Ownership / title type') }}</option>@foreach (array_keys(\App\Support\IslandVocab::OWNERSHIP_TYPES) as $t)<option value="{{ $t }}" @selected(old('ownership_type', $island->ownership_type) === $t)>{{ ucwords(str_replace('_', ' ', $t)) }}</option>@endforeach</select>
+        <select name="island_type" aria-label="{{ __('Island type') }}" required class="field"><option value="">{{ __('Island type') }}</option>@foreach (array_keys(\App\Support\IslandVocab::ISLAND_TYPES) as $t)<option value="{{ $t }}" @selected(old('island_type', $island->island_type) === $t)>{{ ucfirst($t) }}</option>@endforeach</select>
+        <select name="ownership_type" aria-label="{{ __('Ownership') }}" required class="field"><option value="">{{ __('Ownership / title type') }}</option>@foreach (array_keys(\App\Support\IslandVocab::OWNERSHIP_TYPES) as $t)<option value="{{ $t }}" @selected(old('ownership_type', $island->ownership_type) === $t)>{{ ucwords(str_replace('_', ' ', $t)) }}</option>@endforeach</select>
         <input name="lease_years" type="number" value="{{ old('lease_years', $island->lease_years) }}" placeholder="{{ __('Lease years (if leasehold)') }}" class="field">
         <input name="bedrooms" type="number" min="0" value="{{ old('bedrooms', $island->bedrooms) }}" placeholder="{{ __('Bedrooms') }}" class="field">
         <input name="bathrooms" type="number" min="0" value="{{ old('bathrooms', $island->bathrooms) }}" placeholder="{{ __('Bathrooms') }}" class="field">

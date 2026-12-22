@@ -105,3 +105,18 @@ it('keeps the island actions in a menu on the host dashboard and shows a calm em
 it('shows the PHP version in the health check', function () {
     $this->get('/health')->assertSee('PHP '.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION);
 });
+
+it('preloads the first photo with a clean srcset', function () {
+    $island = Island::factory()->create(['status' => 'live']);
+    expect($this->get('/island/'.$island->slug)->assertOk()->getContent())->not->toContain('&lt;?php');
+});
+
+it('translates the How we verify page and the guest search prompt', function () {
+    $this->get('/locale/es');
+    $this->get('/how-we-verify')->assertOk()->assertSee('Cómo verificamos los anuncios')->assertSee('Protéjase');
+    $this->get('/buy')->assertOk()->assertSee('Reciba un correo cuando haya islas nuevas');
+});
+
+it('wires the filter sheet for keyboard and screen readers', function () {
+    $this->get('/buy')->assertOk()->assertSee('aria-controls="filter-form"', false)->assertSee('id="filter-form"', false);
+});

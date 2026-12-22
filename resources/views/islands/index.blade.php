@@ -32,21 +32,21 @@
     $sorted = $filters['sort'] ?? 'featured';
 @endphp
 <x-app-layout :title="$heading" :description="$landingIntro ?? $heading.'. Filter by country, price, size, ownership and amenities.'" :schema="['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')], ['@type' => 'ListItem', 'position' => 2, 'name' => $heading]]]">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6" @pageshow.window="loading = false" x-data="{ view: 'grid', filters: false, loading: false, addSaveFields(f, name, alerts, listing) { for (const [k, v] of Object.entries({ _token: '{{ csrf_token() }}', name, email_alerts: alerts ? 1 : 0, listing })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); } } }">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6" @pageshow.window="loading = false" @keydown.escape.window="if (filters) { filters = false; $refs.filtersBtn?.focus() }" x-data="{ view: 'grid', filters: false, loading: false, addSaveFields(f, name, alerts, listing) { for (const [k, v] of Object.entries({ _token: '{{ csrf_token() }}', name, email_alerts: alerts ? 1 : 0, listing })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); } } }">
         <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70"><a href="{{ route('home') }}">{{ __('Home') }}</a> / {{ $heading }}</nav>
         <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>{{ __('Browse by:') }}</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="inline-flex min-h-7 items-center underline">{{ __($l) }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="inline-flex min-h-7 items-center underline">{{ __('Under :price', ['price' => '$'.number_format((int) $b)]) }}</a>@endforeach</p>
         <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div><h1 class="text-4xl font-bold">{{ $heading }}</h1><div class="gold-rule mt-3"></div>
                 <p class="mt-3 text-sm text-navy/70">{{ __(':n islands', ['n' => $islands->total()]) }}</p></div>
             <div class="flex gap-2">
-                <button class="btn-ghost !py-2 lg:hidden" @click="filters = !filters">{{ __('Filters') }}</button>
+                <button class="btn-ghost !py-2 lg:hidden" x-ref="filtersBtn" :aria-expanded="filters" aria-controls="filter-form" @click="filters = !filters">{{ __('Filters') }}</button>
                 <button class="btn-ghost !py-2" :class="view === 'grid' ? '!bg-navy !text-white' : ''" :aria-pressed="view === 'grid'" @click="view = 'grid'">{{ __('Grid') }}</button>
                 <button class="btn-ghost !py-2" :class="view === 'map' ? '!bg-navy !text-white' : ''" :aria-pressed="view === 'map'" @click="view = 'map'; $dispatch('map-show')">{{ __('Map') }}</button>
             </div>
         </div>
 
         <div class="mt-8 grid gap-8 lg:grid-cols-[18rem_1fr]">
-            <form method="GET" action="{{ $action }}" aria-label="{{ __('Filter islands') }}" @submit="loading = true" x-effect="document.body.classList.toggle('overflow-hidden', filters && window.innerWidth < 1024)" class="space-y-4 text-sm lg:sticky lg:top-24 lg:self-start" :class="filters ? 'max-lg:fixed max-lg:inset-0 max-lg:z-50 max-lg:overflow-y-auto max-lg:bg-white max-lg:p-4 max-lg:pb-28' : 'hidden lg:block'">
+            <form method="GET" action="{{ $action }}" aria-label="{{ __('Filter islands') }}" @submit="loading = true" id="filter-form" x-effect="document.body.classList.toggle('overflow-hidden', filters && window.innerWidth < 1024); if (filters && window.innerWidth < 1024) { $nextTick(() => $el.querySelector('input, select')?.focus()) }" class="space-y-4 text-sm lg:sticky lg:top-24 lg:self-start" :class="filters ? 'max-lg:fixed max-lg:inset-0 max-lg:z-50 max-lg:overflow-y-auto max-lg:bg-white max-lg:p-4 max-lg:pb-28' : 'hidden lg:block'">
                 <div class="flex items-center justify-between lg:hidden"><p class="font-display text-2xl">{{ __('Filters') }}</p><button type="button" class="btn-ghost !py-1.5" @click="filters = false">{{ __('Close') }}</button></div>
                 <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Search name, region, city') }}" class="field">
                 <select name="country" class="field"><option value="">{{ __('All countries') }}</option>
@@ -93,12 +93,12 @@
                                     @click="addSaveFields($el.form, name, $refs.alerts.checked, '{{ $listing }}')">{{ __('Save') }}</button>
                         </div></details>
                 @else
-                    <p class="text-xs text-navy/70"><a class="underline" href="{{ route('login') }}">{{ __('Log in') }}</a> {{ __('to save this search and get email alerts.') }}</p>
+                    <div class="rounded-xl bg-sand p-3 text-xs"><p class="font-semibold">{{ __('Get emailed when new islands match') }}</p><p class="mt-1 text-navy/80">{{ __('Save this search and we email you when a new listing matches. Free, and you can stop any time.') }}</p><a class="btn-ghost mt-2 w-full !py-2" href="{{ route('login') }}">{{ __('Log in to save this search') }}</a></div>
                 @endauth
             </form>
 
             <div>
-                <div x-show="view === 'grid'" class="mb-5 space-y-3">
+                <div x-show="view === 'grid'" class="mb-5 space-y-3 max-lg:sticky max-lg:top-16 max-lg:z-20 max-lg:-mx-4 max-lg:bg-white/95 max-lg:px-4 max-lg:py-2 max-lg:backdrop-blur">
                     <nav class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="{{ __('Sort by') }}">
                         @foreach ($sorts as $k => $l)
                             <a href="{{ request()->fullUrlWithQuery(['sort' => $k, 'page' => null]) }}" @click="loading = true" @if ($sorted === $k) aria-current="true" @endif class="inline-flex min-h-11 flex-none items-center rounded-full px-4 text-sm font-semibold transition-colors {{ $sorted === $k ? 'bg-navy text-white' : 'bg-sand text-navy hover:bg-navy/10' }}">{{ $l }}</a>

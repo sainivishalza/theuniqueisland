@@ -378,6 +378,29 @@ Alpine.data('rentCard', ({ nightly, currency, blocked, minNights }) => ({
     },
 }));
 
+/** Forms that grew up with placeholders only: each field gets a visible label made from its placeholder (or aria-label), so a filled-in value is never a mystery. */
+Alpine.data('labelled', () => ({
+    init() {
+        let n = 0;
+        this.$root.querySelectorAll('input[placeholder], textarea[placeholder], select[aria-label]').forEach((el) => {
+            if (['hidden', 'file', 'checkbox', 'radio'].includes(el.type) || el.closest('label') || (el.id && this.$root.querySelector(`label[for="${el.id}"]`))) return;
+            const text = el.getAttribute('placeholder') || el.getAttribute('aria-label');
+            if (!text) return;
+            el.id ||= `lf-${n++}-${el.name || 'field'}`;
+            const wrap = document.createElement('div');
+            wrap.className = [...el.classList].filter((c) => /(^|:)(col-span|row-span)|^flex-1$|^min-w|^max-w/.test(c)).join(' ');
+            if ([...el.classList].some((c) => /^w-\d/.test(c))) el.classList.forEach((c) => /^w-\d/.test(c) && (el.classList.remove(c), wrap.classList.add(c)));
+            const label = document.createElement('label');
+            label.htmlFor = el.id;
+            label.className = 'mb-1 block text-xs font-semibold text-navy/70';
+            label.textContent = text;
+            el.replaceWith(wrap);
+            wrap.append(label, el);
+            el.removeAttribute('placeholder');
+        });
+    },
+}));
+
 Alpine.start();
 
 // Analytics events. window.gtag exists only for visitors who accepted cookies; nothing typed into a form is sent.
