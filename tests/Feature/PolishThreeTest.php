@@ -8,6 +8,7 @@ use App\Models\User;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Mail\Markdown;
 
 uses(RefreshDatabase::class);
@@ -129,4 +130,11 @@ it('explains an expired private link in plain words', function () {
 it('translates the footer sentence and the cookie text', function () {
     $this->get('/locale/es');
     $this->get('/')->assertOk()->assertSee('Nunca pague un depósito antes de verificar el título.')->assertSee('Usamos cookies para mejorar su experiencia.');
+});
+
+it('loads the first country photo at once and the rest lazily, in two sizes', function () {
+    $island = Island::factory()->create(['status' => 'live']);
+    $island->addMedia(UploadedFile::fake()->image('a.jpg', 900, 600))->toMediaCollection('photos');
+    $html = $this->get('/countries')->assertOk()->getContent();
+    expect($html)->toContain('fetchpriority="high"')->and($html)->toContain('srcset=');
 });
