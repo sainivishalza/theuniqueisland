@@ -22,7 +22,11 @@ class CountryController extends Controller
         $from = Island::live()->where('sale_price', '>', 0)->get(['country_code', 'sale_price', 'sale_currency'])
             ->groupBy('country_code')->map(fn ($group) => $group->min(fn (Island $i) => Currency::convert((float) $i->sale_price, $i->sale_currency ?: 'USD')));
 
-        return view('countries.index', compact('countries', 'from'));
+        // The newest listing with a photo in each country gives the country its picture.
+        $photos = Island::whereIn('id', Island::live()->whereHas('media', fn ($q) => $q->where('collection_name', 'photos'))->selectRaw('max(id)')->groupBy('country_code'))->with('media')->get()
+            ->mapWithKeys(fn (Island $i) => [$i->country_code => $i->getFirstMediaUrl('photos', 'card')])->all();
+
+        return view('countries.index', compact('countries', 'from', 'photos'));
     }
 
     public function show(SearchIslands $search, string $code)

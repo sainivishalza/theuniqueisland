@@ -58,19 +58,23 @@
                 @endif
                 @break
             @case('featured')
-                @if ($featured->isNotEmpty())
+                @php $few = $featured->count() < 3; @endphp
+                @if ($few && ($featured->isNotEmpty() || $justListed->isNotEmpty()))
+                    <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6"><h2 class="text-3xl">{{ $featured->contains(fn ($i) => $i->is_featured || ! empty($i->plan_featured)) ? __('Featured and just listed') : __('Just listed') }}</h2><div class="gold-rule mt-3"></div>
+                        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">@foreach ($featured->concat($justListed->reject(fn ($i) => $featured->contains('id', $i->id)))->take(4) as $island)<x-island-card :island="$island" />@endforeach</div></section>
+                @elseif ($featured->isNotEmpty())
                     <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6"><h2 class="text-3xl">{{ __('Featured islands') }}</h2><div class="gold-rule mt-3"></div>
                         <div class="-mx-4 mt-8 flex snap-x gap-6 overflow-x-auto px-4 pb-4">@foreach ($featured as $island)<div class="w-80 shrink-0 snap-start"><x-island-card :island="$island" /></div>@endforeach</div></section>
                 @endif
-                @if ($justListed->isNotEmpty())
+                @if (! $few && $justListed->isNotEmpty())
                     <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6"><h2 class="text-3xl">{{ __('Just listed') }}</h2><div class="gold-rule mt-3"></div>
                         <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">@foreach ($justListed as $island)<x-island-card :island="$island" />@endforeach</div></section>
                 @endif
                 @break
             @case('near_you')
                 <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6" x-data="nearYou">
-                    <div class="flex flex-wrap items-center justify-between gap-4"><h2 class="text-2xl">{{ __('Islands near you') }}</h2>
-                        <button class="btn-ghost" x-show="state === 'idle' || state === 'denied' || state === 'error'" @click="locate()">{{ __('Use my location') }}</button></div>
+                    <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-sand p-6"><div><h2 class="text-2xl">{{ __('Islands near you') }}</h2><p class="mt-1 text-sm text-navy/70">{{ __('See the listings closest to where you are.') }}</p></div>
+                        <button class="btn-primary" x-show="state === 'idle' || state === 'denied' || state === 'error'" @click="locate()">{{ __('Use my location') }}</button></div>
                     <div class="mt-4 grid gap-4 sm:grid-cols-3" x-show="state === 'loading'" x-cloak role="status"><span class="sr-only">{{ __('Finding islands…') }}</span>@for ($i = 0; $i < 3; $i++)<div class="skeleton h-48"></div>@endfor</div>
                     <p class="mt-4 text-sm" x-show="state === 'denied' || state === 'unsupported'" x-cloak role="status">{{ __('We could not get your location. Browse by country instead.') }}</p>
                     <p class="mt-4 text-sm text-danger" x-show="state === 'error'" x-cloak role="alert">{{ __('We could not load islands. Please try again.') }}</p>
@@ -80,14 +84,14 @@
             @case('guides')
                 @if ($guides->isNotEmpty())
                     <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6"><h2 class="text-3xl">{{ __('Latest guides') }}</h2><div class="gold-rule mt-3"></div>
-                        <div class="mt-8 grid gap-6 md:grid-cols-3">@foreach ($guides as $g)<a href="{{ route('guides.show', $g->slug) }}" class="card p-6"><h3 class="text-xl font-semibold">{{ $g->getTranslation('title', 'en') }}</h3><p class="mt-2 text-sm text-navy/70">{{ $g->meta_description }}</p></a>@endforeach</div></section>
+                        <div class="mt-8 grid gap-6 md:grid-cols-3">@foreach ($guides as $g)<a href="{{ route('guides.show', $g->slug) }}" class="card flex flex-col p-6"><p class="eyebrow">{{ __('Guide') }}</p><h3 class="mt-2 text-xl font-semibold">{{ $g->getTranslation('title', 'en') }}</h3><p class="mt-2 text-sm text-navy/70">{{ $g->meta_description }}</p><span class="card-more mt-auto pt-4">{{ __('Read the guide') }}</span></a>@endforeach</div></section>
                 @endif
                 @break
             @case('destinations')
                 @if ($destinations->isNotEmpty())
                     <section class="bg-sand py-16"><div class="mx-auto max-w-7xl px-4 sm:px-6"><h2 class="text-3xl">{{ __('Trending destinations') }}</h2><div class="gold-rule mt-3"></div>
                         <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">@foreach ($destinations as $c)
-                            <a href="{{ route('islands.index', ['country' => $c->code]) }}" class="card block">@if ($destinationPhotos[$c->code] ?? null)<img src="{{ $destinationPhotos[$c->code] }}" alt="" loading="lazy" class="aspect-[4/3] w-full object-cover">@else<div class="aspect-[4/3] w-full bg-sand"></div>@endif<div class="p-4"><p class="font-semibold">{{ $c->name }}</p><p class="text-xs text-navy/70">{{ $c->islands_count }} islands</p></div></a>@endforeach</div></div></section>
+                            <a href="{{ route('islands.index', ['country' => $c->code]) }}" class="dest">@if ($destinationPhotos[$c->code] ?? null)<img src="{{ $destinationPhotos[$c->code] }}" alt="" loading="lazy">@endif<span class="dest-text"><span class="dest-name block">{{ $c->name }}</span><span class="dest-count block">{{ $c->islands_count }} {{ __('islands') }}</span></span></a>@endforeach</div></div></section>
                 @endif
                 @break
             @case('blocks')

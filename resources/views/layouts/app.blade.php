@@ -179,16 +179,16 @@
     <div x-data="{ open: !localStorage.getItem('cookies'), choose: false, analytics: localStorage.getItem('cookies') === 'accepted',
                   keep(yes) { localStorage.setItem('cookies', yes ? 'accepted' : 'declined'); this.analytics = yes; this.open = false; this.choose = false } }"
          x-on:cookie-settings.window="open = true; choose = true" x-show="open" x-cloak role="dialog" aria-label="{{ __('Cookie consent') }}"
-         class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl rounded-2xl bg-white p-5 text-navy shadow-2xl ring-1 ring-navy/10">
-        <p class="text-sm">{{ $site->cookie_text }}</p>
+         class="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl bg-white p-4 text-navy shadow-2xl ring-1 ring-navy/10 sm:inset-x-4 sm:bottom-4 sm:p-5">
+        <p class="text-xs sm:text-sm">{{ $site->cookie_text }}</p>
         <div x-show="choose" class="mt-3 space-y-2 text-sm">
             <label class="flex min-h-11 items-center gap-3"><input type="checkbox" checked disabled class="h-5 w-5">{{ __('Essential (always on)') }}</label>
             <label class="flex min-h-11 items-center gap-3"><input type="checkbox" x-model="analytics" class="h-5 w-5">{{ __('Analytics') }}</label>
         </div>
-        <div class="mt-3 flex flex-wrap gap-3">
+        <div class="mt-3 grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:gap-3">
             <button class="btn-primary !py-2" x-show="!choose" @click="keep(true)">{{ __('Accept') }}</button>
             <button class="btn-ghost !py-2" x-show="!choose" @click="keep(false)">{{ __('Reject non-essential') }}</button>
-            <button class="btn-ghost !py-2" x-show="!choose" @click="choose = true">{{ __('Choose') }}</button>
+            <button class="col-span-2 min-h-11 text-center text-sm font-semibold underline sm:col-span-1" x-show="!choose" @click="choose = true">{{ __('Choose') }}</button>
             <button class="btn-primary !py-2" x-show="choose" @click="keep(analytics)">{{ __('Save choice') }}</button>
         </div>
     </div>

@@ -35,7 +35,7 @@
         <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70">
             <a href="{{ route('home') }}">{{ __('Home') }}</a> / <a href="{{ route('islands.index', ['country' => $island->country_code]) }}">{{ $island->country?->name }}</a> / {{ $title }}</nav>
 
-        <div class="mt-4 grid gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2 sm:h-[28rem]">
+        <div class="gallery-grid mt-4 grid gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2 sm:h-[28rem]">
             @if (($tour['video']['type'] ?? null) === 'file')
                 <div id="video" x-data="lazyVideo" class="relative overflow-hidden bg-navy sm:row-span-2 {{ $photos->isEmpty() ? 'sm:col-span-4' : 'sm:col-span-2' }}">
                     <video x-ref="video" src="{{ $island->video_url }}" poster="{{ $photos->first()?->getUrl('card') }}" preload="none" muted loop playsinline class="h-full min-h-64 w-full object-cover" aria-label="{{ __('Video of') }} {{ $title }}">@if ($cc = $island->getFirstMediaUrl('captions'))<track kind="captions" src="{{ $cc }}" srclang="en" label="English" default>@endif</video>

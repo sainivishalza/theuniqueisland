@@ -12,7 +12,7 @@
 @endphp
 @if ($cards || $tour['modes'])
     <section class="mt-6" aria-label="{{ __('Real views of this island') }}">
-        @if ($cards)<ul class="grid gap-3 {{ count($cards) > 1 ? 'grid-cols-2' : 'grid-cols-1' }} {{ [1 => '', 2 => '', 3 => 'lg:grid-cols-3', 4 => 'lg:grid-cols-4'][count($cards)] }}">
+        @if ($cards)<ul class="grid gap-3 {{ count($cards) > 1 ? 'grid-cols-2' : 'grid-cols-1 exp-solo' }} {{ [1 => '', 2 => '', 3 => 'lg:grid-cols-3', 4 => 'lg:grid-cols-4'][count($cards)] }}">
             @foreach ($cards as [$kind, $image, $title_, $sub])
                 <li class="{{ count($cards) === 3 && $loop->first ? 'col-span-2 lg:col-span-1' : '' }}">
                     @php($inner = view('islands.partials.experience-face', compact('kind', 'image', 'title_', 'sub')))

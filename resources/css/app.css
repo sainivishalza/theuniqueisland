@@ -89,8 +89,21 @@
     .btn-gold { @apply btn bg-teal-ink text-white hover:bg-navy; }
     .on-dark .btn-gold, header .btn-gold { @apply bg-white text-navy hover:bg-sand; }
     .btn-ghost { @apply btn border border-navy/20 text-navy hover:bg-navy hover:text-white; }
-    .card { @apply overflow-hidden rounded-2xl bg-white ring-1 ring-navy/10 transition-shadow duration-200; }
-    a.card:hover, article.card:hover { @apply shadow-xl; }
+    .card { @apply overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-navy/10 transition duration-300; }
+    a.card:hover, article.card:hover { @apply shadow-xl ring-navy/20 motion-safe:-translate-y-1; }
+    .eyebrow { @apply text-xs font-semibold uppercase tracking-widest text-teal-ink; }
+    .card-more { @apply mt-4 inline-flex items-center gap-1 text-sm font-semibold text-teal-ink; }
+    .card-more::after { content: '→'; @apply transition-transform duration-300; }
+    a.card:hover .card-more::after { @apply motion-safe:translate-x-1; }
+    /* A destination: the photograph carries the card, the name sits on a calm shade at the bottom. */
+    .dest { @apply relative block aspect-[4/3] overflow-hidden rounded-2xl bg-navy shadow-sm ring-1 ring-navy/10 transition duration-300; }
+    .dest:hover { @apply shadow-xl motion-safe:-translate-y-1; }
+    .dest img { @apply absolute inset-0 h-full w-full object-cover transition duration-700; }
+    .dest:hover img { @apply motion-safe:scale-105; }
+    .dest::after { content: ''; @apply absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-navy/85 via-navy/35 to-transparent; }
+    .dest-text { @apply absolute inset-x-0 bottom-0 z-10 p-4 text-white; }
+    .dest-name { @apply font-display text-xl font-semibold leading-tight; }
+    .dest-count { @apply mt-0.5 text-xs uppercase tracking-widest text-white/85; }
     .badge { @apply inline-flex min-h-6 items-center rounded-md bg-sand px-3 py-1 text-xs font-semibold text-navy; }
     .skeleton { @apply animate-pulse rounded-xl bg-navy/10; }
     .gold-rule { @apply h-2; }
@@ -128,6 +141,15 @@ html.hc :focus-visible { outline: 4px solid #000; outline-offset: 3px; }
 .exp-card {
     @apply relative flex aspect-[4/3] w-full cursor-pointer items-end overflow-hidden rounded-2xl bg-navy text-left text-white shadow-md transition duration-300 hover:shadow-xl focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold;
 }
+/* On a phone the gallery is a strip to swipe, with the next picture peeking in. */
+@media (max-width: 639px) {
+    .gallery-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 0; gap: 0.5rem; }
+    .gallery-grid::-webkit-scrollbar { display: none; }
+    .gallery-grid > * { flex: 0 0 88%; scroll-snap-align: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1rem; min-height: 0; }
+    .gallery-grid img, .gallery-grid video { height: 100%; width: 100%; object-fit: cover; }
+}
+/* One real view only: a slim banner instead of a tall picture. */
+.exp-solo .exp-card { @apply aspect-[3/1] sm:aspect-[6/1]; }
 .exp-img { @apply absolute inset-0 h-full w-full object-cover transition duration-700; }
 .exp-card:hover .exp-img { scale: 1.03; }
 .exp-shade { @apply absolute inset-x-0 bottom-0 h-2/5 bg-navy/70; }

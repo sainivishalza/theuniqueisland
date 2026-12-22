@@ -26,6 +26,6 @@ it('shows newly published islands on the home page and a starting price per coun
     Island::factory()->create(['status' => 'live', 'country_code' => 'PH', 'title' => ['en' => 'Fresh Cay'], 'published_at' => now(), 'sale_price' => 300000, 'sale_currency' => 'USD']);
     Island::factory()->create(['status' => 'live', 'country_code' => 'PH', 'published_at' => now()->subYear(), 'sale_price' => 900000, 'sale_currency' => 'USD']);
 
-    $this->get('/')->assertSee('Just listed')->assertSee('Fresh Cay');
+    $this->get('/')->assertSee('ust listed')->assertSee('Fresh Cay');
     $this->get(route('countries.index'))->assertSee('From USD 300,000');
 });
