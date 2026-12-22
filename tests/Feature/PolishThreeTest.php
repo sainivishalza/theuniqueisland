@@ -153,3 +153,13 @@ it('translates the account and host area menu', function () {
     $this->actingAs($host->user)->get('/locale/es');
     $this->actingAs($host->user)->get(route('host.dashboard'))->assertOk()->assertSee('Mi cuenta')->assertSee('Búsquedas guardadas')->assertSee('Su área');
 });
+
+it('shows the contact, about, plans, scam alert, cost calculator and 404 pages in Spanish', function () {
+    $this->get('/locale/es');
+    $this->get('/about')->assertOk()->assertSee('Nunca cobramos pagos ni depósitos');
+    $this->get('/cost-calculator')->assertOk()->assertSee('Calculadora de costes de una isla')->assertSee('Seguro al año');
+    $this->get('/scam-alerts')->assertOk()->assertSee('Regla general');
+    $this->get('/plans')->assertOk()->assertSee('Planes para propietarios de islas');
+    $this->get('/contact')->assertOk()->assertSee('Le llamamos');
+    $this->get('/no-such-page')->assertNotFound()->assertSee('Esta isla no está en el mapa.');
+});
