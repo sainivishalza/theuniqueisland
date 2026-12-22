@@ -1,5 +1,5 @@
 @php
-    $heading = $landingHeading ?? match ($listing) { 'sale' => 'Private islands for sale', 'rent' => 'Private islands to rent', default => 'All private islands' };
+    $heading = $landingHeading ?? match ($listing) { 'sale' => __('Private islands for sale'), 'rent' => __('Private islands to rent'), default => __('All private islands') };
     $amenityLabels = \App\Support\IslandVocab::AMENITIES;
     $action = match ($listing) { 'sale' => route('islands.buy'), 'rent' => route('islands.rent'), default => route('islands.index') };
     $query = request()->query();
@@ -37,7 +37,7 @@
         <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>{{ __('Browse by:') }}</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="inline-flex min-h-7 items-center underline">{{ $l }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="inline-flex min-h-7 items-center underline">Under ${{ number_format((int) $b) }}</a>@endforeach</p>
         <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div><h1 class="text-4xl font-bold">{{ $heading }}</h1><div class="gold-rule mt-3"></div>
-                <p class="mt-3 text-sm text-navy/70">{{ $islands->total() }} islands</p></div>
+                <p class="mt-3 text-sm text-navy/70">{{ __(':n islands', ['n' => $islands->total()]) }}</p></div>
             <div class="flex gap-2">
                 <button class="btn-ghost !py-2 lg:hidden" @click="filters = !filters">{{ __('Filters') }}</button>
                 <button class="btn-ghost !py-2" :class="view === 'grid' ? '!bg-navy !text-white' : ''" :aria-pressed="view === 'grid'" @click="view = 'grid'">{{ __('Grid') }}</button>

@@ -79,7 +79,7 @@
 
 @layer components {
     /* Component tokens. A form control, and the two message styles. */
-    .field { @apply w-full rounded-xl border-navy/20; }
+    .field { @apply min-h-11 w-full rounded-xl border-navy/20; }
     .alert { @apply rounded-xl p-3 text-sm; }
     .alert-success { @apply bg-success-surface text-success; }
     .alert-error { @apply bg-danger-surface text-danger; }
