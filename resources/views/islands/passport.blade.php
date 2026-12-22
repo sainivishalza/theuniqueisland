@@ -1,7 +1,7 @@
 @php $title = $island->getTranslation('title', 'en'); @endphp
 <x-app-layout :title="'Ownership passport: '.$title" :description="'What has and has not been checked for '.$title.'.'">
     <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <p class="text-sm"><a class="underline" href="{{ route('islands.show', $island->slug) }}">{{ __('Back to') }} {{ $title }}</a></p>
+        <p class="no-print text-sm"><a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.show', $island->slug) }}">{{ __('Back to') }} {{ $title }}</a></p>
         <h1 class="mt-3 text-3xl sm:text-4xl">{{ __('Ownership passport') }}</h1>
         <p class="mt-2 text-navy/70">{{ $title }} · {{ $island->region ? $island->region.', ' : '' }}{{ $island->country?->name }}</p>
         @if ($island->is_demo)<p class="mt-4 alert alert-error">{{ __('This is a demo listing. It is not a real island and nothing here has been checked.') }}</p>@endif

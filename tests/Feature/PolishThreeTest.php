@@ -120,3 +120,13 @@ it('translates the How we verify page and the guest search prompt', function () 
 it('wires the filter sheet for keyboard and screen readers', function () {
     $this->get('/buy')->assertOk()->assertSee('aria-controls="filter-form"', false)->assertSee('id="filter-form"', false);
 });
+
+it('explains an expired private link in plain words', function () {
+    $host = Host::factory()->create(['status' => 'approved']);
+    $this->get('/broker/'.$host->id.'?expires=1&signature=bad')->assertForbidden()->assertSee('This link has expired')->assertSee('ask our team to send you a new one');
+});
+
+it('translates the footer sentence and the cookie text', function () {
+    $this->get('/locale/es');
+    $this->get('/')->assertOk()->assertSee('Nunca pague un depósito antes de verificar el título.')->assertSee('Usamos cookies para mejorar su experiencia.');
+});

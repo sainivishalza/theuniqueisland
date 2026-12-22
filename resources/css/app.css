@@ -130,6 +130,8 @@
     .card, table, figure { break-inside: avoid; box-shadow: none !important; }
     .card { border: 1px solid #ccc; }
     h1, h2, h3 { break-after: avoid; }
+    body::after { content: 'theuniqueisland.com'; display: block; margin-top: 1.5rem; font-size: 9pt; color: #555; }
+    [class*="bg-success"], .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     img { max-width: 100%; }
 }
 @page { margin: 14mm; }

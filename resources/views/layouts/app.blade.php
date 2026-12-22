@@ -134,7 +134,7 @@
         <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12">
             <div class="lg:col-span-5">
                 <p class="font-display text-2xl text-white">{{ $site->site_name }}</p>
-                <p class="mt-2 max-w-sm text-sm">{{ $site->footer_text }}</p>
+                <p class="mt-2 max-w-sm text-sm">{{ __($site->footer_text) }}</p>
                 <form method="POST" action="{{ route('newsletter.subscribe') }}" hx-boost="false" class="mt-6 max-w-md rounded-2xl bg-white/5 p-5 ring-1 ring-white/10" aria-label="{{ __('Newsletter') }}">@csrf <x-honeypot />
                     <label for="nl-email" class="text-sm font-semibold text-white">{{ __('Occasional news about new islands') }}</label>
                     <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="{{ __('Your email') }}" autocomplete="email" class="field min-h-11 min-w-0 flex-1 !border-white/30 !bg-white/10 text-white"><button class="btn-gold shrink-0">{{ __('Subscribe') }}</button></div>
@@ -181,7 +181,7 @@
                   keep(yes) { localStorage.setItem('cookies', yes ? 'accepted' : 'declined'); this.analytics = yes; this.open = false; this.choose = false } }"
          x-on:cookie-settings.window="open = true; choose = true" x-show="open" x-cloak role="dialog" aria-label="{{ __('Cookie consent') }}"
          class="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl bg-white p-4 text-navy shadow-2xl ring-1 ring-navy/10 sm:inset-x-4 sm:bottom-4 sm:p-5">
-        <p class="text-xs sm:text-sm">{{ $site->cookie_text }}</p>
+        <p class="text-xs sm:text-sm">{{ __($site->cookie_text) }}</p>
         <div x-show="choose" class="mt-3 space-y-2 text-sm">
             <label class="flex min-h-11 items-center gap-3"><input type="checkbox" checked disabled class="h-5 w-5">{{ __('Essential (always on)') }}</label>
             <label class="flex min-h-11 items-center gap-3"><input type="checkbox" x-model="analytics" class="h-5 w-5">{{ __('Analytics') }}</label>

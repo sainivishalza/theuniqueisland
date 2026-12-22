@@ -21,8 +21,8 @@
             <h2 class="text-xl font-semibold">{{ __('Your islands on our site') }} ({{ $islands->count() }})</h2>
             <ul class="mt-3 divide-y divide-navy/10 text-sm">
                 @foreach ($islands as $island)
-                    <li class="flex flex-wrap justify-between gap-2 py-2">
-                        @if ($island->status === 'live')<a class="underline" href="{{ route('islands.show', $island->slug) }}">{{ $island->getTranslation('title', 'en') }}</a>@else<span>{{ $island->getTranslation('title', 'en') }} ({{ __('not public') }})</span>@endif
+                    <li class="flex flex-wrap items-center justify-between gap-x-2 py-1">
+                        @if ($island->status === 'live')<a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.show', $island->slug) }}">{{ $island->getTranslation('title', 'en') }}</a>@else<span>{{ $island->getTranslation('title', 'en') }} ({{ __('not public') }})</span>@endif
                         <span>{{ $island->country?->name }}@if ($island->sale_price) · {{ $island->sale_currency }} {{ number_format((float) $island->sale_price) }}@endif</span>
                     </li>
                 @endforeach
@@ -87,7 +87,7 @@
                     <form method="post" action="{{ $links['accept'] }}" class="mt-4 space-y-3">@csrf
                         <label class="block text-sm" for="name">{{ __('Your full name') }}</label>
                         <input id="name" name="name" required maxlength="160" class="w-full rounded-xl border border-navy/20 p-3">
-                        <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="agree" value="1" required class="mt-1"> {{ __('I may sign for :company and I accept these terms.', ['company' => $host->display_name]) }}</label>
+                        <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="agree" value="1" required class="h-5 w-5 flex-none"> {{ __('I may sign for :company and I accept these terms.', ['company' => $host->display_name]) }}</label>
                         <div x-data="signature"><p class="text-sm">{{ __('Draw your signature with mouse or finger (optional)') }}</p>
                             <canvas x-ref="pad" width="600" height="180" class="mt-1 w-full max-w-xl touch-none rounded-xl border border-navy/20 bg-white" @pointerdown="start" @pointermove="move" @pointerup.window="stop" aria-label="{{ __('Signature box') }}"></canvas>
                             <input type="hidden" name="drawing" x-ref="out"><button type="button" class="btn-ghost mt-2 !py-1" @click="clear">{{ __('Clear') }}</button></div>
