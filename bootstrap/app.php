@@ -18,6 +18,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -48,6 +49,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->report(function (Throwable $e) {
             ErrorLog::record($e);
+        });
+        // A private link (broker page, buyer page, calendar feed) that has expired or was cut short in an email.
+        $exceptions->render(function (InvalidSignatureException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return null;
+            }
+
+            return response()->view('errors.brand', ['code' => 403, 'title' => 'This link has expired', 'message' => 'Private links stop working after a while, or when they are copied only in part. Please ask our team to send you a new one: reply to our last email or use the contact page.'], 403);
         });
         // Admin-managed redirects: a 404 on a known old path sends visitors to the new URL.
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
