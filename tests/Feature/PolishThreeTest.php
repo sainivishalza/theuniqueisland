@@ -15,6 +15,7 @@ it('says on the island page what the ownership is and how far it has been checke
     $island = Island::factory()->create(['status' => 'live', 'ownership_type' => 'freehold']);
     $html = $this->get('/island/'.$island->slug)->assertOk()->assertSee('At a glance')->assertSee('Freehold')->getContent();
     expect($html)->toMatch('/Verified listing|Not yet verified/');
+    expect(substr_count($html, 'aria-label="At a glance"'))->toBe(1);
 });
 
 it('groups the search filters under labels and keeps the field names', function () {
