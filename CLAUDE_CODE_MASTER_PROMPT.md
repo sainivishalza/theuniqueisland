@@ -25,7 +25,7 @@ Worldwide, all countries. Launch focus: Philippines (near Manila), then Asia, Ca
 6. Must work on Hostinger shared hosting: no long-running daemons, no Redis requirement (use file/database cache + database queue run by cron), no Docker.
 
 ## STACK (install exactly)
-- Laravel 13 (already scaffolded — do not run composer create-project), PHP 8.4, MySQL (SQLite for local dev)
+- Laravel 13 (already scaffolded — do not run composer create-project), PHP 8.5, MySQL (SQLite for local dev)
 - **Filament 5** admin panel at `/admin` (`filament/filament:^5.12`; Filament 3 plugins do not support Laravel 13)
 - Front end: Blade, **Tailwind CSS**, **Alpine.js**, **htmx**, **AOS** (scroll animation), **Swiper** (sliders), **GLightbox** (gallery), **Leaflet + OpenStreetMap** (maps, free), **Flatpickr** (date range), self-hosted fonts **Playfair Display** + **Inter**
 

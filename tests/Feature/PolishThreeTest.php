@@ -101,3 +101,7 @@ it('keeps the island actions in a menu on the host dashboard and shows a calm em
     $this->actingAs($host->user)->get(route('host.dashboard'))->assertOk()->assertSee('More')->assertSee('Calendar');
     $this->actingAs($host->user)->get(route('host.enquiries'))->assertOk()->assertSee('No enquiries yet.')->assertSee('appears here and in your email');
 });
+
+it('shows the PHP version in the health check', function () {
+    $this->get('/health')->assertSee('PHP '.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION);
+});

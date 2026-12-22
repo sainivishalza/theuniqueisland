@@ -5,8 +5,8 @@
 #   export DEPLOY_PATH=/home/u123456789/domains/theuniqueisland.com/laravel
 #   # only for the "copy public/" layout (DEPLOY.md, option B):
 #   export DEPLOY_PUBLIC=/home/u123456789/domains/theuniqueisland.com/public_html
-#   # optional: a private key to log in with, and the folder of the server's PHP 8.4 command-line program
-#   # (Hostinger's default `php` on SSH is older than the app needs): export DEPLOY_KEY=~/.ssh/key REMOTE_PHP_DIR=/opt/alt/php84/usr/bin
+#   # optional: a private key to log in with, and the folder of the server's PHP 8.5 command-line program
+#   # (Hostinger's default `php` on SSH is older than the app needs): export DEPLOY_KEY=~/.ssh/key REMOTE_PHP_DIR=/opt/alt/php85/usr/bin
 #   bash scripts/deploy.sh            # DRY_RUN=1 builds the package but does not connect
 #
 # What it does: builds the CSS/JS locally (the server has no Node), installs production-only PHP packages into a temporary copy of

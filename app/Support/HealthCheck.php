@@ -34,6 +34,7 @@ class HealthCheck
     {
         $checks = [
             'database' => $this->guard(fn () => DB::select('select 1') ? [true, 'reachable'] : [false, 'no answer']),
+            'php' => $this->guard(fn () => [true, 'PHP '.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION]),
             'cache' => $this->guard(function () {
                 Cache::put('health.probe', 'ok', 10);
 

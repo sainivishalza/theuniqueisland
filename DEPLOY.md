@@ -3,7 +3,7 @@
 This guide is written for someone who is comfortable following steps but is not a developer. Every command can be copied as is.
 Replace `USER` with your Hostinger username (shown in hPanel under *Hosting → Manage → SSH Access*).
 
-> **Read this first: PHP version.** This application needs **PHP 8.4** (Laravel 13 and several packages require it). Older plans or
+> **Read this first: PHP version.** This application runs on **PHP 8.5** (Hostinger offers it; the code also works on 8.4, which is the minimum in `composer.json`). Older plans or
 > shared hosting that only offers PHP 8.2/8.3 **cannot run it**. Step 1 checks this before you spend any time.
 > hPanel menus change from time to time; if a label below is slightly different, look for the same word nearby.
 
@@ -34,7 +34,7 @@ In hPanel open your hosting plan and confirm all of these. If any is missing, up
 | Need | Where to check | Required |
 |---|---|---|
 | **SSH access** | *Advanced → SSH Access* (enable it, note host, port and username) | Yes |
-| **PHP 8.4** | *Advanced → PHP Configuration* → choose **PHP 8.4** | Yes |
+| **PHP 8.5** | *Advanced → PHP Configuration* → choose **PHP 8.5** | Yes |
 | **MySQL / MariaDB** | *Databases → Management* | Yes |
 | **Cron jobs** | *Advanced → Cron Jobs* | Yes |
 | Free SSL | *Security → SSL* | Yes |
@@ -45,9 +45,9 @@ In hPanel open your hosting plan and confirm all of these. If any is missing, up
 Under *PHP options* set `memory_limit` to **256M** or more, `upload_max_filesize` to **20M** and `post_max_size` to **25M**
 (hosts upload photos up to 10 MB each).
 
-Test it over SSH (Step 4 shows how to log in): `php -v` must print `PHP 8.4.x`. If it prints an older version, the *command line*
-PHP may differ from the website PHP. Run `ls /opt/alt/` or ask Hostinger support how to select 8.4 for SSH
-(often `alias php=/opt/alt/php84/usr/bin/php` in `~/.bashrc`, or `/usr/bin/php8.4`).
+Test it over SSH (Step 4 shows how to log in): `php -v` must print `PHP 8.5.x`. If it prints an older version, the *command line*
+PHP may differ from the website PHP. Run `ls /opt/alt/` or ask Hostinger support how to select 8.5 for SSH
+(often `alias php=/opt/alt/php85/usr/bin/php` in `~/.bashrc`, or `/usr/bin/php8.5`).
 
 Composer: run `composer --version`. If it is missing, install it once in your home folder:
 `curl -sS https://getcomposer.org/installer | php && mkdir -p ~/bin && mv composer.phar ~/bin/composer && echo 'export PATH=$HOME/bin:$PATH' >> ~/.bashrc && source ~/.bashrc`
@@ -181,10 +181,10 @@ One cron job runs everything: the sitemap, saved-search emails, backups and the 
 *Advanced → Cron Jobs*, create a job that runs **every minute**:
 
 ```
-* * * * * /usr/bin/php8.4 /home/USER/domains/theuniqueisland.com/laravel/artisan schedule:run >> /dev/null 2>&1
+* * * * * /usr/bin/php8.5 /home/USER/domains/theuniqueisland.com/laravel/artisan schedule:run >> /dev/null 2>&1
 ```
 
-Use the PHP path Hostinger shows for 8.4 (it may be `/usr/bin/php`, `/opt/alt/php84/usr/bin/php` or similar; `which php` over SSH after selecting 8.4).
+Use the PHP path Hostinger shows for 8.5 (it may be `/usr/bin/php`, `/opt/alt/php85/usr/bin/php` or similar; `which php` over SSH after selecting 8.5).
 Test it by hand: `php artisan schedule:list` should list `queue:work`, `backup:run`, `sitemap:generate` and others.
 **Watch it:** `https://www.theuniqueisland.com/health` answers 200 when the database, cache, storage, queue and this cron job are healthy, and 503 when something is wrong (for example, the cron job stopped ten minutes ago). Point a free uptime monitor (UptimeRobot, Better Stack) at it and have it email you on a 503.
 
@@ -275,7 +275,7 @@ No new server needs. After `migrate --force`: check the `.glb` type with `curl -
 
 Tick every line before telling anyone about the site.
 
-- [ ] `php -v` shows 8.4 and `https://www.theuniqueisland.com` loads (padlock shown).
+- [ ] `php -v` shows 8.5 and `https://www.theuniqueisland.com` loads (padlock shown).
 - [ ] `http://theuniqueisland.com` redirects to `https://www.theuniqueisland.com`.
 - [ ] `php artisan app:preflight` prints no `[FAIL]` lines (it checks debug off, secure cookies, https URL, real mail, queue, Turnstile, no default admin password).
 - [ ] Logged in to `/admin`, changed the admin password and set up two-factor login.

@@ -290,7 +290,7 @@ it('defines the project check scripts and a CI workflow that runs them', functio
     expect($composer['scripts'])->toHaveKeys(['lint', 'fix', 'check'])->and($composer['require'])->not->toHaveKeys(['intervention/image', 'spatie/laravel-query-builder', 'lara-zeus/spatie-translatable']);
 
     $ci = file_get_contents(base_path('.github/workflows/ci.yml'));
-    expect($ci)->toContain('php-version: \'8.4\'')->toContain('pint --test')->toContain('php artisan test')->toContain('composer audit')->toContain('npm audit')->toContain('git diff --exit-code -- public/build')->toContain('unittest discover');
+    expect($ci)->toContain('php-version: \'8.5\'')->toContain('pint --test')->toContain('php artisan test')->toContain('composer audit')->toContain('npm audit')->toContain('git diff --exit-code -- public/build')->toContain('unittest discover');
 });
 
 // ================= review fixes =================

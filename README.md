@@ -3,7 +3,7 @@
 A marketplace for private islands: visitors search, filter and map islands to **buy or rent**; hosts list their own island; admins run
 everything from a control panel; partners can use a documented API. Production target: Hostinger shared hosting (PHP only, no Node, no Redis).
 
-* Laravel 13 · PHP 8.4 · Filament 5 admin at `/admin` · Blade + Tailwind 4 + Alpine + htmx + Leaflet · Sanctum API at `/api/v1` (docs at `/docs/api`)
+* Laravel 13 · PHP 8.5 · Filament 5 admin at `/admin` · Blade + Tailwind 4 + Alpine + htmx + Leaflet · Sanctum API at `/api/v1` (docs at `/docs/api`)
 * MySQL in production, SQLite locally · file cache + database queue (run by one cron line)
 * Deploying? Go straight to **[DEPLOY.md](DEPLOY.md)**.
 
@@ -14,7 +14,7 @@ everything from a control panel; partners can use a documented API. Production t
 
 ## Run it locally
 
-You need PHP 8.4 (with the `mbstring`, `intl`, `gd`, `exif`, `zip`, `pdo_sqlite` extensions), Composer 2, Node 20+ and Git. On Windows,
+You need PHP 8.5 (8.4 still works; with the `mbstring`, `intl`, `gd`, `exif`, `zip`, `pdo_sqlite` extensions), Composer 2, Node 20+ and Git. On Windows,
 [Laravel Herd](https://herd.laravel.com) installs PHP, Composer and Node together.
 
 ```bash
@@ -115,7 +115,7 @@ Run one now with `php artisan backup:run`. To restore: unzip the backup, import 
 
 Full version with explanations: [DEPLOY.md, section 13](DEPLOY.md#13-go-live-checklist).
 
-- [ ] PHP 8.4, SSH, MySQL, cron available on the plan; site loads over `https://www.`
+- [ ] PHP 8.5, SSH, MySQL, cron available on the plan; site loads over `https://www.`
 - [ ] `.env` set from `.env.production.example`; `php artisan app:preflight` shows no `[FAIL]`
 - [ ] **Admin password changed** and two-factor login set up
 - [ ] **Demo data removed**: `php artisan demo:purge`
@@ -136,7 +136,7 @@ Full version with explanations: [DEPLOY.md, section 13](DEPLOY.md#13-go-live-che
 | No emails locally | They are logged; run `php artisan queue:work --stop-when-empty` |
 | Tests run out of memory | Set `memory_limit = 512M` in php.ini |
 | Can't log in to admin | Reset: `php artisan tinker --execute 'App\Models\User::where("email","admin@theuniqueisland.com")->first()->update(["password"=>"NewLongPassword123!","must_change_password"=>true]);'` |
-| A command prints PHP version errors | Use PHP 8.4: `php -v` |
+| A command prints PHP version errors | Use PHP 8.5: `php -v` |
 
 More detail for servers: [DEPLOY.md section 15](DEPLOY.md#15-if-something-goes-wrong). History of decisions and gotchas: [HANDOFF.md](HANDOFF.md). How the code is organised and what to improve next: [docs/architecture.md](docs/architecture.md), [docs/improvements.md](docs/improvements.md).
 Reports: [docs/perf.md](docs/perf.md), [docs/security.md](docs/security.md).

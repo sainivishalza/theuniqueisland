@@ -195,3 +195,5 @@ Full notes: `docs/3d-tours.md` (how to add tours, scenes, changelog) and `docs/p
 - **Honesty rule:** a model is "Real 3D scan" only when the owner picks that main view; every mode is explained on the island page.
 - **Deploy:** run `php artisan migrate --force` (migration `2026_12_30_100000_immersive_tours`); the deploy script already copies `public/build` and `.htaccess` (which now sets the `.glb` type). Check PHP upload limits allow 25 MB (`upload_max_filesize`, `post_max_size`).
 - **Not tested on a real phone** (gyroscope, AR) or on the live host. Translations of the new text are drafts for native review.
+
+- PHP 8.5 move (Dec 2026): all 487 tests pass on PHP 8.5.14. Hostinger has 8.5 (`/opt/alt/php85/usr/bin/php`); it has no usable 8.6 command-line program. `composer.json` still says `^8.4` on purpose: raise it to `^8.5` only after the web PHP, the cron command and `REMOTE_PHP_DIR` all point at 8.5 and the local PHP is 8.5. `/health` shows the PHP version in use.

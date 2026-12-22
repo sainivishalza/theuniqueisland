@@ -1,5 +1,5 @@
 # The Unique Island (theuniqueisland.com)
-# Stack: Laravel 13 + Filament 5 + Blade/Tailwind/Alpine/htmx · MySQL (SQLite dev) · PHP 8.4 · No Node on server
+# Stack: Laravel 13 + Filament 5 + Blade/Tailwind/Alpine/htmx · MySQL (SQLite dev) · PHP 8.5 · No Node on server
 
 Worldwide island marketplace: buy, rent, hosts list their own island. Spec: `PRD.md` + `CLAUDE_CODE_MASTER_PROMPT.md`. Phase briefs: `prompts/phase-N.md` (run with `/phase N`). State: `HANDOFF.md` — read at session start, update after every accepted phase.
 Laravel is already scaffolded in this folder; never run `composer create-project`.
@@ -50,7 +50,7 @@ laravel-specialist · php-pro · ui-designer + frontend-developer · api-designe
 
 ## Foundational Context
 
-This application is a Laravel application running on PHP 8.4. Always use the APIs that match the installed major version of each package — do not assume a version.
+This application is a Laravel application running on PHP 8.5. Always use the APIs that match the installed major version of each package — do not assume a version.
 
 Before relying on a package's API, confirm its installed version:
 - PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
