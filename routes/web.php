@@ -34,6 +34,7 @@ use App\Http\Controllers\Web\NewsletterController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\PassportController;
 use App\Http\Controllers\Web\PasswordResetController;
+use App\Http\Controllers\Web\PinController;
 use App\Http\Controllers\Web\PlansController;
 use App\Http\Controllers\Web\QuestionController;
 use App\Http\Controllers\Web\ReviewController;
@@ -151,6 +152,7 @@ Route::middleware(['signed', 'throttle:30,1'])->prefix('broker/{host}')->name('b
     Route::post('/accept', [BrokerController::class, 'accept'])->name('accept');
     Route::post('/upload', [BrokerController::class, 'upload'])->name('upload');
     Route::post('/price', [BrokerController::class, 'price'])->name('price');
+    Route::post('/details', [BrokerController::class, 'details'])->name('details');
     Route::get('/agreement.pdf', [BrokerController::class, 'pdf'])->name('pdf');
 });
 
@@ -183,6 +185,12 @@ Route::get('/island/{slug}/slideshow', function (string $slug) {
 
     return view('islands.slideshow', ['island' => $island, 'photos' => $photos]);
 })->name('islands.slideshow');
+
+// Staff tool: place missing map pins.
+Route::middleware('auth')->prefix('staff/pins')->group(function () {
+    Route::get('/', [PinController::class, 'show'])->name('staff.pins');
+    Route::post('/{island}', [PinController::class, 'store'])->name('staff.pins.store');
+});
 
 Route::get('/private/{island}', function (Island $island) {
     session()->push('unlocked_islands', $island->id);

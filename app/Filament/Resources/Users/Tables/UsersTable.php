@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Models\User;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -45,6 +47,9 @@ class UsersTable
                 //
             ])
             ->recordActions([
+                Action::make('shortlist')->label('Shortlist')->icon('heroicon-o-heart')->color('gray')->modalSubmitAction(false)
+                    ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false)
+                    ->modalContent(fn (User $record) => view('filament.shortlist', ['islands' => $record->favourites()->with('country')->latest('favourites.created_at')->limit(50)->get()])),
                 EditAction::make(),
             ])
             ->toolbarActions([

@@ -50,6 +50,24 @@
             </section>
         @endif
 
+        @if ($missing->isNotEmpty())
+            <section>
+                <h2 class="text-xl font-semibold">{{ __('Missing details') }} ({{ $missing->count() }})</h2>
+                <p class="mt-1 text-sm">{{ __('For the map position, paste the two numbers from Google Maps, such as 10.12345, 120.54321.') }}</p>
+                @foreach ($missing->take(30) as $row)
+                    @continue($row['missing'] === ['photos'])
+                    <form method="post" action="{{ $links['details'] }}" class="mt-3 flex flex-wrap items-end gap-3 border-b border-navy/10 pb-3">@csrf
+                        <input type="hidden" name="island" value="{{ $row['island']->id }}">
+                        <p class="w-full text-sm font-semibold">{{ $row['island']->getTranslation('title', 'en') }}</p>
+                        @if (in_array('price', $row['missing'], true))<label class="text-sm">{{ __('New price') }}<input type="number" name="price" min="1" step="any" class="field mt-1 block"></label>
+                            <label class="text-sm">{{ __('Currency') }}<select name="currency" class="field mt-1 block">@foreach (\App\Support\Currency::SUPPORTED as $code)<option>{{ $code }}</option>@endforeach</select></label>@endif
+                        @if (in_array('map position', $row['missing'], true))<label class="text-sm">{{ __('Map position') }}<input name="position" placeholder="10.12345, 120.54321" class="field mt-1 block"></label>@endif
+                        <button class="btn-ghost">{{ __('Send') }}</button>
+                    </form>
+                @endforeach
+            </section>
+        @endif
+
         <section>
             <h2 class="text-xl font-semibold">{{ __('Suggest a new price') }}</h2>
             <form method="post" action="{{ $links['price'] }}" class="mt-3 flex flex-wrap items-end gap-3">@csrf

@@ -32,7 +32,7 @@ class Island extends Model implements HasMedia
 
     protected $fillable = [
         'slug', 'host_id', 'title', 'tagline', 'description', 'listing_type',
-        'status', 'country_code', 'region', 'lat', 'lng', 'nearest_city',
+        'status', 'country_code', 'region', 'lat', 'lng', 'proposed_lat', 'proposed_lng', 'nearest_city',
         'distance_to_city_km', 'area_ha', 'island_type', 'ownership_type', 'lease_years', 'sale_price',
         'sale_currency', 'rent_price_night', 'rent_price_week', 'rent_currency', 'min_nights', 'max_guests',
         'bedrooms', 'bathrooms', 'amenities', 'rules', 'cancellation_policy', 'video_url',
@@ -135,6 +135,20 @@ class Island extends Model implements HasMedia
     }
 
     /** Adds `rating_avg` and `rating_count` (approved reviews only) as columns, so listing pages need no extra queries per island. */
+    /** The points of a small line chart of the asking price over time, in a 200 by 50 box. */
+    public function priceSparkline(): string
+    {
+        $changes = $this->priceChanges->sortBy([['created_at', 'asc'], ['id', 'asc']])->values();
+        if ($changes->isEmpty()) {
+            return '';
+        }
+        $series = collect([(float) $changes->first()->old_price])->concat($changes->map(fn ($c) => (float) $c->new_price))->values();
+        $low = $series->min();
+        $span = max(1.0, $series->max() - $low);
+
+        return $series->map(fn (float $v, int $i) => round($i * 200 / max(1, $series->count() - 1), 1).','.round(45 - ($v - $low) / $span * 40, 1))->implode(' ');
+    }
+
     public function scopeWithRating(Builder $query): Builder
     {
         $approved = fn ($q) => $q->where('status', 'approved');

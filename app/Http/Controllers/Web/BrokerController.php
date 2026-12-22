@@ -9,6 +9,8 @@ use App\Models\Host;
 use App\Models\MailMessage;
 use App\Models\PriceProposal;
 use App\Support\Agreement;
+use App\Support\Currency;
+use App\Support\MissingDetails;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -29,8 +31,9 @@ class BrokerController extends Controller
         return view('broker.page', [
             'host' => $host,
             'islands' => $host->islands()->with('country')->orderBy('country_code')->get(),
+            'missing' => MissingDetails::for($host),
             'terms' => $host->commission_percent !== null && $host->rent_commission_percent !== null ? Agreement::lines($host) : null,
-            'links' => collect(['answer', 'confirm', 'accept', 'pdf', 'upload', 'price'])->mapWithKeys(fn (string $name) => [$name => $this->mail->link($host, 'broker.'.$name)]),
+            'links' => collect(['answer', 'confirm', 'accept', 'pdf', 'upload', 'price', 'details'])->mapWithKeys(fn (string $name) => [$name => $this->mail->link($host, 'broker.'.$name)]),
         ]);
     }
 
@@ -112,6 +115,29 @@ class BrokerController extends Controller
         $this->note($host, 'Price change proposed', $island->getTranslation('title', 'en').': '.($island->sale_currency ?: 'USD').' '.number_format((float) $data['price']));
 
         return redirect()->to($this->mail->link($host))->with('status', __('Thank you. We will check the new price before it changes on the site.'));
+    }
+
+    public function details(Request $request, Host $host): RedirectResponse
+    {
+        $this->speak($host);
+        $data = $request->validate(['island' => ['required', 'integer'], 'price' => ['nullable', 'numeric', 'min:1', 'max:1000000000000'], 'currency' => ['nullable', Rule::in(Currency::SUPPORTED)],
+            'position' => ['nullable', 'string', 'max:80', 'regex:/^\s*-?\d{1,2}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?\s*$/']]);
+        $island = $host->islands()->findOrFail($data['island']);
+        $title = $island->getTranslation('title', 'en');
+        // Nothing changes on the public page until staff approve the price and check the position.
+        if (! empty($data['price'])) {
+            PriceProposal::updateOrCreate(['island_id' => $island->id, 'status' => 'waiting'], ['host_id' => $host->id, 'old_price' => $island->sale_price, 'new_price' => $data['price'], 'currency' => $data['currency'] ?? 'USD']);
+            $this->note($host, 'Price sent for '.$title, ($data['currency'] ?? 'USD').' '.number_format((float) $data['price']));
+        }
+        if (! empty($data['position'])) {
+            [$lat, $lng] = array_map('floatval', explode(',', $data['position']));
+            if (abs($lat) <= 90 && abs($lng) <= 180) {
+                $island->update(['proposed_lat' => $lat, 'proposed_lng' => $lng]);
+                $this->note($host, 'Map position sent for '.$title, $lat.', '.$lng.' (check it under Islands, Place missing pins)');
+            }
+        }
+
+        return redirect()->to($this->mail->link($host))->with('status', __('Thank you. We will check it before it appears on the site.'));
     }
 
     public function pdf(Host $host): Response

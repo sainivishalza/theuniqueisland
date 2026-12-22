@@ -10,6 +10,7 @@ use App\Filament\Resources\Islands\IslandResource;
 use App\Models\Host;
 use App\Models\Plan;
 use App\Settings\SiteSettings;
+use App\Support\MissingDetails;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -116,6 +117,26 @@ class HostsTable
                         app(Impersonate::class)->start(auth()->user(), $r->user);
 
                         return redirect()->route('host.dashboard');
+                    }),
+                Action::make('askDetails')->label('Ask for missing details')->icon('heroicon-o-question-mark-circle')->requiresConfirmation()
+                    ->modalDescription('Emails this broker the list of their listings without a price, map position or photos, with their private page to fill them in.')
+                    ->visible(fn (Host $r) => $r->user !== null && $r->permission_status !== 'refused')
+                    ->action(function (Host $r) {
+                        $rows = MissingDetails::for($r);
+                        if ($rows->isEmpty()) {
+                            Notification::make()->title('Nothing is missing')->success()->send();
+
+                            return;
+                        }
+                        $mail = app(BrokerMail::class);
+                        $list = $rows->take(60)->map(fn (array $row) => '- '.$row['island']->getTranslation('title', 'en').': '.implode(', ', $row['missing']))->implode("\n");
+                        try {
+                            $mail->send($r->user->email, 'A few details are missing on your listings', "Hello {$r->user->name},\n\nBuyers ask about these first. Could you add them on your private page?\n".$mail->link($r)."\n\n{$list}\n\nThe Unique Island");
+                            Notification::make()->title('Sent: '.$rows->count().' listing(s) with something missing')->success()->send();
+                        } catch (\Throwable $e) {
+                            report($e);
+                            Notification::make()->title('Not sent')->danger()->send();
+                        }
                     }),
                 Action::make('brokerPage')->label('Their page')->icon('heroicon-o-link')->url(fn (Host $r) => app(BrokerMail::class)->link($r))->openUrlInNewTab(),
                 EditAction::make(),

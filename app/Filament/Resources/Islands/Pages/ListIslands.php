@@ -10,6 +10,7 @@ use App\Filament\Resources\Islands\IslandResource;
 use App\Jobs\ImportIslandPackJob;
 use App\Models\Country;
 use App\Models\Host;
+use App\Models\Island;
 use App\Support\Catalogue;
 use App\Support\IslandImporter;
 use Filament\Actions\Action;
@@ -36,6 +37,8 @@ class ListIslands extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('pins')->label(fn () => 'Place missing pins ('.Island::live()->whereNull('lat')->count().')')->icon('heroicon-o-map-pin')->color('gray')
+                ->visible(fn () => (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false) && Island::live()->whereNull('lat')->exists())->url(fn () => route('staff.pins')),
             Action::make('undo')->label(fn () => 'Undo last publish or hide ('.app(UndoStatus::class)->count().')')->icon('heroicon-o-arrow-uturn-left')->color('gray')
                 ->visible(fn () => app(UndoStatus::class)->count() > 0)->requiresConfirmation()
                 ->action(fn () => Notification::make()->title('Put back '.app(UndoStatus::class)->undo().' listing(s)')->success()->send()),

@@ -44,3 +44,4 @@ Schedule::command('reminders:daily')->dailyAt('07:30');
 Schedule::command('errors:daily')->dailyAt('06:30');
 Schedule::command('backup:verify')->monthlyOn(1, '03:30');
 Schedule::command('links:check')->weeklyOn(0, '05:30');
+Schedule::command('report:monthly')->monthlyOn(1, '06:00');
