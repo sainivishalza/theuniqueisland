@@ -24,7 +24,7 @@ class CountryController extends Controller
 
         // The newest listing with a photo in each country gives the country its picture.
         $photos = Island::whereIn('id', Island::live()->whereHas('media', fn ($q) => $q->where('collection_name', 'photos'))->selectRaw('max(id)')->groupBy('country_code'))->with('media')->get()
-            ->mapWithKeys(fn (Island $i) => [$i->country_code => ['card' => $i->getFirstMediaUrl('photos', 'card'), 'thumb' => $i->getFirstMediaUrl('photos', 'thumb')]])->all();
+            ->mapWithKeys(fn (Island $i) => [$i->country_code => ['card' => $i->getFirstMediaUrl('photos', 'card'), 'thumb' => $i->getFirstMediaUrl('photos', 'thumb'), 'tiny' => ($m = $i->getFirstMedia('photos')) && $m->hasGeneratedConversion('tiny') ? $m->getUrl('tiny') : null]])->all();
 
         $sort = in_array(request('sort'), ['name', 'price'], true) ? request('sort') : 'islands';
         $countries = match ($sort) {

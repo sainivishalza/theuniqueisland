@@ -44,7 +44,7 @@ class MailMessageResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        return (string) MailMessage::where('direction', 'in')->where('is_spam', false)->whereNull('read_at')->count() ?: null;
+        return (string) MailMessage::where('direction', 'in')->where('is_spam', false)->whereNull('read_at')->notFromSite()->count() ?: null;
     }
 
     /** The same form writes a new message and a reply. */
@@ -133,6 +133,12 @@ class MailMessageResource extends Resource
                 TextColumn::make('sent_at')->label('Date')->visibleFrom('sm')->dateTime('j M Y H:i')->sortable(),
             ])
             ->filters([
+                SelectFilter::make('source')->label('Show')->options(['people' => 'Mail from people', 'site' => 'Notices from the site', 'all' => 'Everything'])->default('people')->selectablePlaceholder(false)
+                    ->query(fn ($query, array $data) => match ($data['value'] ?? 'people') {
+                        'site' => $query->fromSite(),
+                        'all' => $query,
+                        default => $query->notFromSite(),
+                    }),
                 SelectFilter::make('direction')->options(['in' => 'Received', 'out' => 'Sent', 'due' => 'Scheduled']),
                 TernaryFilter::make('is_spam')->label('Junk')->placeholder('Without junk')->trueLabel('Junk only')->falseLabel('Without junk')
                     ->queries(true: fn ($query) => $query->where('is_spam', true), false: fn ($query) => $query->where('is_spam', false), blank: fn ($query) => $query->where('is_spam', false)),

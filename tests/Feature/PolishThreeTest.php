@@ -3,6 +3,7 @@
 use App\Models\Enquiry;
 use App\Models\Host;
 use App\Models\Island;
+use App\Models\MailMessage;
 use App\Models\Page;
 use App\Models\User;
 use Database\Seeders\CountrySeeder;
@@ -137,4 +138,11 @@ it('loads the first country photo at once and the rest lazily, in two sizes', fu
     $island->addMedia(UploadedFile::fake()->image('a.jpg', 900, 600))->toMediaCollection('photos');
     $html = $this->get('/countries')->assertOk()->getContent();
     expect($html)->toContain('fetchpriority="high"')->and($html)->toContain('srcset=');
+});
+
+it('keeps the notices the site mails itself out of the mail inbox count', function () {
+    $own = MailMessage::siteAddresses()[0] ?? 'hello@example.com';
+    MailMessage::create(['direction' => 'in', 'email' => $own, 'name' => 'The Unique Island', 'subject' => 'Weekly check: 0 broken link(s)', 'body' => 'ok', 'message_id' => 'a1', 'sent_at' => now()]);
+    MailMessage::create(['direction' => 'in', 'email' => 'buyer@example.test', 'name' => 'Buyer', 'subject' => 'Hello', 'body' => 'hi', 'message_id' => 'a2', 'sent_at' => now()]);
+    expect(MailMessage::fromSite()->count())->toBe(1)->and(MailMessage::notFromSite()->count())->toBe(1);
 });
