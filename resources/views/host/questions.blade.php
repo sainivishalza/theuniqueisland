@@ -8,6 +8,6 @@
                 <form method="POST" action="{{ route('host.questions.answer', $q) }}" class="mt-3 space-y-2">@csrf<textarea name="answer" rows="3" required minlength="2" maxlength="1500" class="field" placeholder="{{ __('Your answer') }}">{{ $q->answer }}</textarea>
                     <button class="btn-primary !py-2">{{ $q->status === 'published' ? 'Update answer' : 'Publish answer' }}</button></form>
                 <form method="POST" action="{{ route('host.questions.hide', $q) }}" class="mt-2">@csrf @method('DELETE')<button class="text-xs underline">{{ __('Remove this question') }}</button></form></article>
-        @empty<p class="text-navy/70">{{ __('No questions yet.') }}</p>@endforelse</div>
+        @empty<div class="card p-10 text-center"><svg viewBox="0 0 24 24" class="icon mx-auto h-10 w-10 text-teal-ink" aria-hidden="true"><path d="M4 5h16v12H8l-4 4zM8 9h8M8 12h5"/></svg><p class="mt-3 font-display text-2xl">{{ __('No questions yet.') }}</p><p class="mx-auto mt-2 max-w-md text-sm text-navy/70">{{ __('Visitors can ask a public question on each island page. You can answer it here.') }}</p></div>@endforelse</div>
         <div class="mt-6">{{ $questions->links() }}</div></div>
 </x-panel>

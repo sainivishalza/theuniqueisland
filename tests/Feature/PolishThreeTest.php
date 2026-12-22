@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Enquiry;
 use App\Models\Host;
 use App\Models\Island;
 use App\Models\Page;
@@ -7,6 +8,7 @@ use App\Models\User;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Markdown;
 
 uses(RefreshDatabase::class);
 
@@ -88,6 +90,14 @@ it('folds the extra hero search fields behind a link on phones', function () {
 
 it('sends branded mail using our own theme', function () {
     expect(config('mail.markdown.theme'))->toBe('island');
-    $html = (string) app(\Illuminate\Mail\Markdown::class)->render('mail.enquiry-confirmation', ['enquiry' => \App\Models\Enquiry::factory()->make()]);
+    $html = (string) app(Markdown::class)->render('mail.enquiry-confirmation', ['enquiry' => Enquiry::factory()->make()]);
     expect($html)->toContain('#12727F');
+});
+
+it('keeps the island actions in a menu on the host dashboard and shows a calm empty state', function () {
+    $host = Host::factory()->create(['status' => 'approved']);
+    $host->user->assignRole('host');
+    Island::factory()->create(['host_id' => $host->id, 'status' => 'live']);
+    $this->actingAs($host->user)->get(route('host.dashboard'))->assertOk()->assertSee('More')->assertSee('Calendar');
+    $this->actingAs($host->user)->get(route('host.enquiries'))->assertOk()->assertSee('No enquiries yet.')->assertSee('appears here and in your email');
 });

@@ -26,7 +26,7 @@
                 <div class="panel-stat"><dt class="text-xs uppercase tracking-wide text-navy/70">{{ $k }}</dt><dd class="font-display text-3xl font-bold">{{ number_format($v) }}</dd></div>@endforeach
         </dl>
 
-        <div class="panel-table mt-10 overflow-x-auto"><table class="w-full min-w-[44rem] text-left text-sm">
+        <div class="panel-table mt-10 overflow-x-auto"><table class="w-full min-w-[36rem] text-left text-sm">
             <thead class="text-xs uppercase text-navy/70"><tr><th class="p-3">{{ __('Island') }}</th><th class="p-3">{{ __('Status') }}</th><th class="p-3">{{ __('Views') }}</th><th class="p-3">{{ __('Enquiries') }}</th><th class="p-3">{{ __('Saved') }}</th><th class="p-3"></th></tr></thead>
             <tbody class="[&_tr]:border-t [&_tr]:border-navy/10 [&_td]:p-3">
             @forelse ($islands as $i)
@@ -36,15 +36,20 @@
                     <svg viewBox="0 0 100 26" class="mt-1 h-6 w-28 text-teal-ink" role="img" aria-label="Views in the last 30 days: {{ array_sum($series[$i->id]) }}"><polyline points="{{ $counter->sparkline($series[$i->id]) }}" fill="none" stroke="currentColor" stroke-width="1.5" /></svg><span class="text-xs font-normal text-navy/70">{{ __(':count views in 30 days', ['count' => array_sum($series[$i->id])]) }}</span>
                     @if ($i->status === 'live')<details class="mt-1 text-xs font-normal"><summary class="cursor-pointer text-navy/70">{{ __('Show this island on your website') }}</summary><p class="mt-1">{{ __('Paste this where you want the card to appear:') }}</p><textarea readonly rows="3" class="field text-xs" onclick="this.select()" aria-label="{{ __('Embed code') }}">&lt;iframe src="{{ route('islands.embed', $i->slug) }}" width="360" height="430" style="border:0;max-width:100%" loading="lazy" title="{{ $i->getTranslation('title', 'en') }}"&gt;&lt;/iframe&gt;</textarea></details>@endif</td>
                     <td><x-badge>{{ ucfirst($i->status) }}</x-badge>@if ($i->status === 'rejected' && $i->rejection_reason)<span class="mt-1 block max-w-xs text-xs text-danger">{{ __('Reason: :reason', ['reason' => $i->rejection_reason]) }}</span>@endif @if ($i->expires_at && in_array($i->status, ['live', 'expired']))<span class="mt-1 block text-xs text-navy/70">{{ $i->status === 'expired' ? 'Expired' : 'Expires' }} {{ $i->expires_at->toFormattedDateString() }}</span>@endif</td><td>{{ $i->views }}</td><td>{{ $i->enquiries_count }}</td><td>{{ $i->favourited_by_count }}</td>
-                    <td><div class="flex flex-wrap justify-end gap-2">
-                        <a class="btn-ghost !py-1.5" href="{{ route('host.islands.wizard', [$i, 1]) }}">{{ __('Edit') }}</a>
-                        <a class="btn-ghost !py-1.5" href="{{ route('host.availability', $i) }}">{{ __('Calendar') }}</a>
-                        <a class="btn-ghost !py-1.5" href="{{ route('host.tour', $i) }}">{{ __('3D / Tour') }}</a>
-                        @if (app(\App\Actions\Islands\ChangeIslandStatus::class)->canRenew($i))<form method="POST" action="{{ route('host.islands.status', $i) }}">@csrf<input type="hidden" name="action" value="renew"><button class="btn-gold !py-1.5">{{ __('Renew') }}</button></form>@endif
-                        @foreach (['live' => [['pause', 'Pause']], 'paused' => [['resume', 'Resume'], ['sold', 'Mark sold']]] as $st => $acts)
-                            @if ($i->status === $st) @foreach ($acts as [$a, $l])<form method="POST" action="{{ route('host.islands.status', $i) }}">@csrf<input type="hidden" name="action" value="{{ $a }}"><button class="btn-ghost !py-1.5">{{ $l }}</button></form>@endforeach @endif
-                        @endforeach
-                        @if ($i->status === 'live')<form method="POST" action="{{ route('host.islands.status', $i) }}">@csrf<input type="hidden" name="action" value="sold"><button class="btn-ghost !py-1.5">{{ __('Mark sold') }}</button></form>@endif
+                    <td class="align-top"><div class="flex flex-col items-end gap-2">
+                        <div class="flex flex-wrap justify-end gap-2">
+                            <a class="btn-primary !py-1.5" href="{{ route('host.islands.wizard', [$i, 1]) }}">{{ __('Edit') }}</a>
+                            @if (app(\App\Actions\Islands\ChangeIslandStatus::class)->canRenew($i))<form method="POST" action="{{ route('host.islands.status', $i) }}">@csrf<input type="hidden" name="action" value="renew"><button class="btn-gold !py-1.5">{{ __('Renew') }}</button></form>@endif
+                        </div>
+                        <details class="min-w-36 text-start"><summary class="btn-ghost !py-1.5 w-full cursor-pointer list-none justify-center whitespace-nowrap">{{ __('More') }} ▾</summary>
+                            <div class="mt-2 flex flex-col gap-0.5 rounded-xl bg-sand p-1 text-sm [&_a]:block [&_a]:rounded-lg [&_a]:px-3 [&_a]:py-2 [&_a:hover]:bg-white [&_button]:block [&_button]:w-full [&_button]:rounded-lg [&_button]:px-3 [&_button]:py-2 [&_button]:text-start [&_button:hover]:bg-white">
+                                <a href="{{ route('host.availability', $i) }}">{{ __('Calendar') }}</a>
+                                <a href="{{ route('host.tour', $i) }}">{{ __('3D / Tour') }}</a>
+                                @foreach (['live' => [['pause', 'Pause']], 'paused' => [['resume', 'Resume'], ['sold', 'Mark sold']]] as $st => $acts)
+                                    @if ($i->status === $st) @foreach ($acts as [$a, $l])<form method="POST" action="{{ route('host.islands.status', $i) }}">@csrf<input type="hidden" name="action" value="{{ $a }}"><button>{{ __($l) }}</button></form>@endforeach @endif
+                                @endforeach
+                                @if ($i->status === 'live')<form method="POST" action="{{ route('host.islands.status', $i) }}">@csrf<input type="hidden" name="action" value="sold"><button>{{ __('Mark sold') }}</button></form>@endif
+                            </div></details>
                     </div></td></tr>
             @empty
                 <tr><td colspan="6" class="py-10 text-center text-navy/70">{{ __('No islands yet. Add your first one.') }}</td></tr>

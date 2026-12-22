@@ -19,7 +19,7 @@
                         <textarea name="body" x-model="body" rows="4" required minlength="2" maxlength="3000" class="field" placeholder="Write your reply to {{ $e->name }}"></textarea>
                         <label class="flex items-start gap-2 text-xs"><input type="checkbox" name="share_email" value="1" checked> {{ __('Let :name answer me directly by email (this shares your email address with them)', ['name' => $e->name]) }}</label>
                         <button class="btn-primary !py-2">{{ __('Send reply') }}</button></form></details>@endif</article>
-        @empty<p class="text-navy/70">{{ __('No enquiries yet.') }}</p>@endforelse</div>
+        @empty<div class="card p-10 text-center"><svg viewBox="0 0 24 24" class="icon mx-auto h-10 w-10 text-teal-ink" aria-hidden="true"><path d="M4 5h16v12H8l-4 4zM8 9h8M8 12h5"/></svg><p class="mt-3 font-display text-2xl">{{ __('No enquiries yet.') }}</p><p class="mx-auto mt-2 max-w-md text-sm text-navy/70">{{ __('When someone writes about one of your islands, it appears here and in your email.') }}</p></div>@endforelse</div>
         <div class="mt-6">{{ $enquiries->links() }}</div>
         <section class="mt-12"><h2 class="text-2xl font-semibold">{{ __('Reply templates') }}</h2><p class="text-sm text-navy/70">{{ __('Save answers you send often. Pick one from the Reply box.') }}</p>
             <ul class="mt-3 space-y-2">@foreach ($templates as $t)<li class="card flex items-start justify-between gap-3 p-4 text-sm"><div><p class="font-semibold">{{ $t->title }}</p><p class="whitespace-pre-line text-navy/70">{{ \Illuminate\Support\Str::limit($t->body, 160) }}</p></div>

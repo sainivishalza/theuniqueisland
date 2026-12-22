@@ -14,7 +14,7 @@
     if ($user->host?->status === 'approved') {
         $groups['Hosting'] = [
             ['host.dashboard', 'Dashboard', 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'],
-            ['host.enquiries', 'Leads', 'M4 5h16v14H4zM4 7l8 6 8-6'],
+            ['host.enquiries', 'Enquiries', 'M4 5h16v14H4zM4 7l8 6 8-6'],
             ['host.questions', 'Questions', 'M9 9a3 3 0 1 1 4 2.800c-.700.300-1 .900-1 1.700M12 17h.010M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z'],
             ['host.plan', 'Plan', 'M12 3l2.700 5.600 6 .900-4.400 4.300 1 6-5.300-2.800-5.300 2.800 1-6L3.300 9.500l6-.900z'],
             ['host.import', 'Import', 'M12 15V4M8 8l4-4 4 4M4 15v5h16v-5'],
