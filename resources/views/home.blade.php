@@ -43,6 +43,13 @@
                         @if ($heroIsland && ! $heroVideo && ! $site->hero_image)<a href="{{ route('islands.show', $heroIsland->slug) }}" class="mt-4 inline-flex min-h-11 items-center text-xs text-white underline">{{ __('Photo') }}: {{ $heroIsland->getTranslation('title', 'en') }}</a>@endif
                     </div>
                 </section>
+                <section class="border-b border-navy/10 bg-sand/60" aria-label="{{ __('How we keep buyers safe') }}">
+                    <ul class="mx-auto grid max-w-7xl gap-5 px-4 py-6 text-sm sm:px-6 md:grid-cols-3 md:gap-8">
+                        <li class="flex gap-3"><svg viewBox="0 0 24 24" class="icon mt-0.5 h-6 w-6 flex-none text-teal-ink" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM9 9l6 6M15 9l-6 6"/></svg><span><strong class="block">{{ __('No payments taken here') }}</strong><span class="text-navy/70">{{ __('You agree terms directly with the owner. Never pay a deposit before the title is checked.') }}</span></span></li>
+                        <li class="flex gap-3"><svg viewBox="0 0 24 24" class="icon mt-0.5 h-6 w-6 flex-none text-teal-ink" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg><span><a href="{{ url('/guides/can-foreigners-buy-an-island') }}" class="block font-bold underline decoration-gold">{{ __('Ownership guide') }}</a><span class="text-navy/70">{{ __('Can foreigners buy an island? Freehold, leasehold and title types explained.') }}</span></span></li>
+                        <li class="flex gap-3"><svg viewBox="0 0 24 24" class="icon mt-0.5 h-6 w-6 flex-none text-teal-ink" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg><span><a href="{{ url('/how-we-verify') }}" class="block font-bold underline decoration-gold">{{ __('How we verify') }}</a><span class="text-navy/70">{{ __('See which documents and checks stand behind each badge.') }}</span></span></li>
+                    </ul>
+                </section>
                 @if ($stats['Islands'] > 0)
                 <section class="border-b border-navy/10 bg-white py-8"><dl class="mx-auto grid max-w-5xl grid-cols-3 gap-4 px-4 text-center">
                     @foreach ($stats as $label => $n)<div class="flex flex-col-reverse"><dt class="text-sm text-navy/70">{{ __($label) }}</dt><dd class="font-display text-3xl font-semibold tabular-nums md:text-4xl">{{ number_format($n) }}</dd></div>@endforeach

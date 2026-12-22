@@ -73,8 +73,8 @@ class IslandController extends Controller
             'landingIntro' => $intro,
             'filters' => $filters,
             'countries' => Country::orderBy('name')->get(),
-            'markers' => $search->query($filters)->whereNotNull('lat')->whereNotNull('lng')->setEagerLoads([])->reorder()->limit(500)->get(['slug', 'title', 'lat', 'lng', 'ownership_type'])
-                ->map(fn ($i) => ['slug' => $i->slug, 'title' => $i->getTranslation('title', 'en'), 'lat' => (float) $i->lat, 'lng' => (float) $i->lng, 'own' => match ($i->ownership_type) {
+            'markers' => $search->query($filters)->whereNotNull('lat')->whereNotNull('lng')->setEagerLoads([])->reorder()->limit(500)->get(['slug', 'title', 'lat', 'lng', 'ownership_type', 'sale_price', 'sale_currency', 'listing_type'])
+                ->map(fn ($i) => ['slug' => $i->slug, 'title' => $i->getTranslation('title', 'en'), 'lat' => (float) $i->lat, 'lng' => (float) $i->lng, 'price' => $i->sale_price ? Currency::format((float) $i->sale_price, $i->sale_currency) : null, 'own' => match ($i->ownership_type) {
                     'freehold', 'torrens_title' => 'title', 'leasehold' => 'lease', default => 'other'
                 }])->values(),
         ]);

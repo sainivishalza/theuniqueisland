@@ -166,7 +166,7 @@ it('does not let in-page navigation open a gallery photo as a web page', functio
     imagejpeg(imagecreatetruecolor(900, 600));
     $island->addMedia(UploadedFile::fake()->createWithContent('a.jpg', ob_get_clean()))->toMediaCollection('photos');
 
-    $this->get(route('islands.show', $island->slug))->assertOk()->assertSee('hx-boost="false" class="glightbox', false);
+    $this->get(route('islands.show', $island->slug))->assertOk()->assertSee('hx-boost="false" data-thumb=', false)->assertSee('class="glightbox', false);
 });
 
 it('lets only staff preview the story of a hidden draft', function () {

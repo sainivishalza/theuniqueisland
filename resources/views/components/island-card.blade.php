@@ -23,7 +23,7 @@
             <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-navy/10 pt-3 text-xs text-navy/80"><span class="badge !min-h-0 !py-0.5">{{ $held ?? __('Ownership type not stated') }}</span><span class="text-navy/70">{{ $island->is_verified ? __('Verified listing') : __('Not yet verified') }}</span></p>
             <div class="mt-auto flex items-end justify-between pt-3 text-sm">
                 <span class="text-navy/70">{{ \App\Support\Area::format($island->area_ha) }}</span>
-                <span class="text-right font-display text-lg font-semibold">
+                <span class="text-end font-display text-lg font-semibold">
                     @if ($island->sale_price){{ \App\Support\Currency::format((float) $island->sale_price, $island->sale_currency) }}@endif
                     @if (! $island->sale_price && ! $island->rent_price_night)<span class="font-sans text-sm font-normal text-navy/70">{{ __('Price on request') }}</span>@endif
                     @if (! empty($island->dropped_from))<span class="block text-xs font-semibold text-success">Price reduced from {{ \App\Support\Currency::format((float) $island->dropped_from, $island->sale_currency) }}</span>@endif

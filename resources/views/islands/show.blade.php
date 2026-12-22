@@ -43,13 +43,17 @@
                 </div>
             @endif
             @forelse (($tour['video']['type'] ?? null) === 'file' ? $photos->take(4) : $photos->take(5) as $i => $photo)
-                <a href="{{ $photo->getUrl('hero') }}" hx-boost="false" class="glightbox {{ $photos->count() === 1 ? (($tour['video']['type'] ?? null) === 'file' ? 'sm:col-span-2 sm:row-span-2' : 'sm:col-span-4 sm:row-span-2') : ($i === 0 && ($tour['video']['type'] ?? null) !== 'file' ? 'sm:col-span-2 sm:row-span-2' : '') }}{{ $i > 0 && $photos->count() === 3 ? ' sm:row-span-2' : '' }}{{ $i > 0 && $photos->count() === 2 ? ' sm:col-span-2 sm:row-span-2' : '' }} overflow-hidden"><img {!! $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' !!} decoding="async" width="800" height="600" src="{{ $photo->getUrl('card') }}" srcset="{{ $photo->getUrl('thumb') }} 400w, {{ $photo->getUrl('card') }} 800w, {{ $photo->getUrl('hero') }} 1600w" sizes="{{ $i === 0 ? '(min-width: 640px) 50vw, 100vw' : '25vw' }}" alt="{{ $photo->getCustomProperty('alt') ?: $title }}" class="aspect-[4/3] h-full w-full object-cover sm:aspect-auto"></a>
+                <a href="{{ $photo->getUrl('hero') }}" hx-boost="false" data-thumb="{{ $photo->getUrl('thumb') }}" class="glightbox {{ $photos->count() === 1 ? (($tour['video']['type'] ?? null) === 'file' ? 'sm:col-span-2 sm:row-span-2' : 'sm:col-span-4 sm:row-span-2') : ($i === 0 && ($tour['video']['type'] ?? null) !== 'file' ? 'sm:col-span-2 sm:row-span-2' : '') }}{{ $i > 0 && $photos->count() === 3 ? ' sm:row-span-2' : '' }}{{ $i > 0 && $photos->count() === 2 ? ' sm:col-span-2 sm:row-span-2' : '' }} overflow-hidden"><img {!! $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' !!} decoding="async" width="800" height="600" src="{{ $photo->getUrl('card') }}" srcset="{{ $photo->getUrl('thumb') }} 400w, {{ $photo->getUrl('card') }} 800w, {{ $photo->getUrl('hero') }} 1600w" sizes="{{ $i === 0 ? '(min-width: 640px) 50vw, 100vw' : '25vw' }}" alt="{{ $photo->getCustomProperty('alt') ?: $title }}" class="aspect-[4/3] h-full w-full object-cover sm:aspect-auto"></a>
             @empty
                 @if (($tour['video']['type'] ?? null) !== 'file')
                 <x-island-media :island="$island" conversion="hero" :priority="true" class="min-h-64 sm:col-span-4 sm:row-span-2 h-full w-full" />
                 @endif
             @endforelse
+            @foreach ($photos->slice(($tour['video']['type'] ?? null) === 'file' ? 4 : 5) as $photo)
+                <a href="{{ $photo->getUrl('hero') }}" hx-boost="false" data-thumb="{{ $photo->getUrl('thumb') }}" class="glightbox hidden" tabindex="-1" aria-hidden="true"></a>
+            @endforeach
         </div>
+        @if ($photos->count() > 1)<p class="mt-2 text-end"><button type="button" data-gallery-start class="inline-flex min-h-11 items-center gap-2 rounded-full bg-sand px-4 text-sm font-semibold transition-colors hover:bg-navy hover:text-white"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4"/></svg>{{ __('View all :n photos', ['n' => $photos->count()]) }}</button></p>@endif
 
         @if (! empty($fit) && ($fit['met'] || $fit['missed']))
             <section class="mt-4 rounded-2xl border border-navy/15 p-4 text-sm" aria-label="Your fit"><p class="font-semibold">{{ $fit['score'] }}% of your wishes</p>

@@ -200,6 +200,15 @@ Alpine.data('islandMap', (markers, single = false, labels = {}) => ({
         this.map.setView([m.lat, m.lng], 4, { animate: false });
         still ? this.map.setView([m.lat, m.lng], 14, { animate: false }) : this.map.flyTo([m.lat, m.lng], 14, { duration: 4 });
     },
+    /** The little card shown when a pin is hovered: name and price, built with text nodes so nothing is injected. */
+    tip(m) {
+        const box = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = m.title;
+        box.append(name);
+        if (m.price) { const price = document.createElement('div'); price.textContent = m.price; box.append(price); }
+        return box;
+    },
     cluster(L, markers) {
         const CELL = 56; // pixels: islands closer than this on screen are grouped
         this.layer.clearLayers();
@@ -212,7 +221,7 @@ Alpine.data('islandMap', (markers, single = false, labels = {}) => ({
         cells.forEach((group) => {
             if (group.length === 1) {
                 const m = group[0];
-                L.circleMarker([m.lat, m.lng], { radius: 8, color: '#FFFFFF', fillColor: ({ title: '#12707C', lease: '#C9A24B', other: '#7A8791' })[m.own] ?? '#12707C', fillOpacity: 0.9 }).bindPopup(`<a href="/island/${m.slug}">${m.title.replace(/[<>&"]/g, '')}</a>`).addTo(this.layer);
+                L.circleMarker([m.lat, m.lng], { radius: 8, color: '#FFFFFF', fillColor: ({ title: '#12707C', lease: '#C9A24B', other: '#7A8791' })[m.own] ?? '#12707C', fillOpacity: 0.9 }).bindTooltip(this.tip(m), { direction: 'top', offset: [0, -8], opacity: 1, className: 'map-tip' }).bindPopup(`<a href="/island/${m.slug}">${m.title.replace(/[<>&"]/g, '')}</a>`).addTo(this.layer);
                 return;
             }
             const lat = group.reduce((s, m) => s + m.lat, 0) / group.length;
@@ -304,15 +313,36 @@ Alpine.data('gallery', () => ({
     lightbox: null,
     init() {
         this.$root.addEventListener('click', async (e) => {
-            const link = e.target.closest('.glightbox');
+            const link = e.target.closest('.glightbox, [data-gallery-start]');
             if (!link) return;
             e.preventDefault();
+            const links = [...this.$root.querySelectorAll('.glightbox')];
             if (!this.lightbox) {
                 const GLightbox = (await import('glightbox')).default;
                 await import('glightbox/dist/css/glightbox.min.css');
                 this.lightbox = GLightbox({ selector: '.glightbox', touchNavigation: true, loop: true });
+                // A strip of small pictures under the big one: tap one to jump to it.
+                let strip = null;
+                this.lightbox.on('open', () => {
+                    strip = document.createElement('div');
+                    strip.className = 'gl-thumbs';
+                    links.forEach((a, i) => {
+                        if (!a.dataset.thumb) return;
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.setAttribute('aria-label', `Photo ${i + 1}`);
+                        const im = new Image();
+                        im.src = a.dataset.thumb; im.alt = ''; im.loading = 'lazy';
+                        b.append(im);
+                        b.addEventListener('click', () => this.lightbox.goToSlide(i));
+                        strip.append(b);
+                    });
+                    document.querySelector('.glightbox-container')?.append(strip);
+                });
+                this.lightbox.on('slide_changed', ({ current }) => strip?.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', String(i === current.index))));
+                this.lightbox.on('close', () => { strip?.remove(); strip = null; });
             }
-            this.lightbox.openAt([...this.$root.querySelectorAll('.glightbox')].indexOf(link));
+            this.lightbox.openAt(link.hasAttribute('data-gallery-start') ? 0 : links.indexOf(link));
         });
     },
 }));

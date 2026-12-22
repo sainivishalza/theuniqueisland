@@ -56,10 +56,10 @@
                 @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" @if (! empty($item['new_tab'])) target="_blank" rel="noopener" @endif class="hover:text-gold">{{ __($item['label']) }}</a>@endforeach
                 @if (count(config('app.supported_locales')) > 1)
                     <details class="relative"><summary class="cursor-pointer list-none hover:text-gold" aria-label="Language: {{ config('app.locale_names')[app()->getLocale()] ?? app()->getLocale() }}"><svg viewBox="0 0 24 24" class="icon mr-1 align-[-3px]" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>{{ config('app.locale_names')[app()->getLocale()] ?? strtoupper(app()->getLocale()) }}</summary>
-                        <div class="absolute right-0 z-40 mt-2 min-w-44 rounded-xl bg-white p-2 text-navy shadow-xl ring-1 ring-navy/10">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" hx-boost="false" lang="{{ $code }}" hreflang="{{ $code }}" @if ($code === app()->getLocale()) aria-current="true" @endif class="flex items-center justify-between gap-4 rounded-lg px-4 py-2 hover:bg-sand {{ $code === app()->getLocale() ? 'font-semibold' : '' }}">{{ config('app.locale_names')[$code] ?? strtoupper($code) }}@if ($code === app()->getLocale())<span aria-hidden="true" class="text-teal-ink">✓</span>@endif</a>@endforeach</div></details>
+                        <div class="absolute end-0 z-40 mt-2 min-w-44 rounded-xl bg-white p-2 text-navy shadow-xl ring-1 ring-navy/10">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" hx-boost="false" lang="{{ $code }}" hreflang="{{ $code }}" @if ($code === app()->getLocale()) aria-current="true" @endif class="flex items-center justify-between gap-4 rounded-lg px-4 py-2 hover:bg-sand {{ $code === app()->getLocale() ? 'font-semibold' : '' }}">{{ config('app.locale_names')[$code] ?? strtoupper($code) }}@if ($code === app()->getLocale())<span aria-hidden="true" class="text-teal-ink">✓</span>@endif</a>@endforeach</div></details>
                 @endif
                 <details class="relative"><summary class="cursor-pointer list-none hover:text-gold">{{ $cur }}</summary>
-                    <div class="absolute right-0 mt-2 rounded-xl bg-white p-2 text-navy shadow-xl">
+                    <div class="absolute end-0 mt-2 rounded-xl bg-white p-2 text-navy shadow-xl">
                         @foreach (\App\Support\Currency::SUPPORTED as $code)
                             <a href="{{ route('currency', $code) }}" hx-boost="false" class="block rounded-lg px-4 py-1.5 hover:bg-sand {{ $code === $cur ? 'font-bold' : '' }}">{{ $code }}</a>
                         @endforeach
@@ -68,7 +68,7 @@
                 <a x-data x-show="$store.compare.slugs.length" x-cloak :href="$store.compare.url" class="hover:text-gold">Compare (<span x-text="$store.compare.slugs.length"></span>)</a>
                 @auth
                     <details class="relative"><summary class="flex cursor-pointer list-none items-center gap-2 hover:text-gold"><span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold font-bold text-navy">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span><span>{{ __('My account') }}</span></summary>
-                        <div class="absolute right-0 mt-2 w-56 rounded-xl bg-white p-2 text-navy shadow-xl">
+                        <div class="absolute end-0 mt-2 w-56 rounded-xl bg-white p-2 text-navy shadow-xl">
                             <a href="{{ route('account.index') }}" class="block rounded-lg px-4 py-2 hover:bg-sand">{{ __('My account') }}</a>
                             @if (auth()->user()->host?->status === 'approved')<a href="{{ route('host.dashboard') }}" class="block rounded-lg px-4 py-2 hover:bg-sand">{{ __('Host dashboard') }}</a>@endif
                             @if (auth()->user()->hasAnyRole(['super_admin', 'admin', 'moderator']))<a href="/admin" hx-boost="false" class="block rounded-lg px-4 py-2 hover:bg-sand">{{ __('Admin panel') }}</a>@endif
@@ -122,6 +122,7 @@
                 $link('How we verify', '/how-we-verify'), $link('Buyer checklist', '/due-diligence'), $link('Can foreigners buy an island?', '/guides/can-foreigners-buy-an-island'), $link('Scam alerts', '/scam-alerts'),
                 $link('Find my island', '/find-my-island'), $link('Cost calculator', '/cost-calculator'), $link('Asking prices', '/market'), $link('Price changes', '/price-changes'), $link('Island wanted', '/wanted'), $link('Rental calculator', '/rental-calculator'),
             ]),
+            'For hosts' => \App\Models\Menu::items('footer_hosts', [$link('Become a host', '/host/become'), $link('Plans', '/plans'), $link('Log in', '/login')]),
             'Company' => \App\Models\Menu::items('footer_company', array_values(array_filter([
                 $link('Contact', '/contact'), $link('Countries', '/countries'), $link('FAQ', '/faq'),
                 $hasNews ? $link('News', '/news') : null, $hasProviders ? $link('Directory', '/directory') : null,
@@ -134,16 +135,16 @@
             <div class="lg:col-span-5">
                 <p class="font-display text-2xl text-white">{{ $site->site_name }}</p>
                 <p class="mt-2 max-w-sm text-sm">{{ $site->footer_text }}</p>
-                <form method="POST" action="{{ route('newsletter.subscribe') }}" hx-boost="false" class="mt-6 max-w-sm" aria-label="{{ __('Newsletter') }}">@csrf <x-honeypot />
+                <form method="POST" action="{{ route('newsletter.subscribe') }}" hx-boost="false" class="mt-6 max-w-md rounded-2xl bg-white/5 p-5 ring-1 ring-white/10" aria-label="{{ __('Newsletter') }}">@csrf <x-honeypot />
                     <label for="nl-email" class="text-sm font-semibold text-white">{{ __('Occasional news about new islands') }}</label>
                     <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="{{ __('Your email') }}" autocomplete="email" class="field min-h-11 min-w-0 flex-1 !border-white/30 !bg-white/10 text-white"><button class="btn-gold shrink-0">{{ __('Subscribe') }}</button></div>
                     <x-turnstile />
                     <p class="mt-2 text-xs text-white/70">{{ __('We email you a link to confirm. Unsubscribe any time.') }}</p></form>
             </div>
-            <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+            <div class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:col-span-7">
                 @foreach ($footerColumns as $heading => $links)
-                    <nav aria-label="{{ __($heading) }}"><p class="text-sm font-semibold text-white">{{ __($heading) }}</p>
-                        <ul class="mt-2 text-sm">@foreach ($links as $item)<li><a href="{{ $item['url'] }}" class="inline-flex min-h-11 items-center hover:text-white hover:underline lg:min-h-9" @if (! empty($item['new_tab'])) target="_blank" rel="noopener" @endif>{{ __($item['label']) }}</a></li>@endforeach</ul></nav>
+                    <nav aria-label="{{ __($heading) }}"><p class="text-sm font-semibold text-gold">{{ __($heading) }}</p>
+                        <ul class="mt-3 text-sm">@foreach ($links as $item)<li><a href="{{ $item['url'] }}" class="inline-flex min-h-11 items-center hover:text-white hover:underline lg:min-h-9" @if (! empty($item['new_tab'])) target="_blank" rel="noopener" @endif>{{ __($item['label']) }}</a></li>@endforeach</ul></nav>
                 @endforeach
             </div>
         </div>

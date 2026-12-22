@@ -18,6 +18,7 @@
         a.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.6rem; border-radius: 999px; background: var(--teal); color: #fff; font-weight: 600; text-decoration: none; }
         a.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
         a.btn:hover { background: var(--navy); }
+        a.more { display: inline-flex; align-items: center; min-height: 44px; margin-inline-start: 1rem; color: var(--navy); font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
     </style>
 </head>
 <body>
@@ -26,7 +27,7 @@
         <h1>{{ $title }}</h1>
         <div class="rule"></div>
         <p>{{ $message }}</p>
-        <a class="btn" href="/">Back to the home page</a>
+        <a class="btn" href="/">Back to the home page</a><a class="more" href="/buy">Browse islands for sale</a>
     </main>
 </body>
 </html>
