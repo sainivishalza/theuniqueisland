@@ -1,0 +1,38 @@
+<?php
+
+use App\Models\Island;
+use App\Models\User;
+use Database\Seeders\CountrySeeder;
+use Database\Seeders\RolesSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(fn () => $this->seed([RolesSeeder::class, CountrySeeder::class]));
+
+it('says on the island page what the ownership is and how far it has been checked', function () {
+    // Whether a listing counts as verified is worked out from its checks, so the page may say either.
+    $island = Island::factory()->create(['status' => 'live', 'ownership_type' => 'freehold']);
+    $html = $this->get('/island/'.$island->slug)->assertOk()->assertSee('At a glance')->assertSee('Freehold')->getContent();
+    expect($html)->toMatch('/Verified listing|Not yet verified/');
+});
+
+it('groups the search filters under labels and keeps the field names', function () {
+    $this->get('/buy')->assertOk()->assertSee('More filters')->assertSee('name="min_price"', false)->assertSee('name="max_airport_km"', false)->assertSee('Distance to an airport');
+});
+
+it('shows how it works as three steps with a picture each', function () {
+    $this->get('/')->assertOk()->assertSee('Step 1')->assertSee('Step 3');
+});
+
+it('shows saved islands with their note field and an empty state that offers a way on', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->get('/account/favourites')->assertOk()->assertSee('Browse islands');
+    $island = Island::factory()->create(['status' => 'live']);
+    $user->favourites()->attach($island->id);
+    $this->actingAs($user)->get('/account/favourites')->assertOk()->assertSee('Write a reminder')->assertDontSee('Browse islands');
+});
+
+it('marks the current language in the menu', function () {
+    $this->get('/')->assertOk()->assertSee('aria-current="true"', false);
+});

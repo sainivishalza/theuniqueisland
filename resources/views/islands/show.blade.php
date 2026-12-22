@@ -64,6 +64,18 @@
                 <p class="text-sm font-semibold uppercase tracking-wide text-teal-ink">{{ $island->region }}{{ $island->region ? ', ' : '' }}{{ $island->country?->name }}</p>
                 <h1 class="mt-1 text-4xl font-bold md:text-5xl">{{ $title }}</h1>
                 <p class="mt-2 text-lg text-navy/70">{{ $island->getTranslation('tagline', 'en') }}</p>
+                @php $heldAs = \App\Support\IslandVocab::OWNERSHIP_NOTES[$island->ownership_type][0] ?? null; @endphp
+                <ul class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="{{ __('At a glance') }}">
+                    @if ($heldAs)<li class="inline-flex items-center gap-2 rounded-full bg-sand px-4 py-2 font-semibold"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>{{ $heldAs }}</li>@endif
+                    <li class="inline-flex items-center gap-2 rounded-full px-4 py-2 font-semibold {{ $island->is_verified ? 'bg-success-surface text-success' : 'bg-sand text-navy/80' }}"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>{{ $island->is_verified ? __('Verified listing') : __('Not yet verified') }}</li>
+                    @if ($island->area_ha)<li class="inline-flex items-center gap-2 rounded-full bg-sand px-4 py-2 font-semibold"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg>{{ \App\Support\Area::format($island->area_ha) }}</li>@endif
+                </ul>
+                @php $heldAs = \App\Support\IslandVocab::OWNERSHIP_NOTES[$island->ownership_type][0] ?? null; @endphp
+                <ul class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="{{ __('At a glance') }}">
+                    @if ($heldAs)<li class="inline-flex items-center gap-2 rounded-full bg-sand px-4 py-2 font-semibold"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>{{ $heldAs }}</li>@endif
+                    <li class="inline-flex items-center gap-2 rounded-full px-4 py-2 font-semibold {{ $island->is_verified ? 'bg-success-surface text-success' : 'bg-sand text-navy/80' }}"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>{{ $island->is_verified ? __('Verified listing') : __('Not yet verified') }}</li>
+                    @if ($island->area_ha)<li class="inline-flex items-center gap-2 rounded-full bg-sand px-4 py-2 font-semibold"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg>{{ \App\Support\Area::format($island->area_ha) }}</li>@endif
+                </ul>
                 <div class="mt-4 flex flex-wrap items-center gap-3">
                     @if ($island->site_visited_on)<x-badge class="!bg-teal-ink !text-white" title="{{ __('Our team visited or independently confirmed the island on this date') }}">Site visited {{ $island->site_visited_on->format('M Y') }}</x-badge>@endif
                     @if ($island->is_verified)<a href="{{ route('how-we-verify') }}" title="{{ __('What does Verified mean?') }}"><x-badge class="!bg-teal-ink !text-white">{{ __('Verified listing') }}</x-badge></a>@endif
@@ -182,7 +194,7 @@
                     @if ($isSale)
                         <div x-show="tab==='buy'">
                             <p class="text-xs uppercase tracking-wide text-navy/70">{{ __('Price') }}</p>
-                            <p class="font-display text-3xl font-bold">{{ Currency::format((float) $island->sale_price, $island->sale_currency) }}</p>
+                            <p class="font-display text-4xl font-bold leading-tight sm:text-5xl">{{ Currency::format((float) $island->sale_price, $island->sale_currency) }}</p>
                             @if ($island->pricePerHectare())<p class="text-sm text-navy/70">about {{ Currency::format($island->pricePerHectare(), $island->sale_currency) }} per hectare</p>@endif
                             @if ($cuts->isNotEmpty())<p class="mt-1 text-sm font-semibold text-success">Price reduced from {{ Currency::format((float) $cuts->first()->old_price, $island->sale_currency) }} on {{ $cuts->first()->created_at->format('j M Y') }}</p>@endif
                             <p class="mt-1 text-xs"><a class="underline" href="{{ route('cost-calculator', ['price' => (int) $island->sale_price]) }}">{{ __('Estimate the total cost of owning it') }}</a></p>

@@ -23,16 +23,22 @@
                 <select name="country" class="field"><option value="">{{ __('All countries') }}</option>
                     @foreach ($countries as $c)<option value="{{ $c->code }}" @selected(($filters['country'] ?? '') === $c->code)>{{ $c->name }}</option>@endforeach</select>
                 <p class="mb-3 text-sm"><a class="underline" href="{{ route('matchmaker') }}">{{ __('Not sure? Find my island') }}</a></p>
-        <div class="grid grid-cols-2 gap-2">
-                    <input name="min_price" type="number" min="0" value="{{ $filters['min_price'] ?? '' }}" placeholder="{{ __('Min price') }}" class="field">
-                    <input name="max_price" type="number" min="0" value="{{ $filters['max_price'] ?? '' }}" placeholder="{{ __('Max price') }}" class="field">
-                    <input name="min_ha" type="number" min="0" step="any" value="{{ $filters['min_ha'] ?? '' }}" placeholder="{{ __('Min ha') }}" class="field">
-                    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="tour" value="1" @checked(! empty($filters['tour']))> {{ __('Virtual tour available') }}</label>
-                    <input name="max_airport_minutes" type="number" min="1" value="{{ $filters['max_airport_minutes'] ?? '' }}" placeholder="{{ __('Minutes from airport') }}" class="field" aria-label="{{ __('Minutes from airport') }}">
-                    <input name="max_airport_km" type="number" min="0" step="any" value="{{ $filters['max_airport_km'] ?? '' }}" placeholder="{{ __('Airport km') }}" class="field" aria-label="{{ __('Maximum distance to an airport in kilometres') }}">
+        <fieldset><legend class="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/70">{{ __('Price') }} ({{ \App\Support\Currency::current() }})</legend>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input name="min_price" type="number" min="0" value="{{ $filters['min_price'] ?? '' }}" placeholder="{{ __('Min') }}" aria-label="{{ __('Min price') }}" class="field">
+                        <input name="max_price" type="number" min="0" value="{{ $filters['max_price'] ?? '' }}" placeholder="{{ __('Max') }}" aria-label="{{ __('Max price') }}" class="field"></div></fieldset>
+                <fieldset><legend class="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/70">{{ __('Size') }} ({{ \App\Support\Area::current() }})</legend>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input name="min_ha" type="number" min="0" step="any" value="{{ $filters['min_ha'] ?? '' }}" placeholder="{{ __('Min') }}" aria-label="{{ __('Min ha') }}" class="field">
+                        <input name="max_ha" type="number" min="0" step="any" value="{{ $filters['max_ha'] ?? '' }}" placeholder="{{ __('Max') }}" aria-label="{{ __('Max ha') }}" class="field"></div></fieldset>
+                <details @if (! empty($filters['max_airport_minutes']) || ! empty($filters['max_airport_km']) || ! empty($filters['tour'])) open @endif class="rounded-xl border border-navy/10 p-3"><summary class="cursor-pointer text-xs font-semibold uppercase tracking-wide text-navy/70">{{ __('More filters') }}</summary>
+                    <p class="mt-3 mb-1 text-xs text-navy/70">{{ __('Distance to an airport') }}</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input name="max_airport_minutes" type="number" min="1" value="{{ $filters['max_airport_minutes'] ?? '' }}" placeholder="{{ __('Minutes') }}" class="field" aria-label="{{ __('Minutes from airport') }}">
+                        <input name="max_airport_km" type="number" min="0" step="any" value="{{ $filters['max_airport_km'] ?? '' }}" placeholder="{{ __('Km') }}" class="field" aria-label="{{ __('Maximum distance to an airport in kilometres') }}"></div>
+                    <label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" name="tour" value="1" @checked(! empty($filters['tour']))> {{ __('Virtual tour available') }}</label>
                     @if (! empty($filters['bbox']))<input type="hidden" name="bbox" value="{{ $filters['bbox'] }}">@endif
-                    <input name="max_ha" type="number" min="0" step="any" value="{{ $filters['max_ha'] ?? '' }}" placeholder="{{ __('Max ha') }}" class="field">
-                </div>
+                </details>
                 <select name="island_type" class="field"><option value="">{{ __('Any island type') }}</option>
                     @foreach (array_keys(\App\Support\IslandVocab::ISLAND_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['island_type'] ?? '') === $t)>{{ ucfirst($t) }}</option>@endforeach</select>
                 <select name="ownership_type" class="field"><option value="">{{ __('Any ownership') }}</option>

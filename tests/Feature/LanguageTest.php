@@ -143,7 +143,7 @@ it('translates the island page and the search filters', function () {
 
     $this->get('/locale/fr');
     $this->get('/island/'.$island->slug)->assertSee('Faire une offre')->assertSee('Questions et réponses')->assertSee('Language Cay'); // the listing's own title stays as the host wrote it
-    $this->get('/islands')->assertSee('Appliquer les filtres')->assertSee('Km de l’aéroport', false);
+    $this->get('/islands')->assertSee('Appliquer les filtres')->assertSee('Distance d’un aéroport', false);
 
     $this->get('/locale/es');
     $this->get('/login')->assertSee('Iniciar sesión')->assertSee('¿Olvidaste tu contraseña?');
