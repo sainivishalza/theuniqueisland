@@ -14,7 +14,7 @@ everything from a control panel; partners can use a documented API. Production t
 
 ## Run it locally
 
-You need PHP 8.5 (8.4 still works; with the `mbstring`, `intl`, `gd`, `exif`, `zip`, `pdo_sqlite` extensions), Composer 2, Node 20+ and Git. On Windows,
+You need PHP 8.5 (with the `mbstring`, `intl`, `gd`, `exif`, `zip`, `pdo_sqlite` extensions), Composer 2, Node 20+ and Git. On Windows,
 [Laravel Herd](https://herd.laravel.com) installs PHP, Composer and Node together.
 
 ```bash

@@ -3,7 +3,7 @@
 This guide is written for someone who is comfortable following steps but is not a developer. Every command can be copied as is.
 Replace `USER` with your Hostinger username (shown in hPanel under *Hosting → Manage → SSH Access*).
 
-> **Read this first: PHP version.** This application runs on **PHP 8.5** (Hostinger offers it; the code also works on 8.4, which is the minimum in `composer.json`). Older plans or
+> **Read this first: PHP version.** This application runs on **PHP 8.5** (the minimum in `composer.json`). Older plans or
 > shared hosting that only offers PHP 8.2/8.3 **cannot run it**. Step 1 checks this before you spend any time.
 > hPanel menus change from time to time; if a label below is slightly different, look for the same word nearby.
 
