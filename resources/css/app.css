@@ -126,7 +126,13 @@
     body { background: #fff !important; color: #000 !important; }
     main { padding-top: 0 !important; }
     a { text-decoration: none !important; }
+    .fixed, .sticky { position: static !important; }
+    .card, table, figure { break-inside: avoid; box-shadow: none !important; }
+    .card { border: 1px solid #ccc; }
+    h1, h2, h3 { break-after: avoid; }
+    img { max-width: 100%; }
 }
+@page { margin: 14mm; }
 
 /* High-contrast mode (footer switch): pure black and white, stronger borders, always-underlined links. */
 html.hc { --c-navy: #000000; --c-sand: #ffffff; --c-teal: #00505a; --c-gold: #000000; }

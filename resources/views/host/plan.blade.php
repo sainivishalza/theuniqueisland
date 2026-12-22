@@ -1,5 +1,5 @@
 <x-panel title="{{ __('Your plan') }}">
-    <div class="panel-page max-w-5xl"><h1 class="text-4xl font-bold">{{ __('Your plan') }}</h1><div class="gold-rule mt-3"></div>
+    <div class="panel-page max-w-5xl"><div class="panel-hero"><p class="text-xs uppercase tracking-[0.25em] text-gold">{{ __('Hosting') }}</p><h1>{{ __('Your plan') }}</h1></div>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         @if ($errors->any())<ul class="mt-4 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
         <section class="card mt-6 p-5"><p class="text-sm text-navy/70">{{ __('Current plan') }}</p><p class="font-display text-3xl font-bold">{{ $current->name }}</p>

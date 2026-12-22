@@ -1,5 +1,5 @@
 <x-panel title="{{ __('Availability') }}">
-    <div class="panel-page max-w-3xl"><h1 class="text-4xl font-bold">{{ __('Availability') }}</h1><div class="gold-rule mt-3"></div>
+    <div class="panel-page max-w-3xl"><div class="panel-hero"><p class="text-xs uppercase tracking-[0.25em] text-gold">{{ __('Hosting') }}</p><h1>{{ __('Availability') }}</h1></div>
         <p class="mt-3 text-sm">{{ $island->getTranslation('title', 'en') }} · <a class="underline" href="{{ route('host.dashboard') }}">{{ __('Back to dashboard') }}</a></p>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         @if ($errors->any())<ul class="mt-4 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif

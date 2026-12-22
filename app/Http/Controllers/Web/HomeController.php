@@ -32,6 +32,7 @@ class HomeController extends Controller
             'homeBlocks' => Page::where('slug', 'home')->where('is_published', true)->value('blocks'),
             'heroVideo' => $site->hero_video,
             'guides' => Page::where('kind', 'guide')->where('is_published', true)->latest()->take(3)->get(),
+            'news' => Page::where('kind', 'news')->where('is_published', true)->latest()->take(3)->get(),
             'testimonials' => Testimonial::latest()->take(3)->get(),
             'stats' => [
                 'Islands' => Island::live()->where('is_demo', false)->count(),

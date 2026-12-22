@@ -14,5 +14,8 @@
     .fi-wi-stats-overview-stat { border-top: 3px solid rgb(201 162 75); }
     .fi-header-heading { font-family: 'Playfair Display', Georgia, serif; font-size: 2rem; }
     .fi-btn { border-radius: 999px !important; }
+    .fi-badge { border-radius: 999px !important; }
+    .fi-input-wrp, .fi-select-input { border-radius: .75rem !important; }
+    .dark .fi-section, .dark .fi-ta-ctn, .dark .fi-wi-stats-overview-stat { box-shadow: none !important; border: 1px solid rgb(255 255 255 / .08); }
     .fi-simple-layout { background: linear-gradient(135deg, rgb(11 29 42), rgb(15 95 107)) !important; }
 </style>

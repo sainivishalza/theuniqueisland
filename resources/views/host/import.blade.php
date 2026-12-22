@@ -1,5 +1,5 @@
 <x-panel title="{{ __('Import islands') }}">
-    <div class="panel-page max-w-5xl"><h1 class="text-4xl font-bold">{{ __('Import many islands') }}</h1><div class="gold-rule mt-3"></div>
+    <div class="panel-page max-w-5xl"><div class="panel-hero"><p class="text-xs uppercase tracking-[0.25em] text-gold">{{ __('Hosting') }}</p><h1>{{ __('Import many islands') }}</h1></div>
         @if ($errors->any())<ul class="mt-4 alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
         <p class="mt-4 text-sm">{{ __('Upload a CSV or Excel file with up to :count islands. Each row becomes a', ['count' => $maxRows]) }} <strong>{{ __('draft') }}</strong> {{ __('in your account: add photos and ownership documents, then submit it for review like any other listing. Duplicates of existing listings are skipped.') }}</p>
         <p class="mt-2 text-sm"><a class="underline decoration-gold" href="{{ route('host.import.template') }}">{{ __('Download the template') }}</a></p>

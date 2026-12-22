@@ -1,5 +1,5 @@
 <x-panel title="{{ __('Enquiries') }}">
-    <div class="panel-page max-w-5xl"><h1 class="text-4xl font-bold">{{ __('Enquiries') }}</h1><div class="gold-rule mt-3"></div>
+    <div class="panel-page max-w-5xl"><div class="panel-hero"><p class="text-xs uppercase tracking-[0.25em] text-gold">{{ __('Hosting') }}</p><h1>{{ __('Enquiries') }}</h1></div>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         <div class="mt-8 space-y-4">@forelse ($enquiries as $e)
             <article class="card p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div>

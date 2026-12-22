@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Host;
 use App\Models\Island;
+use App\Models\Page;
 use App\Models\User;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
@@ -36,4 +38,17 @@ it('shows saved islands with their note field and an empty state that offers a w
 
 it('marks the current language in the menu', function () {
     $this->get('/')->assertOk()->assertSee('aria-current="true"', false);
+});
+
+it('shows the latest news on the home page when there is some', function () {
+    Page::create(['kind' => 'news', 'slug' => 'first-news', 'title' => ['en' => 'First island news'], 'is_published' => true, 'blocks' => []]);
+    $this->get('/')->assertOk()->assertSee('Latest news')->assertSee('First island news');
+});
+
+it('gives the host pages the same heading block', function () {
+    $host = Host::factory()->create(['status' => 'approved']);
+    $host->user->assignRole('host');
+    foreach (['host.plan', 'host.enquiries', 'host.questions'] as $name) {
+        $this->actingAs($host->user)->get(route($name))->assertOk()->assertSee('panel-hero', false);
+    }
 });

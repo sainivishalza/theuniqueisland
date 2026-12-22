@@ -1,5 +1,5 @@
 <x-panel title="{{ __('Questions') }}">
-    <div class="panel-page max-w-5xl"><h1 class="text-4xl font-bold">{{ __('Visitor questions') }}</h1><div class="gold-rule mt-3"></div>
+    <div class="panel-page max-w-5xl"><div class="panel-hero"><p class="text-xs uppercase tracking-[0.25em] text-gold">{{ __('Hosting') }}</p><h1>{{ __('Visitor questions') }}</h1></div>
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         <p class="mt-4 text-sm text-navy/70">{{ __('Questions stay private until you answer them. An answered question is shown on the island page for everyone.') }}</p>
         <div class="mt-6 space-y-4">@forelse ($questions as $q)
