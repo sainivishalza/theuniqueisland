@@ -19,7 +19,7 @@
                     <div class="relative mx-auto w-full max-w-7xl px-4 pb-10 pt-28 sm:px-6">
                         <h1 class="max-w-2xl text-4xl leading-tight sm:text-5xl lg:text-6xl">{{ $site->hero_title ?: __('Find an island of your own.') }}</h1>
                         <p class="mt-4 max-w-xl text-lg text-white">{{ $site->hero_subtitle ?: __('Buy or rent private islands worldwide, with honest ownership information.') }}</p>
-                        <form action="{{ route('islands.buy') }}" method="GET" x-data="{ mode: 'buy' }" :action="mode === 'buy' ? '{{ route('islands.buy') }}' : '{{ route('islands.rent') }}'"
+                        <form action="{{ route('islands.buy') }}" method="GET" x-data="{ mode: 'buy', more: false }" :action="mode === 'buy' ? '{{ route('islands.buy') }}' : '{{ route('islands.rent') }}'"
                               class="mt-8 max-w-4xl rounded-2xl bg-white p-4 text-navy shadow-2xl">
                             <div class="mb-3 inline-flex gap-1 rounded-lg bg-sand p-1">
                                 <button type="button" class="min-h-11 min-w-20 rounded-md px-5 text-sm font-semibold" :class="mode==='buy' ? 'bg-navy text-white' : 'text-navy'" :aria-pressed="mode==='buy'" @click="mode='buy'">{{ __('Buy') }}</button>
@@ -27,8 +27,9 @@
                             </div>
                             <div class="grid gap-2 md:grid-cols-[1fr_9rem_9rem_auto]">
                                 <input name="q" placeholder="{{ __('Destination, region or island') }}" class="field min-h-11" aria-label="{{ __('Destination') }}">
-                                <input name="max_price" type="number" min="0" placeholder="{{ __('Max price') }}" class="field min-h-11" aria-label="{{ __('Max price') }}">
-                                <input name="min_ha" type="number" min="0" step="any" placeholder="{{ __('Min ha') }}" class="field min-h-11" aria-label="{{ __('Minimum size in hectares') }}">
+                                <input name="max_price" type="number" min="0" placeholder="{{ __('Max price') }}" class="field min-h-11" :class="more ? '' : 'max-md:hidden'" aria-label="{{ __('Max price') }}">
+                                <input name="min_ha" type="number" min="0" step="any" placeholder="{{ __('Min ha') }}" class="field min-h-11" :class="more ? '' : 'max-md:hidden'" aria-label="{{ __('Minimum size in hectares') }}">
+                                <button type="button" class="text-start text-sm font-semibold text-teal-ink underline md:hidden" x-show="! more" @click="more = true">{{ __('More options') }}</button>
                                 <button class="btn-primary">{{ __('Search') }}</button>
                             </div>
                             <div class="mt-3 grid gap-2 md:grid-cols-3" x-show="mode==='rent'" x-cloak>
@@ -111,7 +112,7 @@
             @case('how_it_works')
                 <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16"><h2 class="text-3xl">{{ __('How it works') }}</h2><div class="gold-rule mt-3"></div>
                     <ol class="mt-8 grid gap-6 md:grid-cols-3">@foreach (['Search' => ['Filter by country, price, size and ownership type.', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5'], 'Verify' => ['Review the ownership badge, documents and host verification.', 'M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5'], 'Connect' => ['Send an enquiry or booking request. No payments are taken on this site.', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5']] as $t => [$d, $icon])
-                        <li class="card p-6"><div class="flex items-center gap-3"><span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-navy text-white"><svg viewBox="0 0 24 24" class="icon h-6 w-6" aria-hidden="true"><path d="{{ $icon }}"/></svg></span><p class="eyebrow">{{ __('Step') }} {{ $loop->iteration }}</p></div><h3 class="mt-4 text-xl font-semibold">{{ $t }}</h3><p class="mt-2 text-sm text-navy/70">{{ $d }}</p></li>@endforeach</ol></section>
+                        <li class="card p-6"><div class="flex items-center gap-3"><span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-navy text-white"><svg viewBox="0 0 24 24" class="icon h-6 w-6" aria-hidden="true"><path d="{{ $icon }}"/></svg></span><p class="eyebrow">{{ __('Step') }} {{ $loop->iteration }}</p></div><h3 class="mt-4 text-xl font-semibold">{{ __($t) }}</h3><p class="mt-2 text-sm text-navy/70">{{ __($d) }}</p></li>@endforeach</ol></section>
                 @break
             @case('host_cta')
                 <section class="on-dark bg-navy px-4 py-16 text-center text-white"><h2 class="text-3xl">{{ $site->host_cta_title ?: __('Own an island? List it with us.') }}</h2><p class="mx-auto mt-4 max-w-xl text-white/80">{{ $site->host_cta_text ?: __('Reach buyers and renters worldwide. Every listing is reviewed before it goes live.') }}</p>

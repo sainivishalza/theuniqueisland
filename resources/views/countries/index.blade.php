@@ -1,5 +1,6 @@
 <x-app-layout title="{{ __('Private islands by country') }}" description="Browse private islands for sale and rent country by country.">
     <div class="mx-auto max-w-6xl px-4 py-10"><h1 class="text-4xl font-bold">{{ __('Islands by country') }}</h1><div class="gold-rule mt-3"></div>
+        <nav class="mt-6 flex flex-wrap gap-2" aria-label="{{ __('Sort by') }}">@foreach (['islands' => __('Most islands'), 'price' => __('Lowest price'), 'name' => __('A to Z')] as $k => $l)<a href="{{ route('countries.index', ['sort' => $k]) }}" @if ($sort === $k) aria-current="true" @endif class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors {{ $sort === $k ? 'bg-navy text-white' : 'bg-sand text-navy hover:bg-navy/10' }}">{{ $l }}</a>@endforeach</nav>
         <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">@foreach ($countries as $c)
             <a href="{{ route('countries.show', strtolower($c->code)) }}" class="card">
                 <div class="dest !rounded-none !shadow-none !ring-0 hover:!translate-y-0">@if ($photos[$c->code] ?? null)<img src="{{ $photos[$c->code] }}" alt="" loading="lazy">@endif<span class="dest-text"><span class="dest-name block">{{ $c->name }}</span><span class="dest-count block">{{ $c->live_count }} {{ \Illuminate\Support\Str::plural('island', $c->live_count) }}</span></span></div>

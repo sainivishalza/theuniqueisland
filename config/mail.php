@@ -115,4 +115,18 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Markdown mail theme
+    |--------------------------------------------------------------------------
+    |
+    | Our own colours and type (resources/views/mail/island.css), used by the
+    | enquiry, newsletter and reply emails.
+    |
+    */
+
+    'markdown' => [
+        'theme' => 'island',
+    ],
+
 ];

@@ -75,3 +75,19 @@ it('stacks the comparison into cards for phones and keeps the table for wider sc
     $b = Island::factory()->create(['status' => 'live', 'listing_type' => 'sale', 'sale_price' => 200000, 'sale_currency' => 'USD']);
     $this->get('/compare?i[]='.$a->slug.'&i[]='.$b->slug)->assertOk()->assertSee('md:hidden', false)->assertSee('md:block', false);
 });
+
+it('sorts hosts and countries with chips', function () {
+    $this->get('/hosts?sort=name')->assertOk()->assertSee('A to Z')->assertSee('Verified first');
+    Island::factory()->create(['status' => 'live']);
+    $this->get('/countries?sort=price')->assertOk()->assertSee('Lowest price');
+});
+
+it('folds the extra hero search fields behind a link on phones', function () {
+    $this->get('/')->assertOk()->assertSee('More options');
+});
+
+it('sends branded mail using our own theme', function () {
+    expect(config('mail.markdown.theme'))->toBe('island');
+    $html = (string) app(\Illuminate\Mail\Markdown::class)->render('mail.enquiry-confirmation', ['enquiry' => \App\Models\Enquiry::factory()->make()]);
+    expect($html)->toContain('#12727F');
+});

@@ -26,7 +26,14 @@ class CountryController extends Controller
         $photos = Island::whereIn('id', Island::live()->whereHas('media', fn ($q) => $q->where('collection_name', 'photos'))->selectRaw('max(id)')->groupBy('country_code'))->with('media')->get()
             ->mapWithKeys(fn (Island $i) => [$i->country_code => $i->getFirstMediaUrl('photos', 'card')])->all();
 
-        return view('countries.index', compact('countries', 'from', 'photos'));
+        $sort = in_array(request('sort'), ['name', 'price'], true) ? request('sort') : 'islands';
+        $countries = match ($sort) {
+            'name' => $countries->sortBy('name')->values(),
+            'price' => $countries->sortBy(fn ($c) => $from[$c->code] ?? PHP_INT_MAX)->values(),
+            default => $countries,
+        };
+
+        return view('countries.index', compact('countries', 'from', 'photos', 'sort'));
     }
 
     public function show(SearchIslands $search, string $code)

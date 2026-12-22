@@ -1,5 +1,5 @@
 <x-app-layout title="{{ __('Compare islands') }}">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6"><h1 class="text-4xl font-bold">{{ ($shared ?? false) ? 'Shared shortlist' : 'Compare islands' }}</h1><button type="button" class="btn-ghost mt-3 print:hidden" onclick="window.print()">{{ __('Save as PDF') }}</button><div class="gold-rule mt-3"></div>
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6"><h1 class="text-4xl font-bold">{{ ($shared ?? false) ? __('Shared shortlist') : __('Compare islands') }}</h1><button type="button" class="btn-ghost mt-3 print:hidden" onclick="window.print()">{{ __('Save as PDF') }}</button><div class="gold-rule mt-3"></div>
         @if (! ($shared ?? false) && $islands->isNotEmpty())<form method="POST" action="{{ route('shortlist.store') }}" class="no-print mt-3 flex flex-wrap gap-2" hx-boost="false">@csrf @foreach ($shareSlugs as $s)<input type="hidden" name="i[]" value="{{ $s }}">@endforeach<button class="btn-ghost !py-2">{{ __('Get a link to share this comparison') }}</button><button type="button" class="btn-ghost !py-2" onclick="window.print()">{{ __('Print or save as PDF') }}</button></form>@endif
         @if ($shared ?? false)<button type="button" class="no-print btn-ghost mt-3 !py-2" onclick="window.print()">{{ __('Print or save as PDF') }}</button>@endif
         @if ($shared ?? false)<p class="mt-3 text-sm text-navy/70">{{ __('Someone shared these islands with you. Prices and availability can change: check the listing and have any title checked by an independent lawyer.') }}</p>@endif
@@ -38,8 +38,8 @@
             <div class="mt-8 hidden overflow-x-auto md:block"><table class="w-full min-w-[40rem] text-left text-sm">
                 <thead><tr><th class="p-3"></th>@foreach ($islands as $i)<th class="min-w-48 p-3 align-top"><x-island-media :island="$i" class="mb-2 aspect-[4/3] w-full rounded-xl object-cover" /><a href="{{ route('islands.show', $i->slug) }}" class="font-display text-lg underline decoration-gold">{{ $i->getTranslation('title', 'en') }}</a>@if ($i->sale_price)<p class="mt-1 text-sm font-normal text-navy/70">{{ \App\Support\Currency::format((float) $i->sale_price, $i->sale_currency) }}</p>@endif</th>@endforeach</tr></thead>
                 <tbody class="[&_tr]:border-t [&_tr]:border-navy/10 [&_td]:p-3 [&_th]:p-3">
-                    @foreach ($rows as $label => $fn)<tr><th scope="row" class="sticky start-0 bg-white">{{ $label }}</th>@foreach ($islands as $i)<td class="{{ in_array($i->id, $bestRows[$label] ?? []) ? 'bg-success-surface font-semibold text-success' : '' }}">{{ $fn($i) ?: '—' }}{!! in_array($i->id, $bestRows[$label] ?? []) ? '<span class="ms-2 rounded-full bg-success px-2 py-0.5 text-xs font-semibold text-white">'.e(__('Best')).'</span>' : '' !!}</td>@endforeach</tr>@endforeach
-                <tr><th scope="row">Trust pages</th>@foreach ($islands as $i)<td><a class="underline" href="{{ route('islands.passport', $i->slug) }}">Passport</a> · <a class="underline" href="{{ route('due-diligence', ['island' => $i->slug]) }}">Checklist</a></td>@endforeach</tr>
+                    @foreach ($rows as $label => $fn)<tr><th scope="row" class="sticky start-0 bg-white">{{ __($label) }}</th>@foreach ($islands as $i)<td class="{{ in_array($i->id, $bestRows[$label] ?? []) ? 'bg-success-surface font-semibold text-success' : '' }}">{{ ($v = $fn($i)) ? __((string) $v) : '—' }}{!! in_array($i->id, $bestRows[$label] ?? []) ? '<span class="ms-2 rounded-full bg-success px-2 py-0.5 text-xs font-semibold text-white">'.e(__('Best')).'</span>' : '' !!}</td>@endforeach</tr>@endforeach
+                <tr><th scope="row">{{ __('Trust pages') }}</th>@foreach ($islands as $i)<td><a class="underline" href="{{ route('islands.passport', $i->slug) }}">Passport</a> · <a class="underline" href="{{ route('due-diligence', ['island' => $i->slug]) }}">Checklist</a></td>@endforeach</tr>
                 </tbody></table></div>
             <div class="mt-6 space-y-6 md:hidden">
                 @foreach ($islands as $i)
@@ -47,13 +47,13 @@
                         <div class="p-4"><a href="{{ route('islands.show', $i->slug) }}" class="font-display text-xl underline decoration-gold">{{ $i->getTranslation('title', 'en') }}</a>
                             <dl class="mt-3 divide-y divide-navy/10 text-sm">
                                 @foreach ($rows as $label => $fn)
-                                    <div class="grid grid-cols-2 gap-3 py-2 {{ in_array($i->id, $bestRows[$label] ?? []) ? 'bg-success-surface px-2 font-semibold text-success' : '' }}"><dt class="text-navy/70">{{ $label }}</dt><dd>{{ $fn($i) ?: '—' }}{!! in_array($i->id, $bestRows[$label] ?? []) ? '<span class="ms-2 rounded-full bg-success px-2 py-0.5 text-xs font-semibold text-white">'.e(__('Best')).'</span>' : '' !!}</dd></div>
+                                    <div class="grid grid-cols-2 gap-3 py-2 {{ in_array($i->id, $bestRows[$label] ?? []) ? 'bg-success-surface px-2 font-semibold text-success' : '' }}"><dt class="text-navy/70">{{ __($label) }}</dt><dd>{{ ($v = $fn($i)) ? __((string) $v) : '—' }}{!! in_array($i->id, $bestRows[$label] ?? []) ? '<span class="ms-2 rounded-full bg-success px-2 py-0.5 text-xs font-semibold text-white">'.e(__('Best')).'</span>' : '' !!}</dd></div>
                                 @endforeach
                             </dl>
                             <p class="mt-3 text-sm"><a class="underline" href="{{ route('islands.passport', $i->slug) }}">Passport</a> · <a class="underline" href="{{ route('due-diligence', ['island' => $i->slug]) }}">Checklist</a></p></div></article>
                 @endforeach
             </div>
-            <p class="mt-4 text-xs text-navy/70">A dash means the listing does not say. Ask the host and check with your own lawyer.</p>
+            <p class="mt-4 text-xs text-navy/70">{{ __('A dash means the listing does not say. Ask the host and check with your own lawyer.') }}</p>
             @if ($shared ?? false)
                 <section class="mt-10" aria-label="Next steps"><h2 class="text-2xl">Next steps</h2>
                     <ul class="mt-3 space-y-2 text-sm">@foreach ($islands as $i)<li class="card flex flex-wrap items-center justify-between gap-3 p-4"><span class="font-semibold">{{ $i->getTranslation('title', 'en') }}</span>

@@ -9,7 +9,14 @@ class HostController extends Controller
 {
     public function index()
     {
-        return view('hosts.index', ['hosts' => Host::where('status', 'approved')->withCount(['islands' => fn ($q) => $q->live()])->paginate(12)]);
+        $sort = in_array(request('sort'), ['verified', 'name'], true) ? request('sort') : 'islands';
+        $hosts = Host::where('status', 'approved')->withCount(['islands' => fn ($q) => $q->live()])
+            ->when($sort === 'verified', fn ($q) => $q->orderByRaw('verified_at is null')->orderByDesc('islands_count'))
+            ->when($sort === 'name', fn ($q) => $q->orderBy('display_name'))
+            ->when($sort === 'islands', fn ($q) => $q->orderByDesc('islands_count')->orderBy('display_name'))
+            ->paginate(12)->withQueryString();
+
+        return view('hosts.index', ['hosts' => $hosts, 'sort' => $sort]);
     }
 
     public function show(Host $host)
