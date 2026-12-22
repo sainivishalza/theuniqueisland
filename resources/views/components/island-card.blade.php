@@ -20,14 +20,14 @@
             <p class="mt-1 line-clamp-1 text-sm text-navy/70">{{ $island->region ?: $island->getTranslation('tagline', 'en') }}</p>
             {{-- The title line: how it is held and whether it has been checked, on every card. --}}
             @php($held = \App\Support\IslandVocab::OWNERSHIP_NOTES[$island->ownership_type][0] ?? null)
-            <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-navy/10 pt-3 text-xs text-navy/80"><span class="badge !min-h-0 !py-0.5">{{ $held ?? __('Ownership type not stated') }}</span><span class="text-navy/70">{{ $island->is_verified ? __('Verified listing') : __('Not yet verified') }}</span></p>
+            <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-navy/10 pt-3 text-xs text-navy/80"><span class="badge !min-h-0 !py-0.5">{{ $held ? __($held) : __('Ownership type not stated') }}</span><span class="text-navy/70">{{ $island->is_verified ? __('Verified listing') : __('Not yet verified') }}</span></p>
             <div class="mt-auto flex items-end justify-between pt-3 text-sm">
                 <span class="text-navy/70">{{ \App\Support\Area::format($island->area_ha) }}</span>
                 <span class="text-end font-display text-lg font-semibold">
                     @if ($island->sale_price){{ \App\Support\Currency::format((float) $island->sale_price, $island->sale_currency) }}@endif
                     @if (! $island->sale_price && ! $island->rent_price_night)<span class="font-sans text-sm font-normal text-navy/70">{{ __('Price on request') }}</span>@endif
-                    @if (! empty($island->dropped_from))<span class="block text-xs font-semibold text-success">Price reduced from {{ \App\Support\Currency::format((float) $island->dropped_from, $island->sale_currency) }}</span>@endif
-                    @if ($island->rent_price_night)<span class="block text-xs font-normal text-navy/70">{{ \App\Support\Currency::format((float) $island->rent_price_night, $island->rent_currency) }} / night</span>@endif
+                    @if (! empty($island->dropped_from))<span class="block text-xs font-semibold text-success">{{ __('Price reduced from :price', ['price' => \App\Support\Currency::format((float) $island->dropped_from, $island->sale_currency)]) }}</span>@endif
+                    @if ($island->rent_price_night)<span class="block text-xs font-normal text-navy/70">{{ __(':price / night', ['price' => \App\Support\Currency::format((float) $island->rent_price_night, $island->rent_currency)]) }}</span>@endif
                 </span>
             </div>
         </div>

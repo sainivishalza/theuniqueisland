@@ -23,6 +23,8 @@ class GuideController extends Controller
             $guide->setTranslation('title', app()->getLocale(), $text->getTranslation('title', 'en'));
         }
 
-        return view('guides.show', ['guide' => $guide]);
+        $related = Page::where('kind', 'guide')->where('is_published', true)->where('id', '!=', $guide->id)->latest()->take(3)->get();
+
+        return view('guides.show', ['guide' => $guide, 'related' => $related]);
     }
 }

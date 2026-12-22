@@ -52,3 +52,26 @@ it('gives the host pages the same heading block', function () {
         $this->actingAs($host->user)->get(route($name))->assertOk()->assertSee('panel-hero', false);
     }
 });
+
+it('shows what happens after an enquiry and keeps the price in the phone bar', function () {
+    $island = Island::factory()->create(['status' => 'live', 'listing_type' => 'sale', 'sale_price' => 250000, 'sale_currency' => 'USD']);
+    $this->get('/island/'.$island->slug)->assertOk()->assertSee('What happens next')->assertSee('Show more');
+});
+
+it('gives a guide a contents list, a reading time and related guides', function () {
+    $blocks = [['type' => 'heading', 'data' => ['text' => 'First part']], ['type' => 'text', 'data' => ['text' => str_repeat('word ', 450)]], ['type' => 'heading', 'data' => ['text' => 'Second part']], ['type' => 'heading', 'data' => ['text' => 'Third part']]];
+    Page::create(['kind' => 'guide', 'slug' => 'main-guide', 'title' => ['en' => 'Main guide'], 'is_published' => true, 'blocks' => $blocks]);
+    Page::create(['kind' => 'guide', 'slug' => 'other-guide', 'title' => ['en' => 'Other guide'], 'is_published' => true, 'blocks' => []]);
+    $this->get('/guides/main-guide')->assertOk()->assertSee('On this page')->assertSee('3 min read')->assertSee('href="#second-part"', false)->assertSee('Related guides')->assertSee('Other guide');
+});
+
+it('puts every mapped island into the map data with its price', function () {
+    Island::factory()->create(['status' => 'live', 'listing_type' => 'sale', 'sale_price' => 123000, 'sale_currency' => 'USD', 'lat' => 10.5, 'lng' => 120.5]);
+    $this->get('/buy')->assertOk()->assertSee('USD 123,000', false)->assertSee('u0022price', false);
+});
+
+it('stacks the comparison into cards for phones and keeps the table for wider screens', function () {
+    $a = Island::factory()->create(['status' => 'live', 'listing_type' => 'sale', 'sale_price' => 100000, 'sale_currency' => 'USD']);
+    $b = Island::factory()->create(['status' => 'live', 'listing_type' => 'sale', 'sale_price' => 200000, 'sale_currency' => 'USD']);
+    $this->get('/compare?i[]='.$a->slug.'&i[]='.$b->slug)->assertOk()->assertSee('md:hidden', false)->assertSee('md:block', false);
+});

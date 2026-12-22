@@ -203,6 +203,7 @@ Alpine.data('islandMap', (markers, single = false, labels = {}) => ({
     /** The little card shown when a pin is hovered: name and price, built with text nodes so nothing is injected. */
     tip(m) {
         const box = document.createElement('div');
+        if (m.img) { const im = new Image(); im.src = m.img; im.alt = ''; im.width = 160; im.height = 104; im.className = 'map-tip-img'; box.append(im); }
         const name = document.createElement('strong');
         name.textContent = m.title;
         box.append(name);
@@ -221,7 +222,7 @@ Alpine.data('islandMap', (markers, single = false, labels = {}) => ({
         cells.forEach((group) => {
             if (group.length === 1) {
                 const m = group[0];
-                L.circleMarker([m.lat, m.lng], { radius: 8, color: '#FFFFFF', fillColor: ({ title: '#12707C', lease: '#C9A24B', other: '#7A8791' })[m.own] ?? '#12707C', fillOpacity: 0.9 }).bindTooltip(this.tip(m), { direction: 'top', offset: [0, -8], opacity: 1, className: 'map-tip' }).bindPopup(`<a href="/island/${m.slug}">${m.title.replace(/[<>&"]/g, '')}</a>`).addTo(this.layer);
+                L.circleMarker([m.lat, m.lng], { radius: 8, color: '#FFFFFF', fillColor: ({ title: '#12707C', lease: '#C9A24B', other: '#7A8791' })[m.own] ?? '#12707C', fillOpacity: 0.9 }).bindTooltip(() => this.tip(m), { direction: 'top', offset: [0, -8], opacity: 1, className: 'map-tip' }).bindPopup(`<a href="/island/${m.slug}">${m.title.replace(/[<>&"]/g, '')}</a>`).addTo(this.layer);
                 return;
             }
             const lat = group.reduce((s, m) => s + m.lat, 0) / group.length;

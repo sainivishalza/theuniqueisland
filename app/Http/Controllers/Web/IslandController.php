@@ -12,8 +12,11 @@ use App\Support\IslandMatch;
 use App\Support\IslandVocab;
 use App\Support\Tour;
 use App\Support\Valuation;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class IslandController extends Controller
 {
@@ -73,11 +76,24 @@ class IslandController extends Controller
             'landingIntro' => $intro,
             'filters' => $filters,
             'countries' => Country::orderBy('name')->get(),
-            'markers' => $search->query($filters)->whereNotNull('lat')->whereNotNull('lng')->setEagerLoads([])->reorder()->limit(500)->get(['slug', 'title', 'lat', 'lng', 'ownership_type', 'sale_price', 'sale_currency', 'listing_type'])
-                ->map(fn ($i) => ['slug' => $i->slug, 'title' => $i->getTranslation('title', 'en'), 'lat' => (float) $i->lat, 'lng' => (float) $i->lng, 'price' => $i->sale_price ? Currency::format((float) $i->sale_price, $i->sale_currency) : null, 'own' => match ($i->ownership_type) {
-                    'freehold', 'torrens_title' => 'title', 'leasehold' => 'lease', default => 'other'
-                }])->values(),
+            'markers' => $this->mapMarkers($search->query($filters)),
         ]);
+    }
+
+    /** The pins for the map view, each with a small photo that is shown when the pin is hovered. */
+    private function mapMarkers(Builder $query): Collection
+    {
+        $islands = $query->whereNotNull('lat')->whereNotNull('lng')->setEagerLoads([])->reorder()->limit(500)->get(['id', 'slug', 'title', 'lat', 'lng', 'ownership_type', 'sale_price', 'sale_currency']);
+        $photos = Media::query()->where('model_type', (new Island)->getMorphClass())->whereIn('model_id', $islands->pluck('id'))->where('collection_name', 'photos')->orderBy('order_column')->get()->unique('model_id')->keyBy('model_id');
+
+        return $islands->map(fn ($i) => [
+            'slug' => $i->slug, 'title' => $i->getTranslation('title', 'en'), 'lat' => (float) $i->lat, 'lng' => (float) $i->lng,
+            'price' => $i->sale_price ? Currency::format((float) $i->sale_price, $i->sale_currency) : null,
+            'img' => ($m = $photos->get($i->id)) && $m->hasGeneratedConversion('thumb') ? $m->getUrl('thumb') : null,
+            'own' => match ($i->ownership_type) {
+                'freehold', 'torrens_title' => 'title', 'leasehold' => 'lease', default => 'other'
+            },
+        ])->values();
     }
 
     /** A small self-contained card of one island that a host or partner can put on their own website in an iframe. */

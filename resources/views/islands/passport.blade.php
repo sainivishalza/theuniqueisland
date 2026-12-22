@@ -18,8 +18,8 @@
         </section>
 
         <section class="mt-6"><h2 class="text-xl">{{ __('How it is held') }}</h2>
-            <p class="mt-2 font-semibold">{{ $title_note[0] ?? 'Ownership type not stated' }}{{ $island->lease_years ? ' ('.$island->lease_years.' years)' : '' }}</p>
-            @if ($title_note)<p class="mt-1 text-sm">{{ $title_note[1] }}</p>@endif</section>
+            <p class="mt-2 font-semibold">{{ isset($title_note[0]) ? __($title_note[0]) : __('Ownership type not stated') }}{{ $island->lease_years ? ' ('.$island->lease_years.' years)' : '' }}</p>
+            @if ($title_note)<p class="mt-1 text-sm">{{ __($title_note[1]) }}</p>@endif</section>
 
         <section class="mt-6"><h2 class="text-xl">{{ __('What we checked') }}</h2>
             <ul class="mt-2 divide-y divide-navy/10">@foreach (\App\Models\Island::VERIFICATION_CHECKS as $key => $label)<li class="flex items-center justify-between gap-4 py-3 text-sm"><span>{{ $label }}</span><span class="badge {{ in_array($key, $checks, true) ? '!bg-success-surface !text-success' : '' }}">{{ in_array($key, $checks, true) ? __('Done') : __('Not done') }}</span></li>@endforeach</ul></section>

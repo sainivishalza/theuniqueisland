@@ -25,16 +25,16 @@
     if (! empty($filters['max_airport_minutes'])) { $tags[] = [__('Airport within :n min', ['n' => $filters['max_airport_minutes']]), $without('max_airport_minutes')]; }
     if (! empty($filters['max_airport_km'])) { $tags[] = [__('Airport within :n km', ['n' => $filters['max_airport_km']]), $without('max_airport_km')]; }
     if (! empty($filters['tour'])) { $tags[] = [__('Virtual tour available'), $without('tour')]; }
-    if (! empty($filters['island_type'])) { $tags[] = [ucfirst($filters['island_type']), $without('island_type')]; }
-    if (! empty($filters['ownership_type'])) { $tags[] = [ucwords(str_replace('_', ' ', $filters['ownership_type'])), $without('ownership_type')]; }
-    foreach ($filters['amenities'] ?? [] as $a) { $tags[] = [$amenityLabels[$a] ?? $a, $without('amenities', $a)]; }
+    if (! empty($filters['island_type'])) { $tags[] = [__(ucfirst($filters['island_type'])), $without('island_type')]; }
+    if (! empty($filters['ownership_type'])) { $tags[] = [__(\App\Support\IslandVocab::OWNERSHIP_TYPES[$filters['ownership_type']] ?? ucwords(str_replace('_', ' ', $filters['ownership_type']))), $without('ownership_type')]; }
+    foreach ($filters['amenities'] ?? [] as $a) { $tags[] = [__($amenityLabels[$a] ?? $a), $without('amenities', $a)]; }
     $sorts = ['featured' => __('Featured first'), 'newest' => __('Newest'), 'price_asc' => __('Price: low to high'), 'price_desc' => __('Price: high to low'), 'size_desc' => __('Largest'), 'ppha_asc' => __('Price per hectare')];
     $sorted = $filters['sort'] ?? 'featured';
 @endphp
 <x-app-layout :title="$heading" :description="$landingIntro ?? $heading.'. Filter by country, price, size, ownership and amenities.'" :schema="['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')], ['@type' => 'ListItem', 'position' => 2, 'name' => $heading]]]">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6" @pageshow.window="loading = false" x-data="{ view: 'grid', filters: false, loading: false, addSaveFields(f, name, alerts, listing) { for (const [k, v] of Object.entries({ _token: '{{ csrf_token() }}', name, email_alerts: alerts ? 1 : 0, listing })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); } } }">
         <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70"><a href="{{ route('home') }}">{{ __('Home') }}</a> / {{ $heading }}</nav>
-        <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>{{ __('Browse by:') }}</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="inline-flex min-h-7 items-center underline">{{ $l }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="inline-flex min-h-7 items-center underline">Under ${{ number_format((int) $b) }}</a>@endforeach</p>
+        <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>{{ __('Browse by:') }}</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="inline-flex min-h-7 items-center underline">{{ __($l) }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="inline-flex min-h-7 items-center underline">{{ __('Under :price', ['price' => '$'.number_format((int) $b)]) }}</a>@endforeach</p>
         <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div><h1 class="text-4xl font-bold">{{ $heading }}</h1><div class="gold-rule mt-3"></div>
                 <p class="mt-3 text-sm text-navy/70">{{ __(':n islands', ['n' => $islands->total()]) }}</p></div>
@@ -46,7 +46,8 @@
         </div>
 
         <div class="mt-8 grid gap-8 lg:grid-cols-[18rem_1fr]">
-            <form method="GET" action="{{ $action }}" aria-label="{{ __('Filter islands') }}" @submit="loading = true" class="space-y-4 text-sm lg:sticky lg:top-24 lg:self-start" :class="filters ? '' : 'hidden lg:block'">
+            <form method="GET" action="{{ $action }}" aria-label="{{ __('Filter islands') }}" @submit="loading = true" x-effect="document.body.classList.toggle('overflow-hidden', filters && window.innerWidth < 1024)" class="space-y-4 text-sm lg:sticky lg:top-24 lg:self-start" :class="filters ? 'max-lg:fixed max-lg:inset-0 max-lg:z-50 max-lg:overflow-y-auto max-lg:bg-white max-lg:p-4 max-lg:pb-28' : 'hidden lg:block'">
+                <div class="flex items-center justify-between lg:hidden"><p class="font-display text-2xl">{{ __('Filters') }}</p><button type="button" class="btn-ghost !py-1.5" @click="filters = false">{{ __('Close') }}</button></div>
                 <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Search name, region, city') }}" class="field">
                 <select name="country" class="field"><option value="">{{ __('All countries') }}</option>
                     @foreach ($countries as $c)<option value="{{ $c->code }}" @selected(($filters['country'] ?? '') === $c->code)>{{ $c->name }}</option>@endforeach</select>
@@ -68,9 +69,9 @@
                     @if (! empty($filters['bbox']))<input type="hidden" name="bbox" value="{{ $filters['bbox'] }}">@endif
                 </details>
                 <select name="island_type" class="field"><option value="">{{ __('Any island type') }}</option>
-                    @foreach (array_keys(\App\Support\IslandVocab::ISLAND_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['island_type'] ?? '') === $t)>{{ ucfirst($t) }}</option>@endforeach</select>
+                    @foreach (array_keys(\App\Support\IslandVocab::ISLAND_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['island_type'] ?? '') === $t)>{{ __(ucfirst($t)) }}</option>@endforeach</select>
                 <select name="ownership_type" class="field"><option value="">{{ __('Any ownership') }}</option>
-                    @foreach (array_keys(\App\Support\IslandVocab::OWNERSHIP_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['ownership_type'] ?? '') === $t)>{{ ucwords(str_replace('_', ' ', $t)) }}</option>@endforeach</select>
+                    @foreach (array_keys(\App\Support\IslandVocab::OWNERSHIP_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['ownership_type'] ?? '') === $t)>{{ __(\App\Support\IslandVocab::OWNERSHIP_TYPES[$t] ?? ucwords(str_replace('_', ' ', $t))) }}</option>@endforeach</select>
                 @if ($listing === 'rent')
                     <div class="grid grid-cols-2 gap-2">
                         <input name="check_in" type="date" value="{{ $filters['check_in'] ?? '' }}" class="field" aria-label="{{ __('Check in') }}">
@@ -80,9 +81,9 @@
                 @endif
                 <fieldset><legend class="mb-1 font-semibold">{{ __('Amenities') }}</legend>
                     <div class="grid grid-cols-2 gap-1">@foreach ($amenityLabels as $key => $label)
-                        <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="amenities[]" value="{{ $key }}" @checked(in_array($key, $filters['amenities'] ?? []))> {{ $label }}</label>@endforeach</div></fieldset>
+                        <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="amenities[]" value="{{ $key }}" @checked(in_array($key, $filters['amenities'] ?? []))> {{ __($label) }}</label>@endforeach</div></fieldset>
                 <input type="hidden" name="sort" value="{{ $sorted }}">
-                <button class="btn-primary w-full">{{ __('Apply filters') }}</button>
+                <div class="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 max-lg:border-t max-lg:border-navy/10 max-lg:bg-white max-lg:p-4"><button class="btn-primary w-full">{{ __('Apply filters') }}</button></div>
                 @auth
                     <details class="rounded-xl bg-sand p-3"><summary class="cursor-pointer font-semibold">{{ __('Save this search') }}</summary>
                         <div class="mt-3 space-y-2" x-data="{ name: '' }">

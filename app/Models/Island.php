@@ -130,6 +130,7 @@ class Island extends Model implements HasMedia
     {
         $photos = app(SiteSettings::class);
         $this->addMediaConversion('thumb')->width(400)->format('webp')->quality($photos->photo_quality)->performOnCollections('photos')->nonQueued();
+        $this->addMediaConversion('tiny')->width(24)->format('webp')->quality(40)->performOnCollections('photos')->nonQueued();
         $this->addMediaConversion('card')->width(800)->format('webp')->quality($photos->photo_quality)->performOnCollections('photos', 'journal')->nonQueued();
         $this->addMediaConversion('hero')->fit(Fit::Max, $photos->photo_max_width, $photos->photo_max_width)->format('webp')->quality($photos->photo_quality)->performOnCollections('photos')->nonQueued();
     }

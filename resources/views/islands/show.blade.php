@@ -70,14 +70,14 @@
                 <p dir="auto" class="mt-2 text-lg text-navy/70">{{ $island->getTranslation('tagline', 'en') }}</p>
                 @php $heldAs = \App\Support\IslandVocab::OWNERSHIP_NOTES[$island->ownership_type][0] ?? null; @endphp
                 <ul class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="{{ __('At a glance') }}">
-                    @if ($heldAs)<li class="inline-flex items-center gap-2 rounded-full bg-sand px-4 py-2 font-semibold"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>{{ $heldAs }}</li>@endif
+                    @if ($heldAs)<li class="inline-flex items-center gap-2 rounded-full bg-sand px-4 py-2 font-semibold"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>{{ __($heldAs) }}</li>@endif
                     <li class="inline-flex items-center gap-2 rounded-full px-4 py-2 font-semibold {{ $island->is_verified ? 'bg-success-surface text-success' : 'bg-sand text-navy/80' }}"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>{{ $island->is_verified ? __('Verified listing') : __('Not yet verified') }}</li>
                     @if ($island->area_ha)<li class="inline-flex items-center gap-2 rounded-full bg-sand px-4 py-2 font-semibold"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg>{{ \App\Support\Area::format($island->area_ha) }}</li>@endif
                 </ul>
                 @php
                     $airport = $island->nearest_airport ? $island->nearest_airport.($island->airport_distance_km ? ', '.(float) $island->airport_distance_km.' km' : '') : null;
                     $perHa = $island->pricePerHectare();
-                    $facts = array_filter([__('Country') => $island->country?->name, __('Island type') => $island->island_type ? ucfirst($island->island_type) : null, __('Nearest airport') => $airport, __('Price per hectare') => $perHa ? \App\Support\Currency::format($perHa, $island->sale_currency) : null, __('Site visited') => $island->site_visited_on?->format('M Y')]);
+                    $facts = array_filter([__('Country') => $island->country?->name, __('Island type') => $island->island_type ? __(ucfirst($island->island_type)) : null, __('Nearest airport') => $airport, __('Price per hectare') => $perHa ? \App\Support\Currency::format($perHa, $island->sale_currency) : null, __('Site visited') => $island->site_visited_on?->format('M Y')]);
                 @endphp
                 @if ($facts)<dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 rounded-2xl bg-sand p-4 text-sm sm:grid-cols-3" aria-label="{{ __('Key facts') }}">@foreach ($facts as $k => $v)<div><dt class="text-xs font-semibold text-navy/70">{{ $k }}</dt><dd class="mt-0.5 font-semibold">{{ $v }}</dd></div>@endforeach</dl>@endif
                 
@@ -98,8 +98,8 @@
 
                 @if ($ownership)
                     <div class="mt-8 rounded-2xl border border-gold/50 bg-gold/10 p-6">
-                        <p class="font-semibold"><span class="badge">{{ __('Ownership') }}</span> {{ $ownership[0] }}{{ $island->lease_years ? ' ('.$island->lease_years.' years)' : '' }}</p>
-                        <p class="mt-2 text-sm">{{ $ownership[1] }}</p>
+                        <p class="font-semibold"><span class="badge">{{ __('Ownership') }}</span> {{ __($ownership[0]) }}{{ $island->lease_years ? ' ('.$island->lease_years.' years)' : '' }}</p>
+                        <p class="mt-2 text-sm">{{ __($ownership[1]) }}</p>
                         <p class="mt-3 flex gap-2 border-t border-navy/10 pt-3 text-sm"><svg viewBox="0 0 24 24" class="icon text-teal-ink" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16h.01"/></svg><span>{{ __('Never pay a deposit before verifying title. This site does not take payments or deposits.') }}</span></p>
                         <p class="mt-3 flex flex-wrap gap-4 text-sm font-semibold"><a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.passport', $island->slug) }}">{{ __('Ownership passport') }}</a><a class="inline-flex min-h-11 items-center underline" href="{{ route('due-diligence', ['island' => $island->slug]) }}">{{ __('Buyer checklist') }}</a></p>
                         <p class="flex flex-wrap gap-4 text-sm"><a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.access', $island->slug) }}">Access and infrastructure</a><a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.brochure', $island->slug) }}">Brochure (PDF)</a><a class="inline-flex min-h-11 items-center underline" href="{{ url('/contact') }}?topic=walkthrough">Ask for a live walkthrough</a><a class="inline-flex min-h-11 items-center underline" href="{{ url('/contact') }}?topic=consultation">Book a consultation</a><a class="inline-flex min-h-11 items-center underline" href="{{ url('/contact') }}?topic=trip">Plan a visit</a></p>
@@ -112,7 +112,8 @@
                 @endif
 
                 <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('About this island') }}</h2><div class="gold-rule my-3"></div>
-                    <div class="prose max-w-none whitespace-pre-line">{{ $island->getTranslation('description', app()->getLocale()) }}</div></section>
+                    <div x-data="{ more: false }" class="relative"><div class="prose max-w-none whitespace-pre-line max-md:overflow-hidden" :class="more ? '' : 'max-md:max-h-48'">{{ $island->getTranslation('description', app()->getLocale()) }}</div>
+                        <button type="button" class="btn-ghost mt-2 !py-1.5 md:hidden" x-show="! more" @click="more = true">{{ __('Show more') }}</button></div></section>
 
                 @if ($photos->count() >= 2)<p class="mt-4"><a class="btn-ghost" href="{{ route('islands.slideshow', $island->slug) }}">{{ __('Watch the photo slideshow') }}</a></p>@endif
 
@@ -203,8 +204,14 @@
                             @if ($island->pricePerHectare())<p class="text-sm text-navy/70">about {{ Currency::format($island->pricePerHectare(), $island->sale_currency) }} per hectare</p>@endif
                             @if ($cuts->isNotEmpty())<p class="mt-1 text-sm font-semibold text-success">Price reduced from {{ Currency::format((float) $cuts->first()->old_price, $island->sale_currency) }} on {{ $cuts->first()->created_at->format('j M Y') }}</p>@endif
                             <p class="mt-1 text-xs"><a class="underline" href="{{ route('cost-calculator', ['price' => (int) $island->sale_price]) }}">{{ __('Estimate the total cost of owning it') }}</a></p>
-                            @if ($valuation)<p class="mt-2 rounded-xl bg-sand p-3 text-xs" data-valuation>{{ __('Similar listings suggest about') }} <strong>{{ Currency::format($valuation['low'], $valuation['currency']) }} to {{ Currency::format($valuation['high'], $valuation['currency']) }}</strong> for an island this size ({{ $valuation['count'] }} {{ $valuation['scope'] }}).
-                                @if ($valuation['position'])This asking price is <strong>{{ $valuation['position'] }}</strong> that range.@endif <span class="text-navy/70">{{ __('Based only on asking prices on this site: not an appraisal. Get an independent valuation before you buy.') }}</span></p>@endif
+                            @if ($valuation)
+                                @php($scopeText = str_starts_with($valuation['scope'], 'similar') ? __('similar :type islands in this country', ['type' => mb_strtolower(__(ucfirst((string) $island->island_type)))]) : __('islands in this country'))
+                                <p class="mt-2 rounded-xl bg-sand p-3 text-xs" data-valuation>{{ __('Similar listings suggest about') }} <strong>{{ __(':low to :high', ['low' => Currency::format($valuation['low'], $valuation['currency']), 'high' => Currency::format($valuation['high'], $valuation['currency'])]) }}</strong> {{ __('for an island this size (:count :scope).', ['count' => $valuation['count'], 'scope' => $scopeText]) }}
+                                @if ($valuation['position'])
+                                    @php($positionHtml = __('This asking price is :position that range.', ['position' => '<strong>'.e(__($valuation['position'])).'</strong>']))
+                                    {!! $positionHtml !!}
+                                @endif
+                                <span class="text-navy/70">{{ __('Based only on asking prices on this site: not an appraisal. Get an independent valuation before you buy.') }}</span></p>@endif
                             @if ($island->priceChanges->isNotEmpty())<details class="mt-1 text-xs text-navy/70"><summary class="cursor-pointer">{{ __('Price history') }}</summary>
                                 <svg viewBox="0 0 200 50" class="mt-2 h-14 w-full text-teal-ink" role="img" aria-label="{{ __('Price history') }}" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="{{ $island->priceSparkline() }}" /></svg>
                                 <ul class="mt-1">@foreach ($island->priceChanges->take(5) as $c)<li>{{ $c->created_at->format('j M Y') }}: {{ Currency::format((float) $c->old_price, $island->sale_currency) }} to {{ Currency::format((float) $c->new_price, $island->sale_currency) }}</li>@endforeach</ul></details>@endif
@@ -223,7 +230,8 @@
                                 <textarea name="message" rows="3" required minlength="10" placeholder="I am interested in {{ $title }}…" class="field">{{ old('message') }}</textarea>
                                 <label class="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" name="follow_up_consent" value="1" class="h-5 w-5">{{ __('Email me one follow-up about this enquiry') }}</label>
                                 <x-turnstile /><button class="btn-primary w-full">{{ __('Send enquiry') }}</button>
-                                <p class="text-center text-xs text-navy/70">{{ __('No payments are taken on this site.') }}</p>
+                                <div class="rounded-xl bg-sand p-3 text-xs"><p class="font-semibold">{{ __('What happens next') }}</p>
+                                    <ol class="mt-1 list-decimal space-y-0.5 ps-4 text-navy/80"><li>{{ __('Your message goes to the host by email.') }}</li><li>{{ __('The host replies to you directly, usually within a few days.') }}</li><li>{{ __('No payments are taken on this site.') }}</li></ol></div>
                             </form>
                         </div>
                     @endif
@@ -258,7 +266,7 @@
         </div>
 
         <div class="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 p-3 shadow-2xl backdrop-blur lg:hidden">
-            <a href="#enquire" class="btn-primary w-full">{{ $isRent && ! $isSale ? __('Request to book') : __('Send enquiry') }}</a></div>
+            <div class="flex items-center gap-3">@if ($isSale && $island->sale_price)<p class="font-display text-lg font-semibold leading-tight">{{ Currency::format((float) $island->sale_price, $island->sale_currency) }}</p>@endif<a href="#enquire" class="btn-primary ms-auto flex-1 sm:flex-none">{{ $isRent && ! $isSale ? __('Request to book') : __('Send enquiry') }}</a></div></div>
 
         @if ($similar->isNotEmpty())
             <section class="mt-16"><h2 class="text-2xl font-semibold">{{ __('Similar islands') }}</h2><div class="gold-rule my-3"></div>
