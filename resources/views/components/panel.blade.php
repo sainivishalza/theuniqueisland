@@ -24,20 +24,20 @@
 @endphp
 <x-app-layout :title="$title">
     <div class="panel-shell">
-        <aside class="panel-side" aria-label="Your area">
+        <aside class="panel-side" aria-label="{{ __('Your area') }}">
             <div class="panel-who">
                 @if ($photo)<img src="{{ $photo }}" alt="" class="h-12 w-12 rounded-full object-cover">@else<span class="panel-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>@endif
                 <span class="min-w-0"><span class="block truncate font-semibold">{{ $user->name }}</span><span class="block truncate text-xs text-white/70">{{ $user->email }}</span></span>
             </div>
             <nav class="panel-nav" x-data x-init="$el.scrollLeft = ($el.querySelector('[aria-current]')?.offsetLeft ?? 0) - 16">
                 @foreach ($groups as $heading => $links)
-                    <p class="panel-heading">{{ $heading }}</p>
+                    <p class="panel-heading">{{ __($heading) }}</p>
                     @foreach ($links as [$route, $label, $icon])
-                        <a href="{{ route($route) }}" class="panel-link" @if (request()->routeIs($route)) aria-current="page" @endif><svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0 fill-none stroke-current" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icon }}"/></svg>{{ $label }}</a>
+                        <a href="{{ route($route) }}" class="panel-link" @if (request()->routeIs($route)) aria-current="page" @endif><svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0 fill-none stroke-current" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icon }}"/></svg>{{ __($label) }}</a>
                     @endforeach
                 @endforeach
-                @if ($user->hasAnyRole(['super_admin', 'admin', 'moderator']))<a href="/admin" hx-boost="false" class="panel-link panel-admin">Admin panel →</a>@endif
-                @unless ($user->host)<a href="{{ route('host.become') }}" class="panel-link panel-admin">Become a host →</a>@endunless
+                @if ($user->hasAnyRole(['super_admin', 'admin', 'moderator']))<a href="/admin" hx-boost="false" class="panel-link panel-admin">{{ __('Admin panel →') }}</a>@endif
+                @unless ($user->host)<a href="{{ route('host.become') }}" class="panel-link panel-admin">{{ __('Become a host →') }}</a>@endunless
             </nav>
         </aside>
         <div class="panel-main">{{ $slot }}</div>

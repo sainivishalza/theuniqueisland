@@ -146,3 +146,10 @@ it('keeps the notices the site mails itself out of the mail inbox count', functi
     MailMessage::create(['direction' => 'in', 'email' => 'buyer@example.test', 'name' => 'Buyer', 'subject' => 'Hello', 'body' => 'hi', 'message_id' => 'a2', 'sent_at' => now()]);
     expect(MailMessage::fromSite()->count())->toBe(1)->and(MailMessage::notFromSite()->count())->toBe(1);
 });
+
+it('translates the account and host area menu', function () {
+    $host = Host::factory()->create(['status' => 'approved']);
+    $host->user->assignRole('host');
+    $this->actingAs($host->user)->get('/locale/es');
+    $this->actingAs($host->user)->get(route('host.dashboard'))->assertOk()->assertSee('Mi cuenta')->assertSee('Búsquedas guardadas')->assertSee('Su área');
+});

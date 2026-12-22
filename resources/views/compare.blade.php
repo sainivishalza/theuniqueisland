@@ -44,13 +44,13 @@
             <div class="mt-6 space-y-6 md:hidden">
                 @foreach ($islands as $i)
                     <article class="card"><x-island-media :island="$i" class="aspect-[4/3] w-full object-cover" />
-                        <div class="p-4"><a href="{{ route('islands.show', $i->slug) }}" class="font-display text-xl underline decoration-gold">{{ $i->getTranslation('title', 'en') }}</a>
+                        <div class="p-4"><a href="{{ route('islands.show', $i->slug) }}" class="inline-flex min-h-11 items-center font-display text-xl underline decoration-gold">{{ $i->getTranslation('title', 'en') }}</a>
                             <dl class="mt-3 divide-y divide-navy/10 text-sm">
                                 @foreach ($rows as $label => $fn)
                                     <div class="grid grid-cols-2 gap-3 py-2 {{ in_array($i->id, $bestRows[$label] ?? []) ? 'bg-success-surface px-2 font-semibold text-success' : '' }}"><dt class="text-navy/70">{{ __($label) }}</dt><dd>{{ ($v = $fn($i)) ? __((string) $v) : '—' }}{!! in_array($i->id, $bestRows[$label] ?? []) ? '<span class="ms-2 rounded-full bg-success px-2 py-0.5 text-xs font-semibold text-white">'.e(__('Best')).'</span>' : '' !!}</dd></div>
                                 @endforeach
                             </dl>
-                            <p class="mt-3 text-sm"><a class="underline" href="{{ route('islands.passport', $i->slug) }}">Passport</a> · <a class="underline" href="{{ route('due-diligence', ['island' => $i->slug]) }}">Checklist</a></p></div></article>
+                            <p class="mt-2 flex flex-wrap gap-x-6 text-sm"><a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.passport', $i->slug) }}">{{ __('Passport') }}</a><a class="inline-flex min-h-11 items-center underline" href="{{ route('due-diligence', ['island' => $i->slug]) }}">{{ __('Checklist') }}</a></p></div></article>
                 @endforeach
             </div>
             <p class="mt-4 text-xs text-navy/70">{{ __('A dash means the listing does not say. Ask the host and check with your own lawyer.') }}</p>
