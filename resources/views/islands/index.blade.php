@@ -34,8 +34,7 @@
 <x-app-layout :title="$heading" :description="$landingIntro ?? $heading.'. Filter by country, price, size, ownership and amenities.'" :schema="['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')], ['@type' => 'ListItem', 'position' => 2, 'name' => $heading]]]">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6" @pageshow.window="loading = false" @keydown.escape.window="if (filters) { filters = false; $refs.filtersBtn?.focus() }" x-data="{ view: 'grid', filters: false, loading: false, addSaveFields(f, name, alerts, listing) { for (const [k, v] of Object.entries({ _token: '{{ csrf_token() }}', name, email_alerts: alerts ? 1 : 0, listing })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); } } }">
         <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70 -my-3 [&_a]:inline-block [&_a]:py-3.5"><a href="{{ route('home') }}">{{ __('Home') }}</a> / {{ $heading }}</nav>
-        <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>{{ __('Browse by:') }}</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="inline-flex min-h-7 items-center underline">{{ __($l) }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="inline-flex min-h-7 items-center underline">{{ __('Under :price', ['price' => '$'.number_format((int) $b)]) }}</a>@endforeach</p>
-        <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
+        <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
             <div><h1 class="text-4xl font-bold">{{ $heading }}</h1><div class="gold-rule mt-3"></div>
                 <p class="mt-3 text-sm text-navy/70">{{ __(':n islands', ['n' => $islands->total()]) }}</p></div>
             <div class="flex gap-2">
@@ -48,9 +47,9 @@
         <div class="mt-8 grid gap-8 lg:grid-cols-[18rem_1fr]">
             <form method="GET" action="{{ $action }}" aria-label="{{ __('Filter islands') }}" @submit="loading = true" id="filter-form" x-effect="document.body.classList.toggle('overflow-hidden', filters && window.innerWidth < 1024); if (filters && window.innerWidth < 1024) { $nextTick(() => $el.querySelector('input, select')?.focus()) }" class="space-y-4 text-sm lg:sticky lg:top-24 lg:self-start" :class="filters ? 'max-lg:fixed max-lg:inset-0 max-lg:z-50 max-lg:overflow-y-auto max-lg:bg-white max-lg:p-4 max-lg:pb-28' : 'hidden lg:block'">
                 <div class="flex items-center justify-between lg:hidden"><p class="font-display text-2xl">{{ __('Filters') }}</p><button type="button" class="btn-ghost !py-1.5" @click="filters = false">{{ __('Close') }}</button></div>
-                <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Search name, region, city') }}" class="field">
-                <select name="country" class="field"><option value="">{{ __('All countries') }}</option>
-                    @foreach ($countries as $c)<option value="{{ $c->code }}" @selected(($filters['country'] ?? '') === $c->code)>{{ $c->name }}</option>@endforeach</select>
+                <label class="block font-semibold">{{ __('Search') }}<span class="block font-normal"><input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Search name, region, city') }}" class="field mt-1"></span></label>
+                <label class="block font-semibold">{{ __('Country') }}<span class="block font-normal"><select name="country" class="field mt-1"><option value="">{{ __('All countries') }}</option>
+                    @foreach ($countries as $c)<option value="{{ $c->code }}" @selected(($filters['country'] ?? '') === $c->code)>{{ $c->name }}</option>@endforeach</select></span></label>
                 <p class="mb-3 text-sm"><a class="underline" href="{{ route('matchmaker') }}">{{ __('Not sure? Find my island') }}</a></p>
         <fieldset><legend class="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/70">{{ __('Price') }} ({{ \App\Support\Currency::current() }})</legend>
                     <div class="grid grid-cols-2 gap-2">
@@ -68,16 +67,16 @@
                     <label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" name="tour" value="1" @checked(! empty($filters['tour']))> {{ __('Virtual tour available') }}</label>
                     @if (! empty($filters['bbox']))<input type="hidden" name="bbox" value="{{ $filters['bbox'] }}">@endif
                 </details>
-                <select name="island_type" class="field"><option value="">{{ __('Any island type') }}</option>
-                    @foreach (array_keys(\App\Support\IslandVocab::ISLAND_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['island_type'] ?? '') === $t)>{{ __(ucfirst($t)) }}</option>@endforeach</select>
-                <select name="ownership_type" class="field"><option value="">{{ __('Any ownership') }}</option>
-                    @foreach (array_keys(\App\Support\IslandVocab::OWNERSHIP_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['ownership_type'] ?? '') === $t)>{{ __(\App\Support\IslandVocab::OWNERSHIP_TYPES[$t] ?? ucwords(str_replace('_', ' ', $t))) }}</option>@endforeach</select>
+                <label class="block font-semibold">{{ __('Island type') }}<span class="block font-normal"><select name="island_type" class="field mt-1"><option value="">{{ __('Any island type') }}</option>
+                    @foreach (array_keys(\App\Support\IslandVocab::ISLAND_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['island_type'] ?? '') === $t)>{{ __(ucfirst($t)) }}</option>@endforeach</select></span></label>
+                <label class="block font-semibold">{{ __('Ownership') }}<span class="block font-normal"><select name="ownership_type" class="field mt-1"><option value="">{{ __('Any ownership') }}</option>
+                    @foreach (array_keys(\App\Support\IslandVocab::OWNERSHIP_TYPES) as $t)<option value="{{ $t }}" @selected(($filters['ownership_type'] ?? '') === $t)>{{ __(\App\Support\IslandVocab::OWNERSHIP_TYPES[$t] ?? ucwords(str_replace('_', ' ', $t))) }}</option>@endforeach</select></span></label>
                 @if ($listing === 'rent')
                     <div class="grid grid-cols-2 gap-2">
                         <input name="check_in" type="date" value="{{ $filters['check_in'] ?? '' }}" class="field" aria-label="{{ __('Check in') }}">
                         <input name="check_out" type="date" value="{{ $filters['check_out'] ?? '' }}" class="field" aria-label="{{ __('Check out') }}">
                     </div>
-                    <input name="guests" type="number" min="1" value="{{ $filters['guests'] ?? '' }}" placeholder="{{ __('Guests') }}" class="field">
+                    <label class="block font-semibold">{{ __('Guests') }}<span class="block font-normal"><input name="guests" type="number" min="1" value="{{ $filters['guests'] ?? '' }}" placeholder="{{ __('Guests') }}" class="field mt-1"></span></label>
                 @endif
                 <fieldset><legend class="mb-1 font-semibold">{{ __('Amenities') }}</legend>
                     <div class="grid grid-cols-2 gap-1">@foreach ($amenityLabels as $key => $label)
@@ -142,5 +141,6 @@
                 </div>
             </div>
         </div>
+        <p class="mt-12 border-t border-navy/10 pt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>{{ __('Browse by:') }}</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="inline-flex min-h-7 items-center underline">{{ __($l) }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="inline-flex min-h-7 items-center underline">{{ __('Under :price', ['price' => '$'.number_format((int) $b)]) }}</a>@endforeach</p>
     </div>
 </x-app-layout>

@@ -193,7 +193,7 @@
             <button class="btn-primary !py-2" x-show="choose" @click="keep(analytics)">{{ __('Save choice') }}</button>
         </div>
     </div>
-    @if ($site->whatsapp)<a href="https://wa.me/{{ preg_replace('/\D/', '', $site->whatsapp) }}" rel="noopener" target="_blank" class="no-print fixed bottom-20 end-4 z-30 inline-flex min-h-11 items-center gap-2 rounded-full bg-teal-ink px-4 text-sm font-semibold text-white shadow-xl">{{ __('Chat on WhatsApp') }}</a>@endif
+    @if ($site->whatsapp)<a href="https://wa.me/{{ preg_replace('/\D/', '', $site->whatsapp) }}" rel="noopener" target="_blank" x-data="{ small: false }" x-init="small = window.scrollY > 200" @scroll.window.passive="small = window.scrollY > 200" aria-label="{{ __('Chat on WhatsApp') }}" title="{{ __('Chat on WhatsApp') }}" class="no-print fixed bottom-20 end-4 z-30 inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-teal-ink px-4 text-sm font-semibold text-white shadow-xl"><svg class="h-6 w-6 shrink-0 fill-none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.1-4.6A9 9 0 1 1 21 12z"/></svg><span x-show="! small">{{ __('Chat on WhatsApp') }}</span></a>@endif
     @if (session()->has('impersonator'))
         <form method="POST" action="{{ route('impersonate.stop') }}" hx-boost="false" class="fixed bottom-4 left-4 z-[60] flex items-center gap-3 rounded-xl bg-navy px-4 py-3 text-sm text-white shadow-xl">@csrf
             <span>Viewing as {{ auth()->user()?->name }}. Changes are off.</span><button class="rounded-lg bg-white px-3 py-1 font-semibold text-navy">Back to admin</button></form>

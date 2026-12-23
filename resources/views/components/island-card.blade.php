@@ -41,7 +41,7 @@
         @else
             <a href="{{ route('login') }}" aria-label="{{ __('Save') }}: {{ $title }}" class="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 shadow transition active:scale-90"><svg class="h-5 w-5 fill-none text-navy" aria-hidden="true" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg></a>
         @endauth
-    <button type="button" x-data :class="$store.compare.has('{{ $island->slug }}') ? 'bg-navy text-white' : 'bg-white/95'" @click="$store.compare.toggle('{{ $island->slug }}')"
-            class="flex min-h-11 items-center rounded-full px-4 text-xs font-semibold shadow" aria-label="Compare {{ $title }}">{{ __('Compare') }}</button>
+    <button type="button" x-data :class="$store.compare.has('{{ $island->slug }}') ? 'bg-navy text-white' : 'bg-white/95 text-navy'" :aria-pressed="$store.compare.has('{{ $island->slug }}')" @click="$store.compare.toggle('{{ $island->slug }}')"
+            class="flex h-11 w-11 items-center justify-center rounded-full shadow transition active:scale-90" aria-label="{{ __('Compare') }}: {{ $title }}" title="{{ __('Compare') }}"><svg class="h-5 w-5 fill-none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg></button>
     </div>
 </article>
