@@ -47,6 +47,7 @@ class IslandForm
                     TextInput::make('region'),
                     TextInput::make('lat')->label('Latitude')->numeric()->minValue(-90)->maxValue(90),
                     TextInput::make('lng')->label('Longitude')->numeric()->minValue(-180)->maxValue(180),
+                    Toggle::make('pin_approximate')->label('Pin is approximate')->helperText('Marks an area named in the listing, not the island itself. Turns off when you move the pin.'),
                     TextInput::make('nearest_city'),
                     TextInput::make('distance_to_city_km')->numeric()->suffix('km'),
                     TextInput::make('nearest_airport')->maxLength(120),

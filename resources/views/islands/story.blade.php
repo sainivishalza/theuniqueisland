@@ -15,7 +15,7 @@
     $video = ($tour['video']['type'] ?? null) === 'file' ? $tour['video'] : null;
     $schema = array_filter([
         '@context' => 'https://schema.org', '@type' => 'WebPage', 'name' => $title.' · '.__('Island Story'), 'url' => route('islands.story', $island->slug),
-        'about' => ['@type' => 'Place', 'name' => $title, 'geo' => $island->lat ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $island->lat, 'longitude' => (float) $island->lng] : null],
+        'about' => ['@type' => 'Place', 'name' => $title, 'geo' => $island->lat && ! $island->pin_approximate ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $island->lat, 'longitude' => (float) $island->lng] : null],
         'primaryImageOfPage' => $hero ? ['@type' => 'ImageObject', 'url' => url($hero->getUrl('hero'))] : null,
         'video' => $tour['video'] ? ['@type' => 'VideoObject', 'name' => $title, 'description' => strip_tags((string) $island->getTranslation('tagline', 'en')) ?: $title, 'contentUrl' => $video ? $island->video_url : null, 'embedUrl' => $tour['video']['embed'], 'thumbnailUrl' => $hero ? url($hero->getUrl('hero')) : null, 'uploadDate' => ($island->published_at ?? $island->created_at)?->toIso8601String()] : null,
     ]);

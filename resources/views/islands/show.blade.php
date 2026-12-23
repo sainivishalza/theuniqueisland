@@ -17,7 +17,7 @@
         'image' => $photos->map(fn ($m) => url($m->getUrl('hero')))->all() ?: null,
         'datePosted' => $island->published_at?->toDateString(),
         'about' => array_filter(['@type' => 'Place', 'name' => $title,
-            'geo' => $island->lat ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $island->lat, 'longitude' => (float) $island->lng] : null,
+            'geo' => $island->lat && ! $island->pin_approximate ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $island->lat, 'longitude' => (float) $island->lng] : null,
             'address' => array_filter(['@type' => 'PostalAddress', 'addressRegion' => $island->region, 'addressCountry' => $island->country_code]),
             'containedInPlace' => $island->country ? ['@type' => 'Country', 'name' => $island->country->name] : null]),
         'offers' => array_filter(['@type' => 'Offer', 'price' => $island->sale_price ?? $island->rent_price_night, 'priceCurrency' => $island->sale_price ? $island->sale_currency : $island->rent_currency, 'availability' => 'https://schema.org/InStock', 'url' => route('islands.show', $island->slug)]),
@@ -148,9 +148,10 @@
 
                 @if ($island->lat && $island->lng)
                     <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Location') }}</h2><div class="gold-rule my-3"></div>
+                        @if ($island->pin_approximate)<p class="mt-3 rounded-xl bg-sand p-3 text-sm">{{ __('Approximate location: the pin marks the area named in the listing, not the island itself.') }}</p>@endif
                         <div x-data="islandMap(@js([['slug' => $island->slug, 'title' => $title, 'lat' => (float) $island->lat, 'lng' => (float) $island->lng]]), true, @js(['map' => __('Map'), 'satellite' => __('Satellite')]))">
                             <div class="h-80 overflow-hidden rounded-2xl ring-1 ring-navy/10"><div x-ref="map" class="h-full w-full"></div></div>
-                            <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-navy/80"><button type="button" class="btn-ghost !py-1.5" @click="fly()">{{ __('Fly to the island (satellite)') }}</button><button type="button" class="btn-ghost !py-1.5" @click="findNearby()" :disabled="nearby === 'loading'">{{ __('Show hospitals, airfields and ferries') }}</button><span role="status" x-show="nearby === 'none'" x-cloak>{{ __('Nothing mapped within 100 km') }}</span><span role="alert" class="text-danger" x-show="nearby === 'error'" x-cloak>{{ __('The map data service did not answer. Try again.') }}</span>
+                            <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-navy/80">@unless ($island->pin_approximate)<button type="button" class="btn-ghost !py-1.5" @click="fly()">{{ __('Fly to the island (satellite)') }}</button>@endunless<button type="button" class="btn-ghost !py-1.5" @click="findNearby()" :disabled="nearby === 'loading'">{{ __('Show hospitals, airfields and ferries') }}</button><span role="status" x-show="nearby === 'none'" x-cloak>{{ __('Nothing mapped within 100 km') }}</span><span role="alert" class="text-danger" x-show="nearby === 'error'" x-cloak>{{ __('The map data service did not answer. Try again.') }}</span>
                                 @if ($island->nearest_city && $island->distance_to_city_km)<span>{{ __('Nearest town') }}: {{ $island->nearest_city }}, {{ rtrim(rtrim(number_format((float) $island->distance_to_city_km, 1), '0'), '.') }} km</span>@endif
                                 @if ($island->nearest_airport && $island->airport_distance_km)<span>{{ __('Nearest airport') }}: {{ $island->nearest_airport }}, {{ rtrim(rtrim(number_format((float) $island->airport_distance_km, 1), '0'), '.') }} km</span>@endif</div></div></section>
                 @endif

@@ -32,7 +32,7 @@ class Island extends Model implements HasMedia
 
     protected $fillable = [
         'slug', 'host_id', 'title', 'tagline', 'description', 'listing_type',
-        'status', 'country_code', 'region', 'lat', 'lng', 'proposed_lat', 'proposed_lng', 'nearest_city',
+        'status', 'country_code', 'region', 'lat', 'lng', 'pin_approximate', 'proposed_lat', 'proposed_lng', 'nearest_city',
         'distance_to_city_km', 'area_ha', 'island_type', 'ownership_type', 'lease_years', 'sale_price',
         'sale_currency', 'rent_price_night', 'rent_price_week', 'rent_currency', 'min_nights', 'max_guests',
         'bedrooms', 'bathrooms', 'amenities', 'rules', 'cancellation_policy', 'video_url',
@@ -60,6 +60,7 @@ class Island extends Model implements HasMedia
             'documents_expire_on' => 'date',
             'rent_to_buy' => 'boolean',
             'is_private' => 'boolean',
+            'pin_approximate' => 'boolean',
             'site_visited_on' => 'date',
             'rent_price_month' => 'decimal:2',
             'documents_reminder_sent_at' => 'datetime',
@@ -77,6 +78,11 @@ class Island extends Model implements HasMedia
     protected static function booted(): void
     {
         static::saving(function (Island $island) {
+            // Someone who moves a pin knows better than the area lookup: it stops being approximate.
+            if ($island->exists && $island->isDirty(['lat', 'lng']) && ! $island->isDirty('pin_approximate')) {
+                $island->pin_approximate = false;
+            }
+
             $checks = (array) $island->verification;
             $verified = in_array('documents_seen', $checks, true) && in_array('host_called', $checks, true); // a list of ticked check keys
             $island->is_verified = $verified;
