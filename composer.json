@@ -125,6 +125,13 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-fzw3-cjhk-3239": "Accepted by the owner on 2026-12-23: openspout ODS/XLSX reader memory exhaustion (GHSA-84qc-g7hh-cwgg). No patched 4.x and Filament needs ^4.23. Remove once Filament allows a fixed version."
+                }
+            }
         }
     },
     "minimum-stability": "stable",
