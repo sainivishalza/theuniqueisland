@@ -59,6 +59,9 @@ use Spatie\Honeypot\ProtectAgainstSpam;
 use Spatie\ResponseCache\Middlewares\CacheResponse;
 
 // Public, read-only pages are cached for guests (see App\Support\GuestPageCache).
+// How many islands the home search would show, asked as the visitor fills it in.
+Route::get('/search/count', [IslandController::class, 'count'])->middleware('throttle:60,1')->name('islands.count');
+
 Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::get('/islands', [IslandController::class, 'index'])->name('islands.index');
