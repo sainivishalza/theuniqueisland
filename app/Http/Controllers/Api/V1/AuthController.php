@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
+use App\Support\TwoFactor;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
@@ -36,7 +38,10 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => ['These credentials do not match our records.']]);
         }
 
-        return $this->tokenResponse(User::where('email', $data['email'])->firstOrFail(), $data['device_name'] ?? 'api');
+        $user = User::where('email', $data['email'])->firstOrFail();
+        $this->checkTwoFactor($request, $user);
+
+        return $this->tokenResponse($user, $data['device_name'] ?? 'api');
     }
 
     /** Revoke the token used for this request. */
@@ -81,6 +86,9 @@ class AuthController extends Controller
         abort_unless(config('services.google.client_id'), 404, 'Social login is not configured.');
 
         try {
+            // A token is only accepted when Google issued it to this site, not to some other app.
+            $info = Http::timeout(10)->get('https://oauth2.googleapis.com/tokeninfo', ['access_token' => $data['access_token']])->throw()->json();
+            abort_unless(($info['aud'] ?? null) === config('services.google.client_id') && filter_var($info['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN), 401);
             $social = Socialite::driver($data['provider'])->stateless()->userFromToken($data['access_token']);
         } catch (\Throwable) {
             throw ValidationException::withMessages(['access_token' => ['The token could not be verified.']]);
@@ -91,8 +99,25 @@ class AuthController extends Controller
             $user->forceFill(['email_verified_at' => now()])->save();
             $user->assignRole('user');
         }
+        $this->checkTwoFactor($request, $user);
 
         return $this->tokenResponse($user, $data['device_name'] ?? 'api');
+    }
+
+    /** Accounts with two-factor sign-in must send a current code or an unused recovery code as `code`. */
+    private function checkTwoFactor(Request $request, User $user): void
+    {
+        $secret = (string) $user->getAppAuthenticationSecret();
+        if ($secret === '') {
+            return;
+        }
+
+        $code = (string) ($request->validate(['code' => 'nullable|string|max:32'])['code'] ?? '');
+        $twoFactor = app(TwoFactor::class);
+
+        if ($code === '' || ! ($twoFactor->verify($user, $secret, $code) || $twoFactor->useRecoveryCode($user, $code))) {
+            throw ValidationException::withMessages(['code' => ['Send the current two-factor code in the "code" field.']]);
+        }
     }
 
     private function tokenResponse(User $user, string $device, int $status = 200)
