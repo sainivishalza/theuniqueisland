@@ -20,6 +20,7 @@
             <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Sellers and brokers in :country', ['country' => $country->name]) }}</h2>
                 <ul class="mt-3 flex flex-wrap gap-3 text-sm">@foreach ($experts as $expert)<li><a class="block rounded-xl border border-navy/10 px-4 py-2 hover:bg-sand" href="{{ route('hosts.show', $expert) }}"><strong>{{ $expert->display_name }}</strong> · {{ $expert->islands_count }} {{ __('islands') }}</a></li>@endforeach</ul></section>
         @endif
+        <x-verify-note class="mt-8 -mb-4" />
         <div class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">@foreach ($islands as $island)<x-island-card :island="$island" :level="2" />@endforeach</div>
         <p class="mt-8 flex flex-wrap gap-3 text-sm">@foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $budget)@if ($stats['min_price'] && $stats['min_price'] <= $budget)<a class="underline" href="{{ route('islands.country-under', [strtolower($country->code), $budget]) }}">Under {{ \App\Support\Currency::format((float) $budget, 'USD') }}</a>@endif @endforeach</p>
         <p class="mt-8"><a class="btn-ghost" href="{{ route('islands.index', ['country' => $country->code]) }}">Filter all islands in {{ $country->name }}</a></p>

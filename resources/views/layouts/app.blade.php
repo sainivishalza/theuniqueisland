@@ -46,7 +46,7 @@
     @isset($schema)<script type="application/ld+json">{!! json_encode($schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>@endisset
 </head>
 <body hx-boost="true" hx-headers='{"X-CSRF-TOKEN": "{{ csrf_token() }}"}' x-data="{ scrolled: false, menu: false }" @scroll.window="scrolled = window.scrollY > 40">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">{{ __('Skip to content') }}</a>
+    <a href="#main" class="absolute start-2 top-2 z-50 -translate-y-24 rounded-lg bg-white p-3 text-navy shadow-lg focus:translate-y-0">{{ __('Skip to content') }}</a>
 
     <header class="fixed inset-x-0 top-0 z-40 transition-all duration-300"
             :class="{{ ($transparent ?? false) ? "scrolled ? 'bg-navy/95 py-2 shadow-lg backdrop-blur' : 'bg-transparent py-5'" : "'bg-navy py-3 shadow-lg'" }}">

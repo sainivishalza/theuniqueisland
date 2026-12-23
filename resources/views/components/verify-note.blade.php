@@ -1,0 +1,1 @@
+<p {{ $attributes->merge(['class' => 'text-sm text-navy/70']) }}>{{ __('Listings without a Verified badge have not been checked by us yet.') }} <a href="{{ route('how-we-verify') }}" class="-my-3 inline-block py-3 text-teal-ink underline">{{ __('How we verify') }}</a></p>

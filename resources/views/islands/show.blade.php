@@ -208,7 +208,7 @@
                             <p class="mt-1 text-xs"><a class="underline" href="{{ route('cost-calculator', ['price' => (int) $island->sale_price]) }}">{{ __('Estimate the total cost of owning it') }}</a></p>
                             @if ($valuation)
                                 @php($scopeText = str_starts_with($valuation['scope'], 'similar') ? __('similar :type islands in this country', ['type' => mb_strtolower(__(ucfirst((string) $island->island_type)))]) : __('islands in this country'))
-                                <p class="mt-2 rounded-xl bg-sand p-3 text-xs" data-valuation>{{ __('Similar listings suggest about') }} <strong>{{ __(':low to :high', ['low' => Currency::format($valuation['low'], $valuation['currency']), 'high' => Currency::format($valuation['high'], $valuation['currency'])]) }}</strong> {{ __('for an island this size (:count :scope).', ['count' => $valuation['count'], 'scope' => $scopeText]) }}
+                                <p class="mt-3 border-t border-navy/10 pt-3 text-xs" data-valuation>{{ __('Similar listings suggest about') }} <strong>{{ __(':low to :high', ['low' => Currency::format($valuation['low'], $valuation['currency']), 'high' => Currency::format($valuation['high'], $valuation['currency'])]) }}</strong> {{ __('for an island this size (:count :scope).', ['count' => $valuation['count'], 'scope' => $scopeText]) }}
                                 @if ($valuation['position'])
                                     @php($positionHtml = __('This asking price is :position that range.', ['position' => '<strong>'.e(__($valuation['position'])).'</strong>']))
                                     {!! $positionHtml !!}
@@ -232,7 +232,7 @@
                                 <x-field name="message" :label="__('Message')" rows="3" required minlength="10" :when="old('type') === 'buy'" :placeholder="__('I am interested in :title…', ['title' => $title])" />
                                 <label class="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" name="follow_up_consent" value="1" class="h-5 w-5">{{ __('Email me one follow-up about this enquiry') }}</label>
                                 <x-turnstile /><button class="btn-primary w-full">{{ __('Send enquiry') }}</button>
-                                <div class="rounded-xl bg-sand p-3 text-xs"><p class="font-semibold">{{ __('What happens next') }}</p>
+                                <div class="border-t border-navy/10 pt-3 text-xs"><p class="font-semibold">{{ __('What happens next') }}</p>
                                     <ol class="mt-1 list-decimal space-y-0.5 ps-4 text-navy/80"><li>{{ __('Your message goes to the host by email.') }}</li><li>{{ __('The host replies to you directly, usually within a few days.') }}</li><li>{{ __('No payments are taken on this site.') }}</li></ol></div>
                             </form>
                         </div>
@@ -255,7 +255,7 @@
                                 <x-field name="message" :label="__('Message')" rows="3" required minlength="10" :when="old('type') === 'rent'" :placeholder="__('Tell the host about your trip…')" />
                                 <fieldset class="text-sm"><legend class="font-semibold">{{ __('Ask the host to help arrange') }}</legend>@foreach (\App\Models\Enquiry::NEEDS as $key => $label)<label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="needs[]" value="{{ $key }}"> {{ ucfirst($label) }}</label>@endforeach</fieldset>
                                 <x-turnstile /><button class="btn-primary w-full" :disabled="!nights || tooShort">{{ __('Request to book') }}</button>
-                                <div class="rounded-xl bg-sand p-3 text-xs"><p class="font-semibold">{{ __('What happens next') }}</p>
+                                <div class="border-t border-navy/10 pt-3 text-xs"><p class="font-semibold">{{ __('What happens next') }}</p>
                                     <ol class="mt-1 list-decimal space-y-0.5 ps-4 text-navy/80"><li>{{ __('Your message goes to the host by email.') }}</li><li>{{ __('The host replies to you directly, usually within a few days.') }}</li><li>{{ __('No payment is taken on this site. The host will confirm availability.') }}</li></ol></div>
                             </form>
                         </div>

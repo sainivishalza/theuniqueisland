@@ -99,7 +99,7 @@
 
             <div class="min-w-0">
                 <div x-show="view === 'grid'" class="mb-5 space-y-3 max-lg:sticky max-lg:top-16 max-lg:z-20 max-lg:-mx-4 max-lg:bg-white/95 max-lg:px-4 max-lg:py-2 max-lg:backdrop-blur">
-                    <nav class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="{{ __('Sort by') }}">
+                    <nav class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:flex-wrap" aria-label="{{ __('Sort by') }}">
                         @foreach ($sorts as $k => $l)
                             <a href="{{ request()->fullUrlWithQuery(['sort' => $k, 'page' => null]) }}" @click="loading = true" @if ($sorted === $k) aria-current="true" @endif class="inline-flex min-h-11 flex-none items-center rounded-full px-4 text-sm font-semibold transition-colors {{ $sorted === $k ? 'bg-navy text-white' : 'bg-sand text-navy hover:bg-navy/10' }}">{{ $l }}</a>
                         @endforeach
@@ -129,6 +129,7 @@
                             </div>
                         </div>
                     @else
+                        <x-verify-note class="mb-4" />
                         <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">@include('islands.partials.cards')</div>
                     @endif
                     </div>

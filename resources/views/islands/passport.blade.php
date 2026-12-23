@@ -22,7 +22,7 @@
             @if ($title_note)<p class="mt-1 text-sm">{{ __($title_note[1]) }}</p>@endif</section>
 
         <section class="mt-6"><h2 class="text-xl">{{ __('What we checked') }}</h2>
-            <ul class="mt-2 divide-y divide-navy/10">@foreach (\App\Models\Island::VERIFICATION_CHECKS as $key => $label)<li class="flex items-center justify-between gap-4 py-3 text-sm"><span>{{ $label }}</span><span class="badge {{ in_array($key, $checks, true) ? '!bg-success-surface !text-success' : '' }}">{{ in_array($key, $checks, true) ? __('Done') : __('Not done') }}</span></li>@endforeach</ul></section>
+            <ul class="mt-2 divide-y divide-navy/10">@foreach (\App\Models\Island::VERIFICATION_CHECKS as $key => $label)<li class="flex items-center justify-between gap-4 py-3 text-sm"><span>{{ $label }}</span> <span class="badge shrink-0 {{ in_array($key, $checks, true) ? '!bg-success-surface !text-success' : '' }}">{{ in_array($key, $checks, true) ? __('Done') : __('Not done') }}</span></li>@endforeach</ul></section>
 
         <section class="mt-6 rounded-2xl bg-sand p-5 text-sm"><h2 class="text-lg">{{ __('What this does not mean') }}</h2>
             <p class="mt-2">{{ __('We do not search government land registries and we do not certify title. Have an independent local lawyer check the title before you pay anything. This site does not take payments or deposits.') }}</p></section>

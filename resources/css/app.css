@@ -79,6 +79,7 @@
 
 @layer components {
     /* Component tokens. A form control, and the two message styles. */
+    p { text-wrap: pretty; }
     /* Placeholders must still read at 4.5:1. */
     ::placeholder { color: color-mix(in srgb, var(--color-navy) 70%, transparent); }
     .field { @apply min-h-11 w-full rounded-xl border-navy/20 text-base; }

@@ -16,20 +16,20 @@
             </div>
         </div>
         <div class="flex flex-1 flex-col p-5">
-            <p class="text-xs font-semibold uppercase tracking-wide text-teal-ink">{{ $island->country?->name }}@if (($island->rating_count ?? 0) > 0) <span class="ml-1 normal-case tracking-normal text-navy/70" aria-label="Rated {{ number_format($island->rating_avg, 1) }} out of 5 from {{ $island->rating_count }} reviews">★ {{ number_format($island->rating_avg, 1) }} ({{ $island->rating_count }})</span>@endif</p>
-            <p role="heading" aria-level="{{ $level }}" class="mt-1 font-display text-xl font-semibold">{{ $title }}</p>
-            <p class="mt-1 line-clamp-1 text-sm text-navy/70">{{ $island->region ?: $island->getTranslation('tagline', 'en') }}</p>
-            {{-- The title line: how it is held and whether it has been checked, on every card. --}}
             @php($held = \App\Support\IslandVocab::OWNERSHIP_NOTES[$island->ownership_type][0] ?? null)
-            <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-navy/10 pt-3 text-xs text-navy/80"><span class="badge !min-h-0 !py-0.5">{{ $held ? __($held) : __('Ownership type not stated') }}</span><span class="text-navy/70">{{ $island->is_verified ? __('Verified listing') : __('Not yet verified') }}</span></p>
-            <div class="mt-auto flex items-end justify-between pt-3 text-sm">
-                <span class="text-navy/70">{{ \App\Support\Area::format($island->area_ha) }}</span>
-                <span class="text-end font-display text-lg font-semibold">
-                    @if ($island->sale_price){{ \App\Support\Currency::format((float) $island->sale_price, $island->sale_currency) }}@endif
-                    @if (! $island->sale_price && ! $island->rent_price_night)<span class="font-sans text-sm font-normal text-navy/70">{{ __('Price on request') }}</span>@endif
-                    @if (! empty($island->dropped_from))<span class="block text-xs font-semibold text-success">{{ __('Price reduced from :price', ['price' => \App\Support\Currency::format((float) $island->dropped_from, $island->sale_currency)]) }}</span>@endif
-                    @if ($island->rent_price_night)<span class="block text-xs font-normal text-navy/70">{{ __(':price / night', ['price' => \App\Support\Currency::format((float) $island->rent_price_night, $island->rent_currency)]) }}</span>@endif
-                </span>
+            @php($country = $island->country?->name)
+            @php($place = $island->region && $country && str_contains($island->region, $country) ? $island->region : implode(', ', array_filter([$island->region, $country])))
+            <p role="heading" aria-level="{{ $level }}" class="line-clamp-2 text-balance font-display text-xl font-semibold leading-snug">{{ $title }}</p>
+            <p class="mt-1 flex items-center gap-2 text-sm text-navy/70"><span class="line-clamp-1">{{ $place }}</span>@if (($island->rating_count ?? 0) > 0)<span class="shrink-0" aria-label="Rated {{ number_format($island->rating_avg, 1) }} out of 5 from {{ $island->rating_count }} reviews">★ {{ number_format($island->rating_avg, 1) }} ({{ $island->rating_count }})</span>@endif</p>
+            <div class="mt-auto pt-4">
+                <p class="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+                    @if ($island->sale_price)<span class="font-display text-2xl font-semibold">{{ \App\Support\Currency::format((float) $island->sale_price, $island->sale_currency) }}</span>@endif
+                    @if ($island->rent_price_night)<span class="{{ $island->sale_price ? 'text-sm text-navy/70' : 'font-display text-2xl font-semibold' }}">{{ __(':price / night', ['price' => \App\Support\Currency::format((float) $island->rent_price_night, $island->rent_currency)]) }}</span>@endif
+                    @if (! $island->sale_price && ! $island->rent_price_night)<span class="text-base text-navy/70">{{ __('Price on request') }}</span>@endif
+                </p>
+                @if (! empty($island->dropped_from))<p class="text-xs font-semibold text-success">{{ __('Price reduced from :price', ['price' => \App\Support\Currency::format((float) $island->dropped_from, $island->sale_currency)]) }}</p>@endif
+                {{-- The title line: how it is held, on every card. A check is only claimed by the Verified badge. --}}
+                <p class="mt-3 flex flex-wrap justify-between gap-x-3 border-t border-navy/10 pt-3 text-sm text-navy/80"><span>{{ $held ? __($held) : __('Ownership type not stated') }}</span><span class="tabular-nums">{{ \App\Support\Area::format($island->area_ha) }}</span></p>
             </div>
         </div>
     </a>
