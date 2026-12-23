@@ -15,14 +15,14 @@
         <section class="mt-12 card p-6"><h2 class="text-2xl">{{ __('Tell owners what you want') }}</h2>
             <p class="mt-1 text-sm text-navy/70">{{ __('Your name and email are never shown on this page. Posts stay up for :days days. Leave contact details out of the description.', ['days' => \App\Models\WantedPost::DAYS]) }}</p>
             <form method="POST" action="{{ route('wanted.store') }}" hx-boost="false" class="mt-4 grid gap-3 sm:grid-cols-2">@csrf <x-honeypot />
-                <input name="name" required maxlength="120" value="{{ old('name') }}" placeholder="{{ __('Your name') }}" aria-label="{{ __('Your name') }}" class="field" autocomplete="name">
-                <input name="email" type="email" required maxlength="160" value="{{ old('email') }}" placeholder="{{ __('Your email') }}" aria-label="{{ __('Your email') }}" class="field" autocomplete="email">
-                <select name="listing_type" class="field" aria-label="{{ __('Buy or rent') }}"><option value="sale">{{ __('I want to buy') }}</option><option value="rent" @selected(old('listing_type') === 'rent')>{{ __('I want to rent') }}</option></select>
-                <select name="country_code" class="field" aria-label="{{ __('Country') }}"><option value="">{{ __('Any country') }}</option>@foreach ($countries as $code => $name)<option value="{{ $code }}" @selected(old('country_code') === $code)>{{ $name }}</option>@endforeach</select>
-                <input name="budget" type="number" min="0" value="{{ old('budget') }}" placeholder="{{ __('Budget (optional)') }}" aria-label="{{ __('Budget') }}" class="field">
-                <select name="currency" class="field" aria-label="{{ __('Currency') }}">@foreach (\App\Support\Currency::SUPPORTED as $code)<option @selected(old('currency') === $code)>{{ $code }}</option>@endforeach</select>
-                <input name="min_area_ha" type="number" min="0" step="0.1" value="{{ old('min_area_ha') }}" placeholder="{{ __('Smallest size in hectares (optional)') }}" aria-label="{{ __('Smallest size in hectares') }}" class="field sm:col-span-2">
-                <textarea name="description" required minlength="30" maxlength="1000" rows="4" placeholder="{{ __('What are you looking for, and what will you use it for?') }}" aria-label="{{ __('Description') }}" class="field sm:col-span-2">{{ old('description') }}</textarea>
+                <x-field name="name" :label="__('Your name')" required maxlength="120" autocomplete="name" />
+                <x-field name="email" :label="__('Your email')" type="email" required maxlength="160" autocomplete="email" />
+                <label class="block text-sm font-medium">{{ __('Buy or rent') }}<select name="listing_type" class="field mt-1"><option value="sale">{{ __('I want to buy') }}</option><option value="rent" @selected(old('listing_type') === 'rent')>{{ __('I want to rent') }}</option></select></label>
+                <label class="block text-sm font-medium">{{ __('Country') }}<select name="country_code" class="field mt-1"><option value="">{{ __('Any country') }}</option>@foreach ($countries as $code => $name)<option value="{{ $code }}" @selected(old('country_code') === $code)>{{ $name }}</option>@endforeach</select></label>
+                <x-field name="budget" :label="__('Budget (optional)')" type="number" min="0" />
+                <label class="block text-sm font-medium">{{ __('Currency') }}<select name="currency" class="field mt-1">@foreach (\App\Support\Currency::SUPPORTED as $code)<option @selected(old('currency') === $code)>{{ $code }}</option>@endforeach</select></label>
+                <x-field name="min_area_ha" :label="__('Smallest size in hectares (optional)')" type="number" min="0" step="0.1" wrap="sm:col-span-2" />
+                <x-field name="description" :label="__('What are you looking for, and what will you use it for?')" rows="4" required minlength="30" maxlength="1000" wrap="sm:col-span-2" />
                 <label class="flex items-start gap-2 text-sm sm:col-span-2"><input type="checkbox" name="consent" value="1" required class="mt-1"> <span>{{ __('Publish this description, and let approved hosts email me through the site.') }}</span></label>
                 <div class="sm:col-span-2"><x-turnstile /><button class="btn-primary">{{ __('Send for review') }}</button></div>
             </form></section>

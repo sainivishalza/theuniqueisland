@@ -32,7 +32,7 @@
 <x-app-layout :title="$island->meta_title ?: $title" :description="$island->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $island->getTranslation('description', 'en')), 155)" :schema="$schema" :image="$photos->first()?->getUrl('hero')" :preload="$photos->first()?->getUrl('card')" :preload-srcset="$photos->first() ? $photos->first()->getUrl('thumb').' 400w, '.$photos->first()->getUrl('card').' 800w, '.$photos->first()->getUrl('hero').' '.app(\App\Settings\SiteSettings::class)->photo_max_width.'w' : null">
     <div x-data x-init="$store.recent.add({ slug: '{{ $island->slug }}', title: @js($island->getTranslation('title', 'en')) })" hidden></div>
     <div class="mx-auto max-w-7xl px-4 py-8 pb-24 sm:px-6 lg:pb-8" x-data="gallery" x-init="navigator.sendBeacon('{{ route('islands.view', $island->slug) }}', new URLSearchParams({ _token: document.querySelector('meta[name=csrf-token]').content }))">
-        <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70">
+        <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70 [&_a]:inline-block [&_a]:py-1">
             <a href="{{ route('home') }}">{{ __('Home') }}</a> / <a href="{{ route('islands.index', ['country' => $island->country_code]) }}">{{ $island->country?->name }}</a> / {{ $title }}</nav>
 
         <div class="gallery-grid mt-4 grid gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2 sm:h-[28rem]">
@@ -162,7 +162,7 @@
                     @empty<p class="text-sm text-navy/70">{{ __('No questions yet. Be the first to ask.') }}</p>@endforelse
                     <details class="mt-2 text-sm"><summary class="cursor-pointer font-semibold underline decoration-gold">{{ __('Ask a question') }}</summary>
                         <form method="POST" action="{{ route('islands.questions.store', $island->slug) }}" class="mt-3 space-y-2" hx-boost="false">@csrf <x-honeypot />
-                            <input name="asker_name" maxlength="80" placeholder="Your first name (optional)" class="field"><textarea name="question" rows="3" required minlength="10" maxlength="500" placeholder="Your question about this island (no personal details, please)" class="field"></textarea>
+                            <x-field name="asker_name" :label="__('Your first name (optional)')" maxlength="80" autocomplete="given-name" /><x-field name="question" :label="__('Your question about this island (no personal details, please)')" rows="3" required minlength="10" maxlength="500" />
                             <x-turnstile /><button class="btn-ghost !py-2">{{ __('Send question') }}</button><p class="text-xs text-navy/70">{{ __('It is shown here only if the host answers it. For a private conversation, send an enquiry instead.') }}</p></form></details></section>
 
                 @if ($isRent && $blocked->isNotEmpty())
@@ -183,8 +183,8 @@
                         @php($canReview = app(\App\Actions\Reviews\SubmitReview::class)->eligibility($island, auth()->user())->allowed())
                         @if ($canReview)
                             <form method="POST" action="{{ route('reviews.store', $island->slug) }}" class="mt-4 space-y-2" hx-boost="false">@csrf
-                                <select name="rating" required class="field"><option value="">{{ __('Rating') }}</option>@foreach (range(5, 1) as $r)<option value="{{ $r }}">{{ $r }} ★</option>@endforeach</select>
-                                <textarea name="body" rows="3" placeholder="{{ __('Share your experience') }}" class="field"></textarea><button class="btn-primary !py-2">{{ __('Submit review') }}</button></form>
+                                <label class="block text-sm font-medium">{{ __('Rating') }}<select name="rating" required class="field mt-1"><option value="">{{ __('Rating') }}</option>@foreach (range(5, 1) as $r)<option value="{{ $r }}">{{ $r }} ★</option>@endforeach</select></label>
+                                <x-field name="body" :label="__('Share your experience')" rows="3" /><button class="btn-primary !py-2">{{ __('Submit review') }}</button></form>
                         @endif
                     @endauth</section>
             </div>
@@ -216,19 +216,19 @@
                             @if ($island->priceChanges->isNotEmpty())<details class="mt-1 text-xs text-navy/70"><summary class="cursor-pointer">{{ __('Price history') }}</summary>
                                 <svg viewBox="0 0 200 50" class="mt-2 h-14 w-full text-teal-ink" role="img" aria-label="{{ __('Price history') }}" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="{{ $island->priceSparkline() }}" /></svg>
                                 <ul class="mt-1">@foreach ($island->priceChanges->take(5) as $c)<li>{{ $c->created_at->format('j M Y') }}: {{ Currency::format((float) $c->old_price, $island->sale_currency) }} to {{ Currency::format((float) $c->new_price, $island->sale_currency) }}</li>@endforeach</ul></details>@endif
-                            <details class="mt-4 text-sm" data-offer><summary class="cursor-pointer font-semibold underline decoration-gold">{{ __('Make an offer') }}</summary>
+                            <details class="mt-4 text-sm" data-offer @if (old('type') === 'offer') open @endif><summary class="cursor-pointer font-semibold underline decoration-gold">{{ __('Make an offer') }}</summary>
                                 <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-3 space-y-2" hx-boost="false">@csrf <x-honeypot /><input type="hidden" name="type" value="offer">
-                                    <div class="flex gap-2"><input name="offer_amount" type="number" min="1" step="any" required placeholder="{{ __('Your offer') }}" class="field" aria-label="{{ __('Your offer') }}"><select name="offer_currency" class="field w-28" aria-label="{{ __('Currency') }}">@foreach (\App\Support\Currency::SUPPORTED as $code)<option @selected($code === ($island->sale_currency ?? 'USD'))>{{ $code }}</option>@endforeach</select></div>
-                                    <input name="name" required placeholder="{{ __('Your name') }}" class="field"><input name="email" type="email" required placeholder="{{ __('Email') }}" class="field">
-                                    <textarea name="message" rows="2" required minlength="10" class="field" placeholder="{{ __('Anything the host should know (conditions, timing)') }}">{{ __('I would like to make an offer on :title.', ['title' => $title]) }}</textarea>
+                                    <div class="flex items-end gap-2"><x-field name="offer_amount" :label="__('Your offer')" type="number" min="1" step="any" required wrap="flex-1" /><select name="offer_currency" class="field w-28" aria-label="{{ __('Currency') }}">@foreach (\App\Support\Currency::SUPPORTED as $code)<option @selected($code === ($island->sale_currency ?? 'USD'))>{{ $code }}</option>@endforeach</select></div>
+                                    <x-field name="name" :label="__('Your name')" required autocomplete="name" :when="old('type') === 'offer'" /><x-field name="email" :label="__('Email')" type="email" required autocomplete="email" :when="old('type') === 'offer'" />
+                                    <x-field name="message" :label="__('Anything the host should know (conditions, timing)')" rows="2" required minlength="10" :when="old('type') === 'offer'" :value="__('I would like to make an offer on :title.', ['title' => $title])" />
                                     <x-turnstile /><button class="btn-ghost w-full">{{ __('Send my offer') }}</button>
                                     <p class="text-xs text-navy/70">{{ __('An offer is a message to the host. It is not binding and no money is taken here. Never pay anything before an independent lawyer has checked the title.') }}</p></form></details>
                             <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false">@csrf <x-honeypot />
                                 <input type="hidden" name="type" value="buy">
-                                <input name="name" value="{{ old('name', auth()->user()?->name) }}" placeholder="{{ __('Your name') }}" required class="field">
-                                <input name="email" type="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="{{ __('Email') }}" required class="field">
-                                <input name="phone" placeholder="{{ __('Phone (optional)') }}" class="field">
-                                <textarea name="message" rows="3" required minlength="10" placeholder="{{ __('I am interested in :title…', ['title' => $title]) }}" class="field">{{ old('message') }}</textarea>
+                                <x-field name="name" :label="__('Your name')" required autocomplete="name" :when="old('type') === 'buy'" :value="auth()->user()?->name" />
+                                <x-field name="email" :label="__('Email')" type="email" required autocomplete="email" :when="old('type') === 'buy'" :value="auth()->user()?->email" />
+                                <x-field name="phone" :label="__('Phone (optional)')" type="tel" autocomplete="tel" :when="old('type') === 'buy'" />
+                                <x-field name="message" :label="__('Message')" rows="3" required minlength="10" :when="old('type') === 'buy'" :placeholder="__('I am interested in :title…', ['title' => $title])" />
                                 <label class="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" name="follow_up_consent" value="1" class="h-5 w-5">{{ __('Email me one follow-up about this enquiry') }}</label>
                                 <x-turnstile /><button class="btn-primary w-full">{{ __('Send enquiry') }}</button>
                                 <div class="rounded-xl bg-sand p-3 text-xs"><p class="font-semibold">{{ __('What happens next') }}</p>
@@ -245,13 +245,13 @@
                             @if ($island->seasonalPrices->isNotEmpty())<details class="mt-1 text-xs text-navy/70"><summary class="cursor-pointer">{{ __('Seasonal prices') }}</summary><ul class="mt-1">@foreach ($island->seasonalPrices as $sp)<li>{{ $sp->label }}: {{ $sp->date_from->format('j M Y') }} to {{ $sp->date_to->format('j M Y') }}, {{ Currency::format((float) $sp->price_night, $island->rent_currency) }} / night</li>@endforeach</ul></details>@endif
                             <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false">@csrf <x-honeypot />
                                 <input type="hidden" name="type" value="rent"><input type="hidden" name="check_in" :value="checkIn"><input type="hidden" name="check_out" :value="checkOut">
-                                <input x-ref="range" placeholder="{{ __('Select dates') }}" readonly class="field" aria-label="{{ __('Dates') }}">
-                                <input name="guests" type="number" x-model="guests" min="1" max="{{ $island->max_guests ?? 100 }}" class="field" aria-label="{{ __('Guests') }}">
+                                <label class="block text-sm font-medium">{{ __('Dates') }}<input x-ref="range" placeholder="{{ __('Select dates') }}" readonly class="field mt-1"></label>
+                                <label class="block text-sm font-medium">{{ __('Guests') }}<input name="guests" type="number" x-model="guests" min="1" max="{{ $island->max_guests ?? 100 }}" class="field mt-1"></label>
                                 <p x-show="estimate" x-cloak class="rounded-xl bg-sand p-3 text-sm">{{ __('Estimate:') }} <strong x-text="estimate"></strong> <span x-text="`{{ __('for :n nights', ['n' => '__N__']) }}`.replace('__N__', nights)"></span></p>
                                 <p x-show="tooShort" x-cloak class="text-sm text-danger">{{ __('Minimum stay is :n nights.', ['n' => $island->min_nights]) }}</p>
-                                <input name="name" value="{{ old('name', auth()->user()?->name) }}" placeholder="{{ __('Your name') }}" required class="field">
-                                <input name="email" type="email" value="{{ old('email', auth()->user()?->email) }}" placeholder="{{ __('Email') }}" required class="field">
-                                <textarea name="message" rows="3" required minlength="10" placeholder="{{ __('Tell the host about your trip…') }}" class="field">{{ old('message') }}</textarea>
+                                <x-field name="name" :label="__('Your name')" required autocomplete="name" :when="old('type') === 'rent'" :value="auth()->user()?->name" />
+                                <x-field name="email" :label="__('Email')" type="email" required autocomplete="email" :when="old('type') === 'rent'" :value="auth()->user()?->email" />
+                                <x-field name="message" :label="__('Message')" rows="3" required minlength="10" :when="old('type') === 'rent'" :placeholder="__('Tell the host about your trip…')" />
                                 <fieldset class="text-sm"><legend class="font-semibold">{{ __('Ask the host to help arrange') }}</legend>@foreach (\App\Models\Enquiry::NEEDS as $key => $label)<label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="needs[]" value="{{ $key }}"> {{ ucfirst($label) }}</label>@endforeach</fieldset>
                                 <x-turnstile /><button class="btn-primary w-full" :disabled="!nights || tooShort">{{ __('Request to book') }}</button>
                                 <div class="rounded-xl bg-sand p-3 text-xs"><p class="font-semibold">{{ __('What happens next') }}</p>
@@ -262,8 +262,8 @@
                 </div>
                 <details class="mt-3 text-sm"><summary class="cursor-pointer text-navy/70">{{ __('Report this listing') }}</summary>
                     <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-2 space-y-2" hx-boost="false">@csrf <x-honeypot />
-                        <input type="hidden" name="type" value="report"><input name="name" placeholder="{{ __('Your name') }}" required class="field"><input name="email" type="email" placeholder="{{ __('Email') }}" required class="field">
-                        <textarea name="message" rows="2" required minlength="10" placeholder="{{ __('What is wrong with this listing?') }}" class="field"></textarea><button class="btn-ghost !py-2 w-full">{{ __('Send report') }}</button></form></details>
+                        <input type="hidden" name="type" value="report"><x-field name="name" :label="__('Your name')" required autocomplete="name" :when="old('type') === 'report'" /><x-field name="email" :label="__('Email')" type="email" required autocomplete="email" :when="old('type') === 'report'" />
+                        <x-field name="message" :label="__('What is wrong with this listing?')" rows="2" required minlength="10" :when="old('type') === 'report'" /><button class="btn-ghost !py-2 w-full">{{ __('Send report') }}</button></form></details>
             </aside>
         </div>
 

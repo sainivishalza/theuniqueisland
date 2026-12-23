@@ -33,7 +33,7 @@
 @endphp
 <x-app-layout :title="$heading" :description="$landingIntro ?? $heading.'. Filter by country, price, size, ownership and amenities.'" :schema="['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')], ['@type' => 'ListItem', 'position' => 2, 'name' => $heading]]]">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6" @pageshow.window="loading = false" @keydown.escape.window="if (filters) { filters = false; $refs.filtersBtn?.focus() }" x-data="{ view: 'grid', filters: false, loading: false, addSaveFields(f, name, alerts, listing) { for (const [k, v] of Object.entries({ _token: '{{ csrf_token() }}', name, email_alerts: alerts ? 1 : 0, listing })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); } } }">
-        <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70"><a href="{{ route('home') }}">{{ __('Home') }}</a> / {{ $heading }}</nav>
+        <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70 [&_a]:inline-block [&_a]:py-1"><a href="{{ route('home') }}">{{ __('Home') }}</a> / {{ $heading }}</nav>
         <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>{{ __('Browse by:') }}</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="inline-flex min-h-7 items-center underline">{{ __($l) }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="inline-flex min-h-7 items-center underline">{{ __('Under :price', ['price' => '$'.number_format((int) $b)]) }}</a>@endforeach</p>
         <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div><h1 class="text-4xl font-bold">{{ $heading }}</h1><div class="gold-rule mt-3"></div>
@@ -97,7 +97,7 @@
                 @endauth
             </form>
 
-            <div>
+            <div class="min-w-0">
                 <div x-show="view === 'grid'" class="mb-5 space-y-3 max-lg:sticky max-lg:top-16 max-lg:z-20 max-lg:-mx-4 max-lg:bg-white/95 max-lg:px-4 max-lg:py-2 max-lg:backdrop-blur">
                     <nav class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="{{ __('Sort by') }}">
                         @foreach ($sorts as $k => $l)

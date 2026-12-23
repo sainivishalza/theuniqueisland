@@ -3,8 +3,8 @@
         <form method="POST" action="{{ route('password.update') }}" hx-boost="false" class="mt-8 space-y-4">@csrf
             @if ($errors->any())<ul class="alert alert-error">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>@endif
             <input type="hidden" name="token" value="{{ $token }}">
-            <input name="email" type="email" value="{{ old('email', $email) }}" required class="field">
-            <input name="password" type="password" placeholder="New password (10+ characters)" required class="field">
-            <input name="password_confirmation" type="password" placeholder="{{ __('Confirm password') }}" required class="field">
+            <x-field name="email" :label="__('Email')" type="email" :value="$email" required autocomplete="email" />
+            <x-field name="password" :label="__('New password (10+ characters)')" type="password" required autocomplete="new-password" />
+            <x-field name="password_confirmation" :label="__('Confirm password')" type="password" required autocomplete="new-password" />
             <button class="btn-primary w-full">{{ __('Update password') }}</button></form></div>
 </x-app-layout>
