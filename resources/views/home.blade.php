@@ -124,14 +124,14 @@
                 @if ($few && ($featured->isNotEmpty() || $justListed->isNotEmpty()))
                     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16"><h2 class="text-3xl">{{ $featured->contains(fn ($i) => $i->is_featured || ! empty($i->plan_featured)) ? __('Featured and just listed') : __('Just listed') }}</h2><div class="gold-rule mt-3"></div>
                         <x-verify-note class="mt-2" />
-                        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">@foreach ($featured->concat($justListed->reject(fn ($i) => $featured->contains('id', $i->id)))->take(4) as $island)<x-island-card :island="$island" />@endforeach</div></section>
+                        <div class="mt-8 flex snap-x gap-4 overflow-x-auto pb-2 max-sm:[&>*]:w-4/5 max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start sm:grid sm:gap-6 sm:pb-0 sm:grid-cols-2 lg:grid-cols-4">@foreach ($featured->concat($justListed->reject(fn ($i) => $featured->contains('id', $i->id)))->take(4) as $island)<x-island-card :island="$island" />@endforeach</div></section>
                 @elseif ($featured->isNotEmpty())
                     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16"><h2 class="text-3xl">{{ __('Featured islands') }}</h2><div class="gold-rule mt-3"></div>
                         <div class="-mx-4 mt-8 flex snap-x gap-6 overflow-x-auto px-4 pb-4">@foreach ($featured as $island)<div class="w-80 shrink-0 snap-start"><x-island-card :island="$island" /></div>@endforeach</div></section>
                 @endif
                 @if (! $few && $justListed->isNotEmpty())
                     <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6"><h2 class="text-3xl">{{ __('Just listed') }}</h2><div class="gold-rule mt-3"></div>
-                        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">@foreach ($justListed as $island)<x-island-card :island="$island" />@endforeach</div></section>
+                        <div class="mt-8 flex snap-x gap-4 overflow-x-auto pb-2 max-sm:[&>*]:w-4/5 max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start sm:grid sm:gap-6 sm:pb-0 sm:grid-cols-2 lg:grid-cols-4">@foreach ($justListed as $island)<x-island-card :island="$island" />@endforeach</div></section>
                 @endif
                 @break
             @case('near_you')
@@ -147,11 +147,11 @@
             @case('guides')
                 @if ($guides->isNotEmpty())
                     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16"><h2 class="text-3xl">{{ __('Latest guides') }}</h2><div class="gold-rule mt-3"></div>
-                        <div class="mt-8 grid gap-6 md:grid-cols-3">@foreach ($guides as $g)<a href="{{ route('guides.show', $g->slug) }}" class="card flex flex-col p-6"><p class="eyebrow">{{ __('Guide') }}</p><h3 class="mt-2 text-xl font-semibold">{{ $g->getTranslation('title', 'en') }}</h3><p class="mt-2 text-sm text-navy/70">{{ $g->meta_description }}</p><span class="card-more mt-auto pt-4">{{ __('Read the guide') }}</span></a>@endforeach</div></section>
+                        <div class="mt-8 flex snap-x gap-4 overflow-x-auto pb-2 max-sm:[&>*]:w-4/5 max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start sm:grid sm:gap-6 sm:pb-0 md:grid-cols-3">@foreach ($guides as $g)<a href="{{ route('guides.show', $g->slug) }}" class="card flex flex-col p-6"><p class="eyebrow">{{ __('Guide') }}</p><h3 class="mt-2 text-xl font-semibold">{{ $g->getTranslation('title', 'en') }}</h3><p class="mt-2 text-sm text-navy/70">{{ $g->meta_description }}</p><span class="card-more mt-auto pt-4">{{ __('Read the guide') }}</span></a>@endforeach</div></section>
                 @endif
                                 @if ($news->isNotEmpty())
                     <section class="mx-auto max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16"><h2 class="text-3xl">{{ __('Latest news') }}</h2><div class="gold-rule mt-3"></div>
-                        <div class="mt-8 grid gap-6 md:grid-cols-3">@foreach ($news as $n)<a href="{{ route('news.show', $n->slug) }}" class="card flex flex-col p-6"><p class="eyebrow">{{ $n->created_at?->format('j M Y') }}</p><h3 class="mt-2 text-xl font-semibold">{{ $n->getTranslation('title', 'en') }}</h3><p class="mt-2 text-sm text-navy/70">{{ $n->meta_description }}</p><span class="card-more mt-auto pt-4">{{ __('Read more') }}</span></a>@endforeach</div></section>
+                        <div class="mt-8 flex snap-x gap-4 overflow-x-auto pb-2 max-sm:[&>*]:w-4/5 max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start sm:grid sm:gap-6 sm:pb-0 md:grid-cols-3">@foreach ($news as $n)<a href="{{ route('news.show', $n->slug) }}" class="card flex flex-col p-6"><p class="eyebrow">{{ $n->created_at?->format('j M Y') }}</p><h3 class="mt-2 text-xl font-semibold">{{ $n->getTranslation('title', 'en') }}</h3><p class="mt-2 text-sm text-navy/70">{{ $n->meta_description }}</p><span class="card-more mt-auto pt-4">{{ __('Read more') }}</span></a>@endforeach</div></section>
                 @endif
                 @break
             @case('destinations')
@@ -176,7 +176,7 @@
             @case('testimonials')
                 @if ($testimonials->isNotEmpty())
                     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16"><h2 class="text-3xl">{{ __('What people say') }}</h2><div class="gold-rule mt-3"></div>
-                        <div class="mt-8 grid gap-6 md:grid-cols-3">@foreach ($testimonials as $t)<figure class="card p-8"><blockquote>“{{ $t->quote }}”</blockquote><figcaption class="mt-4 text-sm font-semibold">{{ $t->author }} <span class="font-normal text-navy/70">{{ $t->role }}</span></figcaption></figure>@endforeach</div></section>
+                        <div class="mt-8 flex snap-x gap-4 overflow-x-auto pb-2 max-sm:[&>*]:w-4/5 max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start sm:grid sm:gap-6 sm:pb-0 md:grid-cols-3">@foreach ($testimonials as $t)<figure class="card p-8"><blockquote>“{{ $t->quote }}”</blockquote><figcaption class="mt-4 text-sm font-semibold">{{ $t->author }} <span class="font-normal text-navy/70">{{ $t->role }}</span></figcaption></figure>@endforeach</div></section>
                 @endif
                 @break
         @endswitch
