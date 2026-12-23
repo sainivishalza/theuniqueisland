@@ -11,6 +11,6 @@
                 <ul class="mt-2 list-disc pl-5 text-sm"><li>{{ $p->max_islands === null ? 'Unlimited islands' : 'Up to '.$p->max_islands.' islands' }}</li>@if ($p->featured)<li>{{ __('Your islands are shown first and badged Featured') }}</li>@endif</ul>
                 @if ($p->description)<p class="mt-2 text-sm text-navy/70">{{ $p->description }}</p>@endif
                 @if ($current->id === $p->id)<p class="mt-auto pt-3 text-sm font-semibold">{{ __('Your current plan') }}</p>
-                @else<form method="POST" action="{{ route('host.plan.request') }}" class="mt-auto space-y-2 pt-3" hx-boost="false">@csrf<input type="hidden" name="plan_id" value="{{ $p->id }}"><input name="note" maxlength="500" placeholder="{{ __('Note for us (optional)') }}" class="field text-sm"><button class="btn-primary w-full">{{ $pending?->plan_id === $p->id ? 'Update my request' : 'Request this plan' }}</button></form>@endif</article>
+                @else<form method="POST" action="{{ route('host.plan.request') }}" class="mt-auto space-y-2 pt-3" hx-boost="false">@csrf<input type="hidden" name="plan_id" value="{{ $p->id }}"><input name="note" aria-label="{{ __('Note for us (optional)') }}" maxlength="500" placeholder="{{ __('Note for us (optional)') }}" class="field text-sm"><button class="btn-primary w-full">{{ $pending?->plan_id === $p->id ? 'Update my request' : 'Request this plan' }}</button></form>@endif</article>
         @empty<p class="text-navy/70">{{ __('No paid plans are on offer right now.') }}</p>@endforelse</div></div>
 </x-panel>

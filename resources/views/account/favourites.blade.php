@@ -9,6 +9,6 @@
             <div class="flex flex-col"><x-island-card :island="$i" :level="2" />
                 <form method="POST" action="{{ route('favourites.note', $i->slug) }}" class="-mt-4 space-y-2 rounded-b-2xl bg-sand p-4 pt-8" hx-boost="false">@csrf @method('PATCH')
                     <label class="eyebrow" for="note-{{ $i->id }}">{{ __('Your private note (only you see it)') }}</label>
-                    <textarea id="note-{{ $i->id }}" name="note" rows="2" maxlength="500" placeholder="{{ __('Write a reminder: price you would pay, questions to ask') }}" class="field text-sm">{{ $notes[$i->id] ?? '' }}</textarea>
+                    <textarea id="note-{{ $i->id }}" name="note" rows="2" maxlength="500" placeholder="{{ __('Write a reminder: price you would pay, questions to ask') }}" class="field">{{ $notes[$i->id] ?? '' }}</textarea>
                     <button class="btn-ghost !py-1.5 text-xs">{{ __('Save note') }}</button></form></div>@endforeach</div></div>
 </x-panel>

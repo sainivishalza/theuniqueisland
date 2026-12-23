@@ -1,7 +1,7 @@
 <x-app-layout title="{{ __('Review and submit') }}">
     <div class="mx-auto max-w-3xl px-4 py-10">
-        <p class="text-sm"><a class="underline" href="{{ route('host.dashboard') }}">{{ __('Dashboard') }}</a> / {{ $island->getTranslation('title', 'en') }}</p>
-        <ol class="mt-4 flex flex-wrap gap-2 text-xs">@foreach ($steps as $n => $label)<li><a href="{{ route('host.islands.wizard', [$island, $n]) }}" class="rounded-full px-3 py-1.5 {{ $n === $step ? 'bg-navy text-white' : 'bg-sand' }}">{{ $n }}. {{ $label }}</a></li>@endforeach</ol>
+        <p class="text-sm"><a class="-my-3 inline-block py-3 underline" href="{{ route('host.dashboard') }}">{{ __('Dashboard') }}</a> / {{ $island->getTranslation('title', 'en') }}</p>
+        <ol class="mt-4 flex flex-wrap gap-2 text-xs">@foreach ($steps as $n => $label)<li><a href="{{ route('host.islands.wizard', [$island, $n]) }}" class="inline-flex min-h-11 items-center rounded-full px-4 {{ $n === $step ? 'bg-navy text-white' : 'bg-sand' }}">{{ $n }}. {{ $label }}</a></li>@endforeach</ol>
         <h1 class="mt-6 text-3xl font-bold">{{ __('Review and submit') }}</h1><div class="gold-rule mt-3"></div>
         @if ($errors->has('submit'))<ul class="mt-4 alert alert-error">@foreach ($errors->get('submit') as $e)@foreach ((array) $e as $m)<li>{{ $m }}</li>@endforeach @endforeach</ul>@endif
         @if ($problems)<ul class="mt-4 rounded-xl bg-gold/10 p-4 text-sm">@foreach ($problems as $p)<li>• {{ $p }}</li>@endforeach</ul>@endif
