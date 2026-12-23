@@ -13,7 +13,7 @@
             <h2 class="text-2xl font-semibold">Visit statistics</h2>
             <p>If the site owner has turned on cookie-free statistics, a privacy-friendly service counts page views without cookies and without storing anything on your device or following you between sites.</p>
             <h2 class="text-2xl font-semibold">Cookies</h2>
-            <p>Essential cookies keep you signed in and protect forms. Analytics runs only if you accept cookies and the site owner has enabled it. You can change your choice by clearing this site's data in your browser.</p>
+            <p>Essential cookies keep you signed in and protect forms. Google Analytics runs only if you accept cookies and the site owner has enabled it. The cookie-free statistics described above set no cookies, so they do not depend on that choice. You can change your choice by clearing this site's data in your browser.</p>
             <h2 class="text-2xl font-semibold">Your rights</h2>
             <p>You can access, correct, download and delete your data. Signed-in users can <a class="underline" href="{{ route('account.profile') }}">download or delete their data</a> from their profile. You may also object to processing or complain to the National Privacy Commission (Philippines) or your local authority.</p>
             <h2 class="text-2xl font-semibold">Retention and sharing</h2>
