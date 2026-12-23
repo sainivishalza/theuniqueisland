@@ -158,6 +158,7 @@ html.hc :focus-visible { outline: 4px solid #000; outline-offset: 3px; }
     .gallery-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 0; gap: 0.5rem; }
     .gallery-grid::-webkit-scrollbar { display: none; }
     .gallery-grid > * { flex: 0 0 88%; scroll-snap-align: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1rem; min-height: 0; }
+    .gallery-grid > :only-child { flex-basis: 100%; }
     .gallery-grid img, .gallery-grid video { height: 100%; width: 100%; object-fit: cover; }
 }
 /* One real view only: a slim banner instead of a tall picture. */

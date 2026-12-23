@@ -32,11 +32,11 @@
     $sorted = $filters['sort'] ?? 'featured';
 @endphp
 <x-app-layout :title="$heading" :description="$landingIntro ?? $heading.'. Filter by country, price, size, ownership and amenities.'" :schema="['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')], ['@type' => 'ListItem', 'position' => 2, 'name' => $heading]]]">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6" @pageshow.window="loading = false" @keydown.escape.window="if (filters) { filters = false; $refs.filtersBtn?.focus() }" x-data="{ view: 'grid', filters: false, loading: false, addSaveFields(f, name, alerts, listing) { for (const [k, v] of Object.entries({ _token: '{{ csrf_token() }}', name, email_alerts: alerts ? 1 : 0, listing })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); } } }">
+    <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:py-10" @pageshow.window="loading = false" @keydown.escape.window="if (filters) { filters = false; $refs.filtersBtn?.focus() }" x-data="{ view: 'grid', filters: false, loading: false, addSaveFields(f, name, alerts, listing) { for (const [k, v] of Object.entries({ _token: '{{ csrf_token() }}', name, email_alerts: alerts ? 1 : 0, listing })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); } } }">
         <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70 -my-3 [&_a]:inline-block [&_a]:py-3.5"><a href="{{ route('home') }}">{{ __('Home') }}</a> / {{ $heading }}</nav>
-        <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
-            <div><h1 class="text-4xl font-bold">{{ $heading }}</h1><div class="gold-rule mt-3"></div>
-                <p class="mt-3 text-sm text-navy/70">{{ __(':n islands', ['n' => $islands->total()]) }}</p></div>
+        <div class="mt-2 flex flex-wrap items-end justify-between gap-3 lg:mt-4 lg:gap-4">
+            <div><h1 class="text-balance text-3xl font-bold lg:text-4xl">{{ $heading }}</h1><div class="gold-rule mt-3 max-lg:hidden"></div>
+                <p class="mt-1 text-sm text-navy/70 lg:mt-3">{{ __(':n islands', ['n' => $islands->total()]) }}</p></div>
             <div class="flex gap-2">
                 <button class="btn-ghost !py-2 lg:hidden" x-ref="filtersBtn" :aria-expanded="filters" aria-controls="filter-form" @click="filters = !filters">{{ __('Filters') }}</button>
                 <button class="btn-ghost !py-2" :class="view === 'grid' ? '!bg-navy !text-white' : ''" :aria-pressed="view === 'grid'" @click="view = 'grid'">{{ __('Grid') }}</button>
@@ -44,7 +44,7 @@
             </div>
         </div>
 
-        <div class="mt-8 grid gap-8 lg:grid-cols-[18rem_1fr]">
+        <div class="mt-4 grid gap-4 lg:mt-8 lg:grid-cols-[18rem_1fr] lg:gap-8">
             <form method="GET" action="{{ $action }}" aria-label="{{ __('Filter islands') }}" @submit="loading = true" id="filter-form" x-effect="document.body.classList.toggle('overflow-hidden', filters && window.innerWidth < 1024); if (filters && window.innerWidth < 1024) { $nextTick(() => $el.querySelector('input, select')?.focus()) }" class="space-y-4 text-sm lg:sticky lg:top-24 lg:self-start" :class="filters ? 'max-lg:fixed max-lg:inset-0 max-lg:z-50 max-lg:overflow-y-auto max-lg:bg-white max-lg:p-4 max-lg:pb-28' : 'hidden lg:block'">
                 <div class="flex items-center justify-between lg:hidden"><p class="font-display text-2xl">{{ __('Filters') }}</p><button type="button" class="btn-ghost !py-1.5" @click="filters = false">{{ __('Close') }}</button></div>
                 <label class="block font-semibold">{{ __('Search') }}<span class="block font-normal"><input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Search name, region, city') }}" class="field mt-1"></span></label>

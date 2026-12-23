@@ -29,7 +29,7 @@
                 </p>
                 @if (! empty($island->dropped_from))<p class="text-xs font-semibold text-success">{{ __('Price reduced from :price', ['price' => \App\Support\Currency::format((float) $island->dropped_from, $island->sale_currency)]) }}</p>@endif
                 {{-- The title line: how it is held, on every card. A check is only claimed by the Verified badge. --}}
-                <p class="mt-3 flex flex-wrap justify-between gap-x-3 border-t border-navy/10 pt-3 text-sm text-navy/80"><span>{{ $held ? __($held) : __('Ownership type not stated') }}</span><span class="tabular-nums">{{ \App\Support\Area::format($island->area_ha) }}</span></p>
+                <p class="mt-3 flex flex-wrap justify-between gap-x-3 border-t border-navy/10 pt-3 text-sm text-navy/80"><span>{{ $held ? __($held) : __('Ownership type not stated') }}</span><span class="tabular-nums" dir="ltr">{{ \App\Support\Area::format($island->area_ha) }}</span></p>
             </div>
         </div>
     </a>

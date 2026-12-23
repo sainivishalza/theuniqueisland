@@ -68,34 +68,34 @@
                 <p class="text-sm font-semibold uppercase tracking-wide text-teal-ink">{{ $island->region }}{{ $island->region ? ', ' : '' }}{{ $island->country?->name }}</p>
                 <h1 class="mt-1 text-4xl font-bold md:text-5xl">{{ $title }}</h1>
                 <p dir="auto" class="mt-2 text-lg text-navy/70">{{ $island->getTranslation('tagline', 'en') }}</p>
+                <p class="mt-3 font-display text-3xl font-semibold tabular-nums lg:hidden">@if ($isSale && $island->sale_price){{ Currency::format((float) $island->sale_price, $island->sale_currency) }}@elseif ($isRent && $island->rent_price_night){{ __(':price / night', ['price' => Currency::format((float) $island->rent_price_night, $island->rent_currency)]) }}@else<span class="text-lg text-navy/70">{{ __('Price on request') }}</span>@endif</p>
                 @php $heldAs = \App\Support\IslandVocab::OWNERSHIP_NOTES[$island->ownership_type][0] ?? null; @endphp
                 <ul class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="{{ __('At a glance') }}">
                     @if ($heldAs)<li class="inline-flex items-center gap-2 rounded-full bg-sand px-4 py-2 font-semibold"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>{{ __($heldAs) }}</li>@endif
                     @if ($island->is_demo)<li class="inline-flex items-center rounded-full border border-dashed border-navy/40 px-4 py-2 font-semibold text-navy">{{ __('Demo listing') }}</li>@endif
-                    <li class="inline-flex items-center gap-2 rounded-full px-4 py-2 font-semibold {{ $island->is_verified ? 'bg-success-surface text-success' : 'bg-sand text-navy/80' }}"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>{{ $island->is_verified ? __('Verified listing') : __('Not yet verified') }}</li>
-                    @if ($island->area_ha)<li class="inline-flex items-center gap-2 rounded-full bg-sand px-4 py-2 font-semibold"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg>{{ \App\Support\Area::format($island->area_ha) }}</li>@endif
+                    <li class="inline-flex items-center gap-2 rounded-full px-4 py-2 font-semibold {{ $island->is_verified ? 'bg-success-surface text-success' : 'bg-sand text-navy/80' }}"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>@if ($island->is_verified)<a href="{{ route('how-we-verify') }}" title="{{ __('What does Verified mean?') }}" class="-my-3 py-3 underline">{{ __('Verified listing') }}</a>@else{{ __('Not yet verified') }}@endif</li>
+                    @if ($island->area_ha)<li class="inline-flex items-center gap-2 rounded-full bg-sand px-4 py-2 font-semibold"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg><bdi dir="ltr">{{ \App\Support\Area::format($island->area_ha) }}</bdi></li>@endif
                 </ul>
                 @php
                     $airport = $island->nearest_airport ? $island->nearest_airport.($island->airport_distance_km ? ', '.(float) $island->airport_distance_km.' km' : '') : null;
                     $perHa = $island->pricePerHectare();
-                    $facts = array_filter([__('Country') => $island->country?->name, __('Island type') => $island->island_type ? __(ucfirst($island->island_type)) : null, __('Nearest airport') => $airport, __('Price per hectare') => $perHa ? \App\Support\Currency::format($perHa, $island->sale_currency) : null, __('Site visited') => $island->site_visited_on?->format('M Y')]);
+                    $facts = array_filter([__('Country') => $island->country?->name, __('Island type') => $island->island_type ? __(ucfirst($island->island_type)) : null, __('Nearest airport') => $airport, __('Price per hectare') => $perHa ? \App\Support\Currency::format($perHa, $island->sale_currency) : null]);
                 @endphp
                 @if ($facts)<dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 rounded-2xl bg-sand p-4 text-sm sm:grid-cols-3" aria-label="{{ __('Key facts') }}">@foreach ($facts as $k => $v)<div><dt class="text-xs font-semibold text-navy/70">{{ $k }}</dt><dd class="mt-0.5 font-semibold">{{ $v }}</dd></div>@endforeach</dl>@endif
                 
                 <div class="mt-4 flex flex-wrap items-center gap-3">
                     @if ($island->site_visited_on)<x-badge class="!bg-teal-ink !text-white" title="{{ __('Our team visited or independently confirmed the island on this date') }}">Site visited {{ $island->site_visited_on->format('M Y') }}</x-badge>@endif
-                    @if ($island->is_verified)<a href="{{ route('how-we-verify') }}" title="{{ __('What does Verified mean?') }}"><x-badge class="!bg-teal-ink !text-white">{{ __('Verified listing') }}</x-badge></a>@endif
                     @auth @include('islands.partials.favourite', ['island' => $island, 'favourited' => auth()->user()->favourites()->whereKey($island->id)->exists()])
                     @else <a href="{{ route('login') }}" class="btn-ghost !py-2">{{ __('Save') }}</a> @endauth
                     <button x-data type="button" class="btn-ghost !py-2" @click="navigator.share ? navigator.share({ title: @js($title), url: location.href }) : navigator.clipboard.writeText(location.href)">{{ __('Share') }}</button>
                     @if ($site->whatsapp)<a href="https://wa.me/{{ preg_replace('/\D/', '', $site->whatsapp) }}?text={{ urlencode('Hello, I am interested in '.$title) }}" class="btn-ghost !py-2" rel="noopener" target="_blank">{{ __('WhatsApp') }}</a>@endif
                 </div>
 
-                <dl class="mt-8 grid grid-cols-2 gap-4 rounded-2xl bg-sand p-6 sm:grid-cols-4">
-                    @foreach ([['Area', \App\Support\Area::format($island->area_ha)], ['Type', $island->island_type ? ucfirst($island->island_type) : null], ['Bedrooms', $island->bedrooms], ['Max guests', $island->max_guests], ['Nearest city', $island->nearest_city], ['Distance', $island->distance_to_city_km ? $island->distance_to_city_km.' km' : null]] as [$k, $v])
+                @if ($island->bedrooms || $island->max_guests || $island->nearest_city || $island->distance_to_city_km)<dl class="mt-8 grid grid-cols-2 gap-4 rounded-2xl bg-sand p-6 sm:grid-cols-4">
+                    @foreach ([['Bedrooms', $island->bedrooms], ['Max guests', $island->max_guests], ['Nearest city', $island->nearest_city], ['Distance', $island->distance_to_city_km ? $island->distance_to_city_km.' km' : null]] as [$k, $v])
                         @if ($v)<div><dt class="text-xs uppercase tracking-wide text-navy/70">{{ $k }}</dt><dd class="font-semibold">{{ $v }}</dd></div>@endif
                     @endforeach
-                </dl>
+                </dl>@endif
 
                 @if ($ownership)
                     <div class="mt-8 rounded-2xl border border-gold/50 bg-gold/10 p-6">
@@ -138,13 +138,13 @@
                 @if ($island->guest_info)<section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Before you go') }}</h2><div class="gold-rule my-3"></div><p class="whitespace-pre-line text-sm">{{ $island->guest_info }}</p></section>@endif
 
                 @if ($island->nearest_airport || $island->boat_access || $island->climate || $island->nearest_city)
-                    <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Getting there and climate') }}</h2><div class="gold-rule my-3"></div>
+                    <details open x-data x-init="if (window.innerWidth < 768) $el.open = false" class="group mt-8"><summary class="min-h-11 cursor-pointer md:pointer-events-none md:list-none"><h2 class="inline text-2xl font-semibold">{{ __('Getting there and climate') }}</h2></summary><div class="gold-rule my-3"></div>
                         <dl class="grid gap-3 text-sm sm:grid-cols-2">
                             @if ($island->nearest_city)<div><dt class="font-semibold">{{ __('Nearest town') }}</dt><dd>{{ $island->nearest_city }}@if ($island->distance_to_city_km), {{ rtrim(rtrim(number_format((float) $island->distance_to_city_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
                             @if ($island->airport_minutes)<div><dt class="font-semibold">{{ __('Minutes from airport') }}</dt><dd>{{ $island->airport_minutes }}</dd></div>@endif
                             @if ($island->nearest_airport)<div><dt class="font-semibold">{{ __('Nearest airport') }}</dt><dd>{{ $island->nearest_airport }}@if ($island->airport_distance_km), {{ rtrim(rtrim(number_format((float) $island->airport_distance_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
                             @if ($island->boat_access)<div><dt class="font-semibold">{{ __('How you get there') }}</dt><dd>{{ $island->boat_access }}</dd></div>@endif
-                            @if ($island->climate)<div><dt class="font-semibold">{{ __('Climate') }}</dt><dd>{{ $island->climate }}</dd></div>@endif</dl></section>
+                            @if ($island->climate)<div><dt class="font-semibold">{{ __('Climate') }}</dt><dd>{{ $island->climate }}</dd></div>@endif</dl></details>
                 @endif
 
                 @if ($island->lat && $island->lng)
@@ -273,7 +273,8 @@
 
         @if ($similar->isNotEmpty())
             <section class="mt-16"><h2 class="text-2xl font-semibold">{{ __('Similar islands') }}</h2><div class="gold-rule my-3"></div>
-                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">@foreach ($similar as $s)<x-island-card :island="$s" />@endforeach</div></section>
+                <x-verify-note class="mb-4" />
+                <div class="flex snap-x gap-4 overflow-x-auto pb-2 max-sm:[&>*]:w-4/5 max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start sm:grid sm:grid-cols-2 sm:gap-6 sm:pb-0 lg:grid-cols-3">@foreach ($similar as $s)<x-island-card :island="$s" />@endforeach</div></section>
         @endif
     </div>
 </x-app-layout>
