@@ -20,6 +20,7 @@ class HomeController extends Controller
 
         return view('home', [
             'weekIsland' => $week,
+            'searchCountries' => ['sale' => Country::withIslands('sale'), 'rent' => Country::withIslands('rent')],
             'image' => $share ? url($share) : null,
             'sections' => $site->home_sections,
             'featured' => Island::live()->forCards()->featuredAnyWay()->with(['country', 'media'])->latest('published_at')->take(8)->get(),

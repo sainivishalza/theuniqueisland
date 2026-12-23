@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
@@ -36,6 +37,19 @@ class Country extends Model
 
             return \Locale::getDisplayRegion('-'.$code, $locale) ?: $value;
         });
+    }
+
+    /**
+     * Only the countries that have a live island (for sale, for rent, or either), with how many, sorted by the name shown.
+     * Search dropdowns use this, so a country appears as soon as its first island is published.
+     *
+     * @return Collection<int, self>
+     */
+    public static function withIslands(?string $listing = null): Collection
+    {
+        $live = fn ($query) => $query->live()->when($listing, fn ($query) => $query->whereIn('listing_type', [$listing, 'both']));
+
+        return self::query()->whereHas('islands', $live)->withCount(['islands as live_count' => $live])->get()->sortBy('name')->values();
     }
 
     public function islands(): HasMany

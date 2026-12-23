@@ -75,7 +75,7 @@ class IslandController extends Controller
             'landingHeading' => $heading,
             'landingIntro' => $intro,
             'filters' => $filters,
-            'countries' => Country::orderBy('name')->get(),
+            'countries' => Country::withIslands($listing),
             'markers' => $this->mapMarkers($search->query($filters)),
         ]);
     }
