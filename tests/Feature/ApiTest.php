@@ -117,9 +117,12 @@ it('sets cache headers with ETag and answers 304, but never caches signed-in res
     expect($authed->headers->get('Cache-Control'))->toContain('no-store')->and($authed->headers->has('ETag'))->toBeFalse();
 });
 
-it('sends CORS headers for API requests', function () {
-    $this->getJson('/api/v1/countries', ['Origin' => 'https://partner.example'])->assertHeader('Access-Control-Allow-Origin', '*');
-    $this->call('OPTIONS', '/api/v1/islands', [], [], [], ['HTTP_ORIGIN' => 'https://partner.example', 'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET'])->assertSuccessful()->assertHeader('Access-Control-Allow-Origin', '*');
+it('sends CORS headers only to known websites', function () {
+    config(['cors.allowed_origins' => ['https://partner.example', 'https://theuniqueisland.com']]);
+
+    $this->getJson('/api/v1/countries', ['Origin' => 'https://partner.example'])->assertHeader('Access-Control-Allow-Origin', 'https://partner.example');
+    $this->call('OPTIONS', '/api/v1/islands', [], [], [], ['HTTP_ORIGIN' => 'https://partner.example', 'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET'])->assertSuccessful()->assertHeader('Access-Control-Allow-Origin', 'https://partner.example');
+    expect($this->getJson('/api/v1/countries', ['Origin' => 'https://evil.example'])->headers->get('Access-Control-Allow-Origin'))->not->toBeIn(['*', 'https://evil.example']);
 });
 
 it('rate limits anonymous callers and honours partner keys', function () {

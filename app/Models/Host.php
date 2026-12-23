@@ -14,6 +14,7 @@ use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
+/** @property Carbon|null $availability_confirmed_at */
 class Host extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia, LogsActivity;

@@ -19,8 +19,12 @@ return [
 
     'allowed_methods' => ['*'],
 
-    // Comma-separated list in .env; defaults to any origin because the API uses bearer tokens, not cookies.
-    'allowed_origins' => array_filter(array_map('trim', explode(',', env('CORS_ALLOWED_ORIGINS', '*')))),
+    // Comma-separated list in .env. Without it, only this site's own address, with and without "www".
+    'allowed_origins' => array_values(array_unique(array_filter(array_map('trim', explode(',', env('CORS_ALLOWED_ORIGINS') ?: implode(',', [
+        rtrim((string) env('APP_URL', 'http://localhost'), '/'),
+        preg_replace('#://(www\\.)?#', '://www.', rtrim((string) env('APP_URL', 'http://localhost'), '/')),
+        preg_replace('#://www\\.#', '://', rtrim((string) env('APP_URL', 'http://localhost'), '/')),
+    ])))))),
 
     'allowed_origins_patterns' => [],
 
