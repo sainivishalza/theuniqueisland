@@ -20,6 +20,8 @@ class HomeController extends Controller
 
         return view('home', [
             'weekIsland' => $week,
+            // The Rent switch appears once there is a real island to rent; demo listings do not count.
+            'hasRentals' => Island::live()->where('is_demo', false)->whereIn('listing_type', ['rent', 'both'])->exists(),
             'searchCountries' => ['sale' => Country::withIslands('sale'), 'rent' => Country::withIslands('rent')],
             'image' => $share ? url($share) : null,
             'sections' => $site->home_sections,

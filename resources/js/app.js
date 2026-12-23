@@ -401,6 +401,46 @@ Alpine.data('labelled', () => ({
     },
 }));
 
+/** The home page search: type-to-filter country list, a live result count, and the last search remembered in this browser. */
+Alpine.data('heroSearch', (countries, countUrl, words) => ({
+    mode: 'buy', more: false, country: '', price: '', ha: '', q: '',
+    open: false, term: '', at: 0, count: null, run: 0,
+    init() {
+        let last = {};
+        try { last = JSON.parse(localStorage.getItem('heroSearch') || '{}'); } catch { /* private window or bad value */ }
+        if (countries[last.mode]) this.mode = last.mode;
+        if (countries[this.mode].some((c) => c.code === last.country)) this.country = last.country;
+        if (last.price) this.$nextTick(() => { this.price = String(last.price); this.changed(); });
+        if (this.country) this.changed();
+    },
+    list() { return [{ code: '', name: words.all, n: 0 }, ...countries[this.mode]]; },
+    matches() {
+        const plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+        const term = plain(this.term.trim());
+        return term ? countries[this.mode].filter((c) => plain(c.name).includes(term)) : this.list();
+    },
+    chosen() { const c = this.list().find((x) => x.code === this.country); return c && c.code ? `${c.name} (${c.n})` : words.all; },
+    openList() { this.open = true; this.term = ''; this.at = Math.max(0, this.list().findIndex((c) => c.code === this.country)); this.$nextTick(() => this.$refs.filter.focus()); },
+    closeList() { this.open = false; this.$refs.trigger.focus(); },
+    move(step) { const n = this.matches().length; if (!n) return; this.at = (this.at + step + n) % n; this.$nextTick(() => document.getElementById('country-' + this.at)?.scrollIntoView({ block: 'nearest' })); },
+    choose(c) { if (!c) return; this.country = c.code; this.closeList(); this.changed(); },
+    setMode(mode) { this.mode = mode; this.price = ''; if (!countries[mode].some((c) => c.code === this.country)) this.country = ''; this.changed(); },
+    remember() { try { localStorage.setItem('heroSearch', JSON.stringify({ mode: this.mode, country: this.country, price: this.price })); } catch { /* storage off */ } },
+    button() { if (this.count === null) return words.search; return this.count === 1 ? words.one : words.many.replace('__N__', this.count); },
+    async changed() {
+        this.remember();
+        const params = new URLSearchParams({ listing: this.mode === 'rent' ? 'rent' : 'sale' });
+        Object.entries({ country: this.country, q: this.q.trim(), max_price: this.price, min_ha: this.ha }).forEach(([k, v]) => v && params.set(k, v));
+        const run = ++this.run;
+        if ([...params.keys()].length === 1) { this.count = null; return; }
+        try {
+            const res = await fetch(`${countUrl}?${params}`, { headers: { Accept: 'application/json' } });
+            const data = res.ok ? await res.json() : null;
+            if (run === this.run) this.count = data ? data.count : null;
+        } catch { if (run === this.run) this.count = null; }
+    },
+}));
+
 Alpine.start();
 
 // Analytics events. window.gtag exists only for visitors who accepted cookies; nothing typed into a form is sent.

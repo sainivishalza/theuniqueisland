@@ -13,6 +13,7 @@ use App\Support\IslandVocab;
 use App\Support\Tour;
 use App\Support\Valuation;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
@@ -78,6 +79,13 @@ class IslandController extends Controller
             'countries' => Country::withIslands($listing),
             'markers' => $this->mapMarkers($search->query($filters)),
         ]);
+    }
+
+    public function count(Request $request, SearchIslands $search): JsonResponse
+    {
+        $filters = $request->validate(SearchIslands::rules());
+
+        return response()->json(['count' => $search->query($filters)->reorder()->count()]);
     }
 
     /** The pins for the map view, each with a small photo that is shown when the pin is hovered. */
