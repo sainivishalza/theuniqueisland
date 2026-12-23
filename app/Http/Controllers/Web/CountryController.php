@@ -70,7 +70,7 @@ class CountryController extends Controller
     /** The country's part of the foreign ownership guide, so the text is kept in one place (Admin, Pages). */
     private function ownershipRule(Country $country): ?string
     {
-        $heading = $country->code === 'GB' ? 'Scotland' : $country->name;
+        $heading = $country->code === 'GB' ? 'Scotland' : $country->getRawOriginal('name'); // headings are written in English
         $guide = Page::where('slug', 'can-foreigners-buy-an-island')->where('is_published', true)->first();
         $blocks = array_values($guide?->blocks ?? []);
         // A translation has the same sections in the same order, so the position found in English is the position there.

@@ -16,7 +16,7 @@ class CreateCountryGuide
 
     public function __invoke(Country $country): Page
     {
-        $slug = 'guide-'.Str::slug($country->name);
+        $slug = 'guide-'.Str::slug($country->getRawOriginal('name'));
         $blocks = [['type' => 'text', 'data' => ['text' => 'Not legal advice. Checked by: (lawyer name and date).']]];
 
         foreach (self::SECTIONS as $section) {
@@ -24,6 +24,6 @@ class CreateCountryGuide
             $blocks[] = ['type' => 'text', 'data' => ['text' => 'To be written by a lawyer.']];
         }
 
-        return Page::firstOrCreate(['slug' => $slug], ['title' => ['en' => 'Buying an island in '.$country->name], 'kind' => 'guide', 'is_published' => false, 'blocks' => $blocks]);
+        return Page::firstOrCreate(['slug' => $slug], ['title' => ['en' => 'Buying an island in '.$country->getRawOriginal('name')], 'kind' => 'guide', 'is_published' => false, 'blocks' => $blocks]);
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Country;
 use App\Models\Enquiry;
 use App\Models\Host;
 use App\Models\Island;
@@ -162,4 +163,27 @@ it('shows the contact, about, plans, scam alert, cost calculator and 404 pages i
     $this->get('/plans')->assertOk()->assertSee('Planes para propietarios de islas');
     $this->get('/contact')->assertOk()->assertSee('Le llamamos');
     $this->get('/no-such-page')->assertNotFound()->assertSee('Esta isla no está en el mapa.');
+});
+
+it('shows country names in the visitor language when they are the plain country name', function () {
+    $country = Country::where('code', 'FR')->first() ?? Country::create(['code' => 'FR', 'name' => 'France', 'flag' => '', 'currency' => 'EUR', 'island_count' => 0]);
+    expect($country->name)->toBe('France');
+    app()->setLocale('es');
+    expect($country->fresh()->name)->toBe('Francia');
+    $custom = new Country(['code' => 'GB', 'name' => 'Scotland and United Kingdom']);
+    expect($custom->name)->toBe('Scotland and United Kingdom');
+});
+
+it('adds the short guides in five languages, only for guides that exist', function () {
+    $migration = require database_path('migrations/2027_02_01_100000_translate_short_guides.php');
+    $migration->up();
+    expect(Page::where('kind', 'language')->count())->toBe(0);
+
+    Page::create(['kind' => 'guide', 'slug' => 'renting-a-private-island-tips', 'title' => ['en' => 'Tips for renting a private island'], 'is_published' => true, 'blocks' => []]);
+    $migration->up();
+    foreach (['es', 'fr', 'fil', 'zh', 'ar'] as $loc) {
+        expect(Page::where('slug', 'renting-a-private-island-tips--'.$loc)->where('kind', 'language')->where('is_published', true)->exists())->toBeTrue();
+    }
+    $this->get('/locale/es');
+    $this->get('/guides/renting-a-private-island-tips')->assertOk()->assertSee('Consejos para alquilar una isla privada');
 });
