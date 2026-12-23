@@ -137,7 +137,7 @@
                 <p class="mt-2 max-w-sm text-sm">{{ __($site->footer_text) }}</p>
                 <form method="POST" action="{{ route('newsletter.subscribe') }}" hx-boost="false" class="mt-6 max-w-md rounded-2xl bg-white/5 p-5 ring-1 ring-white/10" aria-label="{{ __('Newsletter') }}">@csrf <x-honeypot />
                     <label for="nl-email" class="text-sm font-semibold text-white">{{ __('Occasional news about new islands') }}</label>
-                    <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="{{ __('Your email') }}" autocomplete="email" class="field min-h-11 min-w-0 flex-1 !border-white/30 !bg-white/10 text-white"><button class="btn-gold shrink-0">{{ __('Subscribe') }}</button></div>
+                    <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="{{ __('Your email') }}" autocomplete="email" class="field min-h-11 min-w-0 flex-1 !border-white/30 !bg-white/10 text-white placeholder:text-white/70"><button class="btn-gold shrink-0">{{ __('Subscribe') }}</button></div>
                     <x-turnstile />
                     <p class="mt-2 text-xs text-white/70">{{ __('We email you a link to confirm. Unsubscribe any time.') }}</p></form>
             </div>

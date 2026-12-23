@@ -42,7 +42,7 @@ class CountryController extends Controller
         $live = Island::live()->where('country_code', $country->code);
         abort_unless((clone $live)->exists(), 404);
 
-        $priced = (clone $live)->where('sale_price', '>', 0)->get(['sale_price', 'sale_currency', 'area_ha']);
+        $priced = (clone $live)->where('is_demo', false)->where('sale_price', '>', 0)->get(['sale_price', 'sale_currency', 'area_ha']);
         // In US dollars here; the page shows them in the visitor's currency.
         $usd = $priced->map(fn ($i) => Currency::convert((float) $i->sale_price, (string) $i->sale_currency, 'USD'));
         $perHa = $priced->filter(fn ($i) => $i->area_ha > 0)->map(fn ($i) => Currency::convert((float) $i->sale_price, (string) $i->sale_currency, 'USD') / (float) $i->area_ha)->sort()->values();

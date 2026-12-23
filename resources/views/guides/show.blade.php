@@ -1,6 +1,6 @@
 <x-app-layout :title="$guide->meta_title ?: $guide->title" :description="$guide->meta_description" :schema="['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')], ['@type' => 'ListItem', 'position' => 2, 'name' => 'Guides', 'item' => route('guides.index')], ['@type' => 'ListItem', 'position' => 3, 'name' => $guide->getTranslation('title', 'en')]]]">
     <article class="mx-auto max-w-3xl px-4 py-10">
-        <nav aria-label="Breadcrumb" class="text-xs text-navy/70 [&_a]:inline-block [&_a]:py-1"><a href="{{ route('home') }}">{{ __('Home') }}</a> / <a href="{{ route('guides.index') }}">{{ __('Guides') }}</a></nav>
+        <nav aria-label="Breadcrumb" class="text-xs text-navy/70 -my-3 [&_a]:inline-block [&_a]:py-3.5"><a href="{{ route('home') }}">{{ __('Home') }}</a> / <a href="{{ route('guides.index') }}">{{ __('Guides') }}</a></nav>
         <h1 class="mt-3 text-4xl font-bold">{{ $guide->title }}</h1><div class="gold-rule mt-3"></div>
         @php
             $headings = collect($guide->blocks ?? [])->where('type', 'heading')->pluck('data.text')->filter()->values();

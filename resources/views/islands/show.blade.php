@@ -32,7 +32,7 @@
 <x-app-layout :title="$island->meta_title ?: $title" :description="$island->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $island->getTranslation('description', 'en')), 155)" :schema="$schema" :image="$photos->first()?->getUrl('hero')" :preload="$photos->first()?->getUrl('card')" :preload-srcset="$photos->first() ? $photos->first()->getUrl('thumb').' 400w, '.$photos->first()->getUrl('card').' 800w, '.$photos->first()->getUrl('hero').' '.app(\App\Settings\SiteSettings::class)->photo_max_width.'w' : null">
     <div x-data x-init="$store.recent.add({ slug: '{{ $island->slug }}', title: @js($island->getTranslation('title', 'en')) })" hidden></div>
     <div class="mx-auto max-w-7xl px-4 py-8 pb-24 sm:px-6 lg:pb-8" x-data="gallery" x-init="navigator.sendBeacon('{{ route('islands.view', $island->slug) }}', new URLSearchParams({ _token: document.querySelector('meta[name=csrf-token]').content }))">
-        <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70 [&_a]:inline-block [&_a]:py-1">
+        <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70 -my-3 [&_a]:inline-block [&_a]:py-3.5">
             <a href="{{ route('home') }}">{{ __('Home') }}</a> / <a href="{{ route('islands.index', ['country' => $island->country_code]) }}">{{ $island->country?->name }}</a> / {{ $title }}</nav>
 
         <div class="gallery-grid mt-4 grid gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2 sm:h-[28rem]">
@@ -71,6 +71,7 @@
                 @php $heldAs = \App\Support\IslandVocab::OWNERSHIP_NOTES[$island->ownership_type][0] ?? null; @endphp
                 <ul class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="{{ __('At a glance') }}">
                     @if ($heldAs)<li class="inline-flex items-center gap-2 rounded-full bg-sand px-4 py-2 font-semibold"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>{{ __($heldAs) }}</li>@endif
+                    @if ($island->is_demo)<li class="inline-flex items-center rounded-full border border-dashed border-navy/40 px-4 py-2 font-semibold text-navy">{{ __('Demo listing') }}</li>@endif
                     <li class="inline-flex items-center gap-2 rounded-full px-4 py-2 font-semibold {{ $island->is_verified ? 'bg-success-surface text-success' : 'bg-sand text-navy/80' }}"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>{{ $island->is_verified ? __('Verified listing') : __('Not yet verified') }}</li>
                     @if ($island->area_ha)<li class="inline-flex items-center gap-2 rounded-full bg-sand px-4 py-2 font-semibold"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg>{{ \App\Support\Area::format($island->area_ha) }}</li>@endif
                 </ul>
@@ -160,7 +161,7 @@
                     @forelse ($island->questions->where('status', 'published')->whereNotNull('answer')->sortByDesc('answered_at')->take(10) as $q)
                         <div class="mb-4"><p class="font-semibold">{{ $q->question }}</p><p class="mt-1 whitespace-pre-line text-sm">{{ $q->answer }}</p><p class="mt-1 text-xs text-navy/70">Answered by the host · {{ $q->answered_at?->format('j M Y') }}</p></div>
                     @empty<p class="text-sm text-navy/70">{{ __('No questions yet. Be the first to ask.') }}</p>@endforelse
-                    <details class="mt-2 text-sm"><summary class="cursor-pointer font-semibold underline decoration-gold">{{ __('Ask a question') }}</summary>
+                    <details class="mt-2 text-sm"><summary class="cursor-pointer py-3 font-semibold underline decoration-gold">{{ __('Ask a question') }}</summary>
                         <form method="POST" action="{{ route('islands.questions.store', $island->slug) }}" class="mt-3 space-y-2" hx-boost="false">@csrf <x-honeypot />
                             <x-field name="asker_name" :label="__('Your first name (optional)')" maxlength="80" autocomplete="given-name" /><x-field name="question" :label="__('Your question about this island (no personal details, please)')" rows="3" required minlength="10" maxlength="500" />
                             <x-turnstile /><button class="btn-ghost !py-2">{{ __('Send question') }}</button><p class="text-xs text-navy/70">{{ __('It is shown here only if the host answers it. For a private conversation, send an enquiry instead.') }}</p></form></details></section>
@@ -213,10 +214,10 @@
                                     {!! $positionHtml !!}
                                 @endif
                                 <span class="text-navy/70">{{ __('Based only on asking prices on this site: not an appraisal. Get an independent valuation before you buy.') }}</span></p>@endif
-                            @if ($island->priceChanges->isNotEmpty())<details class="mt-1 text-xs text-navy/70"><summary class="cursor-pointer">{{ __('Price history') }}</summary>
+                            @if ($island->priceChanges->isNotEmpty())<details class="text-xs text-navy/70"><summary class="cursor-pointer py-3.5">{{ __('Price history') }}</summary>
                                 <svg viewBox="0 0 200 50" class="mt-2 h-14 w-full text-teal-ink" role="img" aria-label="{{ __('Price history') }}" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="{{ $island->priceSparkline() }}" /></svg>
                                 <ul class="mt-1">@foreach ($island->priceChanges->take(5) as $c)<li>{{ $c->created_at->format('j M Y') }}: {{ Currency::format((float) $c->old_price, $island->sale_currency) }} to {{ Currency::format((float) $c->new_price, $island->sale_currency) }}</li>@endforeach</ul></details>@endif
-                            <details class="mt-4 text-sm" data-offer @if (old('type') === 'offer') open @endif><summary class="cursor-pointer font-semibold underline decoration-gold">{{ __('Make an offer') }}</summary>
+                            <details class="mt-4 text-sm" data-offer @if (old('type') === 'offer') open @endif><summary class="cursor-pointer py-3 font-semibold underline decoration-gold">{{ __('Make an offer') }}</summary>
                                 <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-3 space-y-2" hx-boost="false">@csrf <x-honeypot /><input type="hidden" name="type" value="offer">
                                     <div class="flex items-end gap-2"><x-field name="offer_amount" :label="__('Your offer')" type="number" min="1" step="any" required wrap="flex-1" /><select name="offer_currency" class="field w-28" aria-label="{{ __('Currency') }}">@foreach (\App\Support\Currency::SUPPORTED as $code)<option @selected($code === ($island->sale_currency ?? 'USD'))>{{ $code }}</option>@endforeach</select></div>
                                     <x-field name="name" :label="__('Your name')" required autocomplete="name" :when="old('type') === 'offer'" /><x-field name="email" :label="__('Email')" type="email" required autocomplete="email" :when="old('type') === 'offer'" />
@@ -242,7 +243,7 @@
                             <p class="text-xs uppercase tracking-wide text-navy/70">{{ __('From') }}</p>
                             <p class="font-display text-3xl font-bold">{{ Currency::format((float) $island->rent_price_night, $island->rent_currency) }}<span class="text-base font-normal"> {{ __('per night') }}</span></p>
                             @if ($island->rent_price_month)<p class="text-sm text-navy/70">{{ __('Long stay: :price per month', ['price' => Currency::format((float) $island->rent_price_month, $island->rent_currency)]) }}</p>@endif
-                            @if ($island->seasonalPrices->isNotEmpty())<details class="mt-1 text-xs text-navy/70"><summary class="cursor-pointer">{{ __('Seasonal prices') }}</summary><ul class="mt-1">@foreach ($island->seasonalPrices as $sp)<li>{{ $sp->label }}: {{ $sp->date_from->format('j M Y') }} to {{ $sp->date_to->format('j M Y') }}, {{ Currency::format((float) $sp->price_night, $island->rent_currency) }} / night</li>@endforeach</ul></details>@endif
+                            @if ($island->seasonalPrices->isNotEmpty())<details class="text-xs text-navy/70"><summary class="cursor-pointer py-3.5">{{ __('Seasonal prices') }}</summary><ul class="mt-1">@foreach ($island->seasonalPrices as $sp)<li>{{ $sp->label }}: {{ $sp->date_from->format('j M Y') }} to {{ $sp->date_to->format('j M Y') }}, {{ Currency::format((float) $sp->price_night, $island->rent_currency) }} / night</li>@endforeach</ul></details>@endif
                             <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false">@csrf <x-honeypot />
                                 <input type="hidden" name="type" value="rent"><input type="hidden" name="check_in" :value="checkIn"><input type="hidden" name="check_out" :value="checkOut">
                                 <label class="block text-sm font-medium">{{ __('Dates') }}<input x-ref="range" placeholder="{{ __('Select dates') }}" readonly class="field mt-1"></label>
@@ -260,7 +261,7 @@
                         </div>
                     @endif
                 </div>
-                <details class="mt-3 text-sm"><summary class="cursor-pointer text-navy/70">{{ __('Report this listing') }}</summary>
+                <details class="mt-3 text-sm"><summary class="cursor-pointer py-3 text-navy/70">{{ __('Report this listing') }}</summary>
                     <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-2 space-y-2" hx-boost="false">@csrf <x-honeypot />
                         <input type="hidden" name="type" value="report"><x-field name="name" :label="__('Your name')" required autocomplete="name" :when="old('type') === 'report'" /><x-field name="email" :label="__('Email')" type="email" required autocomplete="email" :when="old('type') === 'report'" />
                         <x-field name="message" :label="__('What is wrong with this listing?')" rows="2" required minlength="10" :when="old('type') === 'report'" /><button class="btn-ghost !py-2 w-full">{{ __('Send report') }}</button></form></details>

@@ -5,6 +5,7 @@
         <div class="relative aspect-[4/3] overflow-hidden">
             <x-island-media :island="$island" :priority="$priority" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
             <div class="absolute left-3 top-3 flex flex-col items-start gap-2">
+                @if ($island->is_demo)<x-badge>{{ __('Demo listing') }}</x-badge>@endif
                 @if ($island->is_featured || ! empty($island->plan_featured))<x-badge>{{ __('Featured') }}</x-badge>@endif
                 @if ($island->is_verified)<x-badge>{{ __('Verified') }}</x-badge>@endif
             </div>
