@@ -34,6 +34,12 @@ return [
     'chat_max_messages' => 12,
     'chat_daily_limit' => 30,
 
+    /** Whether the agent may also hand a conversation over when it judges that a real person should take it from here. */
+    'handoff_on_judgement' => true,
+
+    /** Whether the agent drafts invitations each morning. */
+    'outreach_enabled' => true,
+
     /** Most invitations and follow-ups sent in one day (each one is still sent by a person). */
     'outreach_per_day' => (int) env('AGENT_OUTREACH_PER_DAY', 20),
 
