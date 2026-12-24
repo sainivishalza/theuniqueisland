@@ -7,6 +7,7 @@ use App\Filament\Resources\PlanRequests\Pages\ListPlanRequests;
 use App\Filament\Resources\Reviews\Pages\ListReviews;
 use App\Filament\Resources\WantedPosts\Pages\ManageWantedPosts;
 use App\Models\CallbackRequest;
+use App\Models\Conversation;
 use App\Models\MailMessage;
 use App\Models\User;
 use Database\Seeders\RolesSeeder;
@@ -44,4 +45,18 @@ it('emails a reply from the call-back list and keeps a copy', function () {
     $list->callTableAction('reply', $request, data: ['subject' => 'Hello', 'body' => 'We can talk on Monday.', 'done' => true])->assertHasNoTableActionErrors();
     expect(MailMessage::where('direction', 'out')->where('email', 'ana@example.test')->count())->toBe(1)
         ->and($request->fresh()->status)->toBe('done');
+});
+
+it('keeps spam call-backs out of the list until asked for', function () {
+    $request = CallbackRequest::create(['name' => 'Sales', 'email' => 'sales@example.test', 'phone' => '+10000000001', 'topic' => 'other', 'status' => 'new']);
+
+    Livewire::actingAs($this->admin)->test(ListCallbackRequests::class)->callTableAction('spam', $request)->assertCanNotSeeTableRecords([$request]);
+    expect($request->fresh()->status)->toBe('spam');
+    Livewire::test(ListCallbackRequests::class)->filterTable('status', 'spam')->assertCanSeeTableRecords([$request]);
+});
+
+it('never shows a channel code as a name', function () {
+    $chat = new Conversation(['channel' => 'instagram', 'contact_key' => 'dm:12345']);
+
+    expect($chat->handle())->toBeNull()->and($chat->label())->toBe('Unknown person');
 });

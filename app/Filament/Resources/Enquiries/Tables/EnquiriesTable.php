@@ -13,6 +13,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Carbon;
@@ -30,41 +31,17 @@ class EnquiriesTable
                     ->state(fn ($record) => ['strong' => 'Hot', 'normal' => 'Warm', 'low' => 'Cold'][app(LeadScore::class)->label($record)])
                     ->color(fn (string $state) => ['Hot' => 'danger', 'Warm' => 'warning'][$state] ?? 'gray')
                     ->tooltip('From the message: phone, offer, details, words about visiting or price. A guide for who to answer first.'),
-                TextColumn::make('island.title')
-                    ->searchable(),
-                TextColumn::make('user.name')
-                    ->searchable(),
-                TextColumn::make('type')
-                    ->searchable(),
-                TextColumn::make('name')
-                    ->searchable(),
-                TextColumn::make('email')
-                    ->label('Email address')
-                    ->searchable(),
-                TextColumn::make('phone')
-                    ->searchable(),
-                TextColumn::make('check_in')
-                    ->date()
-                    ->sortable(),
-                TextColumn::make('check_out')
-                    ->date()
-                    ->sortable(),
-                TextColumn::make('guests')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('ref')->label('Came from')->toggleable(),
-                TextColumn::make('status')->badge()->color(fn (string $state) => $state === 'flagged' ? 'danger' : 'gray')
-                    ->searchable(),
-                TextColumn::make('offer_amount')->label('Offer')->state(fn (Enquiry $r) => $r->offer_amount ? $r->offer_currency.' '.number_format((float) $r->offer_amount) : null)->placeholder('')->toggleable(),
-                TextColumn::make('message')->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->toggleable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('name')->label('From')->searchable(['name', 'email', 'phone'])->wrap()
+                    ->description(fn (Enquiry $r) => implode(' · ', array_filter([$r->email, $r->phone]))),
+                TextColumn::make('message')->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:13rem'])
+                    ->description(fn (Enquiry $r) => implode(' · ', array_filter([
+                        ['buy' => 'Buy', 'rent' => 'Rent', 'general' => 'General', 'offer' => 'Offer', 'report' => 'Report'][$r->type] ?? $r->type,
+                        $r->island?->getTranslation('title', 'en'),
+                        $r->offer_amount ? $r->offer_currency.' '.number_format((float) $r->offer_amount) : null,
+                    ]))),
+                TextColumn::make('status')->badge()->color(fn (string $state) => ['flagged' => 'danger', 'new' => 'warning'][$state] ?? 'gray')->searchable(),
+                TextColumn::make('created_at')->label('Sent')->since()->sortable(),
+                TextColumn::make('ref')->label('Came from')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('type')->options(['buy' => 'Buy', 'rent' => 'Rent', 'general' => 'General', 'offer' => 'Offers', 'report' => 'Reports about a listing']),
@@ -76,21 +53,21 @@ class EnquiriesTable
                     'Check in' => $r->check_in ? Carbon::parse($r->check_in)->format('j M Y') : null, 'Check out' => $r->check_out ? Carbon::parse($r->check_out)->format('j M Y') : null,
                     'Guests' => $r->guests, 'Offer' => $r->offer_amount ? $r->offer_currency.' '.number_format((float) $r->offer_amount) : null,
                     'Sent on' => $r->created_at?->format('j M Y, H:i').' UTC', 'Message' => $r->message,
-                ]),
-                Action::make('whatsapp')->label('WhatsApp')->icon('heroicon-o-chat-bubble-left-right')->color('gray')
+                ])->iconButton()->tooltip('Read'),
+                Action::make('whatsapp')->label('WhatsApp')->iconButton()->tooltip('WhatsApp')->icon('heroicon-o-chat-bubble-left-right')->color('gray')
                     ->visible(fn ($record) => self::whatsappLink($record) !== null)->url(fn ($record) => self::whatsappLink($record), shouldOpenInNewTab: true),
-                Action::make('buyer')->label('Buyer record')->icon('heroicon-o-user-circle')->color('gray')->modalSubmitAction(false)
-                    ->visible(fn ($record) => filled($record->email) && (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false))
+                Action::make('buyer')->label('Buyer record')->iconButton()->tooltip('Buyer record')->icon('heroicon-o-user-circle')->color('gray')->modalSubmitAction(false)
+                    ->visible(fn ($record) => filled($record?->email) && (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false))
                     ->modalContent(fn ($record) => view('filament.buyer-record', BuyerRecord::for((string) $record->email))),
-                Action::make('release')->label('Release to host')->icon('heroicon-o-paper-airplane')->color('warning')
-                    ->visible(fn (Enquiry $r) => $r->status === 'flagged')->requiresConfirmation()
+                Action::make('release')->label('Release to host')->iconButton()->tooltip('Release to host')->icon('heroicon-o-paper-airplane')->color('warning')
+                    ->visible(fn (?Enquiry $r) => $r?->status === 'flagged')->requiresConfirmation()
                     ->modalDescription('The scam screen held this message. Release it only if it looks genuine: the host will receive it by email.')
                     ->action(fn (Enquiry $r) => app(SubmitEnquiry::class)->release($r)),
-                Action::make('pipeline')->label('Add to pipeline')->icon('heroicon-o-banknotes')
-                    ->visible(fn (Enquiry $r) => ! $r->deal && $r->type !== 'report' && $r->status !== 'flagged' && Gate::allows('create', Deal::class))
+                Action::make('pipeline')->label('Add to pipeline')->iconButton()->tooltip('Add to pipeline')->icon('heroicon-o-banknotes')
+                    ->visible(fn (?Enquiry $r) => $r && ! $r->deal && $r->type !== 'report' && $r->status !== 'flagged' && Gate::allows('create', Deal::class))
                     ->action(fn (Enquiry $r) => Deal::fromEnquiry($r))->successNotificationTitle('Added to the pipeline'),
-                EditAction::make(),
-            ])
+                EditAction::make()->iconButton()->tooltip('Edit'),
+            ], position: RecordActionsPosition::BeforeColumns)
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
@@ -101,8 +78,8 @@ class EnquiriesTable
     /** The buyer's number needs its country code (+...) for the link to be safe. */
     private static function whatsappLink($record): ?string
     {
-        $digits = preg_replace('/\D/', '', (string) $record->phone);
-        if (! $record->phone || (! str_starts_with(trim((string) $record->phone), '+') && strlen($digits) < 11)) {
+        $digits = preg_replace('/\D/', '', (string) $record?->phone);
+        if (! $record?->phone || (! str_starts_with(trim((string) $record->phone), '+') && strlen($digits) < 11)) {
             return null;
         }
         $title = $record->island?->getTranslation('title', 'en');

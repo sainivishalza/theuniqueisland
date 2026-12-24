@@ -74,7 +74,7 @@ it('brings our team into the same chat when a person is needed, and the team ans
     expect($conversation->fresh()->unread)->toBe(2)->and(count($chat->fresh()->messages))->toBe(2);
 
     Livewire::actingAs($this->admin)->test(ManageConversations::class)
-        ->callTableAction('reply', $conversation->fresh(), ['body' => 'Thank you Ana, Vishal will call you today.'])->assertHasNoTableActionErrors()->assertNotified('Sent to chat:'.$chat->id);
+        ->callTableAction('reply', $conversation->fresh(), ['body' => 'Thank you Ana, Vishal will call you today.'])->assertHasNoTableActionErrors()->assertNotified('Sent to '.$conversation->fresh()->label());
     expect(collect($chat->fresh()->messages)->last()['role'])->toBe('team')->and($conversation->fresh()->unread)->toBe(0);
     Notification::assertSentTo($this->customer, TeamAnsweredChat::class);
     $this->actingAs($this->customer)->get(route('account.assistant.messages'))->assertSee('Vishal will call you today')->assertSee('The Unique Island team');

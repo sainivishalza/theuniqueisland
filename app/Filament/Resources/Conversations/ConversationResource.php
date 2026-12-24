@@ -22,6 +22,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Support\HtmlString;
 
@@ -83,19 +84,19 @@ class ConversationResource extends Resource
                     ->formatStateUsing(fn (string $state) => Conversation::CHANNELS[$state] ?? $state)
                     ->icon(fn (string $state) => Conversation::ICONS[$state] ?? null)
                     ->color(fn (string $state) => ['email' => 'gray', 'whatsapp' => 'success', 'facebook' => 'info', 'instagram' => 'warning', 'deal' => 'primary', 'site' => 'success'][$state] ?? 'gray'),
-                TextColumn::make('contact_name')->label('From')->searchable(['contact_name', 'contact_key'])
-                    ->state(fn (Conversation $r) => $r->contact_name ?: $r->contact_key)
-                    ->description(fn (Conversation $r) => $r->contact_name ? $r->contact_key : null)
+                TextColumn::make('contact_name')->label('From')->searchable(['contact_name', 'contact_key'])->wrap()
+                    ->state(fn (Conversation $r) => $r->label())
+                    ->description(fn (Conversation $r) => implode(' · ', array_filter([
+                        $r->unread ? $r->unread.' new' : null, $r->contact_name ? $r->handle() : null, $r->host?->display_name,
+                    ])) ?: null)
                     ->weight(fn (Conversation $r) => $r->unread ? 'bold' : null),
-                TextColumn::make('host.display_name')->label('Broker')->visibleFrom('md'),
                 TextColumn::make('last_preview')->label('Latest')->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->visibleFrom('sm'),
-                TextColumn::make('unread')->label('New')->badge()->color('danger')->formatStateUsing(fn (int $state) => $state ?: '')->visibleFrom('sm'),
                 TextColumn::make('last_message_at')->label('Date')->since()->sortable(),
             ])
             ->recordAction('open')
             ->recordActions([
                 Action::make('open')->icon('heroicon-o-envelope-open')
-                    ->modalHeading(fn (Conversation $r) => (Conversation::CHANNELS[$r->channel] ?? $r->channel).': '.($r->contact_name ?: $r->contact_key))
+                    ->modalHeading(fn (Conversation $r) => (Conversation::CHANNELS[$r->channel] ?? $r->channel).': '.$r->label())
                     ->modalContent(fn (Conversation $r) => view('filament.conversation', ['conversation' => $r, 'thread' => $r->thread(), 'draft' => self::pendingDraft($r)]))
                     ->modalSubmitAction(false)->mountUsing(fn (Conversation $record) => $record->markRead()),
                 Action::make('summary')->label('Summary')->icon('heroicon-o-document-text')->color('gray')
@@ -109,10 +110,10 @@ class ConversationResource extends Resource
                         }
                     }),
                 Action::make('reply')->icon('heroicon-o-paper-airplane')
-                    ->label(fn (Conversation $r) => 'Reply by '.(Conversation::CHANNELS[$r->channel] ?? $r->channel))
+                    ->label('Reply')
                     ->disabled(fn (Conversation $r) => ! self::canReply($r))
                     ->tooltip(fn (Conversation $r) => ! self::canReply($r) ? (Conversation::CHANNELS[$r->channel] ?? $r->channel).' is not connected yet, so replies cannot go out on it.' : null)
-                    ->modalHeading(fn (Conversation $r) => 'Reply to '.($r->contact_name ?: $r->contact_key))
+                    ->modalHeading(fn (Conversation $r) => 'Reply to '.$r->label())
                     ->modalDescription('It goes only to this person, on this conversation\'s own channel. Check the agent\'s draft before you send it.')
                     ->fillForm(function (Conversation $r) {
                         $draft = self::pendingDraft($r);
@@ -141,9 +142,9 @@ class ConversationResource extends Resource
 
                             return;
                         }
-                        Notification::make()->title('Sent to '.$record->contact_key)->success()->send();
+                        Notification::make()->title('Sent to '.$record->label())->success()->send();
                     }),
-            ]);
+            ], position: RecordActionsPosition::BeforeColumns);
     }
 
     public static function getPages(): array

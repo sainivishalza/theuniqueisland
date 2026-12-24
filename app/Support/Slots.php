@@ -14,7 +14,7 @@ class Slots
     {
         $site = app(SiteSettings::class);
         $zone = $site->booking_timezone;
-        $taken = CallbackRequest::whereNotNull('slot')->where('slot', '>=', now($zone)->format('Y-m-d'))->pluck('slot')->flip();
+        $taken = CallbackRequest::where('status', '!=', 'spam')->whereNotNull('slot')->where('slot', '>=', now($zone)->format('Y-m-d'))->pluck('slot')->flip();
         $out = [];
         for ($day = 0; $day <= 14; $day++) {
             $date = now($zone)->startOfDay()->addDays($day);

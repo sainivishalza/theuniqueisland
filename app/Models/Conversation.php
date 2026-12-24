@@ -99,6 +99,18 @@ class Conversation extends Model
             ->map(fn (ChannelMessage $m) => ['direction' => $m->direction, 'kind' => $m->kind, 'subject' => null, 'body' => $m->body, 'at' => $m->sent_at])->values()->all();
     }
 
+    /** Their address or number. Null when all we hold is the channel's own code (dm:123), which means nothing to a reader. */
+    public function handle(): ?string
+    {
+        return preg_match('/^(dm|comments|chat|deal):/', (string) $this->contact_key) ? null : $this->contact_key;
+    }
+
+    /** What to call them on screen. */
+    public function label(): string
+    {
+        return $this->contact_name ?: $this->handle() ?: 'Unknown person';
+    }
+
     /** For a site chat, the customer's chat it belongs to. */
     public function chatId(): ?int
     {

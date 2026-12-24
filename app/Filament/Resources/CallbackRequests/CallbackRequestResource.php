@@ -43,17 +43,26 @@ class CallbackRequestResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->defaultSort('created_at', 'desc')->recordAction(ReadAction::NAME)->columns([
-            TextColumn::make('name')->searchable(['name', 'email'])->description(fn (CallbackRequest $r) => $r->email), TextColumn::make('phone')->searchable(),
-            TextColumn::make('topic')->formatStateUsing(fn ($state) => CallbackRequest::TOPICS[$state] ?? $state),
-            TextColumn::make('preferred_time')->placeholder('-'), TextColumn::make('message')->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->placeholder('-'),
-            TextColumn::make('status')->badge()->color(fn ($state) => $state === 'new' ? 'warning' : 'success'), TextColumn::make('created_at')->dateTime()->sortable(),
-        ])->filters([SelectFilter::make('status')->options(['new' => 'New', 'done' => 'Done'])])
+            TextColumn::make('name')->searchable(['name', 'email', 'phone'])->wrap()->description(fn (CallbackRequest $r) => $r->phone.' · '.$r->email),
+            TextColumn::make('message')->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:16rem'])->placeholder('No message')
+                ->description(fn (CallbackRequest $r) => (CallbackRequest::TOPICS[$r->topic] ?? $r->topic).($r->preferred_time ? ' · best time: '.$r->preferred_time : '')),
+            TextColumn::make('status')->badge()->color(fn ($state) => ['new' => 'warning', 'spam' => 'danger'][$state] ?? 'success'),
+            TextColumn::make('created_at')->label('Asked')->since()->sortable(),
+        ])->filters([
+            SelectFilter::make('status')->options(['inbox' => 'New and done', 'new' => 'New', 'done' => 'Done', 'spam' => 'Spam'])->default('inbox')->selectablePlaceholder(false)
+                ->query(fn ($query, array $data) => match ($data['value'] ?? 'inbox') {
+                    'inbox' => $query->where('status', '!=', 'spam'),
+                    default => $query->where('status', $data['value']),
+                }),
+        ])
             ->recordActions([ReadAction::make(fn (CallbackRequest $r) => [
                 'Name' => $r->name, 'Phone' => $r->phone, 'Email' => $r->email, 'About' => CallbackRequest::TOPICS[$r->topic] ?? $r->topic,
                 'Best time to call' => $r->preferred_time, 'Asked on' => $r->created_at?->format('j M Y, H:i').' UTC', 'Message' => $r->message,
                 'Your replies' => MailMessage::where('direction', 'out')->where('email', Str::lower($r->email))->where('sent_at', '>=', $r->created_at)->oldest('sent_at')->get()
                     ->map(fn (MailMessage $m) => $m->sent_at->format('j M Y, H:i').' UTC · '.$m->subject."\n".$m->body)->implode("\n\n"),
-            ])->extraModalFooterActions([self::reply()]), self::reply(), ActionGroup::make([Action::make('done')->label('Mark done')->icon('heroicon-o-check')->visible(fn (CallbackRequest $r) => $r->status === 'new')->action(fn (CallbackRequest $r) => $r->update(['status' => 'done'])), DeleteAction::make()])], position: RecordActionsPosition::BeforeColumns);
+            ])->extraModalFooterActions([self::reply()]), self::reply(), ActionGroup::make([Action::make('done')->label('Mark done')->icon('heroicon-o-check')->visible(fn (CallbackRequest $r) => $r->status === 'new')->action(fn (CallbackRequest $r) => $r->update(['status' => 'done'])), Action::make('spam')->label('Mark as spam')->icon('heroicon-o-no-symbol')->color('warning')->visible(fn (CallbackRequest $r) => $r->status !== 'spam')
+                ->action(fn (CallbackRequest $r) => $r->update(['status' => 'spam'])), Action::make('notSpam')->label('Not spam')->icon('heroicon-o-arrow-uturn-left')->visible(fn (CallbackRequest $r) => $r->status === 'spam')
+                ->action(fn (CallbackRequest $r) => $r->update(['status' => 'new'])), DeleteAction::make()])], position: RecordActionsPosition::BeforeColumns);
     }
 
     /** Emails the person from the site's mailbox. The copy sent is kept under Mail, like any other message. */

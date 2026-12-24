@@ -32,3 +32,13 @@ it('keeps one open task for each person and says who and why', function () {
     $task->update(['done_at' => now()]);
     Livewire::test(ManageTasks::class)->assertCanNotSeeTableRecords([$task]);
 });
+
+it('opens the buttons inside the task menu', function () {
+    $this->seed(RolesSeeder::class);
+    $admin = User::factory()->create();
+    $admin->assignRole('super_admin');
+    $task = Task::create(['title' => 'Call Ana', 'due_on' => today()]);
+
+    Livewire::actingAs($admin)->test(ManageTasks::class)->mountTableAction('edit', $task)->assertOk();
+    Livewire::test(ManageTasks::class)->mountTableAction('read', $task)->assertOk();
+});

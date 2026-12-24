@@ -96,7 +96,7 @@ class TaskResource extends Resource
     /** The person the task is about: from their chat, else the buyer of the deal, else the broker. */
     private static function who(Task $task): ?string
     {
-        return $task->conversation?->contact_name ?: $task->deal?->buyer_name ?: $task->host?->display_name;
+        return $task->conversation?->contact_name ?: $task->deal?->buyer_name ?: $task->host?->display_name ?: (Str::match('/[\w.+-]+@[\w-]+\.[\w.-]*\w/', $task->title) ?: null);
     }
 
     /** Where they are: the chat's channel, the deal or the broker. */

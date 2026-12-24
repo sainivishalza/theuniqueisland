@@ -4,7 +4,7 @@
 @endphp
 <div style="display:grid;gap:10px;font-size:14px">
     <div style="display:flex;gap:12px;align-items:center;justify-content:space-between">
-        <div style="opacity:.75;min-width:0;overflow-wrap:anywhere">Channel: <strong>{{ $channel }}</strong> &middot; {{ $conversation->contact_key }}@if ($conversation->host) &middot; Broker: {{ $conversation->host->display_name }}@endif</div>
+        <div style="opacity:.75;min-width:0;overflow-wrap:anywhere">Channel: <strong>{{ $channel }}</strong> @if ($conversation->handle()) &middot; {{ $conversation->handle() }}@endif @if ($conversation->host) &middot; Broker: {{ $conversation->host->display_name }}@endif</div>
         <button type="button" wire:click="$refresh" style="flex:none;padding:6px 12px;border:1px solid rgba(128,128,128,.35);border-radius:8px;font-weight:600">&#8635; Refresh</button>
     </div>
     {{-- Its own scroll bar, sized to the screen. column-reverse makes it open at the newest message. --}}
@@ -26,7 +26,7 @@
         <div style="{{ $box }};border-style:dashed">
             <div style="font-weight:600;margin-bottom:6px">The agent's draft reply (not sent)</div>
             <div style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5">{{ $draft->body }}</div>
-            <div style="font-size:12px;opacity:.7;margin-top:6px">Use "Reply by {{ $channel }}" to check, edit and send it.</div>
+            <div style="font-size:12px;opacity:.7;margin-top:6px">Use "Reply" to check, edit and send it.</div>
         </div>
     @endif
     </div>
