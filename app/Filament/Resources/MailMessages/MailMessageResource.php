@@ -130,7 +130,7 @@ class MailMessageResource extends Resource
                 TextColumn::make('email')->label('From / to')->searchable()->state(fn (MailMessage $r) => MailText::correspondent($r)['name'] ?: MailText::correspondent($r)['email'])
                     ->description(fn (MailMessage $r) => MailText::correspondent($r)['name'] ? MailText::correspondent($r)['email'] : null),
                 TextColumn::make('host.display_name')->label('Broker')->visibleFrom('md')->description(fn (MailMessage $r) => $r->host ? $r->host->islands_count.' islands' : null),
-                TextColumn::make('subject')->searchable()->limit(60)->weight(fn (MailMessage $r) => $r->read_at ? null : 'bold'),
+                TextColumn::make('subject')->searchable()->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->weight(fn (MailMessage $r) => $r->read_at ? null : 'bold'),
                 TextColumn::make('sent_at')->label('Date')->visibleFrom('sm')->dateTime('j M Y H:i')->sortable(),
             ])
             ->filters([
@@ -144,6 +144,7 @@ class MailMessageResource extends Resource
                 TernaryFilter::make('is_spam')->label('Junk')->placeholder('Without junk')->trueLabel('Junk only')->falseLabel('Without junk')
                     ->queries(true: fn ($query) => $query->where('is_spam', true), false: fn ($query) => $query->where('is_spam', false), blank: fn ($query) => $query->where('is_spam', false)),
             ])
+            ->recordAction('open')
             ->recordActions([
                 Action::make('open')->icon('heroicon-o-envelope-open')->modalHeading(fn (MailMessage $r) => $r->subject ?: '(no subject)')
                     ->modalContent(fn (MailMessage $r) => view('filament.mail-message', ['message' => $r->load('host')]))

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\PlanRequests;
 
 use App\Actions\Plans\ActivatePlan;
 use App\Filament\Resources\PlanRequests\Pages\ListPlanRequests;
+use App\Filament\Support\ReadAction;
 use App\Models\PlanRequest;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -33,15 +34,16 @@ class PlanRequestResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('created_at', 'desc')->columns([
+        return $table->defaultSort('created_at', 'desc')->recordAction(ReadAction::NAME)->columns([
             TextColumn::make('host.display_name')->label('Host')->searchable(), TextColumn::make('plan.name')->label('Plan'),
             TextColumn::make('price')->state(fn (PlanRequest $r) => $r->plan->currency.' '.number_format((float) $r->plan->price, 2)),
-            TextColumn::make('note')->limit(60)->placeholder('-'), TextColumn::make('status')->badge()->color(fn ($state) => match ($state) {
+            TextColumn::make('note')->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->placeholder('-'), TextColumn::make('status')->badge()->color(fn ($state) => match ($state) {
                 'pending' => 'warning', 'activated' => 'success', default => 'gray'
             }),
             TextColumn::make('created_at')->dateTime()->sortable(),
         ])->filters([SelectFilter::make('status')->options(['pending' => 'Pending', 'activated' => 'Activated', 'declined' => 'Declined'])->default('pending')])
             ->recordActions([
+                ReadAction::make(fn (PlanRequest $r) => ['Host' => $r->host?->display_name, 'Plan' => $r->plan?->name, 'Asked on' => $r->created_at?->format('j M Y, H:i').' UTC', 'Note' => $r->note]),
                 Action::make('activate')->icon('heroicon-o-check-circle')->color('success')->visible(fn (PlanRequest $r) => $r->status === 'pending')
                     ->modalDescription('Press this once the host has paid. The host is emailed.')
                     ->schema(fn (PlanRequest $r) => [DatePicker::make('ends_on')->label('Plan ends on')->default($r->plan->period_days ? now()->addDays($r->plan->period_days) : null)->helperText('Empty means it never ends.')])

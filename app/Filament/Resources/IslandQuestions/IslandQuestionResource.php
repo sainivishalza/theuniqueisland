@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\IslandQuestions;
 
 use App\Filament\Resources\IslandQuestions\Pages\ListIslandQuestions;
+use App\Filament\Support\ReadAction;
 use App\Models\IslandQuestion;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -39,10 +40,10 @@ class IslandQuestionResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('created_at', 'desc')->columns([
+        return $table->defaultSort('created_at', 'desc')->recordAction(ReadAction::NAME)->columns([
             TextColumn::make('island.title')->label('Island')->state(fn (IslandQuestion $r) => $r->island?->getTranslation('title', 'en') ?? 'General question')->wrap(),
-            TextColumn::make('question')->limit(80)->tooltip(fn (IslandQuestion $r) => $r->question)->wrap(),
-            TextColumn::make('answer')->limit(80)->tooltip(fn (IslandQuestion $r) => $r->answer)->placeholder('Not answered'),
+            TextColumn::make('question')->limit(160)->wrap()->extraCellAttributes(['style' => 'min-width:18rem']),
+            TextColumn::make('answer')->limit(160)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->placeholder('Not answered'),
             TextColumn::make('status')->badge()->color(fn (string $state) => match ($state) {
                 'published' => 'success', 'hidden' => 'danger', 'review' => 'warning', default => 'gray'
             })->formatStateUsing(fn (string $state) => IslandQuestion::STATUSES[$state] ?? $state),
@@ -50,6 +51,7 @@ class IslandQuestionResource extends Resource
         ])->filters([
             SelectFilter::make('status')->options(IslandQuestion::STATUSES),
         ])->recordActions([
+            ReadAction::make(fn (IslandQuestion $r) => ['Island' => $r->island?->getTranslation('title', 'en'), 'Question' => $r->question, 'Answer' => $r->answer, 'Asked on' => $r->created_at?->format('j M Y, H:i').' UTC']),
             Action::make('answer')->label(fn (IslandQuestion $r) => $r->answer ? 'Edit and publish' : 'Answer and publish')->icon('heroicon-o-pencil-square')
                 ->fillForm(fn (IslandQuestion $r) => ['answer' => $r->answer])
                 ->schema([Textarea::make('answer')->rows(6)->required()->maxLength(1500)

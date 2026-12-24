@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Enquiries\Tables;
 
 use App\Actions\Enquiries\SubmitEnquiry;
+use App\Filament\Support\ReadAction;
 use App\Models\Deal;
 use App\Models\Enquiry;
 use App\Support\BuyerRecord;
@@ -14,6 +15,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 class EnquiriesTable
@@ -21,6 +23,7 @@ class EnquiriesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->recordUrl(null)->recordAction(ReadAction::NAME)
             ->modifyQueryUsing(fn ($query) => $query->with(['island.host', 'user', 'deal']))
             ->columns([
                 TextColumn::make('interest')->label('Interest')->badge()
@@ -53,7 +56,7 @@ class EnquiriesTable
                 TextColumn::make('status')->badge()->color(fn (string $state) => $state === 'flagged' ? 'danger' : 'gray')
                     ->searchable(),
                 TextColumn::make('offer_amount')->label('Offer')->state(fn (Enquiry $r) => $r->offer_amount ? $r->offer_currency.' '.number_format((float) $r->offer_amount) : null)->placeholder('')->toggleable(),
-                TextColumn::make('message')->limit(60)->tooltip(fn (Enquiry $r) => $r->message)->toggleable(),
+                TextColumn::make('message')->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->toggleable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -68,6 +71,12 @@ class EnquiriesTable
                 SelectFilter::make('status')->options(['new' => 'New', 'flagged' => 'Held by the scam screen', 'contacted' => 'Contacted', 'completed' => 'Completed', 'closed' => 'Closed']),
             ])
             ->recordActions([
+                ReadAction::make(fn (Enquiry $r) => [
+                    'Name' => $r->name, 'Email' => $r->email, 'Phone' => $r->phone, 'Island' => $r->island?->getTranslation('title', 'en'),
+                    'Check in' => $r->check_in ? Carbon::parse($r->check_in)->format('j M Y') : null, 'Check out' => $r->check_out ? Carbon::parse($r->check_out)->format('j M Y') : null,
+                    'Guests' => $r->guests, 'Offer' => $r->offer_amount ? $r->offer_currency.' '.number_format((float) $r->offer_amount) : null,
+                    'Sent on' => $r->created_at?->format('j M Y, H:i').' UTC', 'Message' => $r->message,
+                ]),
                 Action::make('whatsapp')->label('WhatsApp')->icon('heroicon-o-chat-bubble-left-right')->color('gray')
                     ->visible(fn ($record) => self::whatsappLink($record) !== null)->url(fn ($record) => self::whatsappLink($record), shouldOpenInNewTab: true),
                 Action::make('buyer')->label('Buyer record')->icon('heroicon-o-user-circle')->color('gray')->modalSubmitAction(false)

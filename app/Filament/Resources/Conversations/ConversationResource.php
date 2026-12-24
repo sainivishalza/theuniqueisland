@@ -88,10 +88,11 @@ class ConversationResource extends Resource
                     ->description(fn (Conversation $r) => $r->contact_name ? $r->contact_key : null)
                     ->weight(fn (Conversation $r) => $r->unread ? 'bold' : null),
                 TextColumn::make('host.display_name')->label('Broker')->visibleFrom('md'),
-                TextColumn::make('last_preview')->label('Latest')->limit(70)->visibleFrom('sm'),
+                TextColumn::make('last_preview')->label('Latest')->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->visibleFrom('sm'),
                 TextColumn::make('unread')->label('New')->badge()->color('danger')->formatStateUsing(fn (int $state) => $state ?: '')->visibleFrom('sm'),
                 TextColumn::make('last_message_at')->label('Date')->since()->sortable(),
             ])
+            ->recordAction('open')
             ->recordActions([
                 Action::make('open')->icon('heroicon-o-envelope-open')
                     ->modalHeading(fn (Conversation $r) => (Conversation::CHANNELS[$r->channel] ?? $r->channel).': '.($r->contact_name ?: $r->contact_key))

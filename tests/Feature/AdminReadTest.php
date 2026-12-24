@@ -1,0 +1,33 @@
+<?php
+
+use App\Filament\Resources\CallbackRequests\Pages\ListCallbackRequests;
+use App\Filament\Resources\Enquiries\Pages\ListEnquiries;
+use App\Filament\Resources\IslandQuestions\Pages\ListIslandQuestions;
+use App\Filament\Resources\PlanRequests\Pages\ListPlanRequests;
+use App\Filament\Resources\Reviews\Pages\ListReviews;
+use App\Filament\Resources\WantedPosts\Pages\ManageWantedPosts;
+use App\Models\CallbackRequest;
+use App\Models\User;
+use Database\Seeders\RolesSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed(RolesSeeder::class);
+    $this->admin = User::factory()->create();
+    $this->admin->assignRole('super_admin');
+});
+
+it('opens a call-back request and shows the whole message', function () {
+    $message = str_repeat('A long message that must not be cut. ', 20).'THE END';
+    $request = CallbackRequest::create(['name' => 'Ana', 'email' => 'ana@example.test', 'phone' => '+10000000000', 'topic' => 'buying', 'message' => $message, 'status' => 'new']);
+
+    Livewire::actingAs($this->admin)->test(ListCallbackRequests::class)->mountTableAction('read', $request)->assertOk();
+    expect(view('filament.read', ['details' => ['Message' => $message]])->render())->toContain('THE END');
+});
+
+it('still shows every list that has the read view', function (string $page) {
+    Livewire::actingAs($this->admin)->test($page)->assertOk();
+})->with([ListEnquiries::class, ListIslandQuestions::class, ListPlanRequests::class, ListReviews::class, ManageWantedPosts::class]);

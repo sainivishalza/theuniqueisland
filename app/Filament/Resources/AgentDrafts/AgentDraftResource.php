@@ -54,8 +54,8 @@ class AgentDraftResource extends Resource
                     ->color(fn (string $state) => ['draft' => 'warning', 'handed_off' => 'danger', 'sent' => 'success'][$state] ?? 'gray'),
                 TextColumn::make('source_type')->label('From')->formatStateUsing(fn (string $state) => ['mail' => 'Email', 'enquiry' => 'Enquiry', 'chat' => 'Site chat', 'invite' => 'Invitation', 'followup' => 'Follow-up', 'lawyer' => 'Lawyer invitation', 'match' => 'New island for a buyer', 'quiet' => 'Quiet buyer follow-up', 'whatsapp' => 'WhatsApp', 'facebook' => 'Facebook', 'instagram' => 'Instagram'][$state] ?? $state),
                 TextColumn::make('to_email')->label('Person')->searchable()->placeholder('Chat visitor, no email yet'),
-                TextColumn::make('subject')->limit(50)->searchable(),
-                TextColumn::make('handoff_reason')->label('Why it needs you')->limit(70)->wrap()->placeholder('-'),
+                TextColumn::make('subject')->limit(80)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->searchable(),
+                TextColumn::make('handoff_reason')->label('Why it needs you')->limit(70)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->placeholder('-'),
                 TextColumn::make('model')->label('AI used')->visibleFrom('lg')->placeholder('-'),
                 TextColumn::make('created_at')->label('Written')->dateTime('j M Y H:i')->sortable(),
             ])
@@ -69,6 +69,7 @@ class AgentDraftResource extends Resource
                         default => $query,
                     }),
             ])
+            ->recordAction('open')
             ->recordActions([
                 Action::make('open')->icon('heroicon-o-eye')->modalHeading(fn (AgentDraft $r) => $r->subject ?: 'Conversation')
                     ->modalContent(fn (AgentDraft $r) => view('filament.agent-draft', ['draft' => $r]))->modalSubmitAction(false),

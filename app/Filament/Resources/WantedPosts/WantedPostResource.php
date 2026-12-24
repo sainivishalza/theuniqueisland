@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\WantedPosts;
 
 use App\Filament\Resources\WantedPosts\Pages\ManageWantedPosts;
+use App\Filament\Support\ReadAction;
 use App\Models\WantedPost;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -38,14 +39,14 @@ class WantedPostResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('created_at', 'desc')->columns([
-            TextColumn::make('description')->limit(70),
+        return $table->defaultSort('created_at', 'desc')->recordUrl(null)->recordAction(ReadAction::NAME)->columns([
+            TextColumn::make('description')->limit(140)->wrap()->extraCellAttributes(['style' => 'min-width:18rem']),
             TextColumn::make('name')->searchable(),
             TextColumn::make('email')->searchable(),
             TextColumn::make('status')->badge(),
             TextColumn::make('replies_count')->label('Replies'),
             TextColumn::make('created_at')->date(),
-        ])->recordActions([EditAction::make(), DeleteAction::make()]);
+        ])->recordActions([ReadAction::make(fn (WantedPost $r) => ['Name' => $r->name, 'Email' => $r->email, 'Posted on' => $r->created_at?->format('j M Y'), 'Looking for' => $r->description]), EditAction::make(), DeleteAction::make()]);
     }
 
     public static function getPages(): array
