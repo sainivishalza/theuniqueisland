@@ -51,7 +51,7 @@ class SocialPostResource extends Resource
         return Action::make('draftFromListing')->label('Write a post from a listing')->icon('heroicon-o-sparkles')
             ->schema([
                 Select::make('island_id')->label('Listing')->required()->searchable()
-                    ->getSearchResultsUsing(fn (string $search) => Island::where('status', 'live')->where('is_private', false)->where('slug', 'like', '%'.$search.'%')->limit(20)->get()->mapWithKeys(fn (Island $i) => [$i->id => $i->getTranslation('title', 'en')]))
+                    ->getSearchResultsUsing(fn (string $search) => Island::where('status', 'live')->where('is_private', false)->where(fn ($q) => $q->where('title->en', 'like', '%'.$search.'%')->orWhere('slug', 'like', '%'.$search.'%'))->limit(20)->get()->mapWithKeys(fn (Island $i) => [$i->id => $i->getTranslation('title', 'en')]))
                     ->options(fn () => Island::where('status', 'live')->where('is_private', false)->latest('published_at')->limit(30)->get()->mapWithKeys(fn (Island $i) => [$i->id => $i->getTranslation('title', 'en')])),
                 Select::make('channels')->label('Post on')->multiple()->required()->options(SocialPost::CHANNELS)->default(['facebook', 'instagram']),
                 Select::make('language')->required()->options(DraftSocialPost::LANGUAGES)->default('en'),

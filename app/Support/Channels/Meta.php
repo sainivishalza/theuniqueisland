@@ -131,8 +131,8 @@ class Meta
             if (Carbon::parse($last->sent_at)->lt(now()->subHours(self::WINDOW_HOURS))) {
                 throw new ChannelRefused(Conversation::CHANNELS[$conversation->channel].' allows a free reply only within 24 hours of their last message.');
             }
-            $from = $conversation->channel === 'instagram' ? $this->settings->ig_user_id : $this->settings->page_id;
-            $result = $this->post($from.'/messages', ['recipient' => ['id' => Str::after($conversation->contact_key, 'dm:')], 'messaging_type' => 'RESPONSE', 'message' => ['text' => Str::limit($body, 1900, '')]]);
+            // Messenger and Instagram messages both go out through the Page (Meta's Messenger Platform), to the person's own id.
+            $result = $this->post($this->settings->page_id.'/messages', ['recipient' => ['id' => Str::after($conversation->contact_key, 'dm:')], 'messaging_type' => 'RESPONSE', 'message' => ['text' => Str::limit($body, 1900, '')]]);
         }
         $message = ChannelMessage::create(['conversation_id' => $conversation->id, 'direction' => 'out', 'kind' => $last->kind, 'body' => $body,
             'external_id' => $result['message_id'] ?? $result['id'] ?? null, 'sent_at' => now()]);
@@ -155,7 +155,7 @@ class Meta
             $result = $this->post($this->settings->ig_user_id.'/media_publish', ['creation_id' => $container['id'] ?? '']);
         } else {
             $result = filled($post->image_url)
-                ? $this->post($this->settings->page_id.'/photos', ['url' => $post->image_url, 'caption' => $post->caption])
+                ? $this->post($this->settings->page_id.'/photos', ['url' => $post->image_url, 'message' => $post->caption])
                 : $this->post($this->settings->page_id.'/feed', ['message' => $post->caption]);
         }
         $post->update(['status' => 'published', 'published_at' => now(), 'external_id' => $result['post_id'] ?? $result['id'] ?? null, 'error' => null]);

@@ -69,14 +69,14 @@ TXT;
         }
         $length = $channel === 'instagram' ? 'under 120 words' : 'under 90 words';
         try {
-            $answer = $this->brain->answer(self::SYSTEM, [['role' => 'user', 'content' => 'Write one '.SocialPost::CHANNELS[$channel].' post, '.$length.', in '.self::LANGUAGES[$language].".\n<facts>\n".json_encode($facts, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)."\n</facts>"]]);
+            $answer = $this->brain->answer(self::SYSTEM, [['role' => 'user', 'content' => 'Write one '.SocialPost::CHANNELS[$channel].' post, '.$length.', in '.self::LANGUAGES[$language].".\n<facts>\n".json_encode($facts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n</facts>"]]);
         } catch (\Throwable) {
             return null;
         }
         $text = trim($answer->reply);
         $allowed = array_filter([(float) $island->sale_price, (float) $island->rent_price_night]);
         $numbers = preg_match_all('/\d[\d,.]*/', (string) preg_replace('#https?://\S+#', '', $text), $found) ? $found[0] : [];
-        $factText = json_encode($facts, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+        $factText = json_encode($facts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $invented = collect($numbers)->first(fn ($n) => ! str_contains($factText, rtrim($n, '.,')));
 
         // A post that adds a number, names a payment, makes a promise or drops the link is not used: the plain one is used instead.
