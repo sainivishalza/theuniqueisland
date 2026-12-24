@@ -10,6 +10,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -46,6 +47,9 @@ class ProviderResource extends Resource
             TextInput::make('fee_note')->label('Fees (only what they told you)')->maxLength(160),
             TextInput::make('email')->label('Business email for our invitation')->email()->maxLength(160)
                 ->helperText('Only an address the firm publishes for enquiries. The agent drafts one invitation; you send it.'),
+            CheckboxList::make('services')->label('What the firm handles (only what their own pages say)')->options(Provider::SERVICES)->columns(3)
+                ->helperText('Buyers from another country may need immigration help, and some countries need a company to own land.'),
+            Select::make('countries_served')->label('Other countries the firm serves')->multiple()->options(fn () => Country::orderBy('name')->pluck('name', 'code'))->searchable(),
             TextInput::make('jurisdiction')->maxLength(160)->placeholder('e.g. Philippines, Palawan'),
             TextInput::make('bar_registration')->label('Bar or law society registration')->maxLength(160)->helperText('Check it on the official register before publishing.'),
             TextInput::make('source_url')->label('Where you found them')->url()->maxLength(255),
@@ -60,6 +64,7 @@ class ProviderResource extends Resource
     {
         return $table->columns([
             TextColumn::make('name')->searchable(), TextColumn::make('kind'), TextColumn::make('country_code'),
+            TextColumn::make('services')->badge()->formatStateUsing(fn (?string $state) => Provider::SERVICES[$state] ?? $state)->placeholder('-'),
             TextColumn::make('invite_status')->label('Invitation')->badge(), IconColumn::make('is_published')->boolean(),
         ])->recordActions([
             Action::make('invitePartner')->label('Invite to partner area')->icon('heroicon-o-key')->requiresConfirmation()

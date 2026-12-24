@@ -8,6 +8,7 @@ use App\Rules\EquirectangularImage;
 use App\Rules\GlbFile;
 use App\Support\IslandVocab;
 use App\Support\ListingRisk;
+use App\Support\PriceInsight;
 use App\Support\StoryScenes;
 use App\Support\Tour;
 use Filament\Forms\Components\CheckboxList;
@@ -24,6 +25,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Arr;
 
 class IslandForm
 {
@@ -58,7 +60,7 @@ class IslandForm
                     DatePicker::make('documents_expire_on')->label('Documents valid until'),
                 ])->columns(2),
                 Tab::make('Pricing')->schema([
-                    TextInput::make('sale_price')->numeric()->minValue(0),
+                    TextInput::make('sale_price')->numeric()->minValue(0)->helperText(fn (?Island $record) => $record ? PriceInsight::for($record) : null),
                     TextInput::make('sale_currency')->default('USD')->maxLength(3),
                     TextInput::make('rent_price_night')->numeric()->minValue(0),
                     TextInput::make('rent_price_week')->numeric()->minValue(0),
@@ -130,8 +132,10 @@ class IslandForm
                     Toggle::make('is_featured'),
                     Select::make('asset_source')->label('Photos and text came from')->options(['owner' => 'The owner', 'broker_feed' => 'A broker feed', 'own_listing' => 'Our own listing', 'licensed_stock' => 'Licensed stock']),
                     DatePicker::make('permission_date')->label('Permission given on')->maxDate(now()),
-                    CheckboxList::make('verification')->label('Verification checklist')->options(Island::VERIFICATION_CHECKS)->columns(1)
-                        ->helperText('The public "Verified" badge appears only when the first two are ticked. It is not a legal guarantee.'),
+                    CheckboxList::make('verification')->label('Verification checklist')->options(Arr::except(Island::VERIFICATION_CHECKS, ['lawyer_confirmed']))->columns(1)
+                        ->helperText('The public "Verified" badge appears only when the first two are ticked and a partner lawyer confirmed ownership (Islands, Ownership). It is not a legal guarantee.'),
+                    TextInput::make('title_owner_name')->label('Owner\'s name as written on the title')->maxLength(160)->helperText('Used only to compare with the seller\'s ID check and the registry.'),
+                    TextInput::make('title_number')->label('Title or parcel number')->maxLength(80),
                     DatePicker::make('site_visited_on')->label('Site visited on')->helperText('Fill in only after our team visited, or independently confirmed the island. Shown as a badge.'),
                     Toggle::make('is_verified')->label('Verified badge (automatic)')->disabled()->dehydrated(false),
                     Textarea::make('risk_flags')->label('Things to check before approving')->rows(3)->disabled()->dehydrated(false)->columnSpanFull()

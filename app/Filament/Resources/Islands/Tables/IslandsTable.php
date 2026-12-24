@@ -7,13 +7,21 @@ use App\Actions\Islands\DuplicateIsland;
 use App\Actions\Islands\IllegalStatusChange;
 use App\Actions\Islands\UndoStatus;
 use App\Actions\Mail\BrokerMail;
+use App\Filament\Resources\OwnershipChecks\OwnershipCheckResource;
 use App\Models\Host;
 use App\Models\Island;
+use App\Models\OwnershipCheck;
+use App\Models\Provider;
 use App\Support\Catalogue;
+use App\Support\Channels\ChannelRefused;
 use App\Support\Duplicates;
 use App\Support\IslandTimeline;
+use App\Support\ListingCheck;
 use App\Support\ListingQuality;
+use App\Support\PriceInsight;
+use App\Support\Verification\OwnershipChecks;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -124,6 +132,41 @@ class IslandsTable
             ])
             ->recordActions([
                 self::visibility('publishOne'),
+                ActionGroup::make([
+                    Action::make('firstChecks')->label('Run the agent\'s first checks')->icon('heroicon-o-magnifying-glass')
+                        ->action(function (Island $record) {
+                            $check = app(OwnershipChecks::class)->firstPass($record);
+                            Notification::make()->title($check->status === 'passed' ? 'Nothing found' : 'Things to look at')->body(new HtmlString(nl2br(e(OwnershipCheckResource::describe($check)))))
+                                ->color($check->status === 'passed' ? 'success' : 'warning')->persistent()->send();
+                        }),
+                    Action::make('registry')->label('Check the land registry')->icon('heroicon-o-building-library')
+                        ->action(function (Island $record) {
+                            try {
+                                $check = app(OwnershipChecks::class)->registry($record, auth()->user());
+                                Notification::make()->title(OwnershipCheck::STATUSES[$check->status])->body(new HtmlString(nl2br(e(OwnershipCheckResource::describe($check)))))->info()->persistent()->send();
+                            } catch (ChannelRefused $e) {
+                                Notification::make()->title('Not checked')->body($e->getMessage())->warning()->send();
+                            }
+                        }),
+                    Action::make('lawyerConfirmed')->label('Record a lawyer\'s confirmation')->icon('heroicon-o-check-badge')
+                        ->modalDescription('Only when an approved partner lawyer confirmed in writing that the seller owns this island. This can give the listing its Verified badge.')
+                        ->schema([
+                            Select::make('provider_id')->label('Partner law firm')->required()->options(fn (Island $record) => Provider::published()->where('kind', 'lawyer')->servesCountry((string) $record->country_code)->orderBy('name')->pluck('name', 'id')),
+                            DatePicker::make('confirmed_on')->label('Confirmed on')->required()->maxDate(now()),
+                            Textarea::make('note')->label('What they confirmed')->rows(3)->maxLength(1000),
+                        ])
+                        ->action(function (Island $record, array $data) {
+                            app(OwnershipChecks::class)->lawyer($record, Provider::findOrFail($data['provider_id']), $data['confirmed_on'], auth()->user(), $data['note'] ?? null);
+                            Notification::make()->title($record->fresh()->is_verified ? 'Recorded. The listing is now Verified.' : 'Recorded. Tick the other checks for the Verified badge.')->success()->send();
+                        }),
+                ])->label('Ownership')->icon('heroicon-o-shield-check')->button()->color('gray')->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false),
+                Action::make('checkListing')->label('Check listing')->icon('heroicon-o-clipboard-document-check')->color('gray')
+                    ->action(function (Island $record) {
+                        $problems = ListingCheck::problems($record);
+                        $insight = PriceInsight::for($record);
+                        Notification::make()->title($problems ? count($problems).' thing(s) to fix' : 'Nothing missing')
+                            ->body(new HtmlString(nl2br(e(implode("\n", array_merge($problems, $insight ? [$insight] : []))))))->color($problems ? 'warning' : 'success')->persistent()->send();
+                    }),
                 Action::make('post')->label('Post text')->icon('heroicon-o-megaphone')->color('gray')->modalSubmitAction(false)->modalHeading('Ready-made post: copy and paste')
                     ->modalContent(function (Island $record) {
                         $price = $record->sale_price ? $record->sale_currency.' '.number_format((float) $record->sale_price) : 'Price on request';

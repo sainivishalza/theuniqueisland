@@ -2,6 +2,7 @@
 
 use App\Actions\Account\Impersonate;
 use App\Http\Controllers\Account\AccountController;
+use App\Http\Controllers\Admin\MetaConnectController;
 use App\Http\Controllers\Host\AvailabilityController;
 use App\Http\Controllers\Host\BecomeHostController;
 use App\Http\Controllers\Host\DashboardController;
@@ -12,10 +13,12 @@ use App\Http\Controllers\Host\PhotoController;
 use App\Http\Controllers\Host\PlanController;
 use App\Http\Controllers\Host\RenewLinkController;
 use App\Http\Controllers\Host\TourController;
+use App\Http\Controllers\Web\AccountChatController;
 use App\Http\Controllers\Web\AgentChatController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BrokerController;
 use App\Http\Controllers\Web\BuyerController;
+use App\Http\Controllers\Web\BuyingGuideController;
 use App\Http\Controllers\Web\CallbackController;
 use App\Http\Controllers\Web\CompareController;
 use App\Http\Controllers\Web\CountryController;
@@ -27,9 +30,11 @@ use App\Http\Controllers\Web\FavouriteController;
 use App\Http\Controllers\Web\GuideController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\HostController;
+use App\Http\Controllers\Web\IdCheckWebhookController;
 use App\Http\Controllers\Web\InfoController;
 use App\Http\Controllers\Web\IslandController;
 use App\Http\Controllers\Web\MatchController;
+use App\Http\Controllers\Web\MetaWebhookController;
 use App\Http\Controllers\Web\NearbyController;
 use App\Http\Controllers\Web\NewsController;
 use App\Http\Controllers\Web\NewsletterController;
@@ -39,6 +44,7 @@ use App\Http\Controllers\Web\PassportController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PinController;
 use App\Http\Controllers\Web\PlansController;
+use App\Http\Controllers\Web\PublicQuestionsController;
 use App\Http\Controllers\Web\QuestionController;
 use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\SavedSearchController;
@@ -47,6 +53,7 @@ use App\Http\Controllers\Web\SocialAuthController;
 use App\Http\Controllers\Web\StoryController;
 use App\Http\Controllers\Web\TwoFactorController;
 use App\Http\Controllers\Web\WantedController;
+use App\Http\Controllers\Web\WhatsAppWebhookController;
 use App\Models\Island;
 use App\Models\Page;
 use App\Support\Area;
@@ -83,6 +90,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/buy/under/{amount}', [IslandController::class, 'underBudget'])->whereIn('amount', IslandController::BUDGETS)->name('islands.under');
     Route::get('/island/{slug}/passport', [PassportController::class, 'show'])->name('islands.passport');
     Route::get('/island/{slug}', [IslandController::class, 'show'])->name('islands.show');
+    Route::get('/buying-guide/{code}', [BuyingGuideController::class, 'show'])->where('code', '[A-Za-z]{2}')->name('buying-guides.show');
     Route::get('/hosts', [HostController::class, 'index'])->name('hosts.index');
     Route::get('/hosts/{host}', [HostController::class, 'show'])->name('hosts.show');
     Route::get('/news', [NewsController::class, 'index'])->name('news.index');
@@ -94,6 +102,8 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/wanted', [WantedController::class, 'index'])->name('wanted');
     Route::post('/wanted', [WantedController::class, 'store'])->middleware(['throttle:3,10', ProtectAgainstSpam::class])->name('wanted.store');
     Route::post('/wanted/{post}/reply', [WantedController::class, 'reply'])->whereNumber('post')->middleware(['auth', 'verified', 'throttle:10,60'])->name('wanted.reply');
+    Route::get('/questions', [PublicQuestionsController::class, 'index'])->name('questions.index');
+    Route::post('/questions', [PublicQuestionsController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('questions.store');
     Route::post('/call-request', [CallbackController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('callback.store');
     Route::get('/scam-alerts', ScamAlertController::class)->name('scam-alerts');
     Route::get('/plans', PlansController::class)->name('plans');
@@ -154,6 +164,20 @@ Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class,
 Route::get('/directory/no-thanks/{provider}', [InfoController::class, 'declineInvite'])->middleware(['signed', 'throttle:30,1'])->name('provider.decline');
 
 // The AI chat box (only answers when switched on and an AI provider is set up).
+// Results of sellers' ID checks (Sumsub or Onfido).
+Route::post('/webhooks/id-check/{provider}', IdCheckWebhookController::class)->whereIn('provider', ['sumsub', 'onfido'])->middleware('throttle:120,1')->withoutMiddleware([PreventRequestForgery::class])->name('webhooks.id-check');
+
+// Facebook and Instagram webhook (Meta), and "Connect with Facebook" for the owner.
+Route::get('/webhooks/meta', [MetaWebhookController::class, 'verify'])->middleware('throttle:30,1')->name('webhooks.meta.verify');
+Route::post('/webhooks/meta', [MetaWebhookController::class, 'receive'])->middleware('throttle:600,1')->withoutMiddleware([PreventRequestForgery::class])->name('webhooks.meta');
+Route::middleware(['auth', 'role:super_admin|admin'])->group(function () {
+    Route::get('/connect/meta', [MetaConnectController::class, 'redirect'])->name('admin.meta.connect');
+    Route::get('/connect/meta/callback', [MetaConnectController::class, 'callback'])->name('admin.meta.callback');
+});
+
+// WhatsApp Business webhook (Meta). Signed by Meta, so no CSRF token; switched off until the owner connects WhatsApp in Admin.
+Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify'])->middleware('throttle:30,1')->name('webhooks.whatsapp.verify');
+Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive'])->middleware('throttle:600,1')->withoutMiddleware([PreventRequestForgery::class])->name('webhooks.whatsapp');
 Route::post('/agent/chat', AgentChatController::class)->middleware('throttle:10,1')->name('agent.chat');
 
 // A broker's private page, reached only through the signed link we email them. Opening it changes nothing.
@@ -276,6 +300,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/account', [AccountController::class, 'destroy'])->name('account.destroy');
     Route::post('/island/{island:slug}/review', [ReviewController::class, 'store'])->name('reviews.store');
 
+    // "Ask us": the agent answers first, our team takes over in the same chat.
+    Route::get('/account/assistant', [AccountChatController::class, 'show'])->name('account.assistant');
+    Route::get('/account/assistant/messages', [AccountChatController::class, 'messages'])->middleware('throttle:60,1')->name('account.assistant.messages');
+    Route::post('/account/assistant', [AccountChatController::class, 'store'])->middleware('throttle:10,1')->name('account.assistant.store');
+
     // Each deal's private chat, for the buyer, the host or broker, the partner firm and our team.
     Route::get('/account/deals', [DealRoomController::class, 'index'])->name('deals.index');
     Route::get('/account/deals/{deal}', [DealRoomController::class, 'show'])->name('deals.show');
@@ -283,6 +312,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/deals/{deal}/messages', [DealRoomController::class, 'store'])->middleware('throttle:20,1')->name('deals.messages.store');
     Route::post('/account/deals/{deal}/messages/{message}/report', [DealRoomController::class, 'report'])->middleware('throttle:10,1')->name('deals.messages.report');
     Route::post('/account/deals/{deal}/block/{user}', [DealRoomController::class, 'block'])->middleware('throttle:10,1')->name('deals.block');
+    Route::post('/account/deals/{deal}/intake', [DealRoomController::class, 'intake'])->middleware('throttle:10,1')->name('deals.intake');
+    Route::post('/account/deals/{deal}/meeting', [DealRoomController::class, 'meeting'])->middleware('throttle:5,1')->name('deals.meeting');
+    Route::get('/account/deals/{deal}/files/{message}', [DealRoomController::class, 'file'])->middleware('throttle:30,1')->name('deals.file');
+    Route::post('/account/deals/{deal}/viewing', [DealRoomController::class, 'viewing'])->middleware('throttle:5,1')->name('deals.viewing');
+    Route::get('/account/deals/{deal}/pack', [DealRoomController::class, 'pack'])->name('deals.pack');
     Route::get('/partner', PartnerController::class)->middleware('partner')->name('partner.dashboard');
 
     Route::post('/host/apply', [BecomeHostController::class, 'apply'])->name('host.apply');

@@ -8,6 +8,7 @@ use App\Models\Enquiry;
 use App\Models\Host;
 use App\Models\Provider;
 use App\Models\User;
+use App\Support\Agent\AgentLog;
 use App\Support\Agent\Outreach;
 use App\Support\Agent\OutreachNotAllowed;
 use RuntimeException;
@@ -27,6 +28,7 @@ class SendDraft
         }
         $this->mail->send($draft->to_email, $subject, $body);
         $draft->update(['subject' => $subject, 'body' => $body, 'status' => 'sent', 'reviewed_by' => $by->id, 'reviewed_at' => now()]);
+        AgentLog::record('sent', $draft, ['source' => $draft->source_type, 'edited' => $draft->original_body !== null && $draft->original_body !== $body]);
         if ($draft->source_type === 'enquiry' && ($enquiry = Enquiry::find($draft->source_id)) && $enquiry->status === 'new') {
             $enquiry->update(['status' => 'contacted']);
         }

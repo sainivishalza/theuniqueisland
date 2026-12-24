@@ -20,9 +20,11 @@ class QuestionController extends Controller
         $this->own($request, $question);
         $data = $request->validate(['answer' => 'required|string|min:2|max:1500']);
 
-        $question->update(['answer' => trim($data['answer']), 'status' => 'published', 'answered_at' => now()]);
+        // With approval switched on (Admin, AI agent settings), the answer waits for the owner before it is shown.
+        $approval = (bool) config('agent.qa_needs_approval', true);
+        $question->update(['answer' => trim($data['answer']), 'status' => $approval ? 'review' : 'published', 'answered_at' => now()]);
 
-        return back()->with('status', 'Answer published on the island page.');
+        return back()->with('status', $approval ? 'Thank you. Our team checks the answer, then it appears on the island page.' : 'Answer published on the island page.');
     }
 
     public function hide(Request $request, IslandQuestion $question)
@@ -35,6 +37,6 @@ class QuestionController extends Controller
 
     private function own(Request $request, IslandQuestion $question): void
     {
-        abort_unless($question->island->host_id === $request->user()->host?->id, 404);
+        abort_unless($question->island && $question->island->host_id === $request->user()->host?->id, 404);
     }
 }

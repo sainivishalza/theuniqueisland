@@ -3,6 +3,8 @@
 namespace App\Actions\Agent;
 
 use App\Models\AgentDraft;
+use App\Models\ChannelMessage;
+use App\Models\Conversation;
 use App\Models\Deal;
 use App\Models\Enquiry;
 use App\Models\Host;
@@ -10,8 +12,10 @@ use App\Models\Island;
 use App\Models\MailMessage;
 use App\Support\Agent\AgentBrain;
 use App\Support\Agent\AgentContext;
+use App\Support\Agent\AgentLog;
 use App\Support\Agent\AgentUnavailable;
 use App\Support\Agent\Guardrails;
+use App\Support\EnquiryScreening;
 use Illuminate\Support\Str;
 
 /**
@@ -30,6 +34,12 @@ class DraftReply
         $email = Str::lower($message->email);
         if ($message->direction !== 'in' || $message->is_spam || in_array($email, MailMessage::siteAddresses(), true)
             || preg_match('/^(mailer-daemon|postmaster|no-?reply|do-?not-?reply|bounce)/i', $email) || $this->drafted('mail', $message->id)) {
+            return null;
+        }
+        if ($this->isSpam((string) $message->subject."\n".(string) $message->body)) {
+            $message->update(['is_spam' => true]);
+            AgentLog::record('spam_held', $message);
+
             return null;
         }
         $host = $message->host;
@@ -57,12 +67,34 @@ class DraftReply
         return $this->run('enquiry', $enquiry->id, Str::lower($enquiry->email), $enquiry->name, 'Your enquiry about '.($island?->getTranslation('title', 'en') ?: 'an island'), $text, 'buyer or renter', $island, null, $enquiry->deal, [], $island?->host_id);
     }
 
+    /** A WhatsApp (or later Facebook or Instagram) message: the draft is answered from Admin, Inbox, on the same channel. */
+    public function forChannelMessage(ChannelMessage $message): ?AgentDraft
+    {
+        $conversation = $message->conversation;
+        if ($message->direction !== 'in' || ! $conversation || $this->drafted($conversation->channel, $message->id)) {
+            return null;
+        }
+        if ($this->isSpam($message->body)) {
+            AgentDraft::create(['source_type' => $conversation->channel, 'source_id' => $message->id, 'conversation_id' => $conversation->id, 'incoming' => Str::limit($message->body, 20000, ''), 'status' => 'discarded', 'handoff_reason' => 'Held as spam: it looks like a scam or an advert.']);
+            AgentLog::record('spam_held', $message);
+
+            return null;
+        }
+        $thread = $conversation->channelMessages()->where('id', '<', $message->id)->reorder()->latest('id')->limit(6)->get()->reverse()
+            ->map(fn (ChannelMessage $m) => [$m->direction === 'in' ? 'them' : 'us', $m->body])->values()->all();
+        $label = Conversation::CHANNELS[$conversation->channel] ?? $conversation->channel;
+        $draft = $this->run($conversation->channel, $message->id, null, $conversation->contact_name, $label.' message', $message->body, 'buyer or visitor writing on '.$label.' (keep the reply short, like a chat message, and leave out the signature)', null, null, null, $thread);
+        $draft?->update(['conversation_id' => $conversation->id]);
+
+        return $draft;
+    }
+
     private function drafted(string $type, int $id): bool
     {
         return AgentDraft::where('source_type', $type)->where('source_id', $id)->exists();
     }
 
-    private function run(string $type, int $id, string $to, ?string $name, string $subject, string $text, string $kind, ?Island $island, ?Host $host, ?Deal $deal, array $thread, ?int $hostId = null): ?AgentDraft
+    private function run(string $type, int $id, ?string $to, ?string $name, string $subject, string $text, string $kind, ?Island $island, ?Host $host, ?Deal $deal, array $thread, ?int $hostId = null): ?AgentDraft
     {
         if (! $this->brain->configured()) {
             return null;
@@ -77,7 +109,7 @@ class DraftReply
             return $this->handOver($base + ['status' => 'handed_off', 'handoff_reason' => $reason]);
         }
         try {
-            $answer = $this->brain->answer(AgentContext::system(), [['role' => 'user', 'content' => $this->context->prompt($kind, $name, $subject, $text, $island, $host, $deal, $thread)]]);
+            $answer = $this->brain->answer(AgentContext::system().AgentContext::ownerExamples(), [['role' => 'user', 'content' => $this->context->prompt($kind, $name, $subject, $text, $island, $host, $deal, $thread)]]);
         } catch (AgentUnavailable) {
             return null; // tried again on the next run
         }
@@ -93,14 +125,35 @@ class DraftReply
             return $this->handOver($base + ['status' => 'handed_off', 'handoff_reason' => Str::limit('The draft broke a rule: '.implode('; ', $problems).'.', 500, '')]);
         }
 
-        return AgentDraft::create($base + ['status' => 'draft']);
+        $this->trackStage($deal, $answer->intent);
+        $draft = AgentDraft::create($base + ['status' => 'draft', 'original_body' => $base['body']]);
+        AgentLog::record('drafted', $draft, ['source' => $type]);
+
+        return $draft;
     }
 
     private function handOver(array $attributes): AgentDraft
     {
         $draft = AgentDraft::create($attributes);
         ($this->handOff)($draft);
+        AgentLog::record('handed_off', $draft, ['source' => $draft->source_type]);
+        $this->trackStage($draft->deal, (string) $draft->intent ?: (preg_match('/\b(offer|counter-?offer)\b/i', (string) $draft->incoming) ? 'offer' : ''));
 
         return $draft;
+    }
+
+    /** A buyer asking for a viewing, or making an offer, moves the deal forward on its own (never back). */
+    private function trackStage(?Deal $deal, string $intent): void
+    {
+        $stage = ['viewing_request' => 'viewing', 'offer' => 'offer'][$intent] ?? null;
+        if ($deal && $stage) {
+            $deal->moveForwardTo($stage, 'The buyer\'s message reads as '.str_replace('_', ' ', $intent).'.');
+        }
+    }
+
+    /** The spam and scam screen (Admin, AI agent settings, Helpers). */
+    private function isSpam(string $text): bool
+    {
+        return (bool) config('agent.spam_filter', true) && app(EnquiryScreening::class)->flagged($text);
     }
 }

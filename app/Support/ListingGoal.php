@@ -56,6 +56,20 @@ class ListingGoal
         ];
     }
 
+    /** The regions with the fewest live listings, where outreach helps the goal most. */
+    public static function gaps(int $take = 3): array
+    {
+        $counts = self::byRegion();
+        $all = collect(array_keys(self::REGIONS))->mapWithKeys(fn (string $region) => [$region => $counts[$region] ?? 0])->sort();
+
+        return $all->take($take)->all();
+    }
+
+    public static function gapLine(): string
+    {
+        return 'Fewest listings: '.collect(self::gaps())->map(fn (int $n, string $region) => "{$region} ({$n})")->implode(', ').'. Aim outreach there first.';
+    }
+
     /** One line for the weekly summary email. */
     public static function line(): string
     {

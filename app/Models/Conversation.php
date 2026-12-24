@@ -5,14 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /** One person on one channel, as listed in Admin, Inbox. Email messages live in mail_messages; the other channels' in channel_messages. */
 class Conversation extends Model
 {
-    public const CHANNELS = ['email' => 'Email', 'whatsapp' => 'WhatsApp', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'deal' => 'Deal chats'];
+    public const CHANNELS = ['email' => 'Email', 'whatsapp' => 'WhatsApp', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'deal' => 'Deal chats', 'site' => 'Site chat'];
 
-    public const ICONS = ['email' => 'heroicon-o-envelope', 'whatsapp' => 'heroicon-o-chat-bubble-left-ellipsis', 'facebook' => 'heroicon-o-hand-thumb-up', 'instagram' => 'heroicon-o-camera', 'deal' => 'heroicon-o-users'];
+    public const ICONS = ['email' => 'heroicon-o-envelope', 'whatsapp' => 'heroicon-o-chat-bubble-left-ellipsis', 'facebook' => 'heroicon-o-hand-thumb-up', 'instagram' => 'heroicon-o-camera', 'deal' => 'heroicon-o-users', 'site' => 'heroicon-o-chat-bubble-oval-left'];
 
     protected $fillable = ['channel', 'contact_key', 'contact_name', 'host_id', 'last_preview', 'last_message_at', 'unread'];
 
@@ -81,13 +82,26 @@ class Conversation extends Model
                 ->map(fn (MailMessage $m) => ['direction' => $m->direction, 'kind' => 'message', 'subject' => $m->subject, 'body' => (string) $m->body, 'at' => $m->sent_at])->values()->all();
         }
 
+        if ($this->channel === 'site') {
+            $chat = AgentChat::find($this->chatId());
+
+            return collect($chat?->messages ?? [])->take(-$limit)->map(fn (array $m) => ['direction' => $m['role'] === 'user' ? 'in' : 'out', 'kind' => 'message',
+                'subject' => ['user' => 'Customer', 'assistant' => 'AI agent', 'team' => 'Our team'][$m['role']] ?? $m['role'], 'body' => (string) $m['text'], 'at' => isset($m['at']) ? Carbon::parse($m['at']) : null])->values()->all();
+        }
         if ($this->channel === 'deal') {
             return DealMessage::where('deal_id', $this->dealId())->latest('id')->limit($limit)->get()->reverse()
-                ->map(fn (DealMessage $m) => ['direction' => $m->role === 'admin' ? 'out' : 'in', 'kind' => 'message', 'subject' => DealMessage::ROLES[$m->role] ?? $m->role, 'body' => $m->body, 'at' => $m->created_at])->values()->all();
+                ->map(fn (DealMessage $m) => ['direction' => $m->role === 'admin' ? 'out' : 'in', 'kind' => 'message', 'subject' => DealMessage::ROLES[$m->role] ?? $m->role, 'body' => $m->body, 'at' => $m->created_at,
+                    'file' => $m->attachment_path ? ['name' => $m->attachment_name, 'url' => route('deals.file', [$m->deal_id, $m->id])] : null])->values()->all();
         }
 
         return $this->channelMessages()->latest('sent_at')->limit($limit)->get()->reverse()
             ->map(fn (ChannelMessage $m) => ['direction' => $m->direction, 'kind' => $m->kind, 'subject' => null, 'body' => $m->body, 'at' => $m->sent_at])->values()->all();
+    }
+
+    /** For a site chat, the customer's chat it belongs to. */
+    public function chatId(): ?int
+    {
+        return $this->channel === 'site' ? (int) Str::after($this->contact_key, 'chat:') : null;
     }
 
     /** For a deal chat, the deal it belongs to. */

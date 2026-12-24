@@ -11,6 +11,7 @@
                 @if ($message['subject']) &middot; {{ $message['subject'] }}@endif
             </div>
             <div style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6">{!! \App\Support\MailText::html($message['body']) !!}</div>
+            @if (! empty($message['file']))<div style="margin-top:6px"><a href="{{ $message['file']['url'] }}" style="text-decoration:underline">File: {{ $message['file']['name'] }}</a></div>@endif
         </div>
     @empty
         <div style="{{ $box }}">No messages yet.</div>

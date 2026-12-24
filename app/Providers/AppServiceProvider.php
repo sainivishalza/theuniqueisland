@@ -6,12 +6,14 @@ use App\Actions\Media\StripImageMetadata;
 use App\Actions\Media\WatermarkPhoto;
 use App\Models\Banner;
 use App\Models\Country;
+use App\Models\CountryGuide;
 use App\Models\Faq;
 use App\Models\Host;
 use App\Models\Island;
 use App\Models\IslandQuestion;
 use App\Models\Menu;
 use App\Models\Page;
+use App\Models\Provider;
 use App\Models\Redirect;
 use App\Models\Review;
 use App\Models\Testimonial;
@@ -85,7 +87,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Any content change clears the guest page cache, so edits show up immediately.
         $clear = fn () => PageCache::flush();
-        foreach ([Island::class, Page::class, Menu::class, Banner::class, Faq::class, Testimonial::class, Country::class, Host::class, Review::class, Redirect::class, IslandQuestion::class] as $model) {
+        foreach ([Island::class, Page::class, Menu::class, Banner::class, Faq::class, Testimonial::class, Country::class, Host::class, Review::class, Redirect::class, IslandQuestion::class, CountryGuide::class, Provider::class] as $model) {
             $model::saved($clear);
             $model::deleted($clear);
         }

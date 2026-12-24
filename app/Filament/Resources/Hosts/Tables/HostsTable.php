@@ -10,7 +10,11 @@ use App\Filament\Resources\Islands\IslandResource;
 use App\Models\Host;
 use App\Models\Plan;
 use App\Settings\SiteSettings;
+use App\Settings\VerificationSettings;
+use App\Support\BrokerScore;
+use App\Support\Channels\ChannelRefused;
 use App\Support\MissingDetails;
+use App\Support\Verification\IdCheck;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -33,6 +37,7 @@ class HostsTable
     {
         return $table
             ->columns([
+                TextColumn::make('scorecard')->label('Scorecard')->state(fn (Host $record) => BrokerScore::line($record))->wrap()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('islands_count')->label('Islands')->counts('islands')->sortable()
                     ->url(fn ($record) => IslandResource::getUrl('index', ['filters' => ['host_id' => ['value' => $record->id]]])),
                 TextColumn::make('permission_status')->label('Permission')->badge()->sortable()
@@ -72,6 +77,17 @@ class HostsTable
                 SelectFilter::make('permission_status')->label('Permission')->options(Host::PERMISSION),
             ])
             ->recordActions([
+                Action::make('idCheck')->label('Start an ID check')->icon('heroicon-o-identification')->color('gray')
+                    ->visible(fn () => (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false) && app(VerificationSettings::class)->idReady())
+                    ->requiresConfirmation()->modalDescription('This uses one paid check with your ID provider. You get a link to send the seller.')
+                    ->action(function (Host $record) {
+                        try {
+                            $check = app(IdCheck::class)->start($record);
+                            Notification::make()->title('ID check started')->body('Send this link to the seller: '.($check->details['link'] ?? ''))->success()->persistent()->send();
+                        } catch (ChannelRefused $e) {
+                            Notification::make()->title('Not started')->body($e->getMessage())->danger()->send();
+                        }
+                    }),
                 Action::make('approve')->icon('heroicon-o-check-circle')->color('success')
                     ->visible(fn (Host $r) => $r->status !== 'approved')->requiresConfirmation()
                     ->action(fn (Host $r) => app(ReviewHostApplication::class)->approve($r)),

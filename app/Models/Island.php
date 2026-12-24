@@ -6,6 +6,7 @@ use App\Jobs\NotifyInstantSearchMatches;
 use App\Jobs\NotifyPriceDrop;
 use App\Notifications\IslandStatusChanged;
 use App\Settings\SiteSettings;
+use App\Settings\VerificationSettings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -37,7 +38,7 @@ class Island extends Model implements HasMedia
         'sale_currency', 'rent_price_night', 'rent_price_week', 'rent_currency', 'min_nights', 'max_guests',
         'bedrooms', 'bathrooms', 'amenities', 'rules', 'cancellation_policy', 'video_url',
         'source_url', 'is_featured', 'is_verified', 'is_demo', 'views', 'published_at',
-        'expires_at', 'meta_title', 'meta_description', 'expiry_warned_at', 'rejection_reason', 'verification',
+        'expires_at', 'meta_title', 'meta_description', 'expiry_warned_at', 'rejection_reason', 'verification', 'title_owner_name', 'title_number',
         'verified_at', 'nearest_airport', 'airport_distance_km', 'airport_minutes', 'model_labels', 'boat_access', 'climate', 'documents_expire_on',
         'documents_reminder_sent_at', 'site_visited_on', 'guest_info', 'rent_price_month', 'tour_mode', 'story_enabled',
         'story_scenes', 'asset_source', 'permission_date', 'rent_to_buy', 'is_private',
@@ -73,7 +74,7 @@ class Island extends Model implements HasMedia
     }
 
     /** The "Verified" badge is earned, never set by hand: the admin must have seen the documents AND spoken to the host. */
-    public const VERIFICATION_CHECKS = ['documents_seen' => 'Ownership documents seen and look genuine', 'host_called' => 'Spoke to the host (call or video)', 'site_visit' => 'Site visited or independently confirmed (optional extra)'];
+    public const VERIFICATION_CHECKS = ['documents_seen' => 'Ownership documents seen and look genuine', 'host_called' => 'Spoke to the host (call or video)', 'lawyer_confirmed' => 'An independent partner lawyer confirmed the seller owns it', 'site_visit' => 'Site visited or independently confirmed (optional extra)'];
 
     protected static function booted(): void
     {
@@ -84,7 +85,12 @@ class Island extends Model implements HasMedia
             }
 
             $checks = (array) $island->verification;
-            $verified = in_array('documents_seen', $checks, true) && in_array('host_called', $checks, true); // a list of ticked check keys
+            // "Lawyer confirmed" is never ticked by hand: it comes only from a partner lawyer's confirmation recorded in Ownership checks.
+            $lawyer = $island->exists && OwnershipCheck::where('island_id', $island->id)->where('kind', 'lawyer')->where('status', 'passed')->exists();
+            $checks = array_values(array_unique(array_merge(array_diff($checks, ['lawyer_confirmed']), $lawyer ? ['lawyer_confirmed'] : [])));
+            $island->verification = $checks ?: $island->verification;
+            $needsLawyer = (bool) rescue(fn () => app(VerificationSettings::class)->needs_lawyer, true, false);
+            $verified = in_array('documents_seen', $checks, true) && in_array('host_called', $checks, true) && (! $needsLawyer || $lawyer); // a list of ticked check keys
             $island->is_verified = $verified;
             $island->verified_at = $verified ? ($island->verified_at ?? now()) : null;
         });

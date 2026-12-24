@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\DealMessageWaiting;
 use App\Support\DealRoom;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -21,13 +22,24 @@ class PostDealMessage
     /** Most messages one person may post in all deal chats in an hour. */
     public const PER_HOUR = 40;
 
-    public function __invoke(Deal $deal, User $by, string $body): DealMessage
+    /** Files a buyer, firm or our team may share in a deal chat: documents and photos, kept private. */
+    public const FILE_TYPES = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'xls', 'xlsx'];
+
+    public const FILE_KB = 10240;
+
+    public function __invoke(Deal $deal, User $by, string $body, ?UploadedFile $file = null): DealMessage
     {
         $role = DealRoom::roleFor($by, $deal);
         if (! $role) {
             throw new AuthorizationException('You are not part of this deal.');
         }
         $body = trim($body);
+        if ($body === '' && $file) {
+            $body = 'Shared a file.';
+        }
+        if ($file && (! in_array(strtolower($file->getClientOriginalExtension()), self::FILE_TYPES, true) || $file->getSize() > self::FILE_KB * 1024)) {
+            throw new RuntimeException('Share a PDF, Word, Excel or photo file of up to 10 MB.');
+        }
         if ($body === '' || mb_strlen($body) > 3000) {
             throw new RuntimeException('Write a message of up to 3,000 characters.');
         }
@@ -37,8 +49,9 @@ class PostDealMessage
         }
         RateLimiter::hit($key, 3600);
 
-        $message = DB::transaction(function () use ($deal, $by, $role, $body) {
-            $message = DealMessage::create(['deal_id' => $deal->id, 'user_id' => $by->id, 'role' => $role, 'body' => $body]);
+        $stored = $file ? ['attachment_path' => $file->store('deal-files/'.$deal->id, 'local'), 'attachment_name' => Str::limit(basename($file->getClientOriginalName()), 180, ''), 'attachment_size' => $file->getSize()] : [];
+        $message = DB::transaction(function () use ($deal, $by, $role, $body, $stored) {
+            $message = DealMessage::create(['deal_id' => $deal->id, 'user_id' => $by->id, 'role' => $role, 'body' => $body] + $stored);
             DB::table('deal_reads')->upsert([['deal_id' => $deal->id, 'user_id' => $by->id, 'read_at' => now()]], ['deal_id', 'user_id'], ['read_at']);
             self::fileInInbox($deal, $message);
 

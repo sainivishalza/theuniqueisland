@@ -5,6 +5,9 @@
             <p>{{ __('Hosts upload ownership documents when they submit a listing. A person on our team reads the listing and the documents before it is published, and may reject it with a reason. Listings can also be taken down after publication if a report shows a problem.') }}</p>
             <h2 class="text-2xl font-semibold">{{ __('What the "Verified" badge means') }}</h2>
             <p>{!! __('A listing only gets the badge when our team has :seen and :spoken by phone or video. If the host changes the ownership details of a published listing (ownership type, lease length, location, size or whether it is for sale or rent), the listing goes back to review and the badge is re-checked.', ['seen' => '<strong>'.e(__('seen the ownership documents')).'</strong>', 'spoken' => '<strong>'.e(__('spoken to the host')).'</strong>']) !!}</p>
+            @if (rescue(fn () => app(\App\Settings\VerificationSettings::class)->needs_lawyer, true, false))
+                <p>{{ __('An independent partner lawyer must also confirm in writing that the seller owns the island. Where a country\'s land registry is open to the public, we compare the name on the title with the registry too.') }}</p>
+            @endif
             <h2 class="text-2xl font-semibold">{{ __('What it does not mean') }}</h2>
             <p class="rounded-xl bg-gold/10 p-3">{!! __('The badge is not a legal opinion and not a guarantee of title. Island ownership rules differ in every country, and documents can be forged or out of date. :lawyer We never take payments or deposits on this site, and you should never send a deposit to anyone before the title is checked.', ['lawyer' => '<strong>'.e(__('Always have an independent local lawyer check the title before you pay anything.')).'</strong>']) !!}</p>
             <h2 class="text-2xl font-semibold">{{ __('Protect yourself') }}</h2>

@@ -31,7 +31,7 @@ class DealNeedsYou extends Notification implements ShouldQueue
             ->line('From: '.$who)
             ->line($d->deal ? 'Deal: '.($d->deal->island?->getTranslation('title', 'en') ?: 'no island').' (stage: '.$d->deal->stage.'). The agent will not reply on this deal again until you turn it back on.' : 'No deal is linked yet.')
             ->line('Their message: '.mb_substr((string) $d->incoming, 0, 600))
-            ->line(($lawyers = AgentContext::lawyers($d->deal?->island?->country_code)) !== '' ? "Lawyers in your directory for that country:\n".$lawyers : '')
+            ->line(($lawyers = AgentContext::lawyers($d->deal?->island?->country_code, $d->deal?->buyer_citizenship, $d->deal?->buying_as)) !== '' ? "Lawyers in your directory for that country:\n".$lawyers : '')
             ->action('Open in the admin', url('/admin/agent-drafts'));
     }
 }
