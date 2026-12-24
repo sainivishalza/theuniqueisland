@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Hosts\Pages;
 use App\Actions\Mail\ImportBrokers;
 use App\Exports\Lists;
 use App\Filament\Resources\Hosts\HostResource;
+use App\Models\Conversation;
 use App\Models\Host;
 use App\Models\MailMessage;
 use App\Models\User;
@@ -49,6 +50,7 @@ class ListHosts extends ListRecords
                     Host::create(['user_id' => $user->id, 'display_name' => $data['company'] ?: $data['name'], 'company' => $data['company'], 'website' => $data['website'] ?? null, 'status' => 'approved', 'is_broker' => true]);
                     // Mail they sent before being added now belongs to them.
                     MailMessage::whereNull('host_id')->where('email', Str::lower($data['email']))->update(['host_id' => Host::where('user_id', $user->id)->value('id')]);
+                    Conversation::syncEmail(Str::lower($data['email']));
                     Notification::make()->title('Broker added')->success()->send();
                 }),
             CreateAction::make(),

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Mail;
 
+use App\Models\Conversation;
 use App\Models\Host;
 use App\Models\MailMessage;
 use App\Models\User;
@@ -30,6 +31,7 @@ class ImportBrokers
             $user = User::create(['name' => $name, 'email' => $email, 'password' => Str::password(32)]);
             $host = Host::create(['user_id' => $user->id, 'display_name' => $company ?: $name, 'company' => $company, 'status' => 'approved', 'is_broker' => true, 'language' => $language]);
             MailMessage::whereNull('host_id')->where('email', $email)->update(['host_id' => $host->id]);
+            Conversation::syncEmail($email);
             $added++;
         }
         fclose($handle);

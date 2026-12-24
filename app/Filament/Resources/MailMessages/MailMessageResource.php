@@ -4,6 +4,7 @@ namespace App\Filament\Resources\MailMessages;
 
 use App\Actions\Mail\BrokerMail;
 use App\Filament\Resources\MailMessages\Pages\ManageMailMessages;
+use App\Models\Conversation;
 use App\Models\Host;
 use App\Models\MailMessage;
 use App\Settings\SiteSettings;
@@ -161,7 +162,7 @@ class MailMessageResource extends Resource
                     // Everything from the same sender moves with it, and their next messages arrive as junk too.
                     ->action(fn (MailMessage $r) => strcasecmp($r->email, (string) config('mail.from.address')) === 0
                         ? $r->update(['is_spam' => ! $r->is_spam])
-                        : MailMessage::where('direction', 'in')->where('email', $r->email)->update(['is_spam' => ! $r->is_spam])),
+                        : tap(MailMessage::where('direction', 'in')->where('email', $r->email)->update(['is_spam' => ! $r->is_spam]), fn () => Conversation::syncEmail($r->email))),
                 DeleteAction::make('cancel')->label('Cancel')->visible(fn (MailMessage $r) => $r->direction === 'due'),
                 static::compose('reply')->fillForm(fn (MailMessage $r) => MailText::reply($r, (string) auth()->user()?->name)),
             ]);
