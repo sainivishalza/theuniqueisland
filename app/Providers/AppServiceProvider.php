@@ -16,6 +16,8 @@ use App\Models\Redirect;
 use App\Models\Review;
 use App\Models\Testimonial;
 use App\Models\User;
+use App\Support\Agent\AgentBrain;
+use App\Support\Agent\OpenAiCompatibleBrain;
 use App\Support\PageCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -36,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(AgentBrain::class, OpenAiCompatibleBrain::class);
     }
 
     /**

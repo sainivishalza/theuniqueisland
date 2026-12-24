@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Filament\Resources\AgentDrafts;
+
+use App\Actions\Agent\SendDraft;
+use App\Filament\Resources\AgentDrafts\Pages\ManageAgentDrafts;
+use App\Models\AgentDraft;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+
+/** Replies the AI agent wrote, each waiting for a person, and conversations it handed over. Nothing here is sent without the Send button. */
+class AgentDraftResource extends Resource
+{
+    protected static string|\UnitEnum|null $navigationGroup = 'Sales';
+
+    protected static ?string $model = AgentDraft::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
+
+    protected static ?string $navigationLabel = 'AI agent';
+
+    protected static ?string $modelLabel = 'agent reply';
+
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) AgentDraft::whereIn('status', ['draft', 'handed_off'])->count() ?: null;
+    }
+
+    public static function table(Table $table): Table
+    {
+        $open = fn (AgentDraft $r) => in_array($r->status, ['draft', 'handed_off'], true);
+
+        return $table->defaultSort('created_at', 'desc')
+            ->modifyQueryUsing(fn ($query) => $query->with(['deal', 'reviewer']))
+            ->columns([
+                TextColumn::make('status')->badge()->formatStateUsing(fn (string $state) => AgentDraft::STATUSES[$state] ?? $state)
+                    ->color(fn (string $state) => ['draft' => 'warning', 'handed_off' => 'danger', 'sent' => 'success'][$state] ?? 'gray'),
+                TextColumn::make('source_type')->label('From')->formatStateUsing(fn (string $state) => ['mail' => 'Email', 'enquiry' => 'Enquiry', 'chat' => 'Site chat'][$state] ?? $state),
+                TextColumn::make('to_email')->label('Person')->searchable()->placeholder('Chat visitor, no email yet'),
+                TextColumn::make('subject')->limit(50)->searchable(),
+                TextColumn::make('handoff_reason')->label('Why it needs you')->limit(70)->wrap()->placeholder('-'),
+                TextColumn::make('model')->label('AI used')->visibleFrom('lg')->placeholder('-'),
+                TextColumn::make('created_at')->label('Written')->dateTime('j M Y H:i')->sortable(),
+            ])
+            ->filters([SelectFilter::make('status')->options(AgentDraft::STATUSES)])
+            ->recordActions([
+                Action::make('open')->icon('heroicon-o-eye')->modalHeading(fn (AgentDraft $r) => $r->subject ?: 'Conversation')
+                    ->modalContent(fn (AgentDraft $r) => view('filament.agent-draft', ['draft' => $r]))->modalSubmitAction(false),
+                Action::make('send')->label('Check and send')->icon('heroicon-o-paper-airplane')->color('primary')
+                    ->visible(fn (AgentDraft $r) => $open($r) && $r->to_email)
+                    ->fillForm(fn (AgentDraft $r) => ['subject' => $r->subject, 'body' => $r->body])
+                    ->schema([
+                        TextInput::make('subject')->required()->maxLength(200),
+                        Textarea::make('body')->label('Reply')->rows(14)->required()->maxLength(10000)
+                            ->helperText('Read it as if you wrote it. Nothing goes until you press Send.'),
+                    ])
+                    ->modalSubmitActionLabel('Send')
+                    ->action(function (AgentDraft $r, array $data) {
+                        try {
+                            app(SendDraft::class)($r, auth()->user(), $data['subject'], $data['body']);
+                        } catch (\Throwable $e) {
+                            report($e);
+                            Notification::make()->title('Not sent')->body('The mail server refused it. Check the address and the mailbox password.')->danger()->send();
+
+                            return;
+                        }
+                        Notification::make()->title('Sent to '.$r->to_email)->success()->send();
+                    }),
+                Action::make('drop')->label('Drop')->icon('heroicon-o-x-mark')->color('gray')->visible($open)
+                    ->action(fn (AgentDraft $r) => $r->update(['status' => 'discarded', 'reviewed_by' => auth()->id(), 'reviewed_at' => now()])),
+                Action::make('resume')->label('Let the agent reply on this deal again')->icon('heroicon-o-arrow-path')->color('gray')
+                    ->visible(fn (AgentDraft $r) => (bool) $r->deal?->agent_paused_at)->requiresConfirmation()
+                    ->action(fn (AgentDraft $r) => $r->deal->update(['agent_paused_at' => null])),
+            ]);
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => ManageAgentDrafts::route('/')];
+    }
+}

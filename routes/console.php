@@ -36,6 +36,7 @@ Schedule::command('calendar:sync')->hourly();
 Schedule::command('enquiries:chase')->dailyAt('10:00');
 Schedule::command('plans:expire')->dailyAt('09:30');
 Schedule::command('mail:fetch')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground();
+Schedule::command('agent:run')->everyFiveMinutes()->withoutOverlapping(15)->runInBackground();
 Schedule::command('brokers:chase')->dailyAt('10:00');
 Schedule::command('summary:weekly')->weeklyOn(1, '07:00');
 Schedule::call(fn () => DescriptionTranslator::fillMissing())->dailyAt('05:00')->name('translate-descriptions');

@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Actions\Agent;
+
+use App\Models\AgentDraft;
+use App\Models\Deal;
+use App\Models\Enquiry;
+use App\Models\Host;
+use App\Models\Island;
+use App\Models\MailMessage;
+use App\Support\Agent\AgentBrain;
+use App\Support\Agent\AgentContext;
+use App\Support\Agent\AgentUnavailable;
+use App\Support\Agent\Guardrails;
+use Illuminate\Support\Str;
+
+/**
+ * Writes the agent's reply to one received email or enquiry. Nothing is ever sent from here: the reply waits in Admin, Agent.
+ *
+ * Interface: `forMail(message) -> ?AgentDraft`, `forEnquiry(enquiry) -> ?AgentDraft` (null when there is nothing to do or no AI answered).
+ * Hidden inside: what is skipped (junk, the site's own notices, bounces, held enquiries, reports, deals the owner took over),
+ * the fixed hand-over rules checked before and after the AI, and the hand-over itself.
+ */
+class DraftReply
+{
+    public function __construct(private AgentBrain $brain, private AgentContext $context, private Guardrails $guard, private HandOff $handOff) {}
+
+    public function forMail(MailMessage $message): ?AgentDraft
+    {
+        $email = Str::lower($message->email);
+        if ($message->direction !== 'in' || $message->is_spam || in_array($email, MailMessage::siteAddresses(), true)
+            || preg_match('/^(mailer-daemon|postmaster|no-?reply|do-?not-?reply|bounce)/i', $email) || $this->drafted('mail', $message->id)) {
+            return null;
+        }
+        $host = $message->host;
+        $deal = $host ? null : Deal::whereRaw('lower(buyer_email) = ?', [$email])->whereNotIn('stage', ['closed', 'lost'])->latest()->first();
+        $thread = MailMessage::where('email', $message->email)->where('id', '<', $message->id)->where('is_spam', false)->latest('id')->limit(6)->get()
+            ->reverse()->map(fn (MailMessage $m) => [$m->direction === 'in' ? 'them' : 'us', (string) $m->body])->values()->all();
+
+        return $this->run('mail', $message->id, $email, $message->name, (string) $message->subject, (string) $message->body, $host ? 'broker or owner' : 'buyer or visitor', $deal?->island, $host, $deal, $thread);
+    }
+
+    public function forEnquiry(Enquiry $enquiry): ?AgentDraft
+    {
+        if ($enquiry->type === 'report' || $enquiry->status !== 'new' || ! $enquiry->email || $this->drafted('enquiry', $enquiry->id)) {
+            return null;
+        }
+        $island = $enquiry->island;
+        $text = trim(collect([
+            'Type: '.$enquiry->type,
+            $enquiry->check_in ? 'Dates: '.$enquiry->check_in->toDateString().' to '.$enquiry->check_out?->toDateString() : null,
+            $enquiry->guests ? 'Guests: '.$enquiry->guests : null,
+            $enquiry->offer_amount ? 'Offer: '.$enquiry->offer_currency.' '.$enquiry->offer_amount : null,
+            (string) $enquiry->message,
+        ])->filter()->implode("\n"));
+
+        return $this->run('enquiry', $enquiry->id, Str::lower($enquiry->email), $enquiry->name, 'Your enquiry about '.($island?->getTranslation('title', 'en') ?: 'an island'), $text, 'buyer or renter', $island, null, $enquiry->deal, [], $island?->host_id);
+    }
+
+    private function drafted(string $type, int $id): bool
+    {
+        return AgentDraft::where('source_type', $type)->where('source_id', $id)->exists();
+    }
+
+    private function run(string $type, int $id, string $to, ?string $name, string $subject, string $text, string $kind, ?Island $island, ?Host $host, ?Deal $deal, array $thread, ?int $hostId = null): ?AgentDraft
+    {
+        if (! $this->brain->configured()) {
+            return null;
+        }
+        $base = ['source_type' => $type, 'source_id' => $id, 'deal_id' => $deal?->id, 'host_id' => $host?->id ?? $hostId, 'to_email' => $to,
+            'subject' => Str::limit(preg_match('/^re:/i', $subject) ? $subject : 'Re: '.$subject, 250, ''), 'incoming' => Str::limit($text, 20000, '')];
+
+        if ($deal?->agent_paused_at) {
+            return AgentDraft::create($base + ['status' => 'discarded', 'handoff_reason' => 'You took over this deal, so the agent left it to you.']);
+        }
+        if ($reason = $this->guard->handOffReason($subject."\n".$text, $deal)) {
+            return $this->handOver($base + ['status' => 'handed_off', 'handoff_reason' => $reason]);
+        }
+        try {
+            $answer = $this->brain->answer(AgentContext::SYSTEM, [['role' => 'user', 'content' => $this->context->prompt($kind, $name, $subject, $text, $island, $host, $deal, $thread)]]);
+        } catch (AgentUnavailable) {
+            return null; // tried again on the next run
+        }
+        $base += ['intent' => $answer->intent, 'body' => $answer->reply ?: null, 'model' => Str::limit($answer->model, 60, ''), 'input_tokens' => $answer->inputTokens, 'output_tokens' => $answer->outputTokens];
+
+        if ($answer->handoff) {
+            return $this->handOver($base + ['status' => 'handed_off', 'handoff_reason' => Str::limit($answer->handoffReason ?: 'The agent was not sure how to answer.', 500, '')]);
+        }
+        if ($answer->intent === 'not_for_us') {
+            return AgentDraft::create($base + ['status' => 'discarded', 'handoff_reason' => 'Not a message that needs a reply.']);
+        }
+        if ($problems = $this->guard->problems($answer->reply, AgentContext::amounts($island))) {
+            return $this->handOver($base + ['status' => 'handed_off', 'handoff_reason' => Str::limit('The draft broke a rule: '.implode('; ', $problems).'.', 500, '')]);
+        }
+
+        return AgentDraft::create($base + ['status' => 'draft']);
+    }
+
+    private function handOver(array $attributes): AgentDraft
+    {
+        $draft = AgentDraft::create($attributes);
+        ($this->handOff)($draft);
+
+        return $draft;
+    }
+}
