@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Islands\Pages;
 
+use App\Actions\Agent\WriteListing;
 use App\Actions\Islands\ImportPack;
 use App\Actions\Islands\UndoStatus;
 use App\Exports\ArrayExport;
@@ -11,14 +12,17 @@ use App\Jobs\ImportIslandPackJob;
 use App\Models\Country;
 use App\Models\Host;
 use App\Models\Island;
+use App\Support\Agent\ListingNotWritten;
 use App\Support\Catalogue;
 use App\Support\IslandImporter;
+use App\Support\IslandVocab;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
@@ -37,6 +41,27 @@ class ListIslands extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('writeListing')->label('Write a listing with AI')->icon('heroicon-o-sparkles')
+                ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false)
+                ->modalDescription('Paste what the broker sent. The AI writes a draft in every language from those details only; nothing is published until you check it and approve it.')
+                ->schema([
+                    Select::make('host_id')->label('Broker or owner')->required()->searchable()
+                        ->options(fn () => Host::orderBy('display_name')->pluck('display_name', 'id')),
+                    Select::make('country_code')->label('Country')->required()->searchable()->options(fn () => Country::orderBy('name')->pluck('name', 'code')),
+                    Select::make('listing_type')->label('Listing for')->options(IslandVocab::LISTING_TYPES)->default('sale')->required(),
+                    Textarea::make('details')->label('The broker\'s details')->rows(12)->required()->maxLength(20000),
+                ])
+                ->action(function (array $data) {
+                    try {
+                        $island = app(WriteListing::class)(Host::findOrFail($data['host_id']), $data['country_code'], $data['listing_type'], $data['details']);
+                    } catch (ListingNotWritten $e) {
+                        Notification::make()->title('No listing written')->body($e->getMessage())->warning()->send();
+
+                        return;
+                    }
+                    Notification::make()->title('Draft written: '.$island->getTranslation('title', 'en'))->body('Check every fact before you approve it. A task to do so is added for today.')->success()
+                        ->actions([Action::make('open')->label('Open the draft')->url(IslandResource::getUrl('edit', ['record' => $island]))])->send();
+                }),
             Action::make('pins')->label(fn () => 'Place missing pins ('.Island::live()->whereNull('lat')->count().')')->icon('heroicon-o-map-pin')->color('gray')
                 ->visible(fn () => (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false) && Island::live()->whereNull('lat')->exists())->url(fn () => route('staff.pins')),
             Action::make('undo')->label(fn () => 'Undo last publish or hide ('.app(UndoStatus::class)->count().')')->icon('heroicon-o-arrow-uturn-left')->color('gray')
