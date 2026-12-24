@@ -43,6 +43,29 @@ it('leaves junk mail out of the inbox', function () {
     expect(Conversation::count())->toBe(0);
 });
 
+it('keeps the inbox in step when a sender is moved to junk, a scheduled mail goes out or a mail is deleted', function () {
+    $mail = app(BrokerMail::class);
+    $first = $mail->receive('<e@x>', 'ben@example.test', 'Ben', 'Hello', 'One', now()->subMinutes(5));
+    $mail->receive('<f@x>', 'ben@example.test', 'Ben', 'Hello again', 'Two', now());
+    expect(Conversation::sole()->unread)->toBe(2);
+
+    // "Junk" moves everything from the sender in one query.
+    MailMessage::where('email', 'ben@example.test')->update(['is_spam' => true]);
+    Conversation::syncEmail('ben@example.test');
+    expect(Conversation::count())->toBe(0);
+
+    MailMessage::where('email', 'ben@example.test')->update(['is_spam' => false]);
+    Conversation::syncEmail('ben@example.test');
+    $scheduled = $mail->schedule('ben@example.test', 'Later', 'Sent later', now()->addHour());
+    expect(Conversation::sole()->last_preview)->toBe('Hello again');
+    $scheduled->update(['direction' => 'out', 'sent_at' => now()->addHour()]);
+    expect(Conversation::sole()->last_preview)->toBe('Later');
+
+    $scheduled->delete();
+    $first->delete();
+    expect(Conversation::sole()->last_preview)->toBe('Hello again')->and(Conversation::sole()->unread)->toBe(1);
+});
+
 it('shows a tab for each channel with its unread count and lists only that channel there', function () {
     $email = Conversation::record('email', 'ana@example.test', 'Ana', 'Hi', now(), true);
     $whatsapp = Conversation::record('whatsapp', '+15550001111', 'Ben', 'Hello', now(), true);

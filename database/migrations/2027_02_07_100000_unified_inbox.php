@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Conversation;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -34,19 +35,9 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Existing mail becomes email conversations.
-        $rows = DB::table('mail_messages')->whereIn('direction', ['in', 'out'])->where('is_spam', false)
-            ->whereNotIn(DB::raw('lower(email)'), array_filter([strtolower((string) config('mail.from.address'))]))
-            ->select('email', DB::raw('max(sent_at) as last_at'), DB::raw('max(host_id) as host_id'), DB::raw("sum(case when direction = 'in' and read_at is null then 1 else 0 end) as unread"))
-            ->groupBy('email')->get();
-        foreach ($rows as $row) {
-            $last = DB::table('mail_messages')->where('email', $row->email)->whereIn('direction', ['in', 'out'])->orderByDesc('sent_at')->first();
-            DB::table('conversations')->insert([
-                'channel' => 'email', 'contact_key' => mb_substr((string) $row->email, 0, 190), 'contact_name' => DB::table('mail_messages')->where('email', $row->email)->whereNotNull('name')->where('name', '!=', '')->value('name'),
-                'host_id' => $row->host_id, 'last_preview' => mb_substr((string) ($last->subject ?? ''), 0, 200), 'last_message_at' => $row->last_at, 'unread' => (int) $row->unread,
-                'created_at' => now(), 'updated_at' => now(),
-            ]);
-        }
+        // Existing mail becomes email conversations, by the same rules as new mail (junk and the site's own notices stay out).
+        DB::table('mail_messages')->select('email')->distinct()->orderBy('email')->pluck('email')
+            ->each(fn ($email) => Conversation::syncEmail((string) $email));
     }
 
     public function down(): void

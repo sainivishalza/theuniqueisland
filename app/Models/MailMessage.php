@@ -21,10 +21,11 @@ class MailMessage extends Model
     protected static function booted(): void
     {
         static::saved(function (MailMessage $message) {
-            if ($message->wasRecentlyCreated || $message->wasChanged(['read_at', 'is_spam'])) {
+            if ($message->wasRecentlyCreated || $message->wasChanged(['read_at', 'is_spam', 'direction', 'host_id'])) {
                 Conversation::syncEmail($message->email);
             }
         });
+        static::deleted(fn (MailMessage $message) => Conversation::syncEmail($message->email));
     }
 
     public function host(): BelongsTo
