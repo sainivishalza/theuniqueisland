@@ -215,3 +215,8 @@ New migration `2027_02_04_100000_island_outreach` (`hosts.website`; on `provider
 - **Leads:** `LeadImporter` now also skips an island we already list, or one already found on another site (title without "island/cay/key" plus country).
 - **Goal:** `ListingGoal` and the dashboard widget show live listings out of 1,000, by region, and the pipeline (found, contacted, replied, listing started, listed, declined); the weekly summary has the same line.
 - **Lawyers:** only published directory lawyers (consent date required to publish) are given to the AI, for the island's country; it may name them and point to `/directory`, always saying the site gives no legal advice and the buyer chooses their own lawyer. Hand-over alerts list them too.
+
+## Buyer scoring and the listing writer (branch `feature/buyer-scoring`, not deployed)
+New migration `2027_02_05_100000_buyer_scores` (`deals.buyer_score`, `buyer_signals`, `scored_at`).
+- **Buyer scoring** (`BuyerScore`, `buyers:score` hourly, Deals sorted by it, "Score again" action): proof of funds or cash (3), budget (2), timeline (2), financing (1), lawyer appointed and visit done from the checklist (1 each). Only the buyer's own words count: quoted earlier messages are cut. Each signal keeps the buyer's words that showed it (tooltip). Hot 6+, Warm 3+.
+- **Listing writer** (Admin, Islands, "Write a listing with AI"; `WriteListing`): paste a broker's details, get a DRAFT in en + es/fr/fil/zh/ar plus a task to check it. Every number in the text and the facts must be in the broker's details, or nothing is saved; a translation with a number the details lack is dropped; place names must appear in the details. Needs an AI provider.

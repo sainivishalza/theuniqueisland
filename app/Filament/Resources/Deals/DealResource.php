@@ -9,6 +9,7 @@ use App\Models\Host;
 use App\Models\Island;
 use App\Models\Task;
 use App\Support\BuyerRecord;
+use App\Support\BuyerScore;
 use App\Support\Currency;
 use App\Support\Invoice;
 use BackedEnum;
@@ -57,8 +58,12 @@ class DealResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->modifyQueryUsing(fn ($query) => $query->with(['island', 'host']))->filters([SelectFilter::make('stage')->options(Deal::STAGES)])->defaultSort('created_at', 'desc')->columns([
+        return $table->modifyQueryUsing(fn ($query) => $query->with(['island', 'host']))->filters([SelectFilter::make('stage')->options(Deal::STAGES)])->defaultSort('buyer_score', 'desc')->columns([
             TextColumn::make('buyer_name')->searchable(),
+            TextColumn::make('buyer_score')->label('Buyer')->sortable()->badge()->placeholder('Not scored')
+                ->formatStateUsing(fn ($state) => BuyerScore::label((int) $state).' ('.$state.')')
+                ->color(fn ($state) => ['Hot' => 'success', 'Warm' => 'warning'][BuyerScore::label((int) $state)] ?? 'gray')
+                ->tooltip(fn (Deal $r) => $r->buyer_signals ? implode("\n", $r->buyer_signals) : 'Nothing stated yet about budget, funds, financing or timing.'),
             TextColumn::make('island.title')->label('Island')->searchable(),
             TextColumn::make('host.display_name')->label('Host or broker'),
             TextColumn::make('stage')->badge()->formatStateUsing(fn (string $state) => Deal::STAGES[$state] ?? $state),
@@ -66,6 +71,8 @@ class DealResource extends Resource
             TextColumn::make('commission_amount')->label('Commission')->state(fn (Deal $r) => $r->commission_amount === null ? null : $r->currency.' '.number_format((float) $r->commission_amount, 2)),
             TextColumn::make('paid_on')->date(),
         ])->recordActions([
+            Action::make('score')->label('Score again')->icon('heroicon-o-arrow-path')->color('gray')
+                ->action(fn (Deal $record) => app(BuyerScore::class)->refresh($record)),
             Action::make('offers')->icon('heroicon-o-arrows-right-left')->color('gray')->modalHeading('Offers and counter offers')->modalSubmitActionLabel('Add')
                 ->modalContent(fn (Deal $record) => view('filament.deal-offers', ['offers' => $record->offers()->get()]))
                 ->fillForm(fn (Deal $record) => ['by' => 'buyer', 'currency' => $record->currency])
