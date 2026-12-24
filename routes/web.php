@@ -148,6 +148,9 @@ Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middlewa
 Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
 
+// A lawyer's no-thanks link from our directory invitation.
+Route::get('/directory/no-thanks/{provider}', [InfoController::class, 'declineInvite'])->middleware(['signed', 'throttle:30,1'])->name('provider.decline');
+
 // The AI chat box (only answers when switched on and an AI provider is set up).
 Route::post('/agent/chat', AgentChatController::class)->middleware('throttle:10,1')->name('agent.chat');
 

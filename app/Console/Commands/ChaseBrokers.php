@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\Agent\DraftInvitation;
 use App\Actions\Mail\BrokerMail;
 use App\Models\Deal;
 use App\Models\Enquiry;
@@ -12,16 +13,19 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Mail;
 
-/** Reminds brokers who have not answered after 5 days (once), and asks brokers who agreed, monthly, whether their islands are still available. */
+/** Drafts one reminder for brokers who have not answered after 7 days, and asks brokers who agreed, monthly, whether their islands are still available. */
 class ChaseBrokers extends Command
 {
     protected $signature = 'brokers:chase';
 
-    protected $description = 'Send broker follow-ups and monthly availability checks';
+    protected $description = 'Draft broker follow-ups and send monthly availability checks';
 
     public function handle(BrokerMail $mail): int
     {
-        $this->send($mail, 'followup', 'followed_up_at', Host::where('permission_status', 'sent')->whereNull('followed_up_at')->where('contacted_at', '<=', now()->subDays(5)));
+        // One follow-up after 7 days, written as a draft that a person sends from Admin, AI agent: outreach never goes out on its own.
+        foreach (Host::where('permission_status', 'sent')->whereNull('followed_up_at')->where('contacted_at', '<=', now()->subDays(7))->with('user')->limit(20)->get() as $host) {
+            app(DraftInvitation::class)->forBroker($host, followUp: true);
+        }
 
         $due = now()->subDays(30);
         $this->send($mail, 'monthly', 'availability_asked_at', Host::where('permission_status', 'agreed')->where('permission_at', '<=', $due)

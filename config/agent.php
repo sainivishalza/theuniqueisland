@@ -34,6 +34,9 @@ return [
     'chat_max_messages' => 12,
     'chat_daily_limit' => 30,
 
+    /** Most invitations and follow-ups sent in one day (each one is still sent by a person). */
+    'outreach_per_day' => (int) env('AGENT_OUTREACH_PER_DAY', 20),
+
     /** How many messages one run drafts at most. Free tiers allow few requests a day. */
     'batch' => (int) env('AGENT_BATCH', 5),
 ];

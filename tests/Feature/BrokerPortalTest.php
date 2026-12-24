@@ -1,8 +1,10 @@
 <?php
 
+use App\Actions\Agent\SendDraft;
 use App\Actions\Mail\BrokerMail;
 use App\Filament\Resources\Hosts\Pages\ListHosts;
 use App\Filament\Resources\MailMessages\Pages\ManageMailMessages;
+use App\Models\AgentDraft;
 use App\Models\Host;
 use App\Models\Island;
 use App\Models\MailMessage;
@@ -61,16 +63,21 @@ it('accepts the agreement once, with the figures the admin set, and makes a PDF'
     expect($this->get(($this->links)('broker.pdf'))->assertOk()->getContent())->toStartWith('%PDF');
 });
 
-it('emails chosen brokers a template with their own link, then reminds them once', function () {
+it('emails chosen brokers a template with their own link, then drafts one reminder for a person to send', function () {
     Livewire::actingAs($this->admin)->test(ListHosts::class)->callTableBulkAction('email', [$this->broker], ['template' => 0]);
     expect(MailMessage::sole()->body)->toContain('/broker/'.$this->broker->id.'?expires=')->and($this->broker->fresh()->permission_status)->toBe('sent');
 
     $this->artisan('brokers:chase')->assertSuccessful();
-    expect(MailMessage::count())->toBe(1);
-    $this->travel(6)->days();
+    expect(AgentDraft::count())->toBe(0);
+    $this->travel(8)->days();
     $this->artisan('brokers:chase');
     $this->artisan('brokers:chase');
-    expect(MailMessage::count())->toBe(2);
+
+    // Outreach never goes out on its own: the reminder waits in Admin, AI agent.
+    $reminder = AgentDraft::sole();
+    expect(MailMessage::count())->toBe(1)->and($reminder->source_type)->toBe('followup')->and($reminder->body)->toContain('/broker/'.$this->broker->id);
+    app(SendDraft::class)($reminder, $this->admin, $reminder->subject, $reminder->body);
+    expect(MailMessage::count())->toBe(2)->and($this->broker->fresh()->followed_up_at)->not->toBeNull();
 });
 
 it('asks brokers who agreed once a month whether the islands are still available', function () {
