@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Actions\Inbox;
+
+use App\Actions\Agent\SendDraft;
+use App\Actions\Mail\BrokerMail;
+use App\Models\AgentDraft;
+use App\Models\Conversation;
+use App\Models\User;
+use App\Support\ChannelNotConnected;
+
+/**
+ * Sends a reply from Admin, Inbox. It always goes back on the conversation's own channel, to that conversation's person:
+ * there is no way to pick another channel or address here.
+ */
+class ReplyInConversation
+{
+    public function __construct(private BrokerMail $mail, private SendDraft $sendDraft) {}
+
+    public function __invoke(Conversation $conversation, User $by, string $body, ?string $subject = null, ?int $draftId = null): void
+    {
+        if ($conversation->channel !== 'email') {
+            throw new ChannelNotConnected(Conversation::CHANNELS[$conversation->channel] ?? $conversation->channel);
+        }
+        $subject = trim((string) $subject) ?: 'Re: '.($conversation->last_preview ?: 'your message');
+        $draft = $draftId ? AgentDraft::whereKey($draftId)->where('status', 'draft')->where('to_email', $conversation->contact_key)->first() : null;
+        $draft
+            ? ($this->sendDraft)($draft, $by, $subject, $body)
+            : $this->mail->send($conversation->contact_key, $subject, $body);
+        $conversation->markRead();
+    }
+}

@@ -17,6 +17,16 @@ class MailMessage extends Model
         return ['read_at' => 'datetime', 'sent_at' => 'datetime', 'attachments' => 'array', 'is_spam' => 'boolean'];
     }
 
+    /** Keeps Admin, Inbox in step: each person's email conversation shows their newest mail and how much of it is unread. */
+    protected static function booted(): void
+    {
+        static::saved(function (MailMessage $message) {
+            if ($message->wasRecentlyCreated || $message->wasChanged(['read_at', 'is_spam'])) {
+                Conversation::syncEmail($message->email);
+            }
+        });
+    }
+
     public function host(): BelongsTo
     {
         return $this->belongsTo(Host::class);

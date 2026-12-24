@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+
+/** One person on one channel, as listed in Admin, Inbox. Email messages live in mail_messages; the other channels' in channel_messages. */
+class Conversation extends Model
+{
+    public const CHANNELS = ['email' => 'Email', 'whatsapp' => 'WhatsApp', 'facebook' => 'Facebook', 'instagram' => 'Instagram'];
+
+    public const ICONS = ['email' => 'heroicon-o-envelope', 'whatsapp' => 'heroicon-o-chat-bubble-left-ellipsis', 'facebook' => 'heroicon-o-hand-thumb-up', 'instagram' => 'heroicon-o-camera'];
+
+    protected $fillable = ['channel', 'contact_key', 'contact_name', 'host_id', 'last_preview', 'last_message_at', 'unread'];
+
+    protected function casts(): array
+    {
+        return ['last_message_at' => 'datetime', 'unread' => 'integer'];
+    }
+
+    public function host(): BelongsTo
+    {
+        return $this->belongsTo(Host::class);
+    }
+
+    public function channelMessages(): HasMany
+    {
+        return $this->hasMany(ChannelMessage::class)->oldest('sent_at')->oldest('id');
+    }
+
+    /** Files one message under its person and channel: newest first in the list, unread when it came in. */
+    public static function record(string $channel, string $contactKey, ?string $name, string $preview, \DateTimeInterface $at, bool $incoming, ?int $hostId = null): self
+    {
+        $conversation = self::firstOrNew(['channel' => $channel, 'contact_key' => Str::limit(Str::lower(trim($contactKey)), 190, '')]);
+        $conversation->fill([
+            'contact_name' => $conversation->contact_name ?: ($name ? Str::limit($name, 160, '') : null),
+            'host_id' => $conversation->host_id ?? $hostId,
+            'last_preview' => Str::limit(trim(preg_replace('/\s+/', ' ', $preview)), 200, ''),
+            'last_message_at' => $conversation->last_message_at && $conversation->last_message_at->greaterThan($at) ? $conversation->last_message_at : $at,
+            'unread' => ($conversation->unread ?? 0) + ($incoming ? 1 : 0),
+        ])->save();
+
+        return $conversation;
+    }
+
+    /** Rebuilds one person's email conversation from Mail. Junk and the site's own notices stay out. */
+    public static function syncEmail(?string $email): void
+    {
+        $email = Str::lower(trim((string) $email));
+        if ($email === '' || in_array($email, MailMessage::siteAddresses(), true)) {
+            return;
+        }
+        $mail = MailMessage::where('email', $email)->whereIn('direction', ['in', 'out'])->where('is_spam', false);
+        $last = (clone $mail)->latest('sent_at')->latest('id')->first();
+        if (! $last) {
+            self::where('channel', 'email')->where('contact_key', $email)->delete();
+
+            return;
+        }
+        self::updateOrCreate(['channel' => 'email', 'contact_key' => Str::limit($email, 190, '')], [
+            'contact_name' => (clone $mail)->whereNotNull('name')->where('name', '!=', '')->latest('sent_at')->value('name'),
+            'host_id' => (clone $mail)->whereNotNull('host_id')->latest('sent_at')->value('host_id'),
+            'last_preview' => Str::limit((string) ($last->subject ?: $last->body), 200, ''),
+            'last_message_at' => $last->sent_at,
+            'unread' => (clone $mail)->where('direction', 'in')->whereNull('read_at')->count(),
+        ]);
+    }
+
+    /**
+     * The whole conversation, oldest first, as [direction, kind, subject, body, at], whichever table it lives in.
+     *
+     * @return array<int, array{direction: string, kind: string, subject: ?string, body: string, at: \DateTimeInterface}>
+     */
+    public function thread(int $limit = 50): array
+    {
+        if ($this->channel === 'email') {
+            return MailMessage::where('email', $this->contact_key)->whereIn('direction', ['in', 'out'])->latest('sent_at')->limit($limit)->get()->reverse()
+                ->map(fn (MailMessage $m) => ['direction' => $m->direction, 'kind' => 'message', 'subject' => $m->subject, 'body' => (string) $m->body, 'at' => $m->sent_at])->values()->all();
+        }
+
+        return $this->channelMessages()->latest('sent_at')->limit($limit)->get()->reverse()
+            ->map(fn (ChannelMessage $m) => ['direction' => $m->direction, 'kind' => $m->kind, 'subject' => null, 'body' => $m->body, 'at' => $m->sent_at])->values()->all();
+    }
+
+    /** Opening a conversation reads it, here and in Mail. */
+    public function markRead(): void
+    {
+        $this->update(['unread' => 0]);
+        if ($this->channel === 'email') {
+            MailMessage::where('email', $this->contact_key)->where('direction', 'in')->whereNull('read_at')->update(['read_at' => now()]);
+        }
+    }
+}
