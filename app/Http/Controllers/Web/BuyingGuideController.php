@@ -17,6 +17,6 @@ class BuyingGuideController extends Controller
         $country = Country::where('code', $guide->country_code)->value('name') ?? $guide->country_code;
         $firms = PartnerMatch::firms($guide->country_code, null, null)->pluck('provider');
 
-        return view('guides.show', compact('guide', 'country', 'firms'));
+        return view('buying-guides.show', compact('guide', 'country', 'firms'));
     }
 }

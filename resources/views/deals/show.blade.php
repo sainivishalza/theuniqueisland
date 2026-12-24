@@ -4,7 +4,7 @@
         @if (session('status'))<p class="mt-4 alert alert-success">{{ session('status') }}</p>@endif
         <p class="mt-4 text-sm text-navy/70">{{ __('Only the people in this deal and our team can read this chat. Never pay a deposit before an independent lawyer has checked the title.') }}</p>
         @if ($guide)
-            <p class="mt-2 text-sm"><a class="underline" href="{{ route('guides.show', strtolower($guide->country_code)) }}">{{ __('Read the buying guide for this country') }}</a></p>
+            <p class="mt-2 text-sm"><a class="underline" href="{{ route('buying-guides.show', strtolower($guide->country_code)) }}">{{ __('Read the buying guide for this country') }}</a></p>
         @endif
         @if ($role === 'buyer')
             <details class="mt-6 card p-4" @if (! $deal->buyer_citizenship && ! $deal->buying_as) open @endif>

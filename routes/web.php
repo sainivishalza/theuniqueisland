@@ -89,7 +89,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/buy/under/{amount}', [IslandController::class, 'underBudget'])->whereIn('amount', IslandController::BUDGETS)->name('islands.under');
     Route::get('/island/{slug}/passport', [PassportController::class, 'show'])->name('islands.passport');
     Route::get('/island/{slug}', [IslandController::class, 'show'])->name('islands.show');
-    Route::get('/buying-guide/{code}', [BuyingGuideController::class, 'show'])->where('code', '[A-Za-z]{2}')->name('guides.show');
+    Route::get('/buying-guide/{code}', [BuyingGuideController::class, 'show'])->where('code', '[A-Za-z]{2}')->name('buying-guides.show');
     Route::get('/hosts', [HostController::class, 'index'])->name('hosts.index');
     Route::get('/hosts/{host}', [HostController::class, 'show'])->name('hosts.show');
     Route::get('/news', [NewsController::class, 'index'])->name('news.index');
