@@ -23,6 +23,9 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use App\Settings\VerificationSettings;
+use App\Support\Channels\ChannelRefused;
+use App\Support\Verification\IdCheck;
 use Filament\Tables\Table;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -74,6 +77,17 @@ class HostsTable
                 SelectFilter::make('permission_status')->label('Permission')->options(Host::PERMISSION),
             ])
             ->recordActions([
+                Action::make('idCheck')->label('Start an ID check')->icon('heroicon-o-identification')->color('gray')
+                    ->visible(fn () => (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false) && app(VerificationSettings::class)->idReady())
+                    ->requiresConfirmation()->modalDescription('This uses one paid check with your ID provider. You get a link to send the seller.')
+                    ->action(function (Host $record) {
+                        try {
+                            $check = app(IdCheck::class)->start($record);
+                            Notification::make()->title('ID check started')->body('Send this link to the seller: '.($check->details['link'] ?? ''))->success()->persistent()->send();
+                        } catch (ChannelRefused $e) {
+                            Notification::make()->title('Not started')->body($e->getMessage())->danger()->send();
+                        }
+                    }),
                 Action::make('approve')->icon('heroicon-o-check-circle')->color('success')
                     ->visible(fn (Host $r) => $r->status !== 'approved')->requiresConfirmation()
                     ->action(fn (Host $r) => app(ReviewHostApplication::class)->approve($r)),

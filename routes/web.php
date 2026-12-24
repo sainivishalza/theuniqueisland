@@ -30,6 +30,7 @@ use App\Http\Controllers\Web\FavouriteController;
 use App\Http\Controllers\Web\GuideController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\HostController;
+use App\Http\Controllers\Web\IdCheckWebhookController;
 use App\Http\Controllers\Web\InfoController;
 use App\Http\Controllers\Web\IslandController;
 use App\Http\Controllers\Web\MatchController;
@@ -163,6 +164,9 @@ Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class,
 Route::get('/directory/no-thanks/{provider}', [InfoController::class, 'declineInvite'])->middleware(['signed', 'throttle:30,1'])->name('provider.decline');
 
 // The AI chat box (only answers when switched on and an AI provider is set up).
+// Results of sellers' ID checks (Sumsub or Onfido).
+Route::post('/webhooks/id-check/{provider}', IdCheckWebhookController::class)->whereIn('provider', ['sumsub', 'onfido'])->middleware('throttle:120,1')->withoutMiddleware([PreventRequestForgery::class])->name('webhooks.id-check');
+
 // Facebook and Instagram webhook (Meta), and "Connect with Facebook" for the owner.
 Route::get('/webhooks/meta', [MetaWebhookController::class, 'verify'])->middleware('throttle:30,1')->name('webhooks.meta.verify');
 Route::post('/webhooks/meta', [MetaWebhookController::class, 'receive'])->middleware('throttle:600,1')->withoutMiddleware([PreventRequestForgery::class])->name('webhooks.meta');
