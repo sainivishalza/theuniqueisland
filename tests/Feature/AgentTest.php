@@ -161,6 +161,21 @@ it('answers an enquiry from the listing\'s own facts and marks it contacted once
         ->and($enquiry->fresh()->status)->toBe('contacted');
 });
 
+it('answers "how much?" and a stated budget with the listed price instead of handing them over', function () {
+    $island = Island::factory()->create(['title' => ['en' => 'Coral Cay'], 'sale_price' => 2500000, 'sale_currency' => 'USD', 'listing_type' => 'sale']);
+    $this->brain->next = new AgentAnswer("Hello, the asking price of Coral Cay is USD 2,500,000.\n\nThe Unique Island team", 'buyer_question', false, '', 'fake: test-model');
+    Enquiry::factory()->create(['island_id' => $island->id, 'type' => 'buy', 'email' => 'ana@example.test', 'message' => 'Hello, how much?']);
+    Enquiry::factory()->create(['island_id' => $island->id, 'type' => 'buy', 'email' => 'ben@example.test', 'message' => 'Our budget is USD 3m. Is this one within it?']);
+
+    $this->artisan('agent:run');
+
+    expect(AgentDraft::where('to_email', 'ana@example.test')->sole()->status)->toBe('draft')
+        ->and(AgentDraft::where('to_email', 'ben@example.test')->sole()->status)->toBe('draft')
+        ->and(AgentDraft::where('to_email', 'ana@example.test')->sole()->body)->toContain('USD 2,500,000')
+        ->and(Task::count())->toBe(0)
+        ->and(app(Guardrails::class)->handOffReason('We would like to make an offer of USD 2m', null))->not->toBeNull();
+});
+
 it('lets a person drop a draft and turn the agent back on for a paused deal', function () {
     $deal = Deal::create(['buyer_name' => 'Ana', 'buyer_email' => 'ana@example.test', 'agent_paused_at' => now()]);
     $draft = AgentDraft::create(['source_type' => 'mail', 'source_id' => 1, 'deal_id' => $deal->id, 'to_email' => 'ana@example.test', 'subject' => 'Re: Hi', 'body' => 'Text', 'status' => 'handed_off', 'handoff_reason' => 'An offer.']);

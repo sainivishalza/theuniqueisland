@@ -27,6 +27,10 @@ class Guardrails
     /** An amount of money: a currency sign or code next to a number, or a number with k, m or million. */
     private const AMOUNT = '/(?:[$€£₱]|\b(?:usd|eur|gbp|php|aud|cad|nzd|sgd|aed)\b)\s?\d[\d,.]*\s?(?:k|m|mn|million)?\b|\b\d[\d,.]*\s?(?:k|m|mn|million|usd|eur|gbp|dollars|euros|pounds|pesos)\b/iu';
 
+    /**
+     * Why a message should go straight to the owner without the AI, or null. A price question or a stated budget is not a reason:
+     * the agent answers those with the price on the listing and keeps talking.
+     */
     public function handOffReason(string $text, ?Deal $deal): ?string
     {
         if ($deal && in_array($deal->stage, ['offer', 'contract', 'closed'], true)) {
@@ -37,10 +41,6 @@ class Guardrails
                 return 'The message '.$reason.'.';
             }
         }
-        if (preg_match(self::AMOUNT, $text)) {
-            return 'The message names an amount of money.';
-        }
-
         return null;
     }
 
