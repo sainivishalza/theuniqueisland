@@ -36,7 +36,7 @@ class OwnershipCheckResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('created_at', 'desc')->modifyQueryUsing(fn ($q) => $q->with(['island', 'host']))
+        return $table->defaultSort('created_at', 'desc')->modifyQueryUsing(fn ($query) => $query->with(['island', 'host']))
             ->columns([
                 TextColumn::make('kind')->badge()->formatStateUsing(fn (string $state) => OwnershipCheck::KINDS[$state] ?? $state),
                 TextColumn::make('status')->badge()->formatStateUsing(fn (string $state) => OwnershipCheck::STATUSES[$state] ?? $state)
