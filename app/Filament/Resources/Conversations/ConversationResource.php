@@ -76,6 +76,8 @@ class ConversationResource extends Resource
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with('host'))
             ->defaultSort('last_message_at', 'desc')
+            // New messages appear on their own; the Refresh button does the same at once.
+            ->poll('30s')
             ->columns([
                 TextColumn::make('channel')->label('')->badge()
                     ->formatStateUsing(fn (string $state) => Conversation::CHANNELS[$state] ?? $state)

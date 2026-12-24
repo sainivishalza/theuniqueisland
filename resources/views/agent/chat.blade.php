@@ -10,6 +10,7 @@
             const message = this.text.trim();
             if (! message || this.busy) return;
             this.items.push({ me: true, text: message }); this.text = ''; this.busy = true;
+            this.$nextTick(() => { this.$refs.log.scrollTop = this.$refs.log.scrollHeight; });
             let d = { state: 'busy' };
             try {
                 const r = await fetch('{{ route('agent.chat') }}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: JSON.stringify({ message, token: this.token, island: this.$root.dataset.island || null }) });
@@ -28,7 +29,9 @@
         </div>
         <p class="mt-2 text-xs">{{ __('An AI assistant answers from our listings. Our team handles offers, prices and visits.') }}</p>
         <div x-ref="log" class="mt-3 h-[min(20rem,40vh)] overflow-y-auto text-sm" aria-live="polite">
-            <template x-for="(item, i) in items" :key="i"><p class="mt-2 whitespace-pre-line rounded-2xl p-3" :class="item.me ? 'ms-auto bg-sand' : 'bg-navy text-white'" x-text="item.text"></p></template>
+            {{-- Text only, never HTML. Paths to our own listing pages (every odd part of the split) become links. No spaces inside the p: they would show. --}}
+            <template x-for="(item, i) in items" :key="i"><p class="mt-2 whitespace-pre-line break-words rounded-2xl p-3" :class="item.me ? 'ms-auto bg-sand' : 'bg-navy text-white'"><template x-for="(part, j) in item.text.split(/(\/(?:island|buy|rent|scam-alerts|directory|can-foreigners-buy-an-island)(?![a-z])(?:[\/?][\w=&\/?-]*)?)/)" :key="j"><span><template x-if="j % 2 === 1"><a class="underline" hx-boost="false" :href="part" x-text="part"></a></template><template x-if="j % 2 === 0"><span x-text="part"></span></template></span></template></p></template>
+            <p x-show="busy" class="mt-2 inline-block rounded-2xl bg-navy/10 p-3" role="status">{{ __('Writing a reply…') }}</p>
         </div>
         <form class="mt-3 flex gap-2" hx-boost="false" @submit.prevent="send()">
             <label class="sr-only" for="agent-chat-text">{{ __('Type your question') }}</label>
