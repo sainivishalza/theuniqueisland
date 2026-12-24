@@ -1,5 +1,5 @@
 <div class="space-y-3">@forelse ($messages as $m)
-    <article class="card p-4 {{ $m->user_id === auth()->id() ? 'ml-8' : 'mr-8' }}">
+    <article class="card p-4 {{ $m->user_id === auth()->id() ? 'bg-sand' : '' }}">
         <p class="text-xs text-navy/70">{{ \App\Support\DealRoom::nameFor($m, $deal) }} · {{ __(\App\Models\DealMessage::ROLES[$m->role] ?? $m->role) }} · {{ $m->created_at->diffForHumans() }}</p>
         <p class="mt-1 whitespace-pre-line break-words">{{ $m->body }}</p>
         @if ($m->user_id !== auth()->id() && $m->role !== 'admin')
