@@ -2,18 +2,27 @@
 
 namespace App\Filament\Resources\CallbackRequests;
 
+use App\Actions\Mail\BrokerMail;
 use App\Filament\Resources\CallbackRequests\Pages\ListCallbackRequests;
 use App\Filament\Support\ReadAction;
 use App\Models\CallbackRequest;
+use App\Models\MailMessage;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /** People who asked to be called. Mark them done once you have phoned; delete after the retention period you set for yourself. */
 class CallbackRequestResource extends Resource
@@ -42,7 +51,45 @@ class CallbackRequestResource extends Resource
             ->recordActions([ReadAction::make(fn (CallbackRequest $r) => [
                 'Name' => $r->name, 'Phone' => $r->phone, 'Email' => $r->email, 'About' => CallbackRequest::TOPICS[$r->topic] ?? $r->topic,
                 'Best time to call' => $r->preferred_time, 'Asked on' => $r->created_at?->format('j M Y, H:i').' UTC', 'Message' => $r->message,
-            ]), Action::make('done')->label('Mark done')->icon('heroicon-o-check')->visible(fn (CallbackRequest $r) => $r->status === 'new')->action(fn (CallbackRequest $r) => $r->update(['status' => 'done'])), DeleteAction::make()]);
+                'Your replies' => MailMessage::where('direction', 'out')->where('email', Str::lower($r->email))->where('sent_at', '>=', $r->created_at)->oldest('sent_at')->get()
+                    ->map(fn (MailMessage $m) => $m->sent_at->format('j M Y, H:i').' UTC · '.$m->subject."\n".$m->body)->implode("\n\n"),
+            ])->extraModalFooterActions([self::reply()]), self::reply(), ActionGroup::make([Action::make('done')->label('Mark done')->icon('heroicon-o-check')->visible(fn (CallbackRequest $r) => $r->status === 'new')->action(fn (CallbackRequest $r) => $r->update(['status' => 'done'])), DeleteAction::make()])], position: RecordActionsPosition::BeforeColumns);
+    }
+
+    /** Emails the person from the site's mailbox. The copy sent is kept under Mail, like any other message. */
+    private static function reply(): Action
+    {
+        return Action::make('reply')->label('Reply')->icon('heroicon-o-paper-airplane')
+            ->modalHeading(fn (CallbackRequest $r) => 'Reply to '.$r->name)->modalDescription(fn (CallbackRequest $r) => 'Goes to '.$r->email)->modalSubmitActionLabel('Send email')
+            ->fillForm(fn (CallbackRequest $r) => [
+                'subject' => 'Your call-back request to The Unique Island',
+                'body' => 'Hello '.$r->name.",\n\nThank you for asking us to call you back.\n\n[write your reply here]\n\nKind regards,\n".auth()->user()?->name."\nThe Unique Island",
+                'done' => true,
+            ])
+            ->schema([
+                TextInput::make('subject')->required()->maxLength(200),
+                Textarea::make('body')->label('Message')->rows(12)->required()->maxLength(10000)
+                    ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail) {
+                        if (str_contains((string) $value, '[write your reply here]')) {
+                            $fail('Write your reply in place of [write your reply here].');
+                        }
+                    }),
+                Toggle::make('done')->label('Mark this request done'),
+            ])
+            ->action(function (CallbackRequest $r, array $data) {
+                try {
+                    app(BrokerMail::class)->send($r->email, $data['subject'], $data['body']);
+                } catch (\Throwable $e) {
+                    report($e);
+                    Notification::make()->title('Not sent')->body('The mail server refused it. Check the address and the mailbox password.')->danger()->send();
+
+                    return;
+                }
+                if ($data['done']) {
+                    $r->update(['status' => 'done']);
+                }
+                Notification::make()->title('Sent to '.$r->email)->success()->send();
+            });
     }
 
     public static function getPages(): array

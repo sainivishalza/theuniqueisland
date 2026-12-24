@@ -7,6 +7,7 @@ use App\Filament\Resources\PlanRequests\Pages\ListPlanRequests;
 use App\Filament\Resources\Reviews\Pages\ListReviews;
 use App\Filament\Resources\WantedPosts\Pages\ManageWantedPosts;
 use App\Models\CallbackRequest;
+use App\Models\MailMessage;
 use App\Models\User;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,3 +32,16 @@ it('opens a call-back request and shows the whole message', function () {
 it('still shows every list that has the read view', function (string $page) {
     Livewire::actingAs($this->admin)->test($page)->assertOk();
 })->with([ListEnquiries::class, ListIslandQuestions::class, ListPlanRequests::class, ListReviews::class, ManageWantedPosts::class]);
+
+it('emails a reply from the call-back list and keeps a copy', function () {
+    $request = CallbackRequest::create(['name' => 'Ana', 'email' => 'ana@example.test', 'phone' => '+10000000000', 'topic' => 'buying', 'status' => 'new']);
+    $list = Livewire::actingAs($this->admin)->test(ListCallbackRequests::class);
+
+    $list->callTableAction('reply', $request, data: ['subject' => 'Hello', 'body' => 'x [write your reply here]', 'done' => true])->assertHasTableActionErrors(['body']);
+    expect(MailMessage::count())->toBe(0);
+
+    $list = Livewire::test(ListCallbackRequests::class);
+    $list->callTableAction('reply', $request, data: ['subject' => 'Hello', 'body' => 'We can talk on Monday.', 'done' => true])->assertHasNoTableActionErrors();
+    expect(MailMessage::where('direction', 'out')->where('email', 'ana@example.test')->count())->toBe(1)
+        ->and($request->fresh()->status)->toBe('done');
+});
