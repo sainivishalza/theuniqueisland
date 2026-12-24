@@ -35,7 +35,7 @@ TXT;
     private const PURPOSE = [
         'invite' => 'Invite them to list their islands on our site. Listing is free and they decide what is shown.',
         'followup' => 'A short, friendly reminder of one earlier email that got no answer. This is the only reminder we send.',
-        'lawyer' => 'Ask whether they would like to be listed, free, in our public directory of independent property lawyers that buyers can use to find their own lawyer. Do not mention fees.',
+        'lawyer' => 'Ask whether they would like to be listed, free, in our public directory of independent property lawyers that buyers can use to find their own lawyer, and whether they also handle immigration and visas or company formation for foreign buyers, since many buyers come from another country. Do not mention fees.',
     ];
 
     private const PLAIN = [

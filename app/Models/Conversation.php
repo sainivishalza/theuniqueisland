@@ -90,7 +90,8 @@ class Conversation extends Model
         }
         if ($this->channel === 'deal') {
             return DealMessage::where('deal_id', $this->dealId())->latest('id')->limit($limit)->get()->reverse()
-                ->map(fn (DealMessage $m) => ['direction' => $m->role === 'admin' ? 'out' : 'in', 'kind' => 'message', 'subject' => DealMessage::ROLES[$m->role] ?? $m->role, 'body' => $m->body, 'at' => $m->created_at])->values()->all();
+                ->map(fn (DealMessage $m) => ['direction' => $m->role === 'admin' ? 'out' : 'in', 'kind' => 'message', 'subject' => DealMessage::ROLES[$m->role] ?? $m->role, 'body' => $m->body, 'at' => $m->created_at,
+                    'file' => $m->attachment_path ? ['name' => $m->attachment_name, 'url' => route('deals.file', [$m->deal_id, $m->id])] : null])->values()->all();
         }
 
         return $this->channelMessages()->latest('sent_at')->limit($limit)->get()->reverse()

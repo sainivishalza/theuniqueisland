@@ -10,7 +10,7 @@ class DealMessage extends Model
 {
     public const ROLES = ['buyer' => 'Buyer', 'host' => 'Broker or owner', 'partner' => 'Partner firm', 'admin' => 'The Unique Island team'];
 
-    protected $fillable = ['deal_id', 'user_id', 'role', 'body', 'reported_at'];
+    protected $fillable = ['deal_id', 'user_id', 'role', 'body', 'reported_at', 'attachment_path', 'attachment_name', 'attachment_size'];
 
     protected function casts(): array
     {

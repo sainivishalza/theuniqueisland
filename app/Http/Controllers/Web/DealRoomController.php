@@ -3,18 +3,24 @@
 namespace App\Http\Controllers\Web;
 
 use App\Actions\Deals\PostDealMessage;
+use App\Actions\Deals\RequestPartnerMeeting;
 use App\Http\Controllers\Controller;
+use App\Models\Country;
+use App\Models\CountryGuide;
 use App\Models\Deal;
 use App\Models\DealMessage;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\DealRoom;
+use App\Support\PartnerMatch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** The private chat of each deal, shared by the buyer's, the host's or broker's and the partner firm's areas. */
 class DealRoomController extends Controller
@@ -31,7 +37,49 @@ class DealRoomController extends Controller
         $role = $this->role($request, $deal);
         $this->markRead($request, $deal);
 
-        return view('deals.show', ['deal' => $deal->load(['island', 'provider', 'host']), 'role' => $role, 'messages' => $this->visibleMessages($request, $deal)]);
+        $deal->load(['island', 'provider', 'host']);
+        $firms = $role === 'buyer' && ! $deal->provider_id ? PartnerMatch::forDeal($deal, true) : collect();
+        $guide = CountryGuide::approvedFor($deal->island?->country_code);
+
+        return view('deals.show', ['deal' => $deal, 'role' => $role, 'messages' => $this->visibleMessages($request, $deal), 'firms' => $firms, 'guide' => $guide,
+            'countries' => $role === 'buyer' ? Country::orderBy('name')->pluck('name', 'code') : collect()]);
+    }
+
+    /** The buyer's own answers for a partner firm: every one optional. */
+    public function intake(Request $request, Deal $deal): RedirectResponse
+    {
+        abort_unless($this->role($request, $deal) === 'buyer', 403);
+        $data = $request->validate([
+            'buyer_citizenship' => 'nullable|string|size:2|alpha',
+            'buying_as' => 'nullable|in:'.implode(',', array_keys(Deal::BUYING_AS)),
+            'buyer_timeline' => 'nullable|in:'.implode(',', array_keys(Deal::TIMELINES)),
+        ]);
+        $deal->update(['buyer_citizenship' => filled($data['buyer_citizenship'] ?? null) ? strtoupper($data['buyer_citizenship']) : null] + array_intersect_key($data, array_flip(['buying_as', 'buyer_timeline'])));
+
+        return redirect()->route('deals.show', $deal)->with('status', __('Thank you. This helps the partner firm prepare.'));
+    }
+
+    /** The buyer asks to meet one of the firms the owner approved for this island's country. */
+    public function meeting(Request $request, Deal $deal, RequestPartnerMeeting $meeting): RedirectResponse
+    {
+        $data = $request->validate(['provider_id' => 'required|integer']);
+        try {
+            $provider = $meeting($deal, $request->user(), (int) $data['provider_id']);
+        } catch (RuntimeException $e) {
+            return back()->withErrors(['provider_id' => $e->getMessage()]);
+        }
+
+        return redirect()->route('deals.show', $deal)->with('status', __('We asked :firm to join this chat. Our team has been told too.', ['firm' => $provider->name]));
+    }
+
+    /** A file shared in the chat, for the people in this deal only. */
+    public function file(Request $request, Deal $deal, DealMessage $message): StreamedResponse
+    {
+        $this->role($request, $deal);
+        abort_unless($message->deal_id === $deal->id && $message->attachment_path, 404);
+        abort_if(DB::table('deal_blocks')->where(['deal_id' => $deal->id, 'user_id' => $request->user()->id, 'blocked_user_id' => $message->user_id])->exists(), 404);
+
+        return Storage::disk('local')->download($message->attachment_path, $message->attachment_name);
     }
 
     /** The message list alone, fetched every few seconds while the chat is open. */
@@ -45,9 +93,9 @@ class DealRoomController extends Controller
 
     public function store(Request $request, Deal $deal, PostDealMessage $post): RedirectResponse
     {
-        $data = $request->validate(['body' => 'required|string|min:1|max:3000']);
+        $data = $request->validate(['body' => 'required_without:file|nullable|string|max:3000', 'file' => 'nullable|file|max:'.PostDealMessage::FILE_KB.'|mimes:'.implode(',', PostDealMessage::FILE_TYPES)]);
         try {
-            $post($deal, $request->user(), $data['body']);
+            $post($deal, $request->user(), (string) ($data['body'] ?? ''), $request->file('file'));
         } catch (RuntimeException $e) {
             return back()->withInput()->withErrors(['body' => $e->getMessage()]);
         }

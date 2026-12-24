@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Conversations;
 
+use App\Actions\Deals\SummarizeDealRoom;
 use App\Actions\Inbox\ReplyInConversation;
 use App\Filament\Resources\Conversations\Pages\ManageConversations;
 use App\Models\AgentDraft;
 use App\Models\Conversation;
+use App\Models\Deal;
 use App\Support\Agent\OutreachNotAllowed;
 use App\Support\ChannelNotConnected;
 use App\Support\Channels\ChannelRefused;
@@ -21,6 +23,7 @@ use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 
 /** One list for every channel. Each conversation belongs to one channel and is answered only there. */
 class ConversationResource extends Resource
@@ -92,6 +95,16 @@ class ConversationResource extends Resource
                     ->modalHeading(fn (Conversation $r) => (Conversation::CHANNELS[$r->channel] ?? $r->channel).': '.($r->contact_name ?: $r->contact_key))
                     ->modalContent(fn (Conversation $r) => view('filament.conversation', ['conversation' => $r, 'thread' => $r->thread(), 'draft' => self::pendingDraft($r)]))
                     ->modalSubmitAction(false)->mountUsing(fn (Conversation $record) => $record->markRead()),
+                Action::make('summary')->label('Summary')->icon('heroicon-o-document-text')->color('gray')
+                    ->visible(fn (Conversation $r) => $r->channel === 'deal')
+                    ->action(function (Conversation $record) {
+                        try {
+                            $summary = app(SummarizeDealRoom::class)(Deal::findOrFail($record->dealId()));
+                            Notification::make()->title('Summary of deal #'.$record->dealId().' (for you only)')->body(new HtmlString(nl2br(e($summary))))->info()->persistent()->send();
+                        } catch (\RuntimeException $e) {
+                            Notification::make()->title('No summary')->body($e->getMessage())->warning()->send();
+                        }
+                    }),
                 Action::make('reply')->icon('heroicon-o-paper-airplane')
                     ->label(fn (Conversation $r) => 'Reply by '.(Conversation::CHANNELS[$r->channel] ?? $r->channel))
                     ->disabled(fn (Conversation $r) => ! self::canReply($r))
