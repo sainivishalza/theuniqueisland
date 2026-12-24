@@ -22,8 +22,8 @@
                     <label class="text-sm">{{ __('How') }}
                         <select name="mode" class="field mt-1"><option value="visit">{{ __('Visit the island') }}</option><option value="video">{{ __('Live video call') }}</option></select></label>
                     <label class="text-sm sm:col-span-2">{{ __('Anything we should know (optional)') }}<input type="text" name="note" maxlength="300" class="field mt-1"></label>
-                    @error('dates')<p class="sm:col-span-3 alert alert-error">{{ $message }}</p>@enderror
-                    <div class="sm:col-span-3"><button class="btn-primary !py-2">{{ __('Send the request') }}</button> <span class="text-sm text-navy/70">{{ __('Nothing is booked until our team confirms it.') }}</span></div>
+                    @error('dates')<p class="col-span-full alert alert-error">{{ $message }}</p>@enderror
+                    <div class="col-span-full"><button class="btn-primary !py-2">{{ __('Send the request') }}</button> <span class="text-sm text-navy/70">{{ __('Nothing is booked until our team confirms it.') }}</span></div>
                 </form>
             </details>
         @endif
@@ -48,7 +48,7 @@
                             <option value="12m" @selected($deal->buyer_timeline === '12m')>{{ __('Within a year') }}</option>
                             <option value="later" @selected($deal->buyer_timeline === 'later')>{{ __('Later or not sure') }}</option>
                         </select></label>
-                    <div class="sm:col-span-3"><button class="btn-primary !py-2">{{ __('Save') }}</button></div>
+                    <div class="col-span-full"><button class="btn-primary !py-2">{{ __('Save') }}</button></div>
                 </form>
             </details>
             @if ($firms->isNotEmpty())
