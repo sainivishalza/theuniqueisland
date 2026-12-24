@@ -4,6 +4,7 @@ use App\Models\Island;
 use App\Support\PageCache;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
+use App\Settings\VerificationSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -11,6 +12,8 @@ uses(RefreshDatabase::class);
 beforeEach(fn () => $this->seed([RolesSeeder::class, CountrySeeder::class]));
 
 it('says on the passport exactly what was and was not checked', function () {
+    // These checks are about our team's own two checks; the lawyer's confirmation is covered in OwnershipVerificationTest.
+    app(VerificationSettings::class)->fill(['needs_lawyer' => false])->save();
     $island = Island::factory()->create(['status' => 'live', 'verification' => ['documents_seen'], 'ownership_type' => 'tax_declaration']);
 
     $this->get(route('islands.passport', $island->slug))->assertOk()

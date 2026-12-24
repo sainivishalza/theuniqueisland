@@ -11,6 +11,7 @@ use App\Support\EnquiryScreening;
 use App\Support\ListingRisk;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
+use App\Settings\VerificationSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -23,6 +24,8 @@ beforeEach(fn () => $this->seed([RolesSeeder::class, CountrySeeder::class]));
 // ---------- verified badge ----------
 
 it('awards the Verified badge only when documents were seen AND the host was spoken to, and takes it back when that changes', function () {
+    // These checks are about our team's own two checks; the lawyer's confirmation is covered in OwnershipVerificationTest.
+    app(VerificationSettings::class)->fill(['needs_lawyer' => false])->save();
     $island = Island::factory()->create(['verification' => null]);
     expect($island->is_verified)->toBeFalse();
 
@@ -41,6 +44,8 @@ it('awards the Verified badge only when documents were seen AND the host was spo
 });
 
 it('explains the badge on a public page and links to it from a verified listing', function () {
+    // These checks are about our team's own two checks; the lawyer's confirmation is covered in OwnershipVerificationTest.
+    app(VerificationSettings::class)->fill(['needs_lawyer' => false])->save();
     $island = Island::factory()->create(['status' => 'live', 'verification' => ['documents_seen', 'host_called']]);
 
     $this->get('/how-we-verify')->assertOk()->assertSee('not a legal opinion', false)->assertSee('independent local lawyer', false);
