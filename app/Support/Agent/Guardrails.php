@@ -41,6 +41,7 @@ class Guardrails
                 return 'The message '.$reason.'.';
             }
         }
+
         return null;
     }
 
