@@ -24,6 +24,7 @@ class HostForm
                 TextInput::make('display_name')
                     ->required(),
                 TextInput::make('company'),
+                TextInput::make('website')->url()->maxLength(255)->helperText('Their public website. Islands we find listed there are matched to them.'),
                 TextInput::make('licence_no'),
                 Textarea::make('bio')
                     ->columnSpanFull(),

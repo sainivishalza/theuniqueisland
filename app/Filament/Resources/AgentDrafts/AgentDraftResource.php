@@ -5,6 +5,8 @@ namespace App\Filament\Resources\AgentDrafts;
 use App\Actions\Agent\SendDraft;
 use App\Filament\Resources\AgentDrafts\Pages\ManageAgentDrafts;
 use App\Models\AgentDraft;
+use App\Support\Agent\Outreach;
+use App\Support\Agent\OutreachNotAllowed;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -48,14 +50,23 @@ class AgentDraftResource extends Resource
             ->columns([
                 TextColumn::make('status')->badge()->formatStateUsing(fn (string $state) => AgentDraft::STATUSES[$state] ?? $state)
                     ->color(fn (string $state) => ['draft' => 'warning', 'handed_off' => 'danger', 'sent' => 'success'][$state] ?? 'gray'),
-                TextColumn::make('source_type')->label('From')->formatStateUsing(fn (string $state) => ['mail' => 'Email', 'enquiry' => 'Enquiry', 'chat' => 'Site chat'][$state] ?? $state),
+                TextColumn::make('source_type')->label('From')->formatStateUsing(fn (string $state) => ['mail' => 'Email', 'enquiry' => 'Enquiry', 'chat' => 'Site chat', 'invite' => 'Invitation', 'followup' => 'Follow-up', 'lawyer' => 'Lawyer invitation'][$state] ?? $state),
                 TextColumn::make('to_email')->label('Person')->searchable()->placeholder('Chat visitor, no email yet'),
                 TextColumn::make('subject')->limit(50)->searchable(),
                 TextColumn::make('handoff_reason')->label('Why it needs you')->limit(70)->wrap()->placeholder('-'),
                 TextColumn::make('model')->label('AI used')->visibleFrom('lg')->placeholder('-'),
                 TextColumn::make('created_at')->label('Written')->dateTime('j M Y H:i')->sortable(),
             ])
-            ->filters([SelectFilter::make('status')->options(AgentDraft::STATUSES)])
+            ->description(fn () => 'Invitations and follow-ups sent today: '.Outreach::sentToday().' of '.Outreach::cap().'.')
+            ->filters([
+                SelectFilter::make('status')->options(AgentDraft::STATUSES),
+                SelectFilter::make('kind')->options(['replies' => 'Replies and chats', 'outreach' => 'Invitations and follow-ups'])
+                    ->query(fn ($query, array $data) => match ($data['value'] ?? null) {
+                        'replies' => $query->whereNotIn('source_type', Outreach::TYPES),
+                        'outreach' => $query->whereIn('source_type', Outreach::TYPES),
+                        default => $query,
+                    }),
+            ])
             ->recordActions([
                 Action::make('open')->icon('heroicon-o-eye')->modalHeading(fn (AgentDraft $r) => $r->subject ?: 'Conversation')
                     ->modalContent(fn (AgentDraft $r) => view('filament.agent-draft', ['draft' => $r]))->modalSubmitAction(false),
@@ -71,6 +82,10 @@ class AgentDraftResource extends Resource
                     ->action(function (AgentDraft $r, array $data) {
                         try {
                             app(SendDraft::class)($r, auth()->user(), $data['subject'], $data['body']);
+                        } catch (OutreachNotAllowed $e) {
+                            Notification::make()->title('Not sent')->body($e->getMessage())->warning()->send();
+
+                            return;
                         } catch (\Throwable $e) {
                             report($e);
                             Notification::make()->title('Not sent')->body('The mail server refused it. Check the address and the mailbox password.')->danger()->send();

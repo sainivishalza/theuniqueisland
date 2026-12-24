@@ -24,6 +24,14 @@ class InfoController extends Controller
         return view('pages.directory', ['groups' => $providers->groupBy('kind'), 'countries' => Country::pluck('name', 'code')]);
     }
 
+    /** A lawyer we invited to the directory says no: they are never written to again. Reached only through the signed link in our email. */
+    public function declineInvite(Provider $provider)
+    {
+        $provider->update(['invite_status' => 'declined']);
+
+        return view('newsletter.status', ['title' => 'Thank you', 'message' => 'We will not write to you again about our directory.']);
+    }
+
     public function access(string $slug)
     {
         $island = Island::live()->where('slug', $slug)->with('country')->firstOrFail();

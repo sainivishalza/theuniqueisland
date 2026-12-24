@@ -4,7 +4,7 @@
         <div style="{{ $box }};font-weight:600">{{ $draft->status === 'handed_off' ? 'Handed to you: ' : '' }}{{ $draft->handoff_reason }}</div>
     @endif
     <div style="{{ $box }}">
-        <div style="font-weight:600;margin-bottom:6px">Their message{{ $draft->to_email ? ' from '.$draft->to_email : '' }}</div>
+        <div style="font-weight:600;margin-bottom:6px">{{ in_array($draft->source_type, \App\Support\Agent\Outreach::TYPES, true) ? 'What the agent was told' : 'Their message'.($draft->to_email ? ' from '.$draft->to_email : '') }}</div>
         <div style="white-space:pre-line;overflow-wrap:anywhere">{{ $draft->incoming }}</div>
     </div>
     @if ($draft->body)

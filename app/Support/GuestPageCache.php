@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class GuestPageCache extends CacheAllSuccessfulGetRequests
 {
-    private const SKIP = ['admin*', 'api/*', 'docs/*', 'livewire*', 'host*', 'account*', 'login', 'register', 'forgot-password', 'reset-password/*', 'auth/*', 'currency/*', 'units/*', 'locale/*', 'islands-near', 'csp-report', 'health', 'newsletter*'];
+    private const SKIP = ['admin*', 'api/*', 'docs/*', 'livewire*', 'host*', 'account*', 'login', 'register', 'forgot-password', 'reset-password/*', 'auth/*', 'currency/*', 'units/*', 'locale/*', 'islands-near', 'csp-report', 'health', 'newsletter*', 'directory/no-thanks/*'];
 
     /** Controls both reading and writing the cache: signed-in users and flash pages must never be served a cached copy. */
     public function enabled(Request $request): bool

@@ -11,7 +11,7 @@ class Provider extends Model
 {
     public const KINDS = ['lawyer' => 'Property lawyers', 'surveyor' => 'Surveyors and engineers', 'service' => 'Island services'];
 
-    protected $fillable = ['kind', 'name', 'country_code', 'role', 'languages', 'contact', 'fee_note', 'consented_on', 'is_published'];
+    protected $fillable = ['kind', 'name', 'country_code', 'role', 'languages', 'contact', 'fee_note', 'consented_on', 'is_published', 'email', 'jurisdiction', 'bar_registration', 'source_url', 'island_experience', 'invite_status'];
 
     protected function casts(): array
     {

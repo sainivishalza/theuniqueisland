@@ -42,10 +42,11 @@ class ListHosts extends ListRecords
                     TextInput::make('name')->label('Contact name')->required()->maxLength(120),
                     TextInput::make('email')->email()->required()->maxLength(160)->unique('users', 'email'),
                     TextInput::make('company')->maxLength(160),
+                    TextInput::make('website')->url()->maxLength(255),
                 ])
                 ->action(function (array $data) {
                     $user = User::create(['name' => $data['name'], 'email' => Str::lower($data['email']), 'password' => Str::password(32)]);
-                    Host::create(['user_id' => $user->id, 'display_name' => $data['company'] ?: $data['name'], 'company' => $data['company'], 'status' => 'approved', 'is_broker' => true]);
+                    Host::create(['user_id' => $user->id, 'display_name' => $data['company'] ?: $data['name'], 'company' => $data['company'], 'website' => $data['website'] ?? null, 'status' => 'approved', 'is_broker' => true]);
                     // Mail they sent before being added now belongs to them.
                     MailMessage::whereNull('host_id')->where('email', Str::lower($data['email']))->update(['host_id' => Host::where('user_id', $user->id)->value('id')]);
                     Notification::make()->title('Broker added')->success()->send();
