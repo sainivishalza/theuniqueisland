@@ -3,13 +3,28 @@
 namespace App\Filament\Resources\Conversations\Pages;
 
 use App\Filament\Resources\Conversations\ConversationResource;
+use App\Filament\Resources\SocialPosts\SocialPostResource;
 use App\Models\Conversation;
+use App\Models\SocialPost;
+use Filament\Actions\Action;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 
 class ManageConversations extends ManageRecords
 {
     protected static string $resource = ConversationResource::class;
+
+    /** The Facebook and Instagram post drafts and their schedule, one click from the inbox. */
+    protected function getHeaderActions(): array
+    {
+        $waiting = SocialPost::whereIn('status', ['draft', 'scheduled'])->count();
+
+        return [
+            Action::make('posts')->label('Social posts and schedule'.($waiting ? ' ('.$waiting.')' : ''))->icon('heroicon-o-megaphone')->color('gray')
+                ->url(SocialPostResource::getUrl()),
+            SocialPostResource::draftAction(),
+        ];
+    }
 
     /** All, then one tab per channel, each with its own icon and count of unread messages. */
     public function getTabs(): array

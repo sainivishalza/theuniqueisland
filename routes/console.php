@@ -39,6 +39,7 @@ Schedule::command('mail:fetch')->everyFiveMinutes()->withoutOverlapping(10)->run
 Schedule::command('agent:run')->everyFiveMinutes()->withoutOverlapping(15)->runInBackground();
 Schedule::command('agent:outreach')->dailyAt('08:15');
 Schedule::command('buyers:score')->hourly();
+Schedule::command('social:publish')->everyFiveMinutes()->withoutOverlapping(10);
 Schedule::command('brokers:chase')->dailyAt('10:00');
 Schedule::command('summary:weekly')->weeklyOn(1, '07:00');
 Schedule::call(fn () => DescriptionTranslator::fillMissing())->dailyAt('05:00')->name('translate-descriptions');

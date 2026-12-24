@@ -2,6 +2,7 @@
 
 use App\Actions\Account\Impersonate;
 use App\Http\Controllers\Account\AccountController;
+use App\Http\Controllers\Admin\MetaConnectController;
 use App\Http\Controllers\Host\AvailabilityController;
 use App\Http\Controllers\Host\BecomeHostController;
 use App\Http\Controllers\Host\DashboardController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\Web\HostController;
 use App\Http\Controllers\Web\InfoController;
 use App\Http\Controllers\Web\IslandController;
 use App\Http\Controllers\Web\MatchController;
+use App\Http\Controllers\Web\MetaWebhookController;
 use App\Http\Controllers\Web\NearbyController;
 use App\Http\Controllers\Web\NewsController;
 use App\Http\Controllers\Web\NewsletterController;
@@ -159,6 +161,14 @@ Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class,
 Route::get('/directory/no-thanks/{provider}', [InfoController::class, 'declineInvite'])->middleware(['signed', 'throttle:30,1'])->name('provider.decline');
 
 // The AI chat box (only answers when switched on and an AI provider is set up).
+// Facebook and Instagram webhook (Meta), and "Connect with Facebook" for the owner.
+Route::get('/webhooks/meta', [MetaWebhookController::class, 'verify'])->middleware('throttle:30,1')->name('webhooks.meta.verify');
+Route::post('/webhooks/meta', [MetaWebhookController::class, 'receive'])->middleware('throttle:600,1')->withoutMiddleware([PreventRequestForgery::class])->name('webhooks.meta');
+Route::middleware(['auth', 'role:super_admin|admin'])->group(function () {
+    Route::get('/connect/meta', [MetaConnectController::class, 'redirect'])->name('admin.meta.connect');
+    Route::get('/connect/meta/callback', [MetaConnectController::class, 'callback'])->name('admin.meta.callback');
+});
+
 // WhatsApp Business webhook (Meta). Signed by Meta, so no CSRF token; switched off until the owner connects WhatsApp in Admin.
 Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify'])->middleware('throttle:30,1')->name('webhooks.whatsapp.verify');
 Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive'])->middleware('throttle:600,1')->withoutMiddleware([PreventRequestForgery::class])->name('webhooks.whatsapp');

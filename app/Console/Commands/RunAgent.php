@@ -10,6 +10,7 @@ use App\Models\Enquiry;
 use App\Models\IslandQuestion;
 use App\Models\MailMessage;
 use App\Support\Agent\AgentBrain;
+use App\Support\Channels\Meta;
 use App\Support\Channels\WhatsApp;
 use Illuminate\Console\Command;
 
@@ -20,7 +21,7 @@ class RunAgent extends Command
 
     protected $description = 'Draft AI replies to new mail and enquiries (a person approves each one)';
 
-    public function handle(DraftReply $draft, AgentBrain $brain, DraftPublicAnswer $publicAnswer, WhatsApp $whatsapp): int
+    public function handle(DraftReply $draft, AgentBrain $brain, DraftPublicAnswer $publicAnswer, WhatsApp $whatsapp, Meta $meta): int
     {
         if (! config('agent.enabled') || ! $brain->configured()) {
             $this->info('The agent is off or has no AI provider.');
@@ -42,11 +43,12 @@ class RunAgent extends Command
         foreach ($enquiries as $enquiry) {
             $done += $draft->forEnquiry($enquiry) ? 1 : 0;
         }
-        // WhatsApp messages, once WhatsApp is connected: drafts wait in Admin, Inbox, WhatsApp.
-        if ($whatsapp->connected()) {
+        // WhatsApp, Facebook and Instagram messages, once connected: drafts wait in Admin, Inbox, on the same channel.
+        $channels = array_keys(array_filter(['whatsapp' => $whatsapp->connected(), 'facebook' => $meta->connectedFor('facebook'), 'instagram' => $meta->connectedFor('instagram')]));
+        foreach ($channels as $channel) {
             $messages = ChannelMessage::with('conversation')->where('direction', 'in')->where('created_at', '>=', now()->subDays(1))
-                ->whereHas('conversation', fn ($q) => $q->where('channel', 'whatsapp'))
-                ->whereNotIn('id', AgentDraft::where('source_type', 'whatsapp')->select('source_id'))->oldest('id')->limit($left)->get();
+                ->whereHas('conversation', fn ($q) => $q->where('channel', $channel))
+                ->whereNotIn('id', AgentDraft::where('source_type', $channel)->select('source_id'))->oldest('id')->limit($left)->get();
             foreach ($messages as $message) {
                 $done += $draft->forChannelMessage($message) ? 1 : 0;
             }

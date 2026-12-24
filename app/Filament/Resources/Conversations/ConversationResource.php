@@ -9,6 +9,7 @@ use App\Models\Conversation;
 use App\Support\Agent\OutreachNotAllowed;
 use App\Support\ChannelNotConnected;
 use App\Support\Channels\ChannelRefused;
+use App\Support\Channels\Meta;
 use App\Support\Channels\WhatsApp;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -62,6 +63,7 @@ class ConversationResource extends Resource
         return match ($conversation->channel) {
             'email', 'deal', 'site' => true,
             'whatsapp' => app(WhatsApp::class)->connected(),
+            'facebook', 'instagram' => app(Meta::class)->connectedFor($conversation->channel),
             default => false,
         };
     }
