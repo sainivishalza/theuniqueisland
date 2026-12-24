@@ -40,7 +40,7 @@ TXT;
 
     private const PLAIN = [
         'invite' => "I'm writing from The Unique Island, a website for people looking to buy or rent a private island. We would be glad to show your islands there as well. Listing is free, and you decide what is shown.",
-        'followup' => "I wrote to you a little while ago about showing your islands on The Unique Island. In case it got lost, here is the link again. This is the only reminder we will send.",
+        'followup' => 'I wrote to you a little while ago about showing your islands on The Unique Island. In case it got lost, here is the link again. This is the only reminder we will send.',
         'lawyer' => "I'm writing from The Unique Island, a website where people buy and rent private islands. Buyers often ask us who can help with the legal side of a purchase, so we keep a public directory of independent property lawyers. Would you like to be listed? Listing is free.",
     ];
 
