@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Actions\Agent\DraftReply;
+use App\Models\AgentDraft;
+use App\Models\Enquiry;
+use App\Models\MailMessage;
+use App\Support\Agent\AgentBrain;
+use Illuminate\Console\Command;
+
+/** Writes the agent's replies to new mail and enquiries from the last three days. Nothing is sent: replies wait in Admin, Agent. */
+class RunAgent extends Command
+{
+    protected $signature = 'agent:run';
+
+    protected $description = 'Draft AI replies to new mail and enquiries (a person approves each one)';
+
+    public function handle(DraftReply $draft, AgentBrain $brain): int
+    {
+        if (! config('agent.enabled') || ! $brain->configured()) {
+            $this->info('The agent is off or has no AI provider.');
+
+            return self::SUCCESS;
+        }
+        $left = max(1, (int) config('agent.batch', 5));
+        $done = 0;
+
+        $mail = MailMessage::notFromSite()->where('direction', 'in')->where('is_spam', false)->where('created_at', '>=', now()->subDays(3))
+            ->where(fn ($q) => $q->where('email', 'not like', 'mailer-daemon@%')->where('email', 'not like', 'postmaster@%')->where('email', 'not like', 'no%reply@%'))
+            ->whereNotIn('id', AgentDraft::where('source_type', 'mail')->select('source_id'))->oldest('id')->limit($left)->get();
+        foreach ($mail as $message) {
+            $done += $draft->forMail($message) ? 1 : 0;
+        }
+
+        $enquiries = Enquiry::with('island.host', 'deal')->where('status', 'new')->where('type', '!=', 'report')->where('created_at', '>=', now()->subDays(3))
+            ->whereNotIn('id', AgentDraft::where('source_type', 'enquiry')->select('source_id'))->oldest('id')->limit($left)->get();
+        foreach ($enquiries as $enquiry) {
+            $done += $draft->forEnquiry($enquiry) ? 1 : 0;
+        }
+        $this->info("{$done} message(s) handled.");
+
+        return self::SUCCESS;
+    }
+}

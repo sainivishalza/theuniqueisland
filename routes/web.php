@@ -12,6 +12,7 @@ use App\Http\Controllers\Host\PhotoController;
 use App\Http\Controllers\Host\PlanController;
 use App\Http\Controllers\Host\RenewLinkController;
 use App\Http\Controllers\Host\TourController;
+use App\Http\Controllers\Web\AgentChatController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BrokerController;
 use App\Http\Controllers\Web\BuyerController;
@@ -146,6 +147,9 @@ Route::get('/admin/import-reports/{file}', function (string $file) {
 Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('newsletter.subscribe');
 Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
+
+// The AI chat box (only answers when switched on and an AI provider is set up).
+Route::post('/agent/chat', AgentChatController::class)->middleware('throttle:10,1')->name('agent.chat');
 
 // A broker's private page, reached only through the signed link we email them. Opening it changes nothing.
 Route::middleware(['signed', 'throttle:30,1'])->prefix('broker/{host}')->name('broker.')->group(function () {

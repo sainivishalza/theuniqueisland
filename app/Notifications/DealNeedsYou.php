@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Notifications;
+
+use App\Models\AgentDraft;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+
+/** The AI agent stopped and handed a conversation to the owner: an offer, money, a contract, a visit, or something it should not answer. */
+class DealNeedsYou extends Notification implements ShouldQueue
+{
+    use Queueable;
+
+    public function __construct(public AgentDraft $draft) {}
+
+    public function via(object $notifiable): array
+    {
+        return ['mail'];
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $d = $this->draft->loadMissing('deal.island');
+        $who = $d->to_email ?: 'a visitor in the site chat';
+
+        return (new MailMessage)->subject('Needs you: '.($d->deal?->buyer_name ?: $who))
+            ->line("The AI agent stopped and left this conversation for you: {$d->handoff_reason}")
+            ->line('From: '.$who)
+            ->line($d->deal ? 'Deal: '.($d->deal->island?->getTranslation('title', 'en') ?: 'no island').' (stage: '.$d->deal->stage.'). The agent will not reply on this deal again until you turn it back on.' : 'No deal is linked yet.')
+            ->line('Their message: '.mb_substr((string) $d->incoming, 0, 600))
+            ->action('Open in the admin', url('/admin/agent-drafts'));
+    }
+}
