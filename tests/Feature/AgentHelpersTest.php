@@ -5,11 +5,9 @@ use App\Models\AgentDraft;
 use App\Models\Deal;
 use App\Models\DealMessage;
 use App\Models\Enquiry;
-use App\Models\Host;
 use App\Models\Island;
 use App\Models\MailMessage;
 use App\Models\NewsletterCampaign;
-use App\Models\Provider;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\ViewingRequested;
@@ -69,7 +67,7 @@ it('holds spam and scam mail without a draft, and logs it, unless the owner swit
 });
 
 it('follows the owner\'s edits in later drafts, when that helper is on', function () {
-    AgentDraft::create(['source_type' => 'mail', 'source_id' => 1, 'to_email' => 'x@y.test', 'subject' => 'Re: hi', 'status' => 'sent', 'reviewed_at' => now(),
+    AgentDraft::create(['source_type' => 'mail', 'source_id' => 999, 'to_email' => 'x@y.test', 'subject' => 'Re: hi', 'status' => 'sent', 'reviewed_at' => now(),
         'original_body' => 'Dear Sir or Madam, kindly note the island is listed.', 'body' => "Hi Sam, yes it is still listed. Call me on +63 917 555 1234.\n\nVishal"]);
     expect(AgentContext::ownerExamples())->toContain('Hi Sam, yes it is still listed')->toContain('[phone]')->not->toContain('917 555');
 

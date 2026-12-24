@@ -2,13 +2,13 @@
 
 namespace App\Filament\Resources\Islands\Schemas;
 
-use App\Support\PriceInsight;
 use App\Models\Island;
 use App\Models\IslandPanorama;
 use App\Rules\EquirectangularImage;
 use App\Rules\GlbFile;
 use App\Support\IslandVocab;
 use App\Support\ListingRisk;
+use App\Support\PriceInsight;
 use App\Support\StoryScenes;
 use App\Support\Tour;
 use Filament\Forms\Components\CheckboxList;

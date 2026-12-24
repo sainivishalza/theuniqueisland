@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Agent\AgentLog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,7 +32,7 @@ class Deal extends Model
         }
         $from = $this->stage;
         $this->update(['stage' => $stage]);
-        \App\Support\Agent\AgentLog::record('stage_moved', $this, ['from' => $from, 'to' => $stage, 'why' => $why]);
+        AgentLog::record('stage_moved', $this, ['from' => $from, 'to' => $stage, 'why' => $why]);
 
         return true;
     }
