@@ -48,7 +48,7 @@ class ChatReply
         $answer = null;
         if (! $reason) {
             try {
-                $answer = $this->brain->answer(AgentContext::SYSTEM.AgentContext::CHAT_SYSTEM_EXTRA, [['role' => 'user', 'content' => $this->context->prompt('website visitor', null, 'Chat on the website', $text, $chat->island, null, null, $thread)]]);
+                $answer = $this->brain->answer(AgentContext::system(chat: true), [['role' => 'user', 'content' => $this->context->prompt('website visitor', null, 'Chat on the website', $text, $chat->island, null, null, $thread)]]);
             } catch (AgentUnavailable) {
                 $chat->update(['messages' => $messages]);
 

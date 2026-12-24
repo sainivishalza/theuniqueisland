@@ -77,7 +77,7 @@ class DraftReply
             return $this->handOver($base + ['status' => 'handed_off', 'handoff_reason' => $reason]);
         }
         try {
-            $answer = $this->brain->answer(AgentContext::SYSTEM, [['role' => 'user', 'content' => $this->context->prompt($kind, $name, $subject, $text, $island, $host, $deal, $thread)]]);
+            $answer = $this->brain->answer(AgentContext::system(), [['role' => 'user', 'content' => $this->context->prompt($kind, $name, $subject, $text, $island, $host, $deal, $thread)]]);
         } catch (AgentUnavailable) {
             return null; // tried again on the next run
         }

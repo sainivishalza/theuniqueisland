@@ -39,6 +39,8 @@ class ManageAgent extends SettingsPage
             Section::make('Agent')->description($ready ? 'An AI provider is set up.' : 'No AI provider is set up yet: add one under System, AI providers ('.AiProviderResource::getUrl().'). Until then the agent writes nothing.')->schema([
                 Toggle::make('enabled')->label('Agent on')->helperText('Writes reply drafts for new emails and enquiries, and hands offers, money, contracts and visits to you. Every reply waits for you to send it.'),
                 TextInput::make('alert_email')->label('Send "needs you" alerts to')->email()->maxLength(160)->helperText('Empty uses the contact address in Site settings.'),
+                Toggle::make('handoff_on_judgement')->label('Hand over when a real person is needed')
+                    ->helperText('Besides money, offers, contracts and visits, the agent stops and hands the conversation to you when it judges that a practical person should take over.'),
                 TextInput::make('batch')->label('Messages drafted per run (every 5 minutes)')->numeric()->integer()->minValue(1)->maxValue(50)->required()
                     ->helperText('Free AI services allow few requests a day; keep this low on a free plan.'),
             ])->columns(2),

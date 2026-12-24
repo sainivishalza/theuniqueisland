@@ -42,6 +42,18 @@ Reply with one JSON object only, no other text:
 Use "not_for_us" with an empty reply for newsletters, automatic notices, adverts and spam.
 TXT;
 
+    /** Added when the owner lets the agent hand over on its own judgement (Admin, AI agent settings). */
+    public const JUDGEMENT = <<<'TXT'
+
+Also hand over (set "handoff" to true, and start "handoff_reason" with "Needs a person:") when you judge that a real, practical person should take this conversation from here, even if no rule above is broken. For example: the buyer is serious and ready for the next real step, asks to speak, meet or call someone, has a situation too specific or complicated for general answers, asks the same thing again because your answers did not help, or the broker needs a decision from us. When you hand over, leave "reply" empty.
+TXT;
+
+    /** The instructions for one reply: the rules, the judgement hand-over when it is switched on, and the chat box's extra rules for the chat. */
+    public static function system(bool $chat = false): string
+    {
+        return self::SYSTEM.(config('agent.handoff_on_judgement', true) ? self::JUDGEMENT : '').($chat ? self::CHAT_SYSTEM_EXTRA : '');
+    }
+
     public const CHAT_SYSTEM_EXTRA = <<<'TXT'
 
 This conversation is the chat box on our website, and your replies are shown to the visitor straight away, without a person checking them. So keep to the listing facts and the general buying steps, two to four sentences, and hand over everything else. Leave out the signature. For a booking, an offer or anything personal, set handoff to true: our team will ask for their email address.
