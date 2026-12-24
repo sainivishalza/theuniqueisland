@@ -2,16 +2,19 @@
 
 namespace App\Filament\Resources\Providers;
 
+use App\Actions\Deals\InvitePartner;
 use App\Filament\Resources\Providers\Pages\ManageProviders;
 use App\Models\Country;
 use App\Models\Provider;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -19,6 +22,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Password;
 
 class ProviderResource extends Resource
 {
@@ -57,7 +61,22 @@ class ProviderResource extends Resource
         return $table->columns([
             TextColumn::make('name')->searchable(), TextColumn::make('kind'), TextColumn::make('country_code'),
             TextColumn::make('invite_status')->label('Invitation')->badge(), IconColumn::make('is_published')->boolean(),
-        ])->recordActions([EditAction::make(), DeleteAction::make()]);
+        ])->recordActions([
+            Action::make('invitePartner')->label('Invite to partner area')->icon('heroicon-o-key')->requiresConfirmation()
+                ->modalDescription('Emails this firm a link to set its password. In its partner area it sees only the deals you put it on, and talks there with the buyer and you.')
+                ->visible(fn (Provider $r) => $r->is_published && filled($r->email))
+                ->action(function (Provider $r) {
+                    try {
+                        $status = app(InvitePartner::class)($r);
+                    } catch (\RuntimeException $e) {
+                        Notification::make()->title('Not invited')->body($e->getMessage())->warning()->send();
+
+                        return;
+                    }
+                    Notification::make()->title($status === Password::RESET_LINK_SENT ? 'Invitation sent' : 'Not sent: try again in a minute')->{$status === Password::RESET_LINK_SENT ? 'success' : 'warning'}()->send();
+                }),
+            EditAction::make(), DeleteAction::make(),
+        ]);
     }
 
     public static function getPages(): array

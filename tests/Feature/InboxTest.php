@@ -74,7 +74,7 @@ it('shows a tab for each channel with its unread count and lists only that chann
     $page = Livewire::actingAs($this->admin)->test(ManageConversations::class);
     $page->assertCanSeeTableRecords([$email, $whatsapp]);
     $tabs = $page->instance()->getTabs();
-    expect(array_keys($tabs))->toBe(['all', 'email', 'whatsapp', 'facebook', 'instagram'])
+    expect(array_keys($tabs))->toBe(['all', 'email', 'whatsapp', 'facebook', 'instagram', 'deal'])
         ->and($tabs['all']->getBadge())->toEqual(3)->and($tabs['whatsapp']->getBadge())->toEqual(2)->and($tabs['facebook']->getBadge())->toBeNull();
 
     $page->set('activeTab', 'whatsapp')->assertCanSeeTableRecords([$whatsapp])->assertCanNotSeeTableRecords([$email]);
