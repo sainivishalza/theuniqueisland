@@ -204,7 +204,8 @@ it('runs the site chat: answers facts, hands offers to the owner, then takes an 
     $this->get('/')->assertDontSee('Ask us about an island');
 
     config(['agent.chat_enabled' => true]);
-    $this->get('/')->assertSee('Ask us about an island');
+    // hx-boost="false": without it htmx reloads the page on Send and the box vanishes before the answer shows.
+    $this->get('/')->assertSee('Ask us about an island')->assertSee('hx-boost="false" @submit.prevent="send()"', false);
 
     $first = $this->postJson('/agent/chat', ['message' => 'Is there fresh water?'])->assertOk()->assertJson(['state' => 'answer'])->json();
     expect($first['reply'])->toContain('fresh water');
