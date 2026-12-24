@@ -2,7 +2,7 @@
 
 use App\Actions\Deals\InvitePartner;
 use App\Actions\Deals\PostDealMessage;
-use App\Actions\Inbox\ReplyInConversation;
+use App\Filament\Resources\Conversations\Pages\ManageConversations;
 use App\Filament\Resources\Providers\Pages\ManageProviders;
 use App\Models\Conversation;
 use App\Models\Deal;
@@ -113,7 +113,9 @@ it('lets our team answer a deal chat from the admin inbox, only in that deal', f
     app(PostDealMessage::class)($this->deal, $this->buyer, 'Any news?');
     $conversation = Conversation::where('channel', 'deal')->sole();
 
-    app(ReplyInConversation::class)($conversation, $this->admin, 'Yes, the lawyer is checking the title.');
+    // Through the inbox screen itself, where a deal chat has no subject field.
+    Livewire::actingAs($this->admin)->test(ManageConversations::class)
+        ->callTableAction('reply', $conversation, ['body' => 'Yes, the lawyer is checking the title.'])->assertHasNoTableActionErrors()->assertNotified('Sent to '.$conversation->contact_key);
 
     $reply = DealMessage::latest('id')->first();
     expect($reply->role)->toBe('admin')->and($reply->deal_id)->toBe($this->deal->id)->and($conversation->fresh()->unread)->toBe(0);
