@@ -103,7 +103,7 @@ class HostsTable
                     ->schema([Select::make('language')->options(['en' => 'English', 'es' => 'Spanish', 'fr' => 'French', 'fil' => 'Filipino', 'zh' => 'Chinese', 'ar' => 'Arabic'])->required()])
                     ->action(fn (Host $r, array $data) => $r->update($data)),
                 Action::make('login')->label('Send sign-in link')->icon('heroicon-o-key')->requiresConfirmation()
-                    ->modalDescription('Emails this broker a link to set their password. They then see views, enquiries and listings in the host area.')
+                    ->modalDescription('Emails this broker a link to set their password. They then see views, enquiries, listings and the chats of their deals in the host area.')
                     ->action(function (Host $r) {
                         $r->user->assignRole('host');
                         $status = Password::sendResetLink(['email' => $r->user->email]);

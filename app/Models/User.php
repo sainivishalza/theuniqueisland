@@ -101,6 +101,12 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->referral_code;
     }
 
+    /** The partner firm this login belongs to, if the owner invited one. */
+    public function provider(): HasOne
+    {
+        return $this->hasOne(Provider::class);
+    }
+
     public function host(): HasOne
     {
         return $this->hasOne(Host::class);

@@ -8,6 +8,7 @@ use App\Http\Middleware\ApiCacheHeaders;
 use App\Http\Middleware\ApiKeyAuth;
 use App\Http\Middleware\DecoyForCopiers;
 use App\Http\Middleware\EnsureHost;
+use App\Http\Middleware\EnsurePartner;
 use App\Http\Middleware\LookOnlyWhileImpersonating;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -41,6 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'host' => EnsureHost::class,
+            'partner' => EnsurePartner::class,
             'role' => RoleMiddleware::class,
             'api.key' => ApiKeyAuth::class,
             'api.cache' => ApiCacheHeaders::class,

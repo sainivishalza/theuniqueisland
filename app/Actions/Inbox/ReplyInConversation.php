@@ -3,22 +3,30 @@
 namespace App\Actions\Inbox;
 
 use App\Actions\Agent\SendDraft;
+use App\Actions\Deals\PostDealMessage;
 use App\Actions\Mail\BrokerMail;
 use App\Models\AgentDraft;
 use App\Models\Conversation;
+use App\Models\Deal;
 use App\Models\User;
 use App\Support\ChannelNotConnected;
 
 /**
- * Sends a reply from Admin, Inbox. It always goes back on the conversation's own channel, to that conversation's person:
+ * Sends a reply from Admin, Inbox (email, or a deal chat as our team). It always goes back on the conversation's own channel, to that conversation's person:
  * there is no way to pick another channel or address here.
  */
 class ReplyInConversation
 {
-    public function __construct(private BrokerMail $mail, private SendDraft $sendDraft) {}
+    public function __construct(private BrokerMail $mail, private SendDraft $sendDraft, private PostDealMessage $postDealMessage) {}
 
     public function __invoke(Conversation $conversation, User $by, string $body, ?string $subject = null, ?int $draftId = null): void
     {
+        if ($conversation->channel === 'deal') {
+            ($this->postDealMessage)(Deal::findOrFail($conversation->dealId()), $by, $body);
+            $conversation->markRead();
+
+            return;
+        }
         if ($conversation->channel !== 'email') {
             throw new ChannelNotConnected(Conversation::CHANNELS[$conversation->channel] ?? $conversation->channel);
         }

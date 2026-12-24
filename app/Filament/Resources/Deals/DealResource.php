@@ -7,6 +7,7 @@ use App\Filament\Resources\MailMessages\MailMessageResource;
 use App\Models\Deal;
 use App\Models\Host;
 use App\Models\Island;
+use App\Models\Provider;
 use App\Models\Task;
 use App\Support\BuyerRecord;
 use App\Support\BuyerScore;
@@ -47,6 +48,9 @@ class DealResource extends Resource
             TextInput::make('buyer_email')->email()->maxLength(160),
             Select::make('island_id')->label('Island')->options(fn () => Island::get()->mapWithKeys(fn (Island $i) => [$i->id => $i->getTranslation('title', 'en')]))->searchable(),
             Select::make('host_id')->label('Host or broker')->options(fn () => Host::orderBy('display_name')->pluck('display_name', 'id'))->searchable(),
+            Select::make('provider_id')->label('Partner firm in the deal chat')->searchable()
+                ->options(fn () => Provider::where('is_published', true)->orderBy('name')->pluck('name', 'id'))
+                ->helperText('Only published firms. The firm sees this deal in its partner area once you have invited it there.'),
             Select::make('stage')->options(Deal::STAGES)->default('lead')->required(),
             Select::make('currency')->options(array_combine(Currency::SUPPORTED, Currency::SUPPORTED))->default('USD')->required(),
             TextInput::make('sale_value')->label('Sale or rental value')->numeric()->minValue(0),

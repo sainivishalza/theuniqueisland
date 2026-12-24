@@ -61,7 +61,7 @@ class ConversationResource extends Resource
                 TextColumn::make('channel')->label('')->badge()
                     ->formatStateUsing(fn (string $state) => Conversation::CHANNELS[$state] ?? $state)
                     ->icon(fn (string $state) => Conversation::ICONS[$state] ?? null)
-                    ->color(fn (string $state) => ['email' => 'gray', 'whatsapp' => 'success', 'facebook' => 'info', 'instagram' => 'warning'][$state] ?? 'gray'),
+                    ->color(fn (string $state) => ['email' => 'gray', 'whatsapp' => 'success', 'facebook' => 'info', 'instagram' => 'warning', 'deal' => 'primary'][$state] ?? 'gray'),
                 TextColumn::make('contact_name')->label('From')->searchable(['contact_name', 'contact_key'])
                     ->state(fn (Conversation $r) => $r->contact_name ?: $r->contact_key)
                     ->description(fn (Conversation $r) => $r->contact_name ? $r->contact_key : null)
@@ -78,8 +78,8 @@ class ConversationResource extends Resource
                     ->modalSubmitAction(false)->mountUsing(fn (Conversation $record) => $record->markRead()),
                 Action::make('reply')->icon('heroicon-o-paper-airplane')
                     ->label(fn (Conversation $r) => 'Reply by '.(Conversation::CHANNELS[$r->channel] ?? $r->channel))
-                    ->disabled(fn (Conversation $r) => $r->channel !== 'email')
-                    ->tooltip(fn (Conversation $r) => $r->channel !== 'email' ? (Conversation::CHANNELS[$r->channel] ?? $r->channel).' is not connected yet, so replies cannot go out on it.' : null)
+                    ->disabled(fn (Conversation $r) => ! in_array($r->channel, ['email', 'deal'], true))
+                    ->tooltip(fn (Conversation $r) => ! in_array($r->channel, ['email', 'deal'], true) ? (Conversation::CHANNELS[$r->channel] ?? $r->channel).' is not connected yet, so replies cannot go out on it.' : null)
                     ->modalHeading(fn (Conversation $r) => 'Reply to '.($r->contact_name ?: $r->contact_key))
                     ->modalDescription('It goes only to this person, on this conversation\'s own channel. Check the agent\'s draft before you send it.')
                     ->fillForm(function (Conversation $r) {
@@ -89,7 +89,7 @@ class ConversationResource extends Resource
                     })
                     ->schema([
                         Hidden::make('draft_id'),
-                        TextInput::make('subject')->required()->maxLength(200),
+                        TextInput::make('subject')->required(fn (Conversation $record) => $record->channel === 'email')->visible(fn (Conversation $record) => $record->channel === 'email')->maxLength(200),
                         Textarea::make('body')->label('Message')->rows(12)->required()->maxLength(10000),
                     ])
                     ->action(function (Conversation $record, array $data) {

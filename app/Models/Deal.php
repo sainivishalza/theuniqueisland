@@ -15,7 +15,7 @@ class Deal extends Model
 
     public const STAGES = ['lead' => 'Lead', 'viewing' => 'Viewing', 'offer' => 'Offer', 'contract' => 'Contract', 'closed' => 'Closed', 'lost' => 'Lost'];
 
-    protected $fillable = ['island_id', 'host_id', 'enquiry_id', 'buyer_name', 'buyer_email', 'stage', 'currency', 'sale_value', 'commission_percent', 'paid_on', 'notes', 'checklist', 'agent_paused_at', 'buyer_score', 'buyer_signals', 'scored_at'];
+    protected $fillable = ['island_id', 'host_id', 'enquiry_id', 'buyer_name', 'buyer_email', 'stage', 'currency', 'sale_value', 'commission_percent', 'paid_on', 'notes', 'checklist', 'agent_paused_at', 'buyer_score', 'buyer_signals', 'scored_at', 'provider_id'];
 
     public const CHECKLIST = ['id' => 'Passport or ID ready', 'funds' => 'Proof of funds ready', 'lawyer' => 'Independent local lawyer appointed', 'permit' => 'Checked whether a foreign buyer permit is needed', 'visit' => 'Island visited or live walkthrough done', 'title' => 'Title and boundaries checked by your lawyer'];
 
@@ -41,6 +41,17 @@ class Deal extends Model
     public function offers(): HasMany
     {
         return $this->hasMany(DealOffer::class)->latest()->latest('id');
+    }
+
+    /** The partner firm (lawyer, company formation, visas) the owner put on this deal. */
+    public function provider(): BelongsTo
+    {
+        return $this->belongsTo(Provider::class);
+    }
+
+    public function messages(): HasMany
+    {
+        return $this->hasMany(DealMessage::class)->oldest('id');
     }
 
     public function island(): BelongsTo

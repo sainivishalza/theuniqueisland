@@ -20,6 +20,7 @@ use App\Http\Controllers\Web\CallbackController;
 use App\Http\Controllers\Web\CompareController;
 use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\CurrencyController;
+use App\Http\Controllers\Web\DealRoomController;
 use App\Http\Controllers\Web\DocumentRoomController;
 use App\Http\Controllers\Web\EnquiryController;
 use App\Http\Controllers\Web\FavouriteController;
@@ -33,6 +34,7 @@ use App\Http\Controllers\Web\NearbyController;
 use App\Http\Controllers\Web\NewsController;
 use App\Http\Controllers\Web\NewsletterController;
 use App\Http\Controllers\Web\PageController;
+use App\Http\Controllers\Web\PartnerController;
 use App\Http\Controllers\Web\PassportController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PinController;
@@ -273,6 +275,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/export', [AccountController::class, 'export'])->name('account.export');
     Route::delete('/account', [AccountController::class, 'destroy'])->name('account.destroy');
     Route::post('/island/{island:slug}/review', [ReviewController::class, 'store'])->name('reviews.store');
+
+    // Each deal's private chat, for the buyer, the host or broker, the partner firm and our team.
+    Route::get('/account/deals', [DealRoomController::class, 'index'])->name('deals.index');
+    Route::get('/account/deals/{deal}', [DealRoomController::class, 'show'])->name('deals.show');
+    Route::get('/account/deals/{deal}/messages', [DealRoomController::class, 'messages'])->middleware('throttle:60,1')->name('deals.messages');
+    Route::post('/account/deals/{deal}/messages', [DealRoomController::class, 'store'])->middleware('throttle:20,1')->name('deals.messages.store');
+    Route::post('/account/deals/{deal}/messages/{message}/report', [DealRoomController::class, 'report'])->middleware('throttle:10,1')->name('deals.messages.report');
+    Route::post('/account/deals/{deal}/block/{user}', [DealRoomController::class, 'block'])->middleware('throttle:10,1')->name('deals.block');
+    Route::get('/partner', PartnerController::class)->middleware('partner')->name('partner.dashboard');
 
     Route::post('/host/apply', [BecomeHostController::class, 'apply'])->name('host.apply');
 

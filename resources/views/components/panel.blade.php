@@ -8,6 +8,7 @@
         ['documents.index', 'Documents', 'M7 3h7l5 5v13H7zM14 3v5h5M9 13h6M9 17h6'],
         ['searches.index', 'Saved searches', 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4'],
         ['account.enquiries', 'My enquiries', 'M4 5h16v12H8l-4 4z'],
+        ['deals.index', 'Deal chats', 'M7 8h10M7 12h6M4 5h16v12H9l-5 4z'],
         ['account.profile', 'Profile', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.500-4 4.500-6 8-6s6.500 2 8 6'],
         ['security.show', 'Security', 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z'],
     ]];
@@ -19,6 +20,9 @@
             ['host.plan', 'Plan', 'M12 3l2.700 5.600 6 .900-4.400 4.300 1 6-5.300-2.800-5.300 2.800 1-6L3.300 9.500l6-.900z'],
             ['host.import', 'Import', 'M12 15V4M8 8l4-4 4 4M4 15v5h16v-5'],
         ];
+    }
+    if ($user->hasRole('partner') && $user->provider?->is_published) {
+        $groups['Partner firm'] = [['partner.dashboard', 'My deals', 'M4 7h16v12H4zM9 7V5h6v2']];
     }
     $photo = $user->host?->photoUrl();
 @endphp
