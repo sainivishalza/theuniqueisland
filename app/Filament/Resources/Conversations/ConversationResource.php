@@ -108,7 +108,7 @@ class ConversationResource extends Resource
                     ])
                     ->action(function (Conversation $record, array $data) {
                         try {
-                            app(ReplyInConversation::class)($record, auth()->user(), $data['body'], $data['subject'], $data['draft_id'] ? (int) $data['draft_id'] : null);
+                            app(ReplyInConversation::class)($record, auth()->user(), $data['body'], $data['subject'] ?? null, filled($data['draft_id'] ?? null) ? (int) $data['draft_id'] : null);
                         } catch (ChannelNotConnected $e) {
                             Notification::make()->title($e->getMessage().' is not connected yet')->body('Nothing was sent.')->warning()->send();
 

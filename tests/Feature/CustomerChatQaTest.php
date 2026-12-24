@@ -1,7 +1,7 @@
 <?php
 
 use App\Actions\Chat\AccountChatMessage;
-use App\Actions\Inbox\ReplyInConversation;
+use App\Filament\Resources\Conversations\Pages\ManageConversations;
 use App\Filament\Resources\IslandQuestions\Pages\ListIslandQuestions;
 use App\Models\AgentChat;
 use App\Models\Conversation;
@@ -73,7 +73,8 @@ it('brings our team into the same chat when a person is needed, and the team ans
     $this->actingAs($this->customer)->post(route('account.assistant.store'), ['message' => 'Also, can I visit in March?'])->assertRedirect(route('account.assistant').'#latest');
     expect($conversation->fresh()->unread)->toBe(2)->and(count($chat->fresh()->messages))->toBe(2);
 
-    app(ReplyInConversation::class)($conversation->fresh(), $this->admin, 'Thank you Ana, Vishal will call you today.');
+    Livewire::actingAs($this->admin)->test(ManageConversations::class)
+        ->callTableAction('reply', $conversation->fresh(), ['body' => 'Thank you Ana, Vishal will call you today.'])->assertHasNoTableActionErrors()->assertNotified('Sent to chat:'.$chat->id);
     expect(collect($chat->fresh()->messages)->last()['role'])->toBe('team')->and($conversation->fresh()->unread)->toBe(0);
     Notification::assertSentTo($this->customer, TeamAnsweredChat::class);
     $this->actingAs($this->customer)->get(route('account.assistant.messages'))->assertSee('Vishal will call you today')->assertSee('The Unique Island team');
