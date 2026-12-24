@@ -94,7 +94,8 @@ class Conversation extends Model
                     'file' => $m->attachment_path ? ['name' => $m->attachment_name, 'url' => route('deals.file', [$m->deal_id, $m->id])] : null])->values()->all();
         }
 
-        return $this->channelMessages()->latest('sent_at')->limit($limit)->get()->reverse()
+        // reorder(): the relation is oldest-first, which would hand back the oldest messages instead of the latest.
+        return $this->channelMessages()->reorder()->latest('sent_at')->latest('id')->limit($limit)->get()->reverse()
             ->map(fn (ChannelMessage $m) => ['direction' => $m->direction, 'kind' => $m->kind, 'subject' => null, 'body' => $m->body, 'at' => $m->sent_at])->values()->all();
     }
 

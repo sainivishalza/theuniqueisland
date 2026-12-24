@@ -20,6 +20,9 @@ class ManageConversations extends ManageRecords
         $waiting = SocialPost::whereIn('status', ['draft', 'scheduled'])->count();
 
         return [
+            // New messages without reloading the whole page: pressing it re-reads the list and the unread counts.
+            Action::make('refresh')->label('Refresh')->icon('heroicon-o-arrow-path')->color('gray')
+                ->action(fn () => $this->flushCachedTableRecords()),
             Action::make('posts')->label('Social posts and schedule'.($waiting ? ' ('.$waiting.')' : ''))->icon('heroicon-o-megaphone')->color('gray')
                 ->url(SocialPostResource::getUrl()),
             SocialPostResource::draftAction(),

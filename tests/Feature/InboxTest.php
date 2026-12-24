@@ -2,6 +2,7 @@
 
 use App\Actions\Inbox\ReplyInConversation;
 use App\Actions\Mail\BrokerMail;
+use App\Filament\Resources\AgentDrafts\Pages\ManageAgentDrafts;
 use App\Filament\Resources\Conversations\Pages\ManageConversations;
 use App\Models\AgentDraft;
 use App\Models\ChannelMessage;
@@ -109,4 +110,24 @@ it('keeps the inbox for admins only', function () {
     $host->assignRole('host');
 
     $this->actingAs($host)->get('/admin/conversations')->assertForbidden();
+});
+
+it('has a refresh button in the inbox and opens a conversation in its own scrolling box', function () {
+    $conversation = Conversation::create(['channel' => 'facebook', 'contact_key' => 'dm:1', 'contact_name' => 'Ana', 'last_message_at' => now()]);
+
+    Livewire::actingAs($this->admin)->test(ManageConversations::class)
+        ->assertActionExists('refresh')->callAction('refresh')->assertOk()
+        ->mountTableAction('open', $conversation)->assertOk();
+    expect(view('filament.conversation', ['conversation' => $conversation, 'thread' => $conversation->thread(), 'draft' => null])->render())->toContain('data-thread', 'wire:click="$refresh"');
+    Livewire::actingAs($this->admin)->test(ManageAgentDrafts::class)->assertActionExists('refresh')->callAction('refresh')->assertOk();
+});
+
+it('shows the latest messages of a long chat, oldest of them first', function () {
+    $conversation = Conversation::create(['channel' => 'instagram', 'contact_key' => 'dm:2', 'last_message_at' => now()]);
+    foreach (range(1, 60) as $i) {
+        $conversation->channelMessages()->create(['direction' => 'in', 'kind' => 'message', 'body' => "m{$i}", 'sent_at' => now()->subMinutes(61 - $i)]);
+    }
+
+    $bodies = collect($conversation->thread())->pluck('body');
+    expect($bodies)->toHaveCount(50)->and($bodies->first())->toBe('m11')->and($bodies->last())->toBe('m60');
 });
