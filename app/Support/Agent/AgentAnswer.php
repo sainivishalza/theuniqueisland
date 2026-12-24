@@ -15,6 +15,8 @@ final readonly class AgentAnswer
         public string $model = '',
         public int $inputTokens = 0,
         public int $outputTokens = 0,
+        /** @var array<string, mixed> everything the model returned, for jobs that ask for more than a reply */
+        public array $data = [],
     ) {}
 
     /** @param array<string, mixed> $data decoded from the model's JSON */
@@ -22,6 +24,6 @@ final readonly class AgentAnswer
     {
         $intent = in_array($data['intent'] ?? null, self::INTENTS, true) ? $data['intent'] : 'general';
 
-        return new self(trim((string) ($data['reply'] ?? '')), $intent, (bool) ($data['handoff'] ?? true), trim((string) ($data['handoff_reason'] ?? '')), $model, $in, $out);
+        return new self(trim((string) ($data['reply'] ?? '')), $intent, (bool) ($data['handoff'] ?? true), trim((string) ($data['handoff_reason'] ?? '')), $model, $in, $out, $data);
     }
 }
