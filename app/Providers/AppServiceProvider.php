@@ -16,6 +16,7 @@ use App\Models\Redirect;
 use App\Models\Review;
 use App\Models\Testimonial;
 use App\Models\User;
+use App\Settings\AgentSettings;
 use App\Support\Agent\AgentBrain;
 use App\Support\Agent\OpenAiCompatibleBrain;
 use App\Support\PageCache;
@@ -46,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The owner's switches in Admin, AI agent settings take over from config/agent.php once saved.
+        $this->app->booted(fn () => AgentSettings::applyToConfig());
+
         // Outside production a field missing from a model's $fillable list raises an error, so tests catch it. The live site never fails a request over it.
         Model::preventSilentlyDiscardingAttributes(! app()->isProduction());
 
