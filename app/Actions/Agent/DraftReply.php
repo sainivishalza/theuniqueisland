@@ -137,7 +137,7 @@ class DraftReply
         $draft = AgentDraft::create($attributes);
         ($this->handOff)($draft);
         AgentLog::record('handed_off', $draft, ['source' => $draft->source_type]);
-        $this->trackStage($draft->deal, (string) $draft->intent);
+        $this->trackStage($draft->deal, (string) $draft->intent ?: (preg_match('/\b(offer|counter-?offer)\b/i', (string) $draft->incoming) ? 'offer' : ''));
 
         return $draft;
     }

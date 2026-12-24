@@ -91,7 +91,7 @@ TXT;
         $text = preg_replace('/[\w.+-]+@[\w-]+(\.[\w-]+)+/', '[email]', $text);
 
         // A run of nine or more digits is a phone number; dates (eight digits) and prices with commas are left alone.
-        return (string) preg_replace_callback('/(?<![\w.,])\+?\d[\d\s().-]{7,}\d(?![\w.,])/', fn (array $m) => preg_match_all('/\d/', $m[0]) >= 9 ? '[phone]' : $m[0], (string) $text);
+        return (string) preg_replace_callback('/(?<![\w.,])\+?\d[\d\s().-]{7,}\d(?!\w|[.,]\d)/', fn (array $m) => preg_match_all('/\d/', $m[0]) >= 9 ? '[phone]' : $m[0], (string) $text);
     }
 
     /** @param array<int, array{0: string, 1: string}> $thread earlier messages as [who, text], oldest first */

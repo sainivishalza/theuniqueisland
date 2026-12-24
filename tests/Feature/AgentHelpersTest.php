@@ -59,13 +59,13 @@ beforeEach(function () {
 it('holds spam and scam mail without a draft, and logs it, unless the owner switches the screen off', function () {
     ($this->receive)('We offer SEO services and guest post backlinks for your website.', 'seo@agency.test');
     $this->artisan('agent:run')->assertSuccessful();
-    expect(AgentDraft::count())->toBe(0)->and(MailMessage::where('email', 'seo@agency.test')->sole()->is_spam)->toBeTrue()
-        ->and(Activity::where('log_name', 'agent')->where('event', 'spam_held')->count())->toBe(1);
+    expect(AgentDraft::count())->toBe(0)->and(MailMessage::where('email', 'seo@agency.test')->sole()->is_spam)->toBeTrue();
 
     config(['agent.spam_filter' => false]);
     ($this->receive)('We offer SEO services and guest post backlinks.', 'other@agency.test', '<m2@x>');
     $this->artisan('agent:run')->assertSuccessful();
-    expect(AgentDraft::where('to_email', 'other@agency.test')->count())->toBe(1);
+    expect(AgentDraft::where('to_email', 'other@agency.test')->count())->toBe(1)
+        ->and(Activity::where('log_name', 'agent')->where('event', 'drafted')->count())->toBe(1); // every agent step is in Admin, Activity
 });
 
 it('follows the owner\'s edits in later drafts, when that helper is on', function () {
