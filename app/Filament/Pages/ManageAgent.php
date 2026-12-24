@@ -49,6 +49,9 @@ class ManageAgent extends SettingsPage
                 TextInput::make('chat_max_messages')->label('Most visitor messages in one chat')->numeric()->integer()->minValue(2)->maxValue(50)->required(),
                 TextInput::make('chat_daily_limit')->label('Most messages per visitor per day')->numeric()->integer()->minValue(5)->maxValue(200)->required(),
             ])->columns(3),
+            Section::make('Public questions and answers')->description('Visitors ask on an island page or on the questions page. Hosts and the agent may answer; you decide what is shown.')->schema([
+                Toggle::make('qa_needs_approval')->label('Answers wait for my approval before they are shown'),
+            ]),
             Section::make('Outreach to brokers, owners and lawyers')->description('Drafts invitations each morning. You send each one from AI agent; anyone who says no is never written to again.')->schema([
                 Toggle::make('outreach_enabled')->label('Draft invitations'),
                 TextInput::make('outreach_per_day')->label('Most invitations and follow-ups sent per day')->numeric()->integer()->minValue(1)->maxValue(100)->required(),

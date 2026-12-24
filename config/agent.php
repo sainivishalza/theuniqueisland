@@ -37,6 +37,9 @@ return [
     /** Whether the agent may also hand a conversation over when it judges that a real person should take it from here. */
     'handoff_on_judgement' => true,
 
+    /** Whether answers to public questions wait for the owner's approval before they are shown. */
+    'qa_needs_approval' => true,
+
     /** Whether the agent drafts invitations each morning. */
     'outreach_enabled' => true,
 

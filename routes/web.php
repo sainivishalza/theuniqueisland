@@ -12,6 +12,7 @@ use App\Http\Controllers\Host\PhotoController;
 use App\Http\Controllers\Host\PlanController;
 use App\Http\Controllers\Host\RenewLinkController;
 use App\Http\Controllers\Host\TourController;
+use App\Http\Controllers\Web\AccountChatController;
 use App\Http\Controllers\Web\AgentChatController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BrokerController;
@@ -39,6 +40,7 @@ use App\Http\Controllers\Web\PassportController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PinController;
 use App\Http\Controllers\Web\PlansController;
+use App\Http\Controllers\Web\PublicQuestionsController;
 use App\Http\Controllers\Web\QuestionController;
 use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\SavedSearchController;
@@ -94,6 +96,8 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/wanted', [WantedController::class, 'index'])->name('wanted');
     Route::post('/wanted', [WantedController::class, 'store'])->middleware(['throttle:3,10', ProtectAgainstSpam::class])->name('wanted.store');
     Route::post('/wanted/{post}/reply', [WantedController::class, 'reply'])->whereNumber('post')->middleware(['auth', 'verified', 'throttle:10,60'])->name('wanted.reply');
+    Route::get('/questions', [PublicQuestionsController::class, 'index'])->name('questions.index');
+    Route::post('/questions', [PublicQuestionsController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('questions.store');
     Route::post('/call-request', [CallbackController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('callback.store');
     Route::get('/scam-alerts', ScamAlertController::class)->name('scam-alerts');
     Route::get('/plans', PlansController::class)->name('plans');
@@ -275,6 +279,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/export', [AccountController::class, 'export'])->name('account.export');
     Route::delete('/account', [AccountController::class, 'destroy'])->name('account.destroy');
     Route::post('/island/{island:slug}/review', [ReviewController::class, 'store'])->name('reviews.store');
+
+    // "Ask us": the agent answers first, our team takes over in the same chat.
+    Route::get('/account/assistant', [AccountChatController::class, 'show'])->name('account.assistant');
+    Route::get('/account/assistant/messages', [AccountChatController::class, 'messages'])->middleware('throttle:60,1')->name('account.assistant.messages');
+    Route::post('/account/assistant', [AccountChatController::class, 'store'])->middleware('throttle:10,1')->name('account.assistant.store');
 
     // Each deal's private chat, for the buyer, the host or broker, the partner firm and our team.
     Route::get('/account/deals', [DealRoomController::class, 'index'])->name('deals.index');

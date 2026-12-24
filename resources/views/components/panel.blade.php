@@ -8,6 +8,7 @@
         ['documents.index', 'Documents', 'M7 3h7l5 5v13H7zM14 3v5h5M9 13h6M9 17h6'],
         ['searches.index', 'Saved searches', 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4'],
         ['account.enquiries', 'My enquiries', 'M4 5h16v12H8l-4 4z'],
+        ['account.assistant', 'Ask us', 'M12 3a9 9 0 1 1-4.500 16.800L3 21l1.200-4.500A9 9 0 0 1 12 3z'],
         ['deals.index', 'Deal chats', 'M7 8h10M7 12h6M4 5h16v12H9l-5 4z'],
         ['account.profile', 'Profile', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.500-4 4.500-6 8-6s6.500 2 8 6'],
         ['security.show', 'Security', 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z'],

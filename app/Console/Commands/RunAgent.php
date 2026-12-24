@@ -2,9 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\Agent\DraftPublicAnswer;
 use App\Actions\Agent\DraftReply;
 use App\Models\AgentDraft;
 use App\Models\Enquiry;
+use App\Models\IslandQuestion;
 use App\Models\MailMessage;
 use App\Support\Agent\AgentBrain;
 use Illuminate\Console\Command;
@@ -16,7 +18,7 @@ class RunAgent extends Command
 
     protected $description = 'Draft AI replies to new mail and enquiries (a person approves each one)';
 
-    public function handle(DraftReply $draft, AgentBrain $brain): int
+    public function handle(DraftReply $draft, AgentBrain $brain, DraftPublicAnswer $publicAnswer): int
     {
         if (! config('agent.enabled') || ! $brain->configured()) {
             $this->info('The agent is off or has no AI provider.');
@@ -37,6 +39,10 @@ class RunAgent extends Command
             ->whereNotIn('id', AgentDraft::where('source_type', 'enquiry')->select('source_id'))->oldest('id')->limit($left)->get();
         foreach ($enquiries as $enquiry) {
             $done += $draft->forEnquiry($enquiry) ? 1 : 0;
+        }
+        // General public questions get a draft answer that waits for the owner's approval.
+        foreach (IslandQuestion::where('status', 'pending')->whereNull('island_id')->whereNull('answer')->oldest('id')->limit($left)->get() as $question) {
+            $done += $publicAnswer($question) ? 1 : 0;
         }
         $this->info("{$done} message(s) handled.");
 

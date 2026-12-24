@@ -18,6 +18,8 @@ class AgentSettings extends Settings
 
     public bool $handoff_on_judgement;
 
+    public bool $qa_needs_approval;
+
     public bool $chat_enabled;
 
     public int $chat_max_messages;
@@ -39,7 +41,7 @@ class AgentSettings extends Settings
         try {
             $s = app(self::class);
             config([
-                'agent.enabled' => $s->enabled, 'agent.alert_email' => $s->alert_email ?: config('agent.alert_email'), 'agent.batch' => $s->batch, 'agent.handoff_on_judgement' => $s->handoff_on_judgement,
+                'agent.enabled' => $s->enabled, 'agent.alert_email' => $s->alert_email ?: config('agent.alert_email'), 'agent.batch' => $s->batch, 'agent.handoff_on_judgement' => $s->handoff_on_judgement, 'agent.qa_needs_approval' => $s->qa_needs_approval,
                 'agent.chat_enabled' => $s->chat_enabled, 'agent.chat_max_messages' => $s->chat_max_messages, 'agent.chat_daily_limit' => $s->chat_daily_limit,
                 'agent.outreach_enabled' => $s->outreach_enabled, 'agent.outreach_per_day' => $s->outreach_per_day,
             ]);

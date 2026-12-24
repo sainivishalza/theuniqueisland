@@ -22,6 +22,8 @@ class IslandQuestion extends Model
         return $this->belongsTo(Island::class);
     }
 
+    public const STATUSES = ['pending' => 'Waiting for an answer', 'review' => 'Answered, waiting for your approval', 'published' => 'Shown on the site', 'hidden' => 'Hidden'];
+
     /** Only answered, published questions are shown to the public. */
     public function scopePublished(Builder $query): Builder
     {

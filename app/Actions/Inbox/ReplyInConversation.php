@@ -3,8 +3,10 @@
 namespace App\Actions\Inbox;
 
 use App\Actions\Agent\SendDraft;
+use App\Actions\Chat\AccountChatMessage;
 use App\Actions\Deals\PostDealMessage;
 use App\Actions\Mail\BrokerMail;
+use App\Models\AgentChat;
 use App\Models\AgentDraft;
 use App\Models\Conversation;
 use App\Models\Deal;
@@ -21,6 +23,12 @@ class ReplyInConversation
 
     public function __invoke(Conversation $conversation, User $by, string $body, ?string $subject = null, ?int $draftId = null): void
     {
+        if ($conversation->channel === 'site') {
+            AccountChatMessage::teamReply(AgentChat::findOrFail($conversation->chatId()), $body);
+            $conversation->markRead();
+
+            return;
+        }
         if ($conversation->channel === 'deal') {
             ($this->postDealMessage)(Deal::findOrFail($conversation->dealId()), $by, $body);
             $conversation->markRead();

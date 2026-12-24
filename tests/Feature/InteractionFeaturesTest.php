@@ -40,8 +40,11 @@ it('keeps a question private until the host answers it, then shows both on the i
     $this->actingAs($host->user)->get(route('host.questions'))->assertSee('Is there fresh water on the island?')->assertSee('Waiting for your answer');
     $this->actingAs($host->user)->post(route('host.questions.answer', $question), ['answer' => 'Yes, a well and rain tanks.'])->assertRedirect();
 
-    expect($question->fresh()->status)->toBe('published');
+    // The answer waits for our team's approval before anyone sees it.
+    expect($question->fresh()->status)->toBe('review');
     auth()->logout();
+    $this->get('/island/'.$island->slug)->assertDontSee('Yes, a well and rain tanks.');
+    $question->fresh()->update(['status' => 'published']);
     $this->get('/island/'.$island->slug)->assertSee('Is there fresh water on the island?')->assertSee('Yes, a well and rain tanks.')->assertSee('Answered by the host');
 });
 
