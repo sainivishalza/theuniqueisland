@@ -49,6 +49,7 @@ use App\Http\Controllers\Web\SocialAuthController;
 use App\Http\Controllers\Web\StoryController;
 use App\Http\Controllers\Web\TwoFactorController;
 use App\Http\Controllers\Web\WantedController;
+use App\Http\Controllers\Web\WhatsAppWebhookController;
 use App\Models\Island;
 use App\Models\Page;
 use App\Support\Area;
@@ -158,6 +159,9 @@ Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class,
 Route::get('/directory/no-thanks/{provider}', [InfoController::class, 'declineInvite'])->middleware(['signed', 'throttle:30,1'])->name('provider.decline');
 
 // The AI chat box (only answers when switched on and an AI provider is set up).
+// WhatsApp Business webhook (Meta). Signed by Meta, so no CSRF token; switched off until the owner connects WhatsApp in Admin.
+Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify'])->middleware('throttle:30,1')->name('webhooks.whatsapp.verify');
+Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive'])->middleware('throttle:600,1')->withoutMiddleware([PreventRequestForgery::class])->name('webhooks.whatsapp');
 Route::post('/agent/chat', AgentChatController::class)->middleware('throttle:10,1')->name('agent.chat');
 
 // A broker's private page, reached only through the signed link we email them. Opening it changes nothing.

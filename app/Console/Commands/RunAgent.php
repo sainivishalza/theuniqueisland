@@ -5,10 +5,12 @@ namespace App\Console\Commands;
 use App\Actions\Agent\DraftPublicAnswer;
 use App\Actions\Agent\DraftReply;
 use App\Models\AgentDraft;
+use App\Models\ChannelMessage;
 use App\Models\Enquiry;
 use App\Models\IslandQuestion;
 use App\Models\MailMessage;
 use App\Support\Agent\AgentBrain;
+use App\Support\Channels\WhatsApp;
 use Illuminate\Console\Command;
 
 /** Writes the agent's replies to new mail and enquiries from the last three days. Nothing is sent: replies wait in Admin, Agent. */
@@ -18,7 +20,7 @@ class RunAgent extends Command
 
     protected $description = 'Draft AI replies to new mail and enquiries (a person approves each one)';
 
-    public function handle(DraftReply $draft, AgentBrain $brain, DraftPublicAnswer $publicAnswer): int
+    public function handle(DraftReply $draft, AgentBrain $brain, DraftPublicAnswer $publicAnswer, WhatsApp $whatsapp): int
     {
         if (! config('agent.enabled') || ! $brain->configured()) {
             $this->info('The agent is off or has no AI provider.');
@@ -40,6 +42,16 @@ class RunAgent extends Command
         foreach ($enquiries as $enquiry) {
             $done += $draft->forEnquiry($enquiry) ? 1 : 0;
         }
+        // WhatsApp messages, once WhatsApp is connected: drafts wait in Admin, Inbox, WhatsApp.
+        if ($whatsapp->connected()) {
+            $messages = ChannelMessage::with('conversation')->where('direction', 'in')->where('created_at', '>=', now()->subDays(1))
+                ->whereHas('conversation', fn ($q) => $q->where('channel', 'whatsapp'))
+                ->whereNotIn('id', AgentDraft::where('source_type', 'whatsapp')->select('source_id'))->oldest('id')->limit($left)->get();
+            foreach ($messages as $message) {
+                $done += $draft->forChannelMessage($message) ? 1 : 0;
+            }
+        }
+
         // General public questions get a draft answer that waits for the owner's approval.
         foreach (IslandQuestion::where('status', 'pending')->whereNull('island_id')->whereNull('answer')->oldest('id')->limit($left)->get() as $question) {
             $done += $publicAnswer($question) ? 1 : 0;

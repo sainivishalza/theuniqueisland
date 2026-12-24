@@ -3,6 +3,8 @@
 namespace App\Actions\Agent;
 
 use App\Models\AgentDraft;
+use App\Models\ChannelMessage;
+use App\Models\Conversation;
 use App\Models\Deal;
 use App\Models\Enquiry;
 use App\Models\Host;
@@ -57,12 +59,28 @@ class DraftReply
         return $this->run('enquiry', $enquiry->id, Str::lower($enquiry->email), $enquiry->name, 'Your enquiry about '.($island?->getTranslation('title', 'en') ?: 'an island'), $text, 'buyer or renter', $island, null, $enquiry->deal, [], $island?->host_id);
     }
 
+    /** A WhatsApp (or later Facebook or Instagram) message: the draft is answered from Admin, Inbox, on the same channel. */
+    public function forChannelMessage(ChannelMessage $message): ?AgentDraft
+    {
+        $conversation = $message->conversation;
+        if ($message->direction !== 'in' || ! $conversation || $this->drafted($conversation->channel, $message->id)) {
+            return null;
+        }
+        $thread = $conversation->channelMessages()->where('id', '<', $message->id)->reorder()->latest('id')->limit(6)->get()->reverse()
+            ->map(fn (ChannelMessage $m) => [$m->direction === 'in' ? 'them' : 'us', $m->body])->values()->all();
+        $label = Conversation::CHANNELS[$conversation->channel] ?? $conversation->channel;
+        $draft = $this->run($conversation->channel, $message->id, null, $conversation->contact_name, $label.' message', $message->body, 'buyer or visitor writing on '.$label.' (keep the reply short, like a chat message, and leave out the signature)', null, null, null, $thread);
+        $draft?->update(['conversation_id' => $conversation->id]);
+
+        return $draft;
+    }
+
     private function drafted(string $type, int $id): bool
     {
         return AgentDraft::where('source_type', $type)->where('source_id', $id)->exists();
     }
 
-    private function run(string $type, int $id, string $to, ?string $name, string $subject, string $text, string $kind, ?Island $island, ?Host $host, ?Deal $deal, array $thread, ?int $hostId = null): ?AgentDraft
+    private function run(string $type, int $id, ?string $to, ?string $name, string $subject, string $text, string $kind, ?Island $island, ?Host $host, ?Deal $deal, array $thread, ?int $hostId = null): ?AgentDraft
     {
         if (! $this->brain->configured()) {
             return null;

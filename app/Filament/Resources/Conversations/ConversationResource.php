@@ -8,6 +8,8 @@ use App\Models\AgentDraft;
 use App\Models\Conversation;
 use App\Support\Agent\OutreachNotAllowed;
 use App\Support\ChannelNotConnected;
+use App\Support\Channels\ChannelRefused;
+use App\Support\Channels\WhatsApp;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
@@ -47,9 +49,21 @@ class ConversationResource extends Resource
     /** The agent's unsent reply for this person, if it wrote one. */
     public static function pendingDraft(Conversation $conversation): ?AgentDraft
     {
-        return $conversation->channel === 'email'
-            ? AgentDraft::where('to_email', $conversation->contact_key)->where('status', 'draft')->latest()->first()
-            : null;
+        return match ($conversation->channel) {
+            'email' => AgentDraft::where('to_email', $conversation->contact_key)->where('status', 'draft')->latest()->first(),
+            'whatsapp', 'facebook', 'instagram' => AgentDraft::where('conversation_id', $conversation->id)->where('status', 'draft')->latest()->first(),
+            default => null,
+        };
+    }
+
+    /** Whether a reply can go out on this conversation's own channel now. */
+    public static function canReply(Conversation $conversation): bool
+    {
+        return match ($conversation->channel) {
+            'email', 'deal', 'site' => true,
+            'whatsapp' => app(WhatsApp::class)->connected(),
+            default => false,
+        };
     }
 
     public static function table(Table $table): Table
@@ -78,8 +92,8 @@ class ConversationResource extends Resource
                     ->modalSubmitAction(false)->mountUsing(fn (Conversation $record) => $record->markRead()),
                 Action::make('reply')->icon('heroicon-o-paper-airplane')
                     ->label(fn (Conversation $r) => 'Reply by '.(Conversation::CHANNELS[$r->channel] ?? $r->channel))
-                    ->disabled(fn (Conversation $r) => ! in_array($r->channel, ['email', 'deal', 'site'], true))
-                    ->tooltip(fn (Conversation $r) => ! in_array($r->channel, ['email', 'deal', 'site'], true) ? (Conversation::CHANNELS[$r->channel] ?? $r->channel).' is not connected yet, so replies cannot go out on it.' : null)
+                    ->disabled(fn (Conversation $r) => ! self::canReply($r))
+                    ->tooltip(fn (Conversation $r) => ! self::canReply($r) ? (Conversation::CHANNELS[$r->channel] ?? $r->channel).' is not connected yet, so replies cannot go out on it.' : null)
                     ->modalHeading(fn (Conversation $r) => 'Reply to '.($r->contact_name ?: $r->contact_key))
                     ->modalDescription('It goes only to this person, on this conversation\'s own channel. Check the agent\'s draft before you send it.')
                     ->fillForm(function (Conversation $r) {
@@ -99,7 +113,7 @@ class ConversationResource extends Resource
                             Notification::make()->title($e->getMessage().' is not connected yet')->body('Nothing was sent.')->warning()->send();
 
                             return;
-                        } catch (OutreachNotAllowed $e) {
+                        } catch (OutreachNotAllowed|ChannelRefused $e) {
                             Notification::make()->title('Not sent')->body($e->getMessage())->warning()->send();
 
                             return;
