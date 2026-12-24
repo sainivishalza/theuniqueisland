@@ -32,6 +32,8 @@ class BuyerScore
     public function forText(string $text, array $checklist = []): array
     {
         $text = self::ownWords($text);
+        // The deal saves the ticked items as a list of keys (["funds", "lawyer"]); a map of key => true is read the same way.
+        $checklist = array_is_list($checklist) ? array_fill_keys(array_filter($checklist, 'is_string'), true) : $checklist;
         $signals = [];
         $score = 0;
         foreach (self::SIGNALS as $key => [$label, $points, $pattern]) {

@@ -65,6 +65,14 @@ it('scores a buyer only from their own words and their checklist', function () {
     expect($ticked['score'])->toBe(5)->and($ticked['signals'])->toHaveKeys(['financing', 'funds', 'lawyer'])->and(BuyerScore::label(5))->toBe('Warm');
 });
 
+it('counts what the buyer ticked on their deal page, in the form the deal saves it', function () {
+    $deal = Deal::create(['buyer_name' => 'Ana', 'buyer_email' => 'ana@example.test', 'checklist' => ['funds', 'visit']]);
+
+    app(BuyerScore::class)->refresh($deal);
+
+    expect($deal->fresh()->buyer_score)->toBe(4)->and($deal->fresh()->buyer_signals)->toHaveKeys(['funds', 'visit']);
+});
+
 it('scores open deals every hour so the most serious buyers sort first in admin', function () {
     $island = Island::factory()->create();
     $hot = Deal::fromEnquiry(Enquiry::factory()->create(['island_id' => $island->id, 'email' => 'cash@example.test', 'message' => 'Cash purchase, budget USD 2m, ready to buy.']));
