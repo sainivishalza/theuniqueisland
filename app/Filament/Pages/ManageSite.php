@@ -61,7 +61,7 @@ class ManageSite extends SettingsPage
                     TextInput::make('subject')->required()->maxLength(200),
                     Textarea::make('body')->required()->rows(12)->maxLength(8000),
                     Toggle::make('with_islands')->label('Add the broker\'s island list under it'),
-                    Select::make('use')->label('Also send automatically as')->options(['followup' => 'Follow up after 5 days without a reply', 'monthly' => 'Monthly availability check']),
+                    Select::make('use')->label('Also send automatically as')->options(['followup' => 'Follow-up (now drafted by the AI agent after 7 days, for you to send)', 'monthly' => 'Monthly availability check']),
                 ]),
                 Textarea::make('agreement_terms')->label('Commission agreement text')->rows(10)->required()->helperText('One point per line. {company}, {sale} and {rent} are filled in. Ask a lawyer to check it.'),
             ]),

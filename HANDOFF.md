@@ -215,3 +215,6 @@ New migration `2027_02_04_100000_island_outreach` (`hosts.website`; on `provider
 - **Leads:** `LeadImporter` now also skips an island we already list, or one already found on another site (title without "island/cay/key" plus country).
 - **Goal:** `ListingGoal` and the dashboard widget show live listings out of 1,000, by region, and the pipeline (found, contacted, replied, listing started, listed, declined); the weekly summary has the same line.
 - **Lawyers:** only published directory lawyers (consent date required to publish) are given to the AI, for the island's country; it may name them and point to `/directory`, always saying the site gives no legal advice and the buyer chooses their own lawyer. Hand-over alerts list them too.
+
+## AI agent settings screen (branch `feature/agent-settings`, not deployed)
+New settings migration `2027_02_06_100000_create_agent_settings` (group `agent`, starting from the current `config/agent.php` values). Admin, System, **AI agent settings**: agent on/off, alert address, drafts per run, chat box on/off and its limits, outreach on/off and its daily limit. `AgentSettings::applyToConfig()` runs when the app boots and copies the saved values over `config('agent.*')`, so the code reads one place; before the settings table exists the config file stays in force.

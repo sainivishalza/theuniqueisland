@@ -21,8 +21,8 @@ class DraftOutreach extends Command
 
     public function handle(DraftInvitation $invite): int
     {
-        if (! config('agent.enabled')) {
-            $this->info('The agent is off.');
+        if (! config('agent.enabled') || ! config('agent.outreach_enabled', true)) {
+            $this->info('The agent or its outreach is off.');
 
             return self::SUCCESS;
         }

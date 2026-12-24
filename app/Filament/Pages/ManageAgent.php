@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Filament\Resources\AiProviders\AiProviderResource;
+use App\Settings\AgentSettings;
+use App\Support\Agent\AgentBrain;
+use BackedEnum;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Pages\SettingsPage;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+
+/** One screen for every switch of the AI agent. Nothing here sends anything: each email and message still waits for a person. */
+class ManageAgent extends SettingsPage
+{
+    protected static string $settings = AgentSettings::class;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'System';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
+
+    protected static ?string $navigationLabel = 'AI agent settings';
+
+    protected static ?string $title = 'AI agent settings';
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false;
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        $ready = app(AgentBrain::class)->configured();
+
+        return $schema->components([
+            Section::make('Agent')->description($ready ? 'An AI provider is set up.' : 'No AI provider is set up yet: add one under System, AI providers ('.AiProviderResource::getUrl().'). Until then the agent writes nothing.')->schema([
+                Toggle::make('enabled')->label('Agent on')->helperText('Writes reply drafts for new emails and enquiries, and hands offers, money, contracts and visits to you. Every reply waits for you to send it.'),
+                TextInput::make('alert_email')->label('Send "needs you" alerts to')->email()->maxLength(160)->helperText('Empty uses the contact address in Site settings.'),
+                TextInput::make('batch')->label('Messages drafted per run (every 5 minutes)')->numeric()->integer()->minValue(1)->maxValue(50)->required()
+                    ->helperText('Free AI services allow few requests a day; keep this low on a free plan.'),
+            ])->columns(2),
+            Section::make('Chat box on the site')->description('Its answers show straight away, so it only gives listing facts and general steps, and hands everything else to you.')->schema([
+                Toggle::make('chat_enabled')->label('Show the chat box'),
+                TextInput::make('chat_max_messages')->label('Most visitor messages in one chat')->numeric()->integer()->minValue(2)->maxValue(50)->required(),
+                TextInput::make('chat_daily_limit')->label('Most messages per visitor per day')->numeric()->integer()->minValue(5)->maxValue(200)->required(),
+            ])->columns(3),
+            Section::make('Outreach to brokers, owners and lawyers')->description('Drafts invitations each morning. You send each one from AI agent; anyone who says no is never written to again.')->schema([
+                Toggle::make('outreach_enabled')->label('Draft invitations'),
+                TextInput::make('outreach_per_day')->label('Most invitations and follow-ups sent per day')->numeric()->integer()->minValue(1)->maxValue(100)->required(),
+            ])->columns(2),
+        ]);
+    }
+}
