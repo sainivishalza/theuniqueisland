@@ -219,6 +219,23 @@ it('runs the site chat: answers facts, hands offers to the owner, then takes an 
     expect($draft->fresh()->to_email)->toBe('ana@example.test')->and(AgentChat::sole()->email)->toBe('ana@example.test');
 });
 
+it('tells the chat about the live listings of the country a visitor names', function () {
+    config(['agent.chat_enabled' => true]);
+    $shown = Island::factory()->create(['status' => 'live', 'country_code' => 'PH', 'listing_type' => 'sale', 'sale_price' => 1250000, 'sale_currency' => 'USD', 'title' => ['en' => 'Shown Cay']]);
+    Island::factory()->create(['status' => 'draft', 'country_code' => 'PH', 'title' => ['en' => 'Draft Cay']]);
+    Island::factory()->create(['status' => 'live', 'country_code' => 'PH', 'is_demo' => true, 'title' => ['en' => 'Demo Cay']]);
+
+    $first = $this->postJson('/agent/chat', ['message' => 'Which islands do you sell in the Philippines?'])->assertOk()->json();
+    expect(end($this->brain->prompts))->toContain('Shown Cay', 'USD 1,250,000', '/island/'.$shown->slug, '/buy?country=PH')->not->toContain('Draft Cay', 'Demo Cay');
+
+    // A follow-up without the country keeps talking about it.
+    $this->postJson('/agent/chat', ['message' => 'Which one is biggest?', 'token' => $first['token']])->assertOk();
+    expect(end($this->brain->prompts))->toContain('Shown Cay');
+
+    $this->postJson('/agent/chat', ['message' => 'What do you have?'])->assertOk();
+    expect(end($this->brain->prompts))->toContain('Live listings per country: Philippines: 1');
+});
+
 it('keeps AI keys encrypted, masked in the admin and unchanged when the field is left empty', function () {
     $page = Livewire::actingAs($this->admin)->test(ManageAiProviders::class)
         ->callAction('create', ['name' => 'OpenRouter', 'base_url' => 'https://ai.example.test/v1', 'model' => 'openrouter/free', 'api_key' => 'sk-secret-key-1234', 'is_active' => true])

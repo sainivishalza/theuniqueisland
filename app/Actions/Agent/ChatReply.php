@@ -7,6 +7,7 @@ use App\Models\AgentDraft;
 use App\Support\Agent\AgentBrain;
 use App\Support\Agent\AgentContext;
 use App\Support\Agent\AgentUnavailable;
+use App\Support\Agent\ChatListings;
 use App\Support\Agent\Guardrails;
 use Illuminate\Support\Str;
 
@@ -20,7 +21,7 @@ class ChatReply
 {
     private const EMAIL = '/[\w.+-]+@[\w-]+(\.[\w-]+)+/';
 
-    public function __construct(private AgentBrain $brain, private AgentContext $context, private Guardrails $guard, private HandOff $handOff) {}
+    public function __construct(private AgentBrain $brain, private AgentContext $context, private Guardrails $guard, private HandOff $handOff, private ChatListings $listings) {}
 
     /** @return array{state: string, reply: ?string} */
     public function __invoke(AgentChat $chat, string $text): array
@@ -46,9 +47,12 @@ class ChatReply
         $messages[] = ['role' => 'user', 'text' => $text];
         $reason = $this->guard->handOffReason($text, null);
         $answer = null;
+        // Away from an island page the AI gets the listings of the country being talked about.
+        $found = $chat->island ? ['block' => '', 'amounts' => []]
+            : $this->listings->for(collect($messages)->where('role', 'user')->pluck('text')->reverse()->values()->all());
         if (! $reason) {
             try {
-                $answer = $this->brain->answer(AgentContext::system(chat: true), [['role' => 'user', 'content' => $this->context->prompt('website visitor', null, 'Chat on the website', $text, $chat->island, null, null, $thread)]]);
+                $answer = $this->brain->answer(AgentContext::system(chat: true), [['role' => 'user', 'content' => $this->context->prompt('website visitor', null, 'Chat on the website', $text, $chat->island, null, null, $thread, $found['block'])]]);
             } catch (AgentUnavailable) {
                 $chat->update(['messages' => $messages]);
 
@@ -56,7 +60,7 @@ class ChatReply
             }
             if ($answer->handoff) {
                 $reason = $answer->handoffReason ?: 'The agent was not sure how to answer.';
-            } elseif ($problems = $this->guard->problems($answer->reply, AgentContext::amounts($chat->island))) {
+            } elseif ($problems = $this->guard->problems($answer->reply, [...AgentContext::amounts($chat->island), ...$found['amounts']])) {
                 $reason = 'The chat answer broke a rule: '.implode('; ', $problems).'.';
             }
         }
