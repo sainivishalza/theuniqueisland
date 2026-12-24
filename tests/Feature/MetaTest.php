@@ -254,3 +254,22 @@ it('knows our own Instagram messages even under another id', function () {
 
     expect(Conversation::sole()->contact_key)->toBe('dm:8001')->and(ChannelMessage::sole()->direction)->toBe('out');
 });
+
+it('shows the link of a shared reel, on import and for one filed earlier without it', function () {
+    ($this->connect)();
+    Http::fake([
+        '*/conversations*' => Http::response(['data' => [['participants' => ['data' => [['id' => '999', 'name' => 'Ana']]], 'messages' => ['data' => [
+            ['id' => 'm-new', 'message' => '', 'from' => ['id' => '999'], 'created_time' => now()->toIso8601String()],
+            ['id' => 'm-old', 'message' => '', 'from' => ['id' => '999'], 'created_time' => now()->subHour()->toIso8601String()],
+        ]]]]]),
+        '*/m-new*' => Http::response(['shares' => ['data' => [['link' => 'https://www.instagram.com/reel/ABC/']]]]),
+        '*/m-old*' => Http::response(['is_unsupported' => true]),
+    ]);
+    $chat = Conversation::record('instagram', 'dm:999', 'Ana', 'x', now()->subHour(), true);
+    ChannelMessage::create(['conversation_id' => $chat->id, 'direction' => 'in', 'body' => '[attachment or removed message: open Instagram to see it]', 'external_id' => 'm-old', 'sent_at' => now()->subHour()]);
+
+    app(Meta::class)->importHistory();
+
+    expect(ChannelMessage::where('external_id', 'm-new')->value('body'))->toBe('Reel: https://www.instagram.com/reel/ABC/')
+        ->and(ChannelMessage::where('external_id', 'm-old')->value('body'))->toContain('does not let other apps');
+});

@@ -143,6 +143,44 @@ class Meta
     }
 
     /** @param array<string, mixed> $thread */
+    /** How many messages without text one import may ask Meta about, one request each. */
+    private int $lookups = 100;
+
+    /** What a message without text holds: a shared reel or post, a photo, a video or a file, as links. */
+    private function media(string $channel, string $id): string
+    {
+        $placeholder = '[attachment or removed message: open '.Conversation::CHANNELS[$channel].' to see it]';
+        if ($this->lookups-- <= 0) {
+            return $placeholder;
+        }
+        try {
+            $m = $this->get($id, ['fields' => 'shares{link},attachments'.($channel === 'instagram' ? ',is_unsupported' : '')]);
+        } catch (ChannelRefused|ConnectionException) {
+            return $placeholder;
+        }
+        $lines = [];
+        foreach ((array) ($m['shares']['data'] ?? []) as $share) {
+            $lines[] = $this->linkLine((string) ($share['link'] ?? ''), 'Shared');
+        }
+        foreach ((array) ($m['attachments']['data'] ?? []) as $file) {
+            $lines[] = $this->linkLine((string) ($file['image_data']['url'] ?? ''), 'Photo')
+                ?? $this->linkLine((string) ($file['video_data']['url'] ?? ''), 'Video') ?? $this->linkLine((string) ($file['file_url'] ?? ''), 'File');
+        }
+
+        return implode("\n", array_filter($lines))
+            ?: (($m['is_unsupported'] ?? false) ? '[Instagram does not let other apps show this message: open Instagram to see it]' : $placeholder);
+    }
+
+    /** "Reel: https://..." for a secure link, else nothing: only https addresses from outside are kept. */
+    private function linkLine(string $url, string $label): ?string
+    {
+        if (! str_starts_with($url, 'https://')) {
+            return null;
+        }
+
+        return (str_contains($url, 'instagram.com/reel/') ? 'Reel' : $label).': '.$url;
+    }
+
     private function importThread(string $channel, array $thread): int
     {
         $ownIds = array_filter([$this->settings->page_id, $this->settings->ig_user_id]);
@@ -152,8 +190,13 @@ class Meta
         if (blank($person['id'] ?? null)) {
             return 0;
         }
-        $new = collect((array) ($thread['messages']['data'] ?? []))
-            ->filter(fn ($m) => filled($m['id'] ?? null) && filled($m['created_time'] ?? null))
+        $all = collect((array) ($thread['messages']['data'] ?? []))
+            ->filter(fn ($m) => filled($m['id'] ?? null) && filled($m['created_time'] ?? null));
+        // Ones filed earlier as "attachment" get their link now.
+        foreach (ChannelMessage::whereIn('external_id', $all->pluck('id'))->where('body', 'like', '[attachment %')->get() as $old) {
+            $old->update(['body' => Str::limit($this->media($channel, (string) $old->external_id), 4000, '')]);
+        }
+        $new = $all
             ->reject(fn ($m) => ChannelMessage::where('external_id', $m['id'])->exists());
         if ($new->isEmpty()) {
             return 0;
@@ -166,7 +209,7 @@ class Meta
             $message = new ChannelMessage(['conversation_id' => $conversation->id, 'kind' => 'message', 'external_id' => $m['id'], 'sent_at' => $at,
                 'direction' => in_array((string) ($m['from']['id'] ?? ''), $ownIds, true)
                     || ($channel === 'instagram' && filled($this->settings->ig_username) && ($m['from']['username'] ?? null) === $this->settings->ig_username) ? 'out' : 'in',
-                'body' => Str::limit(filled($m['message'] ?? null) ? (string) $m['message'] : '[attachment or removed message: open '.Conversation::CHANNELS[$channel].' to see it]', 4000, '')]);
+                'body' => Str::limit(filled($m['message'] ?? null) ? (string) $m['message'] : $this->media($channel, (string) $m['id']), 4000, '')]);
             // Dated when it was sent, so old chats are not taken for new ones (the AI agent looks at the last day).
             $message->created_at = $at;
             $message->save();
@@ -305,7 +348,9 @@ class Meta
                 if ($from === '' || $id === '' || in_array($from, $ownIds, true) || ($event['message']['is_echo'] ?? false)) {
                     continue;
                 }
-                $text = (string) ($event['message']['text'] ?? '[attachment received: open '.Conversation::CHANNELS[$channel].' to see it]');
+                $text = (string) ($event['message']['text'] ?? '') ?: (collect((array) ($event['message']['attachments'] ?? []))
+                    ->map(fn ($a) => $this->linkLine((string) ($a['payload']['url'] ?? ''), ['image' => 'Photo', 'video' => 'Video', 'audio' => 'Voice message', 'file' => 'File'][$a['type'] ?? ''] ?? 'Shared'))
+                    ->filter()->implode("\n") ?: '[attachment received: open '.Conversation::CHANNELS[$channel].' to see it]');
                 $filed += $this->file($channel, 'dm:'.$from, null, 'message', $text, $id, (int) (($event['timestamp'] ?? 0) / 1000));
             }
             foreach ((array) ($entry['changes'] ?? []) as $change) {

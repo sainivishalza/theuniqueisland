@@ -21,7 +21,8 @@ class MailText
     /** Escaped first, then web addresses become links: nothing from outside is rendered as a page. */
     public static function html(string $body): string
     {
-        return (string) preg_replace('~(https?://[^\s<>"\']+[^\s<>"\'.,;:)])~', '<a href="$1" target="_blank" rel="noopener noreferrer nofollow" style="text-decoration:underline">$1</a>', e(self::clean($body)));
+        // A very long address is shortened on screen; the link itself stays whole.
+        return (string) preg_replace_callback('~(https?://[^\s<>"\']+[^\s<>"\'.,;:)])~', fn (array $m) => '<a href="'.$m[1].'" target="_blank" rel="noopener noreferrer nofollow" style="text-decoration:underline">'.Str::limit($m[1], 70).'</a>', e(self::clean($body)));
     }
 
     /** The listing named in the subject or the text: the longest matching name wins. */
