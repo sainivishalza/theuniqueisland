@@ -8,6 +8,7 @@ use App\Models\SocialPost;
 use App\Settings\MetaSettings;
 use App\Support\Agent\AgentLog;
 use App\Support\ChannelNotConnected;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -22,7 +23,8 @@ class Meta
 {
     /** What the site asks the owner to allow when connecting. */
     public const SCOPES = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'pages_manage_engagement', 'pages_messaging', 'read_insights',
-        'instagram_basic', 'instagram_manage_messages', 'instagram_manage_comments', 'instagram_content_publish', 'business_management'];
+        'instagram_basic', 'instagram_manage_messages', 'instagram_manage_comments', 'instagram_content_publish', 'business_management',
+        'pages_manage_metadata'];
 
     /** Messenger and Instagram allow a free reply only within 24 hours of the person's last message. */
     public const WINDOW_HOURS = 24;
@@ -72,8 +74,8 @@ class Meta
         ]])->all();
     }
 
-    /** Uses this Page (and its Instagram account) for the inbox, posts and insights. */
-    public function selectPage(string $pageId): void
+    /** Uses this Page (and its Instagram account) for the inbox, posts and insights. Null when its webhooks are on, else why not. */
+    public function selectPage(string $pageId): ?string
     {
         $page = $this->pages()[$pageId] ?? throw new ChannelRefused('That Page is not one this Facebook login manages.');
         $s = $this->settings;
@@ -84,7 +86,97 @@ class Meta
         $s->ig_username = $page['ig_username'];
         $s->save();
         // Messages and comments of this Page reach the site's webhook.
-        rescue(fn () => Http::asForm()->post($this->url($pageId.'/subscribed_apps'), ['subscribed_fields' => 'messages,feed', 'access_token' => $page['token']]), null, false);
+        try {
+            $response = Http::acceptJson()->asForm()->timeout(20)->post($this->url($pageId.'/subscribed_apps'), ['subscribed_fields' => 'messages,feed', 'access_token' => $page['token']]);
+        } catch (\Throwable) {
+            return 'Meta did not answer.';
+        }
+
+        return $response->successful() ? null : Str::limit((string) ($response->json('error.message') ?? 'HTTP '.$response->status()), 200);
+    }
+
+    /**
+     * Brings the Page's existing Messenger and Instagram chats into the Inbox. Only reads from Meta: nothing is ever sent.
+     * Safe to run again, as messages already filed are skipped. Meta gives the text of the latest 20 messages of a chat only.
+     *
+     * @return array{conversations: int, messages: int, problems: array<int, string>}
+     */
+    public function importHistory(int $maxPages = 10): array
+    {
+        $result = ['conversations' => 0, 'messages' => 0, 'problems' => []];
+        foreach (['facebook' => 'messenger', 'instagram' => 'instagram'] as $channel => $platform) {
+            if (! $this->connectedFor($channel)) {
+                continue;
+            }
+            try {
+                $page = $this->get($this->settings->page_id.'/conversations', ['platform' => $platform, 'limit' => 25,
+                    'fields' => 'participants,messages.limit(20){id,message,from,created_time}']);
+                for ($pages = 1; ; $pages++) {
+                    foreach ((array) ($page['data'] ?? []) as $thread) {
+                        $filed = $this->importThread($channel, (array) $thread);
+                        $result['messages'] += $filed;
+                        $result['conversations'] += $filed > 0 ? 1 : 0;
+                    }
+                    $next = (string) ($page['paging']['next'] ?? '');
+                    if (! str_starts_with($next, 'https://graph.facebook.com/')) {
+                        break;
+                    }
+                    if ($pages >= $maxPages) {
+                        $result['problems'][] = Conversation::CHANNELS[$channel].': only the newest chats were read.';
+                        break;
+                    }
+                    $response = Http::acceptJson()->timeout(20)->get($next);
+                    if (! $response->successful()) {
+                        throw new ChannelRefused('Meta stopped part way. Run the import again.');
+                    }
+                    $page = (array) $response->json();
+                }
+            } catch (ChannelRefused $e) {
+                $result['problems'][] = Conversation::CHANNELS[$channel].': '.$e->getMessage();
+            } catch (ConnectionException) {
+                // The exception's own message holds the address with the token in it, so it is not repeated.
+                $result['problems'][] = Conversation::CHANNELS[$channel].': Meta did not answer. Run the import again.';
+            }
+        }
+
+        return $result;
+    }
+
+    /** @param array<string, mixed> $thread */
+    private function importThread(string $channel, array $thread): int
+    {
+        $ownIds = array_filter([$this->settings->page_id, $this->settings->ig_user_id]);
+        $person = collect((array) ($thread['participants']['data'] ?? []))->first(fn ($p) => ! in_array((string) ($p['id'] ?? ''), $ownIds, true)
+            // Instagram can list our own account under another id, so its username is checked as well.
+            && ($channel !== 'instagram' || ($p['username'] ?? '') !== $this->settings->ig_username));
+        if (blank($person['id'] ?? null)) {
+            return 0;
+        }
+        $new = collect((array) ($thread['messages']['data'] ?? []))
+            ->filter(fn ($m) => filled($m['id'] ?? null) && filled($m['created_time'] ?? null))
+            ->reject(fn ($m) => ChannelMessage::where('external_id', $m['id'])->exists());
+        if ($new->isEmpty()) {
+            return 0;
+        }
+        $conversation = Conversation::firstOrCreate(['channel' => $channel, 'contact_key' => 'dm:'.$person['id']]);
+        $name = $person['name'] ?? $person['username'] ?? null;
+        $conversation->contact_name = $conversation->contact_name ?: ($name ? Str::limit((string) $name, 160, '') : null);
+        foreach ($new as $m) {
+            $at = Carbon::parse($m['created_time'])->setTimezone((string) config('app.timezone'));
+            $message = new ChannelMessage(['conversation_id' => $conversation->id, 'kind' => 'message', 'external_id' => $m['id'], 'sent_at' => $at,
+                'direction' => in_array((string) ($m['from']['id'] ?? ''), $ownIds, true)
+                    || ($channel === 'instagram' && filled($this->settings->ig_username) && ($m['from']['username'] ?? null) === $this->settings->ig_username) ? 'out' : 'in',
+                'body' => Str::limit(filled($m['message'] ?? null) ? (string) $m['message'] : '[attachment or removed message: open '.Conversation::CHANNELS[$channel].' to see it]', 4000, '')]);
+            // Dated when it was sent, so old chats are not taken for new ones (the AI agent looks at the last day).
+            $message->created_at = $at;
+            $message->save();
+        }
+        $last = $conversation->channelMessages()->reorder()->latest('sent_at')->latest('id')->first();
+        $conversation->last_message_at = $last->sent_at;
+        $conversation->last_preview = Str::limit(($last->direction === 'out' ? 'You: ' : '').trim(preg_replace('/\s+/', ' ', $last->body)), 200, '');
+        $conversation->save();
+
+        return $new->count();
     }
 
     /** Swaps the long-lived token for a fresh one (Meta keeps one for about 60 days) and the Page token with it. Null when fine, else why not. */

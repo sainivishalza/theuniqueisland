@@ -66,8 +66,18 @@ class ManageMeta extends SettingsPage
                 ->schema([Select::make('page_id')->label('Facebook Page')->required()->options(fn () => collect(rescue(fn () => $meta->pages(), [], false))
                     ->map(fn (array $p) => $p['name'].($p['ig_username'] ? ' (Instagram @'.$p['ig_username'].')' : ' (no Instagram business account linked)')))])
                 ->action(function (array $data) use ($meta) {
-                    $meta->selectPage($data['page_id']);
-                    Notification::make()->title('Using '.$meta->settings()->page_name)->success()->send();
+                    $problem = $meta->selectPage($data['page_id']);
+                    $problem === null
+                        ? Notification::make()->title('Using '.$meta->settings()->page_name)->success()->send()
+                        : Notification::make()->title('Using '.$meta->settings()->page_name.', but new messages will not arrive yet')->body($problem.' Press "Connect again", allow everything, then choose the Page again.')->warning()->persistent()->send();
+                }),
+            Action::make('import')->label('Import old chats')->icon('heroicon-o-inbox-arrow-down')->color('gray')->visible($s->pageConnected())
+                ->requiresConfirmation()->modalDescription('Copies your existing Messenger and Instagram chats into the Inbox (up to the latest 20 messages of each). Nothing is sent to anyone.')
+                ->action(function () use ($meta) {
+                    set_time_limit(300);
+                    $r = $meta->importHistory();
+                    Notification::make()->title($r['messages'].' message(s) from '.$r['conversations'].' chat(s) imported')
+                        ->body(implode("\n", $r['problems']) ?: null)->{$r['problems'] ? 'warning' : 'success'}()->persistent()->send();
                 }),
             Action::make('insights')->label('Last 7 days')->icon('heroicon-o-chart-bar')->visible($s->pageConnected())
                 ->action(function () use ($meta) {

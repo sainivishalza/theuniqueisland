@@ -16,6 +16,7 @@ use App\Support\Agent\AgentAnswer;
 use App\Support\Agent\AgentBrain;
 use App\Support\ChannelNotConnected;
 use App\Support\Channels\ChannelRefused;
+use App\Support\Channels\Meta;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -198,4 +199,58 @@ it('writes post drafts from a listing and publishes only what the owner approves
     Http::assertSent(fn ($r) => str_ends_with($r->url(), '/777/media') && $r['image_url'] === $ig->image_url);
     Http::assertSent(fn ($r) => str_ends_with($r->url(), '/777/media_publish'));
     expect($ig->fresh()->status)->toBe('published');
+});
+
+it('imports old Messenger chats once, without sending anything or marking them unread', function () {
+    ($this->connect)();
+    $old = now()->subDays(40);
+    Http::fake([
+        '*/555/conversations?platform=messenger*' => Http::response(['data' => [[
+            'participants' => ['data' => [['id' => '555', 'name' => 'Page'], ['id' => '9001', 'name' => 'Maria']]],
+            'messages' => ['data' => [
+                ['id' => 'm_new', 'message' => 'We will check.', 'from' => ['id' => '555'], 'created_time' => $old->copy()->addHour()->toIso8601String()],
+                ['id' => 'm_old', 'message' => 'Is it for sale?', 'from' => ['id' => '9001'], 'created_time' => $old->toIso8601String()],
+            ]],
+        ]]]),
+        '*platform=instagram*' => Http::response(['error' => ['message' => 'No access']], 400),
+    ]);
+
+    $first = app(Meta::class)->importHistory();
+    $again = app(Meta::class)->importHistory();
+
+    $conversation = Conversation::sole();
+    expect($first['messages'])->toBe(2)->and($first['problems'])->toBe(['Instagram: Meta answered: No access'])
+        ->and($again['messages'])->toBe(0)
+        ->and($conversation->contact_key)->toBe('dm:9001')->and($conversation->contact_name)->toBe('Maria')
+        ->and($conversation->unread)->toBe(0)->and($conversation->last_preview)->toBe('You: We will check.')
+        ->and(ChannelMessage::where('external_id', 'm_old')->sole()->direction)->toBe('in')
+        ->and(ChannelMessage::where('created_at', '>=', now()->subDay())->count())->toBe(0);
+    Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+    $this->artisan('meta:import')->expectsOutputToContain('0 message(s) from 0 chat(s) imported.')->assertFailed();
+    expect(fn () => app(Meta::class)->reply($conversation, 'Hello'))->toThrow(ChannelRefused::class, '24 hours');
+});
+
+it('asks for the webhook permission and says when a Page could not be subscribed', function () {
+    ($this->connect)();
+    expect(Meta::SCOPES)->toContain('pages_manage_metadata');
+    Http::fake([
+        '*me/accounts*' => Http::response(['data' => [['id' => '555', 'name' => 'Page', 'access_token' => 'EAAP-new']]]),
+        '*subscribed_apps*' => Http::response(['error' => ['message' => 'Requires pages_manage_metadata']], 403),
+    ]);
+    expect(app(Meta::class)->selectPage('555'))->toBe('Requires pages_manage_metadata');
+});
+
+it('knows our own Instagram messages even under another id', function () {
+    ($this->connect)();
+    Http::fake([
+        '*platform=messenger*' => Http::response(['data' => []]),
+        '*platform=instagram*' => Http::response(['data' => [[
+            'participants' => ['data' => [['id' => '17001', 'username' => 'theuniqueisland'], ['id' => '8001', 'username' => 'guest']]],
+            'messages' => ['data' => [['id' => 'ig_1', 'message' => 'Welcome', 'from' => ['id' => '17001', 'username' => 'theuniqueisland'], 'created_time' => now()->subDays(3)->toIso8601String()]]],
+        ]]]),
+    ]);
+
+    app(Meta::class)->importHistory();
+
+    expect(Conversation::sole()->contact_key)->toBe('dm:8001')->and(ChannelMessage::sole()->direction)->toBe('out');
 });
