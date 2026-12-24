@@ -74,14 +74,13 @@ it('runs the agent\'s first checks and lists what to look at', function () {
 it('looks a title up only where the registry allows it, and otherwise gives a link and checklist', function () {
     expect(fn () => app(OwnershipChecks::class)->registry($this->island))->toThrow(ChannelRefused::class);
     $registry = CountryRegistry::create(['country_code' => 'PH', 'name' => 'Land Registration Authority', 'url' => 'https://lra.gov.ph', 'access' => 'login', 'checklist' => "Owner's name matches"]);
-    Http::fake();
+    Http::fake(['registry.example.test/*' => Http::sequence()->push('<p>Registered owner: MARIA SANTOS</p>')->push('<p>Registered owner: Someone Else</p>')]);
     $byHand = app(OwnershipChecks::class)->registry($this->island);
     expect($byHand->status)->toBe('pending')->and($byHand->details['by_hand'])->toBeTrue()->and($byHand->details['checklist'])->toBe("Owner's name matches");
     Http::assertNothingSent();
 
     $registry->update(['access' => 'open_search', 'lookup_url' => 'https://registry.example.test/title?no={title}', 'automation_allowed' => true]);
     $this->island->update(['title_number' => 'TCT 123', 'title_owner_name' => 'Maria Santos']);
-    Http::fake(['registry.example.test/*' => Http::sequence()->push('<p>Registered owner: MARIA SANTOS</p>')->push('<p>Registered owner: Someone Else</p>')]);
     expect(app(OwnershipChecks::class)->registry($this->island->fresh())->status)->toBe('passed')
         ->and(app(OwnershipChecks::class)->registry($this->island->fresh())->status)->toBe('needs_review');
     Http::assertSent(fn ($r) => $r->url() === 'https://registry.example.test/title?no=TCT%20123');

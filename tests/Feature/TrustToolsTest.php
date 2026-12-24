@@ -1,10 +1,10 @@
 <?php
 
 use App\Models\Island;
+use App\Settings\VerificationSettings;
 use App\Support\PageCache;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
-use App\Settings\VerificationSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
