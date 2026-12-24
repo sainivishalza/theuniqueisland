@@ -75,7 +75,8 @@ it('follows the owner\'s edits in later drafts, when that helper is on', functio
 
     ($this->receive)('Is it still for sale?');
     $this->artisan('agent:run')->assertSuccessful();
-    expect(end($this->answers['systems']))->toContain('<example>');
+    $systems = $this->answers['systems'];
+    expect(end($systems))->toContain('<example>');
 
     config(['agent.learn_from_edits' => false]);
     expect(AgentContext::ownerExamples())->toBe('');
@@ -87,7 +88,8 @@ it('moves a deal forward when the buyer asks for a viewing or makes an offer, ne
     $this->artisan('agent:run')->assertSuccessful();
     expect($this->deal->fresh()->stage)->toBe('viewing');
 
-    ($this->receive)('We would like to offer for the island.', 'ana@buyer.test', '<m2@x>'); // an offer always goes to the owner
+    $this->answers['next'] = new AgentAnswer('', 'offer', true, 'The buyer is making an offer.', 'fake');
+    ($this->receive)('We would like to make an offer for the island.', 'ana@buyer.test', '<m2@x>'); // an offer always goes to the owner
     $this->artisan('agent:run')->assertSuccessful();
     expect($this->deal->fresh()->stage)->toBe('offer');
 
