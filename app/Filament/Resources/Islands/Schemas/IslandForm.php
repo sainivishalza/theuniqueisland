@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Islands\Schemas;
 
+use App\Support\PriceInsight;
 use App\Models\Island;
 use App\Models\IslandPanorama;
 use App\Rules\EquirectangularImage;
@@ -58,7 +59,7 @@ class IslandForm
                     DatePicker::make('documents_expire_on')->label('Documents valid until'),
                 ])->columns(2),
                 Tab::make('Pricing')->schema([
-                    TextInput::make('sale_price')->numeric()->minValue(0),
+                    TextInput::make('sale_price')->numeric()->minValue(0)->helperText(fn (?Island $record) => $record ? PriceInsight::for($record) : null),
                     TextInput::make('sale_currency')->default('USD')->maxLength(3),
                     TextInput::make('rent_price_night')->numeric()->minValue(0),
                     TextInput::make('rent_price_week')->numeric()->minValue(0),

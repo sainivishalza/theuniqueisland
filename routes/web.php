@@ -311,6 +311,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/deals/{deal}/intake', [DealRoomController::class, 'intake'])->middleware('throttle:10,1')->name('deals.intake');
     Route::post('/account/deals/{deal}/meeting', [DealRoomController::class, 'meeting'])->middleware('throttle:5,1')->name('deals.meeting');
     Route::get('/account/deals/{deal}/files/{message}', [DealRoomController::class, 'file'])->middleware('throttle:30,1')->name('deals.file');
+    Route::post('/account/deals/{deal}/viewing', [DealRoomController::class, 'viewing'])->middleware('throttle:5,1')->name('deals.viewing');
+    Route::get('/account/deals/{deal}/pack', [DealRoomController::class, 'pack'])->name('deals.pack');
     Route::get('/partner', PartnerController::class)->middleware('partner')->name('partner.dashboard');
 
     Route::post('/host/apply', [BecomeHostController::class, 'apply'])->name('host.apply');

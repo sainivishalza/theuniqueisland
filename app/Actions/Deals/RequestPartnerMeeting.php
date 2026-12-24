@@ -9,6 +9,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Notifications\PartnerMeetingRequested;
 use App\Settings\SiteSettings;
+use App\Support\Agent\AgentLog;
 use App\Support\DealRoom;
 use App\Support\PartnerMatch;
 use Illuminate\Support\Facades\Notification;
@@ -42,6 +43,7 @@ class RequestPartnerMeeting
         $message = DealMessage::create(['deal_id' => $deal->id, 'user_id' => null, 'role' => 'admin',
             'body' => 'The buyer asked to meet '.$provider->name.'. They join this chat to arrange it. The Unique Island gives no legal advice: '.$provider->name.' confirms what applies to this deal.']);
         PostDealMessage::fileInInbox($deal, $message);
+        AgentLog::record('meeting_requested', $deal, ['firm' => $provider->name]);
         Task::create(['title' => 'Buyer in deal #'.$deal->id.' asked to meet '.$provider->name.'. Look in Admin, Inbox, Deal chats.', 'due_on' => today(), 'deal_id' => $deal->id]);
         $provider->user?->notify(new PartnerMeetingRequested($deal, false));
         if ($to = config('agent.alert_email') ?: $this->site->contact_email) {

@@ -28,6 +28,8 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
+use App\Support\ListingCheck;
+use App\Support\PriceInsight;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -124,6 +126,13 @@ class IslandsTable
             ])
             ->recordActions([
                 self::visibility('publishOne'),
+                Action::make('checkListing')->label('Check listing')->icon('heroicon-o-clipboard-document-check')->color('gray')
+                    ->action(function (Island $record) {
+                        $problems = ListingCheck::problems($record);
+                        $insight = PriceInsight::for($record);
+                        Notification::make()->title($problems ? count($problems).' thing(s) to fix' : 'Nothing missing')
+                            ->body(new HtmlString(nl2br(e(implode("\n", array_merge($problems, $insight ? [$insight] : []))))))->color($problems ? 'warning' : 'success')->persistent()->send();
+                    }),
                 Action::make('post')->label('Post text')->icon('heroicon-o-megaphone')->color('gray')->modalSubmitAction(false)->modalHeading('Ready-made post: copy and paste')
                     ->modalContent(function (Island $record) {
                         $price = $record->sale_price ? $record->sale_currency.' '.number_format((float) $record->sale_price) : 'Price on request';

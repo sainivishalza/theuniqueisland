@@ -15,7 +15,26 @@ class Deal extends Model
 
     public const STAGES = ['lead' => 'Lead', 'viewing' => 'Viewing', 'offer' => 'Offer', 'contract' => 'Contract', 'closed' => 'Closed', 'lost' => 'Lost'];
 
-    protected $fillable = ['island_id', 'host_id', 'enquiry_id', 'buyer_name', 'buyer_email', 'stage', 'currency', 'sale_value', 'commission_percent', 'paid_on', 'notes', 'checklist', 'agent_paused_at', 'buyer_score', 'buyer_signals', 'scored_at', 'provider_id', 'buyer_citizenship', 'buying_as', 'buyer_timeline', 'meeting_requested_at'];
+    protected $fillable = ['island_id', 'host_id', 'enquiry_id', 'buyer_name', 'buyer_email', 'stage', 'currency', 'sale_value', 'commission_percent', 'paid_on', 'notes', 'checklist', 'agent_paused_at', 'buyer_score', 'buyer_signals', 'scored_at', 'provider_id', 'buyer_citizenship', 'buying_as', 'buyer_timeline', 'meeting_requested_at', 'viewing_requested_at', 'viewing_options', 'viewing_mode'];
+
+    /** Stages in order: the agent only ever moves a deal forward, never back. */
+    public static function stageRank(string $stage): int
+    {
+        return array_search($stage, ['lead', 'viewing', 'offer', 'contract', 'closed'], true) === false ? 99 : (int) array_search($stage, ['lead', 'viewing', 'offer', 'contract', 'closed'], true);
+    }
+
+    /** Moves the deal to a later stage, never back, and notes why in the agent's log. */
+    public function moveForwardTo(string $stage, string $why): bool
+    {
+        if ($this->stage === 'lost' || self::stageRank($stage) <= self::stageRank($this->stage)) {
+            return false;
+        }
+        $from = $this->stage;
+        $this->update(['stage' => $stage]);
+        \App\Support\Agent\AgentLog::record('stage_moved', $this, ['from' => $from, 'to' => $stage, 'why' => $why]);
+
+        return true;
+    }
 
     public const BUYING_AS = ['person' => 'In my own name', 'company' => 'Through a company', 'unsure' => 'Not sure yet'];
 
@@ -39,7 +58,7 @@ class Deal extends Model
 
     protected function casts(): array
     {
-        return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date', 'checklist' => 'array', 'agent_paused_at' => 'datetime', 'buyer_signals' => 'array', 'scored_at' => 'datetime', 'meeting_requested_at' => 'datetime'];
+        return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date', 'checklist' => 'array', 'agent_paused_at' => 'datetime', 'buyer_signals' => 'array', 'scored_at' => 'datetime', 'meeting_requested_at' => 'datetime', 'viewing_requested_at' => 'datetime', 'viewing_options' => 'array'];
     }
 
     public function offers(): HasMany

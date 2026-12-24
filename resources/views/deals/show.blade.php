@@ -6,6 +6,27 @@
         @if ($guide)
             <p class="mt-2 text-sm"><a class="underline" href="{{ route('buying-guides.show', strtolower($guide->country_code)) }}">{{ __('Read the buying guide for this country') }}</a></p>
         @endif
+        @if (in_array($role, ['partner', 'admin'], true))
+            <p class="mt-2 text-sm"><a class="underline" href="{{ route('deals.pack', $deal) }}">{{ __('Open the deal pack') }}</a></p>
+        @endif
+        @if ($role === 'buyer' && config('agent.viewing_booking', true))
+            <details class="mt-6 card p-4" @if ($deal->viewing_requested_at) open @endif>
+                <summary class="cursor-pointer font-semibold">{{ __('Ask for a viewing') }}</summary>
+                @if ($deal->viewing_requested_at)
+                    <p class="mt-2 text-sm">{{ __('You asked for a viewing on :dates. Our team will confirm a date here.', ['dates' => implode(', ', $deal->viewing_options ?? [])]) }}</p>
+                @endif
+                <form method="POST" action="{{ route('deals.viewing', $deal) }}" class="mt-3 grid gap-3 sm:grid-cols-3">@csrf
+                    @foreach ([0, 1, 2] as $i)
+                        <label class="text-sm">{{ __('Date that suits you') }} {{ $i + 1 }}<input type="date" name="dates[]" class="field mt-1" min="{{ now()->addDay()->toDateString() }}" @if ($i === 0) required @endif></label>
+                    @endforeach
+                    <label class="text-sm">{{ __('How') }}
+                        <select name="mode" class="field mt-1"><option value="visit">{{ __('Visit the island') }}</option><option value="video">{{ __('Live video call') }}</option></select></label>
+                    <label class="text-sm sm:col-span-2">{{ __('Anything we should know (optional)') }}<input type="text" name="note" maxlength="300" class="field mt-1"></label>
+                    @error('dates')<p class="sm:col-span-3 alert alert-error">{{ $message }}</p>@enderror
+                    <div class="sm:col-span-3"><button class="btn-primary !py-2">{{ __('Send the request') }}</button> <span class="text-sm text-navy/70">{{ __('Nothing is booked until our team confirms it.') }}</span></div>
+                </form>
+            </details>
+        @endif
         @if ($role === 'buyer')
             <details class="mt-6 card p-4" @if (! $deal->buyer_citizenship && ! $deal->buying_as) open @endif>
                 <summary class="cursor-pointer font-semibold">{{ __('Help a partner firm prepare (all optional)') }}</summary>

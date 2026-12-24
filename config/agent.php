@@ -48,4 +48,15 @@ return [
 
     /** How many messages one run drafts at most. Free tiers allow few requests a day. */
     'batch' => (int) env('AGENT_BATCH', 5),
+
+    // Extra helpers (Admin, System, AI agent settings). Each only writes drafts or notes for a person; none sends by itself.
+    'spam_filter' => true,
+    'learn_from_edits' => true,
+    'match_buyers' => true,
+    'quiet_followup' => true,
+    'quiet_after_days' => 7,
+    'viewing_booking' => true,
+    'daily_summary' => true,
+    'monthly_newsletter' => true,
+    'summary_timezone' => env('AGENT_SUMMARY_TIMEZONE', 'Asia/Kolkata'),
 ];

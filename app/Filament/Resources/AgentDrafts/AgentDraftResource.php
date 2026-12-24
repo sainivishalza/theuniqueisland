@@ -6,6 +6,8 @@ use App\Actions\Agent\SendDraft;
 use App\Filament\Resources\AgentDrafts\Pages\ManageAgentDrafts;
 use App\Models\AgentDraft;
 use App\Support\Agent\Outreach;
+use App\Support\ListingGoal;
+use App\Support\ReplyTime;
 use App\Support\Agent\OutreachNotAllowed;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -50,14 +52,14 @@ class AgentDraftResource extends Resource
             ->columns([
                 TextColumn::make('status')->badge()->formatStateUsing(fn (string $state) => AgentDraft::STATUSES[$state] ?? $state)
                     ->color(fn (string $state) => ['draft' => 'warning', 'handed_off' => 'danger', 'sent' => 'success'][$state] ?? 'gray'),
-                TextColumn::make('source_type')->label('From')->formatStateUsing(fn (string $state) => ['mail' => 'Email', 'enquiry' => 'Enquiry', 'chat' => 'Site chat', 'invite' => 'Invitation', 'followup' => 'Follow-up', 'lawyer' => 'Lawyer invitation'][$state] ?? $state),
+                TextColumn::make('source_type')->label('From')->formatStateUsing(fn (string $state) => ['mail' => 'Email', 'enquiry' => 'Enquiry', 'chat' => 'Site chat', 'invite' => 'Invitation', 'followup' => 'Follow-up', 'lawyer' => 'Lawyer invitation', 'match' => 'New island for a buyer', 'quiet' => 'Quiet buyer follow-up', 'whatsapp' => 'WhatsApp', 'facebook' => 'Facebook', 'instagram' => 'Instagram'][$state] ?? $state),
                 TextColumn::make('to_email')->label('Person')->searchable()->placeholder('Chat visitor, no email yet'),
                 TextColumn::make('subject')->limit(50)->searchable(),
                 TextColumn::make('handoff_reason')->label('Why it needs you')->limit(70)->wrap()->placeholder('-'),
                 TextColumn::make('model')->label('AI used')->visibleFrom('lg')->placeholder('-'),
                 TextColumn::make('created_at')->label('Written')->dateTime('j M Y H:i')->sortable(),
             ])
-            ->description(fn () => 'Invitations and follow-ups sent today: '.Outreach::sentToday().' of '.Outreach::cap().'.')
+            ->description(fn () => 'Invitations and follow-ups sent today: '.Outreach::sentToday().' of '.Outreach::cap().'. '.ReplyTime::line().' '.ListingGoal::gapLine())
             ->filters([
                 SelectFilter::make('status')->options(AgentDraft::STATUSES),
                 SelectFilter::make('kind')->options(['replies' => 'Replies and chats', 'outreach' => 'Invitations and follow-ups'])

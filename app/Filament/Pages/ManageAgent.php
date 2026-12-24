@@ -52,6 +52,16 @@ class ManageAgent extends SettingsPage
             Section::make('Public questions and answers')->description('Visitors ask on an island page or on the questions page. Hosts and the agent may answer; you decide what is shown.')->schema([
                 Toggle::make('qa_needs_approval')->label('Answers wait for my approval before they are shown'),
             ]),
+            Section::make('Helpers')->description('Each one only writes drafts, tasks or notes for you. Nothing is sent without you.')->schema([
+                Toggle::make('spam_filter')->label('Hold spam and scam messages')->helperText('Mail and messages that look like scams, SEO offers or payment tricks get no draft and are marked as spam.'),
+                Toggle::make('learn_from_edits')->label('Learn from my edits')->helperText('When you change a draft before sending it, the agent copies your tone and choices in later drafts.'),
+                Toggle::make('match_buyers')->label('Tell buyers about new islands that fit')->helperText('Drafts a short note to buyers who asked for follow-ups when a new island fits what they asked about.'),
+                Toggle::make('quiet_followup')->label('One follow-up for quiet buyers'),
+                TextInput::make('quiet_after_days')->label('Days of silence before that follow-up')->numeric()->integer()->minValue(3)->maxValue(60)->required(),
+                Toggle::make('viewing_booking')->label('Buyers can ask for a viewing in their deal chat')->helperText('You confirm every visit yourself.'),
+                Toggle::make('daily_summary')->label('Morning summary email to me'),
+                Toggle::make('monthly_newsletter')->label('Draft a monthly newsletter of new islands')->helperText('It waits in Newsletter campaigns for you to send.'),
+            ])->columns(2),
             Section::make('Outreach to brokers, owners and lawyers')->description('Drafts invitations each morning. You send each one from AI agent; anyone who says no is never written to again.')->schema([
                 Toggle::make('outreach_enabled')->label('Draft invitations'),
                 TextInput::make('outreach_per_day')->label('Most invitations and follow-ups sent per day')->numeric()->integer()->minValue(1)->maxValue(100)->required(),

@@ -2,6 +2,7 @@
 
 namespace App\Support\Agent;
 
+use App\Models\AgentDraft;
 use App\Models\CountryGuide;
 use App\Models\Deal;
 use App\Models\Host;
@@ -64,6 +65,25 @@ TXT;
 
 This conversation is the chat box on our website, and your replies are shown to the visitor straight away, without a person checking them. So keep to the listing facts and the general buying steps, two to four sentences, and hand over everything else. Leave out the signature. For a booking, an offer or anything personal, set handoff to true: our team will ask for their email address.
 TXT;
+
+    /**
+     * Up to three replies the owner sent after changing the agent's draft, so new drafts follow the owner's tone and choices
+     * (Admin, AI agent settings, "Learn from my edits"). Names, emails and phone numbers are taken out first.
+     */
+    public static function ownerExamples(): string
+    {
+        if (! config('agent.learn_from_edits', true)) {
+            return '';
+        }
+        $examples = AgentDraft::where('status', 'sent')->whereNotNull('original_body')->whereColumn('body', '!=', 'original_body')
+            ->whereIn('source_type', ['mail', 'enquiry', 'whatsapp', 'facebook', 'instagram'])->latest('reviewed_at')->limit(3)->pluck('body');
+        if ($examples->isEmpty()) {
+            return '';
+        }
+
+        return "\n\nOur owner edited some of your earlier drafts before sending them. Match the tone, length and choices of these final versions, but never copy their facts, names or amounts into a new reply:\n"
+            .$examples->map(fn (string $body) => "<example>\n".self::scrub(mb_substr($body, 0, 1200))."\n</example>")->implode("\n");
+    }
 
     /** Takes email addresses and phone numbers out of text before it leaves the site. */
     public static function scrub(string $text): string

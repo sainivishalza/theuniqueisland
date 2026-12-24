@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Actions\Deals\PostDealMessage;
 use App\Actions\Deals\RequestPartnerMeeting;
+use App\Actions\Deals\RequestViewing;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\CountryGuide;
@@ -11,6 +12,7 @@ use App\Models\Deal;
 use App\Models\DealMessage;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\Agent\AgentContext;
 use App\Support\DealRoom;
 use App\Support\PartnerMatch;
 use Illuminate\Http\RedirectResponse;
@@ -70,6 +72,29 @@ class DealRoomController extends Controller
         }
 
         return redirect()->route('deals.show', $deal)->with('status', __('We asked :firm to join this chat. Our team has been told too.', ['firm' => $provider->name]));
+    }
+
+    /** The buyer offers dates for a visit or a video call; the owner confirms it. */
+    public function viewing(Request $request, Deal $deal, RequestViewing $viewing): RedirectResponse
+    {
+        $data = $request->validate(['dates' => 'required|array|max:3', 'dates.*' => 'nullable|date|after:today', 'mode' => 'required|in:visit,video', 'note' => 'nullable|string|max:300']);
+        try {
+            $viewing($deal, $request->user(), $data['dates'], $data['mode'], $data['note'] ?? null);
+        } catch (RuntimeException $e) {
+            return back()->withErrors(['dates' => $e->getMessage()]);
+        }
+
+        return redirect()->route('deals.show', $deal)->with('status', __('Thank you. Our team will agree a date with the broker and confirm it here.'));
+    }
+
+    /** One page with what a partner firm needs: the listing, what the buyer shared, the checklist and the files in the chat. */
+    public function pack(Request $request, Deal $deal): View
+    {
+        abort_unless(in_array($this->role($request, $deal), ['partner', 'admin'], true), 403);
+        $deal->load(['island.host', 'provider']);
+
+        return view('deals.pack', ['deal' => $deal, 'facts' => $deal->island ? app(AgentContext::class)->facts($deal->island) : '',
+            'files' => DealMessage::where('deal_id', $deal->id)->whereNotNull('attachment_path')->latest('id')->get(), 'guide' => CountryGuide::approvedFor($deal->island?->country_code)]);
     }
 
     /** A file shared in the chat, for the people in this deal only. */

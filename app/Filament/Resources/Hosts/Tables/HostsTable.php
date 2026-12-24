@@ -22,6 +22,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use App\Support\BrokerScore;
 use Filament\Tables\Table;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -33,6 +34,7 @@ class HostsTable
     {
         return $table
             ->columns([
+                TextColumn::make('scorecard')->label('Scorecard')->state(fn (Host $record) => BrokerScore::line($record))->wrap()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('islands_count')->label('Islands')->counts('islands')->sortable()
                     ->url(fn ($record) => IslandResource::getUrl('index', ['filters' => ['host_id' => ['value' => $record->id]]])),
                 TextColumn::make('permission_status')->label('Permission')->badge()->sortable()

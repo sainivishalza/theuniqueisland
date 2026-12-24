@@ -10,7 +10,7 @@ class AgentDraft extends Model
 {
     public const STATUSES = ['draft' => 'Waiting for you', 'handed_off' => 'Handed to you', 'sent' => 'Sent', 'discarded' => 'Dropped'];
 
-    protected $fillable = ['source_type', 'source_id', 'deal_id', 'host_id', 'conversation_id', 'to_email', 'subject', 'incoming', 'body', 'intent', 'status', 'handoff_reason', 'model', 'input_tokens', 'output_tokens', 'reviewed_by', 'reviewed_at'];
+    protected $fillable = ['source_type', 'source_id', 'deal_id', 'host_id', 'conversation_id', 'to_email', 'subject', 'incoming', 'body', 'intent', 'status', 'handoff_reason', 'model', 'input_tokens', 'output_tokens', 'reviewed_by', 'reviewed_at', 'original_body'];
 
     protected function casts(): array
     {

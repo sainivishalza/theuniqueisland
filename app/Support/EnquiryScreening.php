@@ -15,6 +15,9 @@ class EnquiryScreening
     /** Payment methods that no genuine buyer needs in a first message: each one alone is enough to hold it. */
     private const PAYMENT_PHRASES = ['western union', 'moneygram', 'gift card', 'bitcoin', 'usdt', 'wire transfer', 'send me money', 'advance fee', 'processing fee'];
 
+    /** Adverts that are never a buyer or broker: SEO, web design and money offers. Each one alone holds a message. */
+    private const ADVERT_PHRASES = ['guest post', 'backlink', 'seo services', 'rank your website', 'first page of google', 'web design services', 'crypto investment', 'loan offer', 'investment opportunity', 'casino', 'forex signals'];
+
     /** Weaker signals: they add up, but one alone does not hold a message. */
     private const SOFT_PHRASES = ['telegram', 'whatsapp me', 'click here', 'act now', 'urgent'];
 
@@ -29,6 +32,13 @@ class EnquiryScreening
             if (str_contains($text, $phrase)) {
                 $score += 3;
                 $reasons[] = "mentions \"{$phrase}\"";
+            }
+        }
+
+        foreach (self::ADVERT_PHRASES as $phrase) {
+            if (str_contains($text, $phrase)) {
+                $score += 3;
+                $reasons[] = "reads as an advert (\"{$phrase}\")";
             }
         }
 

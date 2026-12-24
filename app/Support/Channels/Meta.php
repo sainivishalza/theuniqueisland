@@ -6,6 +6,7 @@ use App\Models\ChannelMessage;
 use App\Models\Conversation;
 use App\Models\SocialPost;
 use App\Settings\MetaSettings;
+use App\Support\Agent\AgentLog;
 use App\Support\ChannelNotConnected;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -159,6 +160,7 @@ class Meta
                 : $this->post($this->settings->page_id.'/feed', ['message' => $post->caption]);
         }
         $post->update(['status' => 'published', 'published_at' => now(), 'external_id' => $result['post_id'] ?? $result['id'] ?? null, 'error' => null]);
+        AgentLog::record('post_published', $post, ['channel' => $post->channel]);
     }
 
     /**

@@ -40,6 +40,10 @@ Schedule::command('agent:run')->everyFiveMinutes()->withoutOverlapping(15)->runI
 Schedule::command('agent:outreach')->dailyAt('08:15');
 Schedule::command('buyers:score')->hourly();
 Schedule::command('social:publish')->everyFiveMinutes()->withoutOverlapping(10);
+Schedule::command('agent:match-buyers')->hourly();
+Schedule::command('agent:quiet-buyers')->dailyAt('03:30');
+Schedule::command('summary:daily')->dailyAt('08:00')->timezone(config('agent.summary_timezone', 'Asia/Kolkata'));
+Schedule::command('newsletter:draft-monthly')->monthlyOn(1, '06:00');
 Schedule::command('brokers:chase')->dailyAt('10:00');
 Schedule::command('summary:weekly')->weeklyOn(1, '07:00');
 Schedule::call(fn () => DescriptionTranslator::fillMissing())->dailyAt('05:00')->name('translate-descriptions');
