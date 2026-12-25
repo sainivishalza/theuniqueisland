@@ -70,10 +70,10 @@ it('shows the investor, press and trip planner pages and llms.txt', function () 
 
 it('shows the best offers date, building rules, WhatsApp share and checklist links on an island page', function () {
     $this->island->update(['offers_by' => now()->addDays(20)->toDateString(), 'building_rules' => 'Up to two storeys, 30 m from the shore.']);
-    $this->get('/islands/coral-key')->assertOk()->assertSee('Best offers by')->assertSee('Up to two storeys, 30 m from the shore.')
+    $this->get('/island/coral-key')->assertOk()->assertSee('Best offers by')->assertSee('Up to two storeys, 30 m from the shore.')
         ->assertSee('Share on WhatsApp')->assertSee('due-diligence?island=coral-key', false)->assertSee('trip-planner?island=coral-key', false);
     $this->island->update(['offers_by' => now()->subDay()->toDateString()]);
-    $this->get('/islands/coral-key')->assertDontSee('Best offers by');
+    $this->get('/island/coral-key')->assertDontSee('Best offers by');
 });
 
 it('marks a wanted post as open to a group buy', function () {
@@ -87,11 +87,11 @@ it('marks a wanted post as open to a group buy', function () {
 it('lets a verified buyer see private listings without the private link, only while that is switched on', function () {
     Island::factory()->create(['status' => 'live', 'is_private' => true, 'slug' => 'hidden-cay', 'title' => ['en' => 'Hidden Cay'], 'is_demo' => false]);
     $buyer = User::factory()->create();
-    $this->actingAs($buyer)->get('/islands/hidden-cay')->assertNotFound();
+    $this->actingAs($buyer)->get('/island/hidden-cay')->assertNotFound();
     $buyer->forceFill(['verified_buyer_at' => now()])->save();
-    $this->actingAs($buyer)->get('/islands/hidden-cay')->assertOk()->assertSee('Hidden Cay');
+    $this->actingAs($buyer)->get('/island/hidden-cay')->assertOk()->assertSee('Hidden Cay');
     panels(['verified_buyers_see_private' => false]);
-    $this->actingAs($buyer)->get('/islands/hidden-cay')->assertNotFound();
+    $this->actingAs($buyer)->get('/island/hidden-cay')->assertNotFound();
 });
 
 it('asks the buyer of a closed deal for a broker review once, and shows it only after approval', function () {

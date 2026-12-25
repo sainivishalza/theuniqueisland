@@ -53,7 +53,10 @@ class GrowthController extends Controller
         abort_unless($panels->live_qa, 404);
         $data = $request->validate(['name' => 'required|string|max:120', 'email' => 'required|email:rfc|max:160', 'question' => 'nullable|string|max:1000', 'cf-turnstile-response' => [new Turnstile]]);
         unset($data['cf-turnstile-response']);
-        QaSignup::updateOrCreate(['email' => mb_strtolower(trim($data['email'])), 'session_on' => $this->nextSession($panels)?->toDateString()], ['name' => $data['name'], 'question' => $data['question'] ?? null]);
+        $email = mb_strtolower(trim($data['email']));
+        $on = $this->nextSession($panels)?->toDateString();
+        $signup = QaSignup::where('email', $email)->when($on, fn ($q) => $q->whereDate('session_on', $on), fn ($q) => $q->whereNull('session_on'))->first() ?? new QaSignup(['email' => $email, 'session_on' => $on]);
+        $signup->fill(['name' => $data['name'], 'question' => $data['question'] ?? $signup->question])->save();
 
         return back()->with('status', 'Thank you. We will email you the link before the session.');
     }
