@@ -5,8 +5,10 @@ use App\Models\Island;
 use App\Models\OutreachLead;
 use App\Models\User;
 use App\Notifications\ListingSubmitted;
+use App\Settings\OutreachSettings;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -77,14 +79,14 @@ it('opens the broker dashboard after the first island, and admin can switch both
     $this->post($this->url, ($this->form)())->assertSessionHas('dashboard', true);
     $broker = User::where('email', 'info@bluecay.example')->sole();
     expect($broker->hasRole('host'))->toBeTrue()->and($broker->email_verified_at)->not->toBeNull();
-    Notification::assertSentTo($broker, \Illuminate\Auth\Notifications\ResetPassword::class);
+    Notification::assertSentTo($broker, ResetPassword::class);
     $this->actingAs($broker)->get('/host')->assertOk()->assertSee('Moon Island');
     auth()->logout();
 
-    $s = app(\App\Settings\OutreachSettings::class);
+    $s = app(OutreachSettings::class);
     $s->quick_listing_enabled = false;
     $s->save();
     $this->get($this->url)->assertNotFound();
     $this->lead->update(['status' => 'found', 'host_id' => null]);
-    expect(app(\App\Actions\Outreach\DraftLeadInvitation::class)($this->lead)->body)->not->toContain('/list-your-island/');
+    expect(app(DraftLeadInvitation::class)($this->lead)->body)->not->toContain('/list-your-island/');
 });
