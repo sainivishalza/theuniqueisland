@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Hosts\Schemas;
 
+use App\Models\Host;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -26,6 +27,8 @@ class HostForm
                 TextInput::make('company'),
                 TextInput::make('website')->url()->maxLength(255)->helperText('Their public website. Islands we find listed there are matched to them.'),
                 TextInput::make('licence_no'),
+                TextInput::make('feed_url')->label('Listing feed (CSV or XML)')->url()->startsWith('https://')->maxLength(255)
+                    ->helperText(fn (?Host $record) => $record?->feed_checked_at ? 'Last read '.$record->feed_checked_at.': '.$record->feed_note : 'Read once a day, only after the broker has agreed. Columns: ref, title, country_code, listing_type, region, area_ha, price, currency, status, description.'),
                 Textarea::make('bio')
                     ->columnSpanFull(),
                 DateTimePicker::make('verified_at'),

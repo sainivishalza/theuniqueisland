@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Host;
 use App\Models\MailMessage;
 use App\Models\PriceProposal;
+use App\Models\Task;
 use App\Support\Agreement;
 use App\Support\Currency;
 use App\Support\MissingDetails;
@@ -34,7 +35,7 @@ class BrokerController extends Controller
             'islands' => $host->islands()->with('country')->orderBy('country_code')->get(),
             'missing' => MissingDetails::for($host),
             'terms' => $host->commission_percent !== null && $host->rent_commission_percent !== null ? Agreement::lines($host) : null,
-            'links' => collect(['answer', 'confirm', 'accept', 'pdf', 'upload', 'price', 'details'])->mapWithKeys(fn (string $name) => [$name => $this->mail->link($host, 'broker.'.$name)]),
+            'links' => collect(['answer', 'confirm', 'accept', 'pdf', 'upload', 'price', 'details', 'sold'])->mapWithKeys(fn (string $name) => [$name => $this->mail->link($host, 'broker.'.$name)]),
         ]);
     }
 
@@ -65,6 +66,21 @@ class BrokerController extends Controller
         $this->note($host, $changes === '' ? 'Availability confirmed' : 'Listing changes reported', $changes === '' ? $host->display_name.' confirmed all listings and prices.' : $changes);
 
         return redirect()->to($this->mail->link($host))->with('status', __('Thank you. We have your answer.'));
+    }
+
+    public function sold(Request $request, Host $host): RedirectResponse
+    {
+        $this->speak($host);
+        $island = $host->islands()->findOrFail($request->validate(['island' => ['required', 'integer']])['island']);
+        // Paused, not marked sold: staff confirm it, and a mistake is undone in one click.
+        if ($island->status === 'live') {
+            $island->update(['status' => 'paused']);
+        }
+        $title = $island->getTranslation('title', 'en');
+        Task::firstOrCreate(['host_id' => $host->id, 'done_at' => null, 'title' => Str::limit('Broker says sold: '.$title, 200, '')], ['due_on' => today()]);
+        $this->note($host, 'Sold: '.$title, $host->display_name.' says this island is sold. It is paused until you confirm.');
+
+        return redirect()->to($this->mail->link($host))->with('status', __('Thank you. The listing is off the site while we check.'));
     }
 
     public function accept(Request $request, Host $host): RedirectResponse

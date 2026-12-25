@@ -1398,5 +1398,11 @@
  "Availability last confirmed by the host on :date": "होस्ट ने उपलब्धता आख़िरी बार :date को पक्की की",
  "Photos supplied by the owner.": "तस्वीरें मालिक ने दी हैं।",
  "Photos supplied by the broker.": "तस्वीरें ब्रोकर ने दी हैं।",
- "Photos are licensed stock pictures.": "ये लाइसेंस वाली स्टॉक तस्वीरें हैं।"
+ "Photos are licensed stock pictures.": "ये लाइसेंस वाली स्टॉक तस्वीरें हैं।",
+ "Have a page for this island on your website? Paste the link and we fill in the form.": "आपकी वेबसाइट पर इस आइलैंड का पेज है? लिंक पेस्ट करें, फ़ॉर्म हम भर देंगे।",
+ "Fill the form from my page": "मेरे पेज से फ़ॉर्म भरें",
+ "Mark this island as sold?": "क्या इस आइलैंड को बिका हुआ दर्ज करें?",
+ "It sold": "बिक गया",
+ "Thank you. The listing is off the site while we check.": "धन्यवाद। जाँच होने तक लिस्टिंग साइट से हटा दी गई है।",
+ "This is my listing and I want to manage it": "यह मेरी लिस्टिंग है और मैं इसे संभालना चाहता/चाहती हूँ"
 }

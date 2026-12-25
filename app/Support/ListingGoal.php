@@ -43,6 +43,13 @@ class ListingGoal
         return $counts;
     }
 
+    /** @return array<string, int> country code => live listings, most first */
+    public static function byCountry(int $take = 10): array
+    {
+        return Island::where('status', 'live')->select('country_code', DB::raw('count(*) as total'))->groupBy('country_code')->orderByDesc('total')->limit($take)
+            ->pluck('total', 'country_code')->map(fn ($n) => (int) $n)->all();
+    }
+
     /** @return array<string, int> stage => how many, in order */
     public static function pipeline(): array
     {

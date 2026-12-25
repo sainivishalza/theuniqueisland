@@ -1398,5 +1398,11 @@
  "Availability last confirmed by the host on :date": "Disponibilidad confirmada por el anfitrión por última vez el :date",
  "Photos supplied by the owner.": "Fotos facilitadas por el propietario.",
  "Photos supplied by the broker.": "Fotos facilitadas por el agente.",
- "Photos are licensed stock pictures.": "Las fotos son imágenes de archivo con licencia."
+ "Photos are licensed stock pictures.": "Las fotos son imágenes de archivo con licencia.",
+ "Have a page for this island on your website? Paste the link and we fill in the form.": "¿Tiene una página de esta isla en su web? Pegue el enlace y rellenamos el formulario.",
+ "Fill the form from my page": "Rellenar desde mi página",
+ "Mark this island as sold?": "¿Marcar esta isla como vendida?",
+ "It sold": "Se vendió",
+ "Thank you. The listing is off the site while we check.": "Gracias. El anuncio está fuera del sitio mientras lo comprobamos.",
+ "This is my listing and I want to manage it": "Este anuncio es mío y quiero gestionarlo"
 }

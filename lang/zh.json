@@ -1398,5 +1398,11 @@
  "Availability last confirmed by the host on :date": "房东最近一次确认可售的日期：:date",
  "Photos supplied by the owner.": "照片由业主提供。",
  "Photos supplied by the broker.": "照片由经纪人提供。",
- "Photos are licensed stock pictures.": "照片为授权图库图片。"
+ "Photos are licensed stock pictures.": "照片为授权图库图片。",
+ "Have a page for this island on your website? Paste the link and we fill in the form.": "您的网站上有这座岛的页面吗？粘贴链接，我们帮您填写表单。",
+ "Fill the form from my page": "从我的页面填写",
+ "Mark this island as sold?": "将此岛标记为已售？",
+ "It sold": "已售出",
+ "Thank you. The listing is off the site while we check.": "谢谢。我们核实期间，该房源已下架。",
+ "This is my listing and I want to manage it": "这是我的房源，我想自己管理"
 }

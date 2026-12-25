@@ -24,6 +24,7 @@
                     <li class="flex flex-wrap items-center justify-between gap-x-2 py-1">
                         @if ($island->status === 'live')<a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.show', $island->slug) }}">{{ $island->getTranslation('title', 'en') }}</a>@else<span>{{ $island->getTranslation('title', 'en') }} ({{ __('not public') }})</span>@endif
                         <span>{{ $island->country?->name }}@if ($island->sale_price) · {{ $island->sale_currency }} {{ number_format((float) $island->sale_price) }}@endif</span>
+                        @if ($island->status === 'live')<form method="post" action="{{ $links['sold'] }}" onsubmit="return confirm(@js(__('Mark this island as sold?')))">@csrf<input type="hidden" name="island" value="{{ $island->id }}"><button class="btn-ghost !py-1 text-xs">{{ __('It sold') }}</button></form>@endif
                     </li>
                 @endforeach
             </ul>

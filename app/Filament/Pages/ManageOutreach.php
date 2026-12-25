@@ -101,6 +101,7 @@ class ManageOutreach extends SettingsPage
             ])->columns(3),
             Section::make('List your island in two minutes')->description('Each invitation to a broker carries a private link to one short form. Islands sent with it wait in Islands as pending until you approve them.')->schema([
                 Toggle::make('quick_listing_enabled')->label('Put the listing link in broker invitations'),
+                Toggle::make('local_language')->label('Write invitations in the broker\'s language')->helperText('French, Spanish, German, Italian or Portuguese, judged from their web address. Read a few before leaving it on.'),
                 Toggle::make('quick_listing_signin')->label('After a broker\'s first island, email them a link to set a password for their broker dashboard')
                     ->helperText('In the dashboard they see views, enquiries and saves for each listing, and can add more islands.'),
             ])->columns(2),

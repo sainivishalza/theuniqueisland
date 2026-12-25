@@ -65,6 +65,10 @@ class OutreachLeadResource extends Resource
                 SelectFilter::make('kind')->options(OutreachLead::KINDS),
                 SelectFilter::make('status')->options(OutreachLead::STATUSES),
             ])
+            ->headerActions([
+                Action::make('replyReport')->label('Who replies')->icon('heroicon-o-chart-bar')->color('gray')->modalSubmitAction(false)
+                    ->modalContent(fn () => view('filament.reply-report', ['rows' => OutreachLead::replyReport()])),
+            ])
             ->recordActions([
                 Action::make('site')->label('Website')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')->url(fn (OutreachLead $r) => $r->website, true),
                 Action::make('interested')->label('Interested')->icon('heroicon-o-hand-thumb-up')->color('success')

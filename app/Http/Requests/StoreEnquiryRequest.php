@@ -25,6 +25,7 @@ class StoreEnquiryRequest extends FormRequest
             'check_out' => ['nullable', 'date', 'after:check_in', 'required_if:type,rent'],
             'needs' => ['sometimes', 'array', 'max:8'],
             'needs.*' => ['string', 'max:20'],
+            'claim' => ['sometimes', 'boolean'],
             'also' => ['sometimes', 'array', 'max:3'],
             'also.*' => ['string', 'max:255'],
             'guests' => ['nullable', 'integer', 'min:1', 'max:100'],

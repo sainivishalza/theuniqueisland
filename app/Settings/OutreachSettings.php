@@ -31,6 +31,8 @@ class OutreachSettings extends Settings
 
     public bool $quick_listing_signin;
 
+    public bool $local_language;
+
     public static function group(): string
     {
         return 'outreach';

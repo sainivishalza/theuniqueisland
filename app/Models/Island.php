@@ -47,7 +47,7 @@ class Island extends Model implements HasMedia
         'expires_at', 'meta_title', 'meta_description', 'expiry_warned_at', 'rejection_reason', 'verification', 'title_owner_name', 'title_number',
         'verified_at', 'nearest_airport', 'airport_distance_km', 'airport_minutes', 'model_labels', 'boat_access', 'climate', 'documents_expire_on',
         'documents_reminder_sent_at', 'site_visited_on', 'guest_info', 'rent_price_month', 'tour_mode', 'story_enabled',
-        'story_scenes', 'asset_source', 'permission_date', 'rent_to_buy', 'is_private',
+        'story_scenes', 'asset_source', 'permission_date', 'rent_to_buy', 'is_private', 'external_ref',
     ];
 
     protected function casts(): array

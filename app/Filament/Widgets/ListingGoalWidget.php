@@ -24,6 +24,7 @@ class ListingGoalWidget extends StatsOverviewWidget
         return [
             Stat::make('Live listings', number_format(ListingGoal::live()).' of '.number_format(ListingGoal::TARGET))
                 ->description(ListingGoal::percent().'% of the goal'.($regions ? ' · '.$regions : ''))->color('success'),
+            Stat::make('Countries with listings', (string) count(ListingGoal::byCountry(300)))->description(collect(ListingGoal::byCountry(6))->map(fn (int $n, string $code) => $code.' '.$n)->implode(', ') ?: 'No live listings yet'),
             Stat::make('Owners and brokers', number_format($pipeline['Found']).' found')
                 ->description("{$pipeline['Contacted']} contacted · {$pipeline['Replied']} replied · {$pipeline['Listing started']} listings started · {$pipeline['Declined']} declined"),
             Stat::make('Invitations to check', $waiting)->description('Sent today: '.Outreach::sentToday().' of '.Outreach::cap().' · Open AI agent')

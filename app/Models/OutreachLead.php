@@ -18,6 +18,16 @@ class OutreachLead extends Model
 
     protected $fillable = ['kind', 'name', 'domain', 'website', 'email', 'email_page', 'country_code', 'services', 'listings', 'score', 'status', 'found_by', 'contacted_at', 'followed_up_at', 'replied_at', 'provider_id', 'host_id', 'notes'];
 
+    /** @return array<string, array<int, array{name: string, written: int, replied: int}>> which countries and searches get answers */
+    public static function replyReport(): array
+    {
+        $written = self::whereNotNull('contacted_at')->get(['country_code', 'found_by', 'replied_at']);
+
+        return collect(['By country' => 'country_code', 'By search' => 'found_by'])->map(fn (string $field) => $written->groupBy(fn (self $lead) => $lead->{$field} ?: 'not known')
+            ->map(fn ($group, $name) => ['name' => (string) $name, 'written' => $group->count(), 'replied' => $group->whereNotNull('replied_at')->count()])
+            ->sortByDesc('replied')->take(20)->values()->all())->all();
+    }
+
     protected function casts(): array
     {
         return ['opened_at' => 'datetime', 'services' => 'array', 'listings' => 'array', 'contacted_at' => 'datetime', 'followed_up_at' => 'datetime', 'replied_at' => 'datetime'];

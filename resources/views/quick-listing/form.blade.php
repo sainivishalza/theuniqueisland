@@ -4,6 +4,10 @@
         <p class="mt-4 text-navy/70">{{ __('It takes about two minutes. Listing is free, and we check every island before it appears on the site.') }}</p>
         @if (session('status'))<p class="mt-6 rounded-lg bg-sand p-4 font-semibold" role="status">{{ session('status') }}@if (session('dashboard')) {{ __('We also emailed you a link to set a password for your broker dashboard, where you can see the views and enquiries for each listing.') }}@endif</p>@endif
         @if ($listed > 0)<p class="mt-4 text-sm">{{ __('Islands you have sent so far:') }} {{ $listed }}. {{ __('You can add another below.') }}</p>@endif
+        <form method="POST" action="{{ $action }}" class="mt-6 rounded-2xl bg-sand p-4" hx-boost="false">@csrf
+            <x-field name="draft_link" type="url" :label="__('Have a page for this island on your website? Paste the link and we fill in the form.')" required maxlength="500" />
+            <button class="btn-ghost mt-2">{{ __('Fill the form from my page') }}</button>
+        </form>
         <form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="mt-8 grid gap-4 sm:grid-cols-2" hx-boost="false">
             @csrf
             <x-field name="island_name" :label="__('Island name')" required maxlength="120" wrap="sm:col-span-2" />

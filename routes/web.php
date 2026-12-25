@@ -269,6 +269,7 @@ Route::middleware(['signed', 'throttle:30,1'])->prefix('broker/{host}')->name('b
     Route::post('/accept', [BrokerController::class, 'accept'])->name('accept');
     Route::post('/upload', [BrokerController::class, 'upload'])->name('upload');
     Route::post('/price', [BrokerController::class, 'price'])->name('price');
+    Route::post('/sold', [BrokerController::class, 'sold'])->name('sold');
     Route::post('/details', [BrokerController::class, 'details'])->name('details');
     Route::get('/agreement.pdf', [BrokerController::class, 'pdf'])->name('pdf');
 });

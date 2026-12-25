@@ -295,6 +295,7 @@
                 <details class="mt-3 text-sm"><summary class="cursor-pointer py-3 text-navy/70">{{ __('Report this listing') }}</summary>
                     <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-2 space-y-2" hx-boost="false">@csrf <x-honeypot />
                         <input type="hidden" name="type" value="report"><x-field name="name" :label="__('Your name')" required autocomplete="name" :when="old('type') === 'report'" /><x-field name="email" :label="__('Email')" type="email" required autocomplete="email" :when="old('type') === 'report'" />
+                        <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="claim" value="1" class="h-5 w-5">{{ __('This is my listing and I want to manage it') }}</label>
                         <x-field name="message" :label="__('What is wrong with this listing?')" rows="2" required minlength="10" :when="old('type') === 'report'" /><button class="btn-ghost !py-2 w-full">{{ __('Send report') }}</button></form></details>
             </aside>
         </div>

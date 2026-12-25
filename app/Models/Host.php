@@ -26,7 +26,7 @@ class Host extends Model implements HasMedia
         'is_broker', 'commission_percent', 'agreement_signed_on', 'agreement_ref',
         'permission_status', 'contacted_at', 'followed_up_at', 'permission_at', 'availability_asked_at', 'availability_confirmed_at',
         'agreement_accepted_at', 'agreement_accepted_name', 'rent_commission_percent',
-        'language', 'email_bounced_at', 'reported_at', 'agreement_signature', 'website',
+        'language', 'email_bounced_at', 'reported_at', 'agreement_signature', 'website', 'feed_url',
     ];
 
     public const PERMISSION = ['not_contacted' => 'Not contacted', 'sent' => 'Sent', 'replied' => 'Replied', 'agreed' => 'Agreed', 'refused' => 'Refused'];

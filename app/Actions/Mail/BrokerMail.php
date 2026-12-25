@@ -6,6 +6,8 @@ use App\Models\Host;
 use App\Models\MailMessage;
 use App\Models\OutreachLead;
 use App\Models\OutreachSuppression;
+use App\Models\ScrapeQueue;
+use App\Models\Task;
 use App\Models\User;
 use App\Settings\SiteSettings;
 use App\Support\EnquiryScreening;
@@ -164,5 +166,12 @@ class BrokerMail
         }
         $lead->update(['status' => 'replied', 'replied_at' => now()]);
         $lead->syncProvider('replied');
+        // Their island names wait in the lead queue, facts only: staff turn them into listings once the broker agrees.
+        if ($lead->kind === 'broker' && $lead->listings) {
+            foreach ($lead->listings as $title) {
+                ScrapeQueue::firstOrCreate(['source_url' => Str::limit($lead->website.'#'.Str::slug($title), 250, '')], ['source' => $lead->domain, 'status' => 'new', 'facts' => ['title' => $title, 'country' => (string) $lead->country_code]]);
+            }
+            Task::firstOrCreate(['done_at' => null, 'title' => Str::limit($lead->name.' replied: start their listings', 200, '')], ['due_on' => today()]);
+        }
     }
 }
