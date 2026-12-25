@@ -24,7 +24,7 @@
         'aggregateRating' => $island->reviews->isNotEmpty() ? ['@type' => 'AggregateRating', 'ratingValue' => round($island->reviews->avg('rating'), 1), 'reviewCount' => $island->reviews->count(), 'bestRating' => 5, 'worstRating' => 1] : null,
         'breadcrumb' => ['@type' => 'BreadcrumbList', 'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => $island->country?->name ?? 'Islands', 'item' => route('islands.index', ['country' => $island->country_code])],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $island->country?->name ?? 'Islands', 'item' => $island->status === 'live' ? route('countries.show', strtolower($island->country_code)) : route('islands.index', ['country' => $island->country_code])],
             ['@type' => 'ListItem', 'position' => 3, 'name' => $title],
         ]],
     ]);
@@ -33,7 +33,7 @@
     <div x-data x-init="$store.recent.add({ slug: '{{ $island->slug }}', title: @js($island->getTranslation('title', 'en')) })" hidden></div>
     <div class="mx-auto max-w-7xl px-4 py-8 pb-24 sm:px-6 lg:pb-8" x-data="gallery" x-init="navigator.sendBeacon('{{ route('islands.view', $island->slug) }}', new URLSearchParams({ _token: document.querySelector('meta[name=csrf-token]').content }))">
         <nav aria-label="{{ __('Breadcrumb') }}" class="text-xs text-navy/70 -my-3 [&_a]:inline-block [&_a]:py-3.5">
-            <a href="{{ route('home') }}">{{ __('Home') }}</a> / <a href="{{ route('islands.index', ['country' => $island->country_code]) }}">{{ $island->country?->name }}</a> / {{ $title }}</nav>
+            <a href="{{ route('home') }}">{{ __('Home') }}</a> / <a href="{{ $island->status === 'live' ? route('countries.show', strtolower($island->country_code)) : route('islands.index', ['country' => $island->country_code]) }}">{{ $island->country?->name }}</a> / {{ $title }}</nav>
 
         <div class="gallery-grid mt-4 grid gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2 sm:h-[28rem]">
             @if (($tour['video']['type'] ?? null) === 'file')
