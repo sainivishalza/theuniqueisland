@@ -6,6 +6,7 @@ use App\Models\Enquiry;
 use App\Models\Host;
 use App\Models\Island;
 use App\Models\IslandPackage;
+use App\Models\Page;
 use App\Models\SurveyAnswer;
 use App\Models\User;
 use App\Models\WhatsappSubscriber;
@@ -165,7 +166,7 @@ it('gives a "Brings partners" badge to a broker who brought an approved broker, 
 it('writes no blog draft without the switch and an AI connection, and never publishes one', function () {
     fiftyPanels(['ai_blog_drafts' => false]);
     $this->artisan('blog:draft')->assertSuccessful();
-    expect(App\Models\Page::where('kind', 'news')->count())->toBe(0);
+    expect(Page::where('kind', 'news')->count())->toBe(0);
 });
 
 it('opens the new admin screens for an admin', function () {
