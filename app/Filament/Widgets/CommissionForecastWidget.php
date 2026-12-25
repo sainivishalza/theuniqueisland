@@ -28,6 +28,9 @@ class CommissionForecastWidget extends StatsOverviewWidget
             Stat::make('Expected from open deals', $money($summary['expected']))->description('Weighted by stage: '.($stages ?: 'no open deals')),
             Stat::make('If every open deal closes', $money($summary['possible']))->description($summary['deals'].' open deals'),
             Stat::make('Earned this year', $money($summary['earned']))->description('Closed deals with a final price')->color('success'),
+            Stat::make('Received', $money($summary['received']))->description('Closed and paid')->color('success'),
+            Stat::make('Waiting to be paid', $money($summary['waiting']))->description('Closed, no payment date yet')->color($summary['waiting'] > 0 ? 'warning' : 'gray'),
+            Stat::make('Stuck deals', (string) $summary['stuck'])->description('Open, no change for 30 days')->color($summary['stuck'] > 0 ? 'danger' : 'gray'),
         ];
     }
 }

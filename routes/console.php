@@ -47,6 +47,7 @@ Schedule::command('social:publish')->everyFiveMinutes()->withoutOverlapping(10);
 Schedule::command('agent:match-buyers')->hourly();
 Schedule::command('agent:quiet-buyers')->dailyAt('03:30');
 Schedule::command('faq:suggest')->weeklyOn(1, '05:00');
+Schedule::command('deals:ask-outcome')->dailyAt('07:40');
 Schedule::command('summary:daily')->dailyAt('08:00')->timezone(config('agent.summary_timezone', 'Asia/Kolkata'));
 Schedule::command('newsletter:draft-monthly')->monthlyOn(1, '06:00');
 Schedule::command('brokers:chase')->dailyAt('10:00');

@@ -69,6 +69,12 @@ class PanelSettings extends Settings
 
     public bool $enquiry_similar;
 
+    public bool $intro_slip_auto;
+
+    public bool $outcome_ask_broker;
+
+    public bool $outcome_ask_buyer;
+
     public bool $broker_invites;
 
     public bool $ai_blog_drafts;

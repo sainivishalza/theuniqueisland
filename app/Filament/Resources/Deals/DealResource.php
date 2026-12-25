@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Deals;
 
 use App\Actions\Deals\AskBrokerReview;
 use App\Actions\Deals\DraftCaseStudy;
+use App\Actions\Deals\SendIntroductionSlip;
 use App\Filament\Resources\Deals\Pages\ManageDeals;
 use App\Filament\Resources\MailMessages\MailMessageResource;
 use App\Models\Deal;
@@ -14,6 +15,7 @@ use App\Models\Task;
 use App\Support\BuyerRecord;
 use App\Support\BuyerScore;
 use App\Support\Currency;
+use App\Support\DealTimeline;
 use App\Support\Invoice;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -81,6 +83,9 @@ class DealResource extends Resource
             TextColumn::make('sale_value')->label('Value')->state(fn (Deal $r) => $r->sale_value === null ? null : $r->currency.' '.number_format((float) $r->sale_value)),
             TextColumn::make('commission_amount')->label('Commission')->state(fn (Deal $r) => $r->commission_amount === null ? null : $r->currency.' '.number_format((float) $r->commission_amount, 2))
                 ->description(fn (Deal $r) => ($split = $r->commissionSplit()) ? 'Second broker '.$r->currency.' '.number_format($split['second'], 2).', rest '.number_format($split['rest'], 2) : null),
+            TextColumn::make('introduced_at')->label('Introduced')->date()->placeholder('No slip'),
+            TextColumn::make('broker_answer')->label('Broker says')->badge()->placeholder('-')->toggleable(),
+            TextColumn::make('buyer_answer')->label('Buyer says')->badge()->placeholder('-')->toggleable(),
             TextColumn::make('paid_on')->date(),
         ])->recordActions([
             Action::make('score')->label('Score again')->icon('heroicon-o-arrow-path')->color('gray')
@@ -104,6 +109,14 @@ class DealResource extends Resource
             Action::make('task')->label('Add task')->icon('heroicon-o-clock')->color('gray')
                 ->schema([TextInput::make('title')->required()->maxLength(200), DatePicker::make('due_on')->required()->default(now()->addDay())])
                 ->action(fn (Deal $record, array $data) => Task::create($data + ['deal_id' => $record->id, 'host_id' => $record->host_id])),
+            Action::make('slip')->label('Send introduction slip')->icon('heroicon-o-identification')->color('gray')->requiresConfirmation()
+                ->modalDescription('Emails the broker or owner the buyer\'s name, the island and today\'s date. The buyer\'s email and phone are not included.')
+                ->visible(fn (Deal $record) => ! $record->introduced_at && $record->host?->user?->email && $record->island)
+                ->action(fn (Deal $record) => app(SendIntroductionSlip::class)($record)
+                    ? Notification::make()->title('Introduction slip sent')->success()->send()
+                    : Notification::make()->title('Not sent: the seller has no working email')->warning()->send()),
+            Action::make('timeline')->label('Record PDF')->icon('heroicon-o-document-check')->color('gray')
+                ->action(fn (Deal $record) => response()->streamDownload(fn () => print (DealTimeline::pdf($record)), 'deal-'.$record->id.'-record.pdf')),
             Action::make('buyer')->label('Buyer record')->icon('heroicon-o-user-circle')->color('gray')->modalSubmitAction(false)
                 ->visible(fn ($record) => filled($record->buyer_email) && (auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false))
                 ->modalContent(fn ($record) => view('filament.buyer-record', BuyerRecord::for((string) $record->buyer_email))),

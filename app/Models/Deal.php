@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Actions\Alerts\HotBuyerAlert;
 use App\Actions\Deals\SendDealUpdate;
+use App\Actions\Deals\SendIntroductionSlip;
+use App\Settings\PanelSettings;
 use App\Support\Agent\AgentLog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -79,6 +81,12 @@ class Deal extends Model
             }
         });
 
+        static::created(function (Deal $deal) {
+            if (rescue(fn () => app(PanelSettings::class)->intro_slip_auto, false, false)) {
+                rescue(fn () => app(SendIntroductionSlip::class)($deal));
+            }
+        });
+
         // Worked out in whole cents and hundredths of a percent, so the rounding is exact.
         static::saving(function (Deal $deal) {
             $deal->commission_amount = $deal->sale_value === null || $deal->commission_percent === null ? null
@@ -88,7 +96,7 @@ class Deal extends Model
 
     protected function casts(): array
     {
-        return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date', 'checklist' => 'array', 'agent_paused_at' => 'datetime', 'buyer_signals' => 'array', 'scored_at' => 'datetime', 'meeting_requested_at' => 'datetime', 'viewing_requested_at' => 'datetime', 'viewing_options' => 'array', 'review_asked_at' => 'datetime', 'co_host_share' => 'decimal:2', 'survey_sent_at' => 'datetime'];
+        return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date', 'introduced_at' => 'datetime', 'broker_answered_at' => 'datetime', 'buyer_answered_at' => 'datetime', 'checklist' => 'array', 'agent_paused_at' => 'datetime', 'buyer_signals' => 'array', 'scored_at' => 'datetime', 'meeting_requested_at' => 'datetime', 'viewing_requested_at' => 'datetime', 'viewing_options' => 'array', 'review_asked_at' => 'datetime', 'co_host_share' => 'decimal:2', 'survey_sent_at' => 'datetime'];
     }
 
     public function coHost(): BelongsTo

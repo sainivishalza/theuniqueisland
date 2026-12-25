@@ -25,6 +25,7 @@ use App\Http\Controllers\Web\CallbackController;
 use App\Http\Controllers\Web\CompareController;
 use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\CurrencyController;
+use App\Http\Controllers\Web\DealOutcomeController;
 use App\Http\Controllers\Web\DealRoomController;
 use App\Http\Controllers\Web\DiscoverController;
 use App\Http\Controllers\Web\DocumentRoomController;
@@ -220,6 +221,10 @@ Route::post('/island-value', [GrowthController::class, 'requestIslandValue'])->m
 Route::get('/live-qa', [GrowthController::class, 'liveQa'])->name('live-qa');
 Route::post('/live-qa', [GrowthController::class, 'joinLiveQa'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('live-qa.join');
 Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('newsletter.subscribe');
+Route::middleware(['signed', 'throttle:30,1'])->prefix('deal-outcome/{deal}/{who}')->group(function () {
+    Route::get('/', [DealOutcomeController::class, 'show'])->whereIn('who', ['broker', 'buyer'])->name('deal.outcome');
+    Route::post('/', [DealOutcomeController::class, 'store'])->whereIn('who', ['broker', 'buyer']);
+});
 Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
 

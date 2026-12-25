@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\Deals\FlagOurBuyers;
 use App\Jobs\AnnounceNewIsland;
 use App\Jobs\NotifyInstantSearchMatches;
 use App\Jobs\NotifyPriceDrop;
@@ -120,6 +121,11 @@ class Island extends Model implements HasMedia
                 if (rescue(fn () => app(IntegrationSettings::class)->push_alerts, false, false)) {
                     dispatch(new PushNewIsland($island->id))->afterCommit();
                 }
+            }
+
+            // Sold or taken down while our buyer was on it: the owner is told, so the commission is not lost.
+            if ($island->wasChanged('status') && $island->getOriginal('status') === 'live' && $island->status !== 'live') {
+                rescue(fn () => app(FlagOurBuyers::class)($island));
             }
 
             // A sold island: people still waiting on it hear about similar islands, once.

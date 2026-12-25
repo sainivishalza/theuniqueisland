@@ -14,7 +14,7 @@ class CommissionForecast
     /** Rough chance that a deal at this stage closes. */
     public const CHANCE = ['lead' => 0.05, 'viewing' => 0.15, 'offer' => 0.4, 'contract' => 0.8];
 
-    /** @return array{expected: float, possible: float, earned: float, deals: int, by_stage: array<string, array{count: int, possible: float, expected: float}>} */
+    /** @return array{received: float, waiting: float, stuck: int, expected: float, possible: float, earned: float, deals: int, by_stage: array<string, array{count: int, possible: float, expected: float}>} */
     public static function summary(): array
     {
         $byStage = array_fill_keys(array_keys(self::CHANCE), ['count' => 0, 'possible' => 0.0, 'expected' => 0.0]);
@@ -28,7 +28,13 @@ class CommissionForecast
         $earned = Deal::where('stage', 'closed')->whereNotNull('commission_amount')->where('updated_at', '>=', now()->startOfYear())->get(['commission_amount', 'currency'])
             ->sum(fn (Deal $deal) => Currency::convert((float) $deal->commission_amount, $deal->currency ?: 'USD', 'USD'));
 
+        $usd = fn ($deals) => (float) $deals->sum(fn (Deal $deal) => Currency::convert((float) $deal->commission_amount, $deal->currency ?: 'USD', 'USD'));
+        $closed = Deal::where('stage', 'closed')->whereNotNull('commission_amount')->get(['commission_amount', 'currency', 'paid_on']);
+
         return [
+            'received' => $usd($closed->whereNotNull('paid_on')),
+            'waiting' => $usd($closed->whereNull('paid_on')),
+            'stuck' => Deal::whereIn('stage', array_keys(self::CHANCE))->where('updated_at', '<', now()->subDays(30))->count(),
             'expected' => array_sum(array_column($byStage, 'expected')),
             'possible' => array_sum(array_column($byStage, 'possible')),
             'earned' => (float) $earned,
