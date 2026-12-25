@@ -116,7 +116,7 @@ class HostsTable
                     }),
                 Action::make('language')->icon('heroicon-o-language')
                     ->fillForm(fn (Host $r) => ['language' => $r->language])
-                    ->schema([Select::make('language')->options(['en' => 'English', 'es' => 'Spanish', 'fr' => 'French', 'fil' => 'Filipino', 'zh' => 'Chinese', 'ar' => 'Arabic'])->required()])
+                    ->schema([Select::make('language')->options(['en' => 'English', 'es' => 'Spanish', 'fr' => 'French', 'fil' => 'Filipino', 'zh' => 'Chinese', 'ar' => 'Arabic', 'ru' => 'Russian'])->required()])
                     ->action(fn (Host $r, array $data) => $r->update($data)),
                 Action::make('login')->label('Send sign-in link')->icon('heroicon-o-key')->requiresConfirmation()
                     ->modalDescription('Emails this broker a link to set their password. They then see views, enquiries, listings and the chats of their deals in the host area.')
