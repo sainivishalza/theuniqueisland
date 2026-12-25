@@ -2,12 +2,12 @@
 
 namespace App\Console\Commands;
 
-use App\Settings\PanelSettings;
 use App\Actions\Agent\DraftInvitation;
 use App\Actions\Mail\BrokerMail;
 use App\Models\Deal;
 use App\Models\Enquiry;
 use App\Models\Host;
+use App\Settings\PanelSettings;
 use App\Settings\SiteSettings;
 use App\Support\ViewCounter;
 use Illuminate\Console\Command;

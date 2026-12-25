@@ -5,6 +5,7 @@ use App\Models\BrokerReview;
 use App\Models\Deal;
 use App\Models\Host;
 use App\Models\Island;
+use App\Models\MailMessage;
 use App\Models\NewsletterSubscriber;
 use App\Models\QaSignup;
 use App\Models\User;
@@ -134,13 +135,13 @@ it('sends brokers their numbers weekly when set to every week', function () {
     $this->host->update(['permission_status' => 'agreed', 'permission_at' => now()->subDays(10)]);
     $this->host->user()->associate(User::factory()->create(['email' => 'broker@example.test']))->save();
     $this->artisan('brokers:chase');
-    expect(\App\Models\MailMessage::where('subject', 'Your listings this week')->count())->toBe(1);
+    expect(MailMessage::where('subject', 'Your listings this week')->count())->toBe(1);
     $this->travel(3)->days();
     $this->artisan('brokers:chase');
-    expect(\App\Models\MailMessage::where('subject', 'Your listings this week')->count())->toBe(1);
+    expect(MailMessage::where('subject', 'Your listings this week')->count())->toBe(1);
     $this->travel(5)->days();
     $this->artisan('brokers:chase');
-    expect(\App\Models\MailMessage::where('subject', 'Your listings this week')->count())->toBe(2);
+    expect(MailMessage::where('subject', 'Your listings this week')->count())->toBe(2);
 });
 
 it('gives the top partner badge to hosts with three approved reviews averaging 4.5, on the hosts list too', function () {

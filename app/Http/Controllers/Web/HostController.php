@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Host;
+use App\Settings\PanelSettings;
 
 class HostController extends Controller
 {
@@ -25,6 +26,6 @@ class HostController extends Controller
         abort_unless($host->status === 'approved', 404);
 
         return view('hosts.show', ['host' => $host, 'islands' => $host->islands()->live()->forCards()->with(['country', 'media'])->get(),
-            'reviews' => app(\App\Settings\PanelSettings::class)->broker_reviews ? $host->brokerReviews()->where('status', 'approved')->latest()->get() : collect()]);
+            'reviews' => app(PanelSettings::class)->broker_reviews ? $host->brokerReviews()->where('status', 'approved')->latest()->get() : collect()]);
     }
 }

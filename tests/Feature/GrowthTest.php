@@ -7,6 +7,7 @@ use App\Models\Host;
 use App\Models\Island;
 use App\Models\MailMessage;
 use App\Models\User;
+use App\Settings\PanelSettings;
 use App\Settings\SiteSettings;
 use App\Support\Invoice;
 use Database\Seeders\CountrySeeder;
@@ -41,7 +42,7 @@ it("writes in the broker's language and stops after a bounce", function () {
 });
 
 it('reports to agreed brokers monthly and hides listings left unconfirmed for 90 days', function () {
-    $panels = app(\App\Settings\PanelSettings::class);
+    $panels = app(PanelSettings::class);
     $panels->broker_report_days = 30;
     $panels->save();
     $this->broker->update(['permission_status' => 'agreed', 'permission_at' => now()->subDays(40)]);

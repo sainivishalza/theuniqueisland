@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Settings\PanelSettings;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -143,7 +144,7 @@ class Host extends Model implements HasMedia
      */
     public function isTopPartner(?int $liveIslands = null): bool
     {
-        if (! app(\App\Settings\PanelSettings::class)->top_partner_badge || $this->status !== 'approved') {
+        if (! app(PanelSettings::class)->top_partner_badge || $this->status !== 'approved') {
             return false;
         }
         if (($liveIslands ?? $this->islands()->live()->count()) >= 5) {
