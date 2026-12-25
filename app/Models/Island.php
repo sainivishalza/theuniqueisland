@@ -116,6 +116,9 @@ class Island extends Model implements HasMedia
                 if (rescue(fn () => app(IntegrationSettings::class)->telegram_alerts, false, false)) {
                     dispatch(new AnnounceNewIsland($island->id))->afterCommit();
                 }
+                if (rescue(fn () => app(IntegrationSettings::class)->push_alerts, false, false)) {
+                    dispatch(new \App\Jobs\PushNewIsland($island->id))->afterCommit();
+                }
             }
 
             // A sold island: people still waiting on it hear about similar islands, once.

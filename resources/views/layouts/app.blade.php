@@ -143,6 +143,18 @@
                     <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="{{ __('Your email') }}" autocomplete="email" class="field min-h-11 min-w-0 flex-1 !border-white/30 !bg-white/10 text-white placeholder:text-white/70"><button class="btn-gold shrink-0">{{ __('Subscribe') }}</button></div>
                     <x-turnstile />
                     <p class="mt-2 text-xs text-white/70">{{ __('We email you a link to confirm. Unsubscribe any time.') }}</p></form>
+                @php $pushKey = rescue(fn () => app(\App\Support\BrowserPush::class)->ready() ? app(\App\Settings\IntegrationSettings::class)->push_public_key : null, null, false); @endphp
+                @if ($pushKey)
+                    {{-- Only shown where the browser can take notifications; asks the browser's own permission first. --}}
+                    <div class="mt-4 max-w-md" x-cloak x-data="{ ok: 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, state: (window.Notification && Notification.permission === 'granted') ? 'maybe' : 'off',
+                        key(b) { const p = '='.repeat((4 - b.length % 4) % 4); const s = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...s].map(c => c.charCodeAt(0))); },
+                        async on() { try { if (await Notification.requestPermission() !== 'granted') { this.state = 'denied'; return; } const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this.key(@js($pushKey)) });
+                            await fetch(@js(route('push.subscribe')), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(sub) }); this.state = 'on'; } catch (e) { this.state = 'error'; } } }" x-show="ok">
+                        <button type="button" class="btn-ghost !border-white/30 !text-white" x-show="state !== 'on'" @click="on()">{{ __('Tell me about new islands in this browser') }}</button>
+                        <p class="text-xs text-white/70" x-show="state === 'on'" role="status">{{ __('Done. Your browser will show a notice when a new island is listed. You can turn it off in your browser settings.') }}</p>
+                        <p class="text-xs text-white/70" x-show="state === 'denied' || state === 'error'" role="status">{{ __('Your browser did not allow notifications. You can change that in its settings.') }}</p>
+                    </div>
+                @endif
             </div>
             <div class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:col-span-7">
                 @foreach ($footerColumns as $heading => $links)

@@ -144,6 +144,30 @@ class GrowthController extends Controller
         return response()->json(['count' => count($seen)]);
     }
 
+    /** A browser asks for new-island notifications. Only its push address and keys are kept. */
+    public function pushSubscribe(Request $request, \App\Support\BrowserPush $push)
+    {
+        abort_unless($push->ready(), 404);
+        $data = $request->validate([
+            'endpoint' => ['required', 'string', 'max:500', 'url:https'],
+            'keys.p256dh' => ['required', 'string', 'max:200', 'regex:/^[A-Za-z0-9_\-=]+$/'],
+            'keys.auth' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9_\-=]+$/'],
+        ]);
+        \App\Models\PushSubscription::updateOrCreate(['endpoint' => $data['endpoint']], ['public_key' => $data['keys']['p256dh'], 'auth_token' => $data['keys']['auth'], 'locale' => app()->getLocale()]);
+
+        return response()->noContent();
+    }
+
+    public function pushUnsubscribe(Request $request)
+    {
+        $endpoint = $request->input('endpoint');
+        if (is_string($endpoint)) {
+            \App\Models\PushSubscription::where('endpoint', $endpoint)->delete();
+        }
+
+        return response()->noContent();
+    }
+
     public function photoSearch()
     {
         return view('growth.photo-search', ['islands' => collect(), 'searched' => false]);

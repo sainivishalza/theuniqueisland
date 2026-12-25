@@ -46,6 +46,12 @@ class IntegrationSettings extends Settings
 
     public ?string $clarity_id;
 
+    public bool $push_alerts;
+
+    public ?string $push_public_key;
+
+    public ?string $push_private_key;
+
     public static function group(): string
     {
         return 'integrations';
@@ -53,7 +59,7 @@ class IntegrationSettings extends Settings
 
     public static function encrypted(): array
     {
-        return ['backup_key', 'backup_secret', 'telegram_token', 'pinterest_token', 'linkedin_token'];
+        return ['backup_key', 'backup_secret', 'telegram_token', 'pinterest_token', 'linkedin_token', 'push_private_key'];
     }
 
     /** @return array<int, string> */

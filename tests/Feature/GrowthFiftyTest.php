@@ -177,3 +177,42 @@ it('opens the new admin screens for an admin', function () {
         $this->get($url)->assertOk();
     }
 });
+
+it('takes browser sign-ups for new-island notices only once the keys are made and it is switched on', function () {
+    $sub = ['endpoint' => 'https://push.example.test/abc123', 'keys' => ['p256dh' => 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM', 'auth' => 'tBHItJI5svbpez7KI4CCXg']];
+    $this->postJson('/push/subscribe', $sub)->assertNotFound();
+    $this->get('/')->assertDontSee('Tell me about new islands in this browser');
+
+    $keys = App\Support\BrowserPush::makeKeys();
+    $settings = app(IntegrationSettings::class);
+    $settings->push_alerts = true;
+    $settings->push_public_key = $keys['publicKey'];
+    $settings->push_private_key = $keys['privateKey'];
+    $settings->save();
+
+    $this->get('/')->assertSee('Tell me about new islands in this browser');
+    $this->postJson('/push/subscribe', $sub)->assertNoContent();
+    $this->postJson('/push/subscribe', $sub)->assertNoContent();
+    expect(App\Models\PushSubscription::count())->toBe(1);
+    $this->postJson('/push/subscribe', ['endpoint' => 'http://not-secure.test/x', 'keys' => ['p256dh' => 'a', 'auth' => 'b']])->assertUnprocessable();
+
+    $this->postJson('/push/unsubscribe', ['endpoint' => $sub['endpoint']])->assertNoContent();
+    expect(App\Models\PushSubscription::count())->toBe(0);
+});
+
+it('sends one browser notice when an island goes live, and only when switched on', function () {
+    $push = Mockery::mock(App\Support\BrowserPush::class);
+    $push->shouldReceive('ready')->andReturn(true);
+    $push->shouldReceive('announce')->once()->andReturn(1);
+    app()->instance(App\Support\BrowserPush::class, $push);
+
+    $draft = Island::factory()->create(['host_id' => $this->host->id, 'status' => 'pending', 'country_code' => 'PH']);
+    $draft->update(['status' => 'live']);
+
+    $settings = app(IntegrationSettings::class);
+    $settings->push_alerts = true;
+    $settings->save();
+    $second = Island::factory()->create(['host_id' => $this->host->id, 'status' => 'pending', 'country_code' => 'PH']);
+    $second->update(['status' => 'live']);
+    (new App\Jobs\PushNewIsland($second->id))->handle($push);
+});

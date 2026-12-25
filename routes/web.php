@@ -191,6 +191,9 @@ Route::get('/admin/import-reports/{file}', function (string $file) {
     return Storage::disk('local')->download($path);
 })->middleware(['auth', 'signed'])->name('admin.import-report');
 
+// Browser notifications for new islands. No form token: the cached public pages carry none, and all this stores is the browser's own push address.
+Route::post('/push/subscribe', [GrowthController::class, 'pushSubscribe'])->middleware('throttle:10,1')->withoutMiddleware([PreventRequestForgery::class])->name('push.subscribe');
+Route::post('/push/unsubscribe', [GrowthController::class, 'pushUnsubscribe'])->middleware('throttle:10,1')->withoutMiddleware([PreventRequestForgery::class])->name('push.unsubscribe');
 Route::post('/headline-seen', [GrowthController::class, 'headlineSeen'])->middleware('throttle:20,1')->withoutMiddleware([PreventRequestForgery::class])->name('headline.seen');
 Route::get('/island/{slug}/viewers', [GrowthController::class, 'viewers'])->middleware('throttle:30,1')->name('islands.viewers');
 Route::get('/buyer-guide', [GrowthController::class, 'guide'])->name('buyer-guide');
