@@ -78,6 +78,14 @@
             </form>
         </section>
 
+        @if ($host->permission_status === 'agreed')
+            <section>
+                <h2 class="text-xl font-semibold">{{ __('A badge for your website') }}</h2>
+                <img src="{{ route('badge.listed') }}" alt="" width="220" height="48" class="mt-3">
+                <textarea readonly rows="3" class="mt-3 w-full rounded-xl border border-navy/20 p-3 text-xs" aria-label="{{ __('A badge for your website') }}"><a href="{{ route('hosts.show', $host) }}"><img src="{{ route('badge.listed') }}" alt="Listed on {{ config('app.name') }}" width="220" height="48"></a></textarea>
+            </section>
+        @endif
+
         @if ($terms)
             <section>
                 <h2 class="text-xl font-semibold">{{ __('Commission agreement') }}</h2>

@@ -115,6 +115,7 @@ class ManageIntegrations extends SettingsPage
                 TextInput::make('whatsapp_template')->label('Approved template name')->maxLength(100)->helperText('A template with one text variable for the list of new islands.'),
             ])->columns(2),
             Section::make('Browser notifications for new islands')->description(fn () => 'Visitors who press "Tell me about new islands" in the site footer get a notice in their browser when an island goes live. First press "Make browser notification keys" above. Browsers signed up: '.PushSubscription::count().'.')->schema([
+                Toggle::make('indexnow')->label('Tell Bing and Yandex about each new island (IndexNow)')->columnSpanFull(),
                 Toggle::make('push_alerts')->label('Send a browser notice for each new island')
                     ->helperText(fn () => filled(app(IntegrationSettings::class)->push_public_key) ? 'Keys are made.' : 'Make the keys first.'),
             ]),

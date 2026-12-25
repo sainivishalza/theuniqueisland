@@ -48,6 +48,8 @@ class IntegrationSettings extends Settings
 
     public bool $push_alerts;
 
+    public bool $indexnow;
+
     public ?string $push_public_key;
 
     public ?string $push_private_key;

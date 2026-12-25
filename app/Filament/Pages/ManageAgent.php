@@ -69,6 +69,7 @@ class ManageAgent extends SettingsPage
                 Toggle::make('sold_alternatives')->label('When an island sells, tell waiting buyers about similar ones')->helperText('Once, only to people who saved it with price alerts on or asked for a follow-up. Sent by itself.'),
                 Toggle::make('daily_summary')->label('Morning summary email to me'),
                 Toggle::make('ai_down_alert')->label('Email me when the AI services are running out'),
+                Toggle::make('photo_alt')->label('Describe island photos for search and screen readers')->helperText('Up to 20 a day. Needs an AI model that can see pictures.'),
                 Toggle::make('faq_ideas')->label('Weekly FAQ ideas from chat questions'),
                 Toggle::make('monthly_newsletter')->label('Draft a monthly newsletter of new islands')->helperText('It waits in Newsletter campaigns for you to send.'),
             ])->columns(2),

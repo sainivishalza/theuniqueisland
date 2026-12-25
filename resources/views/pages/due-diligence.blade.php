@@ -28,4 +28,5 @@
             <button type="button" class="btn-ghost" @click="done = []; save()">{{ __('Clear ticks') }}</button>
         </div>
     </div>
+    <p class="mx-auto max-w-3xl px-4 pb-10"><a class="inline-flex min-h-11 items-center underline" href="{{ route('rules.compare') }}">{{ __('Compare buying rules') }}</a></p>
 </x-app-layout>

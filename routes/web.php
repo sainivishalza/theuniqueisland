@@ -57,6 +57,7 @@ use App\Http\Controllers\Web\QuickListingController;
 use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\SavedSearchController;
 use App\Http\Controllers\Web\ScamAlertController;
+use App\Http\Controllers\Web\SeoPagesController;
 use App\Http\Controllers\Web\SocialAuthController;
 use App\Http\Controllers\Web\StoryController;
 use App\Http\Controllers\Web\TwoFactorController;
@@ -117,6 +118,8 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/news', [NewsController::class, 'index'])->name('news.index');
     Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
     Route::get('/guides', [GuideController::class, 'index'])->name('guides.index');
+    Route::get('/buying-rules/compare', [SeoPagesController::class, 'compareRules'])->name('rules.compare');
+    Route::get('/new-and-sold/{month?}', [SeoPagesController::class, 'newAndSold'])->where('month', '20\d\d-(0[1-9]|1[0-2])')->name('new-and-sold');
     Route::get('/guides/{slug}', [GuideController::class, 'show'])->name('guides.show');
     Route::get('/faq', [PageController::class, 'faq'])->name('faq');
     Route::get('/cost-calculator', [PageController::class, 'costCalculator'])->name('cost-calculator');
@@ -225,6 +228,8 @@ Route::middleware(['signed', 'throttle:30,1'])->prefix('deal-outcome/{deal}/{who
     Route::get('/', [DealOutcomeController::class, 'show'])->whereIn('who', ['broker', 'buyer'])->name('deal.outcome');
     Route::post('/', [DealOutcomeController::class, 'store'])->whereIn('who', ['broker', 'buyer']);
 });
+Route::get('/indexnow.txt', [SeoPagesController::class, 'indexNowKey'])->name('indexnow.key');
+Route::get('/badge/listed.svg', [SeoPagesController::class, 'badge'])->name('badge.listed');
 Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
 

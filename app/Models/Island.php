@@ -7,6 +7,7 @@ use App\Jobs\AnnounceNewIsland;
 use App\Jobs\NotifyInstantSearchMatches;
 use App\Jobs\NotifyPriceDrop;
 use App\Jobs\NotifySoldIslandAlternatives;
+use App\Jobs\PingIndexNow;
 use App\Jobs\PushNewIsland;
 use App\Notifications\IslandStatusChanged;
 use App\Settings\IntegrationSettings;
@@ -117,6 +118,9 @@ class Island extends Model implements HasMedia
                 dispatch(new NotifyInstantSearchMatches($island->id))->afterCommit();
                 if (rescue(fn () => app(IntegrationSettings::class)->telegram_alerts, false, false)) {
                     dispatch(new AnnounceNewIsland($island->id))->afterCommit();
+                }
+                if (rescue(fn () => app(IntegrationSettings::class)->indexnow, false, false)) {
+                    dispatch(new PingIndexNow($island->id))->afterCommit();
                 }
                 if (rescue(fn () => app(IntegrationSettings::class)->push_alerts, false, false)) {
                     dispatch(new PushNewIsland($island->id))->afterCommit();
