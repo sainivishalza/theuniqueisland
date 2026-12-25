@@ -56,7 +56,7 @@ it('drafts an unpublished case study after a sale, with facts only and no names 
 });
 
 it('fills the cost calculator from an approved country guide, and links country guides and safe paying from the checklist', function () {
-    $firm = Provider::create(['name' => 'Manila Law', 'kind' => 'lawyer', 'country_code' => 'PH', 'is_published' => true, 'services' => ['property', 'financing']]);
+    $firm = Provider::create(['name' => 'Manila Law', 'kind' => 'lawyer', 'country_code' => 'PH', 'contact' => 'office@manila-law.example', 'is_published' => true, 'services' => ['property', 'financing']]);
     expect($firm->serviceList())->toContain('financing');
     CountryGuide::create(['country_code' => 'PH', 'foreign_ownership' => 'Foreigners hold through a company.', 'legal_fee_percent' => 1.5, 'transfer_tax_percent' => 6, 'cost_note' => 'Seller usually pays capital gains tax.', 'checked_by_provider_id' => $firm->id, 'checked_on' => now()->subDays(3), 'status' => 'approved', 'approved_at' => now()]);
     CountryGuide::create(['country_code' => 'FJ', 'foreign_ownership' => 'Draft', 'transfer_tax_percent' => 9, 'status' => 'draft']);
