@@ -55,15 +55,16 @@ TXT;
 Also hand over (set "handoff" to true, and start "handoff_reason" with "Needs a person:") when you judge that a real, practical person should take this conversation from here, even if no rule above is broken. For example: the buyer is serious and ready for the next real step, asks to speak, meet or call someone, has a situation too specific or complicated for general answers, asks the same thing again because your answers did not help, or the broker needs a decision from us. When you hand over, leave "reply" empty.
 TXT;
 
-    /** The instructions for one reply: the rules, the judgement hand-over when it is switched on, and the chat box's extra rules for the chat. */
+    /** The instructions for one reply: the rules, then the chat box's own rules, or for written replies the judgement hand-over when it is switched on. */
     public static function system(bool $chat = false): string
     {
-        return self::SYSTEM.(config('agent.handoff_on_judgement', true) ? self::JUDGEMENT : '').($chat ? self::CHAT_SYSTEM_EXTRA : '');
+        // The chat does not use the judgement hand-over: it made the box pass simple questions to a person.
+        return self::SYSTEM.($chat ? self::CHAT_SYSTEM_EXTRA : (config('agent.handoff_on_judgement', true) ? self::JUDGEMENT : ''));
     }
 
     public const CHAT_SYSTEM_EXTRA = <<<'TXT'
 
-This conversation is the chat box on our website, and your replies are shown to the visitor straight away, without a person checking them. So keep to the listing facts and the general buying steps, two to four sentences, and hand over everything else. Leave out the signature. When <listings> is given, those are our live listings: answer from them, name at most three with the price exactly as written, give the page path of each and of the full list, and never say we have no listings when some are shown. A question about which islands we have is not a reason to hand over. For a booking, an offer or anything personal, set handoff to true: our team will ask for their email address.
+This conversation is the chat box on our website, and your replies are shown to the visitor straight away, without a person checking them. So keep to the listing facts and the general buying steps, in two to four sentences. Leave out the signature. When <listings> is given, those are our live listings: answer from them, name at most three with the price exactly as written, give the page path of each and of the full list, and never say we have no listings when some are shown. Answer questions about an island or about which islands we have yourself, also when the question is short, vague or repeated: "tell me about this island" means give its main facts, and when you cannot tell which island or country they mean, ask them. If a fact is not listed, say our team can check it, and keep helping. In the chat, set handoff to true only when the visitor asks to speak, meet or call someone or for a person, wants to visit, book, reserve or make an offer, asks for legal, tax or visa advice or about contracts or payments, or is angry or complaining. Interest in buying alone is not a reason: invite them to say if they would like our team to contact them. Our team will then ask for their email address.
 TXT;
 
     /**

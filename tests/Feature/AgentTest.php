@@ -21,6 +21,7 @@ use App\Notifications\DealNeedsYou;
 use App\Settings\SiteSettings;
 use App\Support\Agent\AgentAnswer;
 use App\Support\Agent\AgentBrain;
+use App\Support\Agent\AgentContext;
 use App\Support\Agent\AgentUnavailable;
 use App\Support\Agent\Guardrails;
 use App\Support\Agent\OpenAiCompatibleBrain;
@@ -375,4 +376,10 @@ it('has Groq and Gemini rows ready that are skipped until a key is saved', funct
     expect((new OpenAiCompatibleBrain)->answer('Rules', [['role' => 'user', 'content' => 'Hi']])->reply)->toBe('ok');
     Http::assertSentCount(1);
     Http::assertSent(fn ($request) => $request->url() === 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' && $request->hasHeader('Authorization', 'Bearer gem-key-9876'));
+});
+
+it('lets the chat answer questions itself and keeps the judgement hand-over for written replies', function () {
+    config(['agent.handoff_on_judgement' => true]);
+    expect(AgentContext::system(chat: true))->not->toContain('Needs a person:')->toContain('Interest in buying alone is not a reason', 'asks to speak, meet or call someone')
+        ->and(AgentContext::system())->toContain('Needs a person:')->not->toContain('chat box on our website');
 });
