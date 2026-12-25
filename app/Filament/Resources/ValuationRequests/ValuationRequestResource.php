@@ -35,7 +35,7 @@ class ValuationRequestResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('created_at', 'desc')->modifyQueryUsing(fn (Builder $q) => $q->with('country'))
+        return $table->defaultSort('created_at', 'desc')->modifyQueryUsing(fn (Builder $query) => $query->with('country'))
             ->columns([
                 TextColumn::make('name')->searchable(),
                 TextColumn::make('email')->searchable()->copyable(),

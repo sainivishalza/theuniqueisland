@@ -26,7 +26,7 @@ class SurveyAnswerResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('created_at', 'desc')->modifyQueryUsing(fn (Builder $q) => $q->with(['deal.island', 'enquiry.island']))
+        return $table->defaultSort('created_at', 'desc')->modifyQueryUsing(fn (Builder $query) => $query->with(['deal.island', 'enquiry.island']))
             ->columns([
                 TextColumn::make('reason')->badge()->formatStateUsing(fn (string $state) => SurveyAnswer::REASONS[$state] ?? $state),
                 TextColumn::make('note')->limit(80)->wrap()->placeholder('-'),
