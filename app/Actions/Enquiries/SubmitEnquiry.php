@@ -29,7 +29,7 @@ class SubmitEnquiry
     /** @param array<string, mixed> $data */
     public function __invoke(Island $island, array $data, ?User $user = null): Enquiry
     {
-        unset($data['cf-turnstile-response']);
+        unset($data['cf-turnstile-response'], $data['also'], $data['claim']);
         // A voice note is kept on the private disk, never in the public folder; staff listen to it from the admin.
         if (($data['voice_note'] ?? null) instanceof UploadedFile) {
             $data['voice_note'] = app(PanelSettings::class)->voice_notes ? $data['voice_note']->store('voice-notes', 'local') : null;

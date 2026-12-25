@@ -102,6 +102,8 @@ it('accepts enquiries over the API and validates them', function () {
 
     $this->postJson("/api/v1/islands/{$island->slug}/enquiries", ['type' => 'rent', 'name' => 'Ana', 'email' => 'ana@example.test', 'message' => 'Looking for a week here'])
         ->assertStatus(422)->assertJsonStructure(['error' => ['details' => ['check_in', 'check_out']]]);
+    // Fields meant only for the web form must not break an API enquiry.
+    $this->postJson("/api/v1/islands/{$island->slug}/enquiries", ['type' => 'buy', 'name' => 'Ana', 'email' => 'ana2@example.test', 'message' => 'Is the title clean please?', 'also' => ['x'], 'claim' => true])->assertCreated();
     $this->postJson('/api/v1/islands/nope/enquiries', ['type' => 'buy', 'name' => 'A', 'email' => 'a@b.co', 'message' => 'long enough message'])->assertNotFound();
 });
 
