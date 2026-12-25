@@ -236,3 +236,13 @@ it('keeps any site that sells islands and skips general estate agents', function
     $this->artisan('outreach:send')->assertSuccessful();
     expect(OutreachLead::where('domain', 'old.example')->sole()->status)->toBe('not_island')->and(MailMessage::count())->toBe(0);
 });
+
+it('has room in the database for every kind of outreach draft', function () {
+    // SQLite ignores column lengths and MySQL does not, so the length is checked here.
+    $migration = file_get_contents(database_path('migrations/2027_02_17_100000_widen_agent_draft_source_type.php'));
+    preg_match("/string\('source_type', (\d+)\)/", $migration, $found);
+
+    foreach (Outreach::TYPES as $type) {
+        expect(strlen($type))->toBeLessThanOrEqual((int) $found[1]);
+    }
+});
