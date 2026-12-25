@@ -10,6 +10,7 @@ use App\Models\AgentChat;
 use App\Models\AgentDraft;
 use App\Models\Conversation;
 use App\Models\Deal;
+use App\Models\Task;
 use App\Models\User;
 use App\Support\ChannelNotConnected;
 use App\Support\Channels\Meta;
@@ -24,6 +25,13 @@ class ReplyInConversation
     public function __construct(private BrokerMail $mail, private SendDraft $sendDraft, private PostDealMessage $postDealMessage) {}
 
     public function __invoke(Conversation $conversation, User $by, string $body, ?string $subject = null, ?int $draftId = null): void
+    {
+        $this->send($conversation, $by, $body, $subject, $draftId);
+        // You have answered them, so the task asking you to is done. A refused reply throws before this.
+        Task::whereNull('done_at')->where('conversation_id', $conversation->id)->update(['done_at' => now()]);
+    }
+
+    private function send(Conversation $conversation, User $by, string $body, ?string $subject, ?int $draftId): void
     {
         if (in_array($conversation->channel, ['whatsapp', 'facebook', 'instagram'], true)) {
             $conversation->channel === 'whatsapp' ? app(WhatsApp::class)->send($conversation, $body) : app(Meta::class)->reply($conversation, $body);

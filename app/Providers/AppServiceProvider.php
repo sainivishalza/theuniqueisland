@@ -22,6 +22,7 @@ use App\Settings\AgentSettings;
 use App\Support\Agent\AgentBrain;
 use App\Support\Agent\OpenAiCompatibleBrain;
 use App\Support\PageCache;
+use Filament\Tables\Table;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -49,6 +50,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Every admin table reads as cards on a phone, instead of scrolling sideways past its own buttons.
+        Table::configureUsing(fn (Table $table) => $table->stackedOnMobile());
+
         // The owner's switches in Admin, AI agent settings take over from config/agent.php once saved.
         $this->app->booted(fn () => AgentSettings::applyToConfig());
 

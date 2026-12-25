@@ -90,7 +90,7 @@ class ConversationResource extends Resource
                         $r->unread ? $r->unread.' new' : null, $r->contact_name ? $r->handle() : null, $r->host?->display_name,
                     ])) ?: null)
                     ->weight(fn (Conversation $r) => $r->unread ? 'bold' : null),
-                TextColumn::make('last_preview')->label('Latest')->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->visibleFrom('sm'),
+                TextColumn::make('last_preview')->label('Latest')->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:min(18rem,100%)']),
                 TextColumn::make('last_message_at')->label('Date')->since()->sortable(),
             ])
             ->recordAction('open')

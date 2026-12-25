@@ -2,6 +2,7 @@
 
 use App\Actions\Agent\DraftReply;
 use App\Actions\Agent\DropStaleDrafts;
+use App\Actions\Inbox\ReplyInConversation;
 use App\Actions\Mail\BrokerMail;
 use App\Filament\Resources\AgentDrafts\Pages\ManageAgentDrafts;
 use App\Filament\Resources\AiProviders\Pages\ManageAiProviders;
@@ -24,6 +25,7 @@ use App\Support\Agent\AgentUnavailable;
 use App\Support\Agent\Guardrails;
 use App\Support\Agent\OpenAiCompatibleBrain;
 use App\Support\Agent\ShortMessage;
+use App\Support\ChannelNotConnected;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,6 +33,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -346,4 +349,16 @@ it('tells the owner in the weekly summary how many drafts were sent unchanged, e
     $this->artisan('summary:weekly')->assertSuccessful();
 
     expect($text)->toContain('AI drafts: sent unchanged: 1 | sent after your edit: 1 | dropped by you: 1 | dropped on their own: 1');
+});
+
+it('marks their task done once you reply from the Inbox, and keeps it open if the reply fails', function () {
+    $conversation = Conversation::record('site', 'chat:'.AgentChat::create(['token' => Str::uuid(), 'messages' => []])->id, 'Ana', 'Hello', now(), true);
+    $other = Conversation::record('whatsapp', '639170000000', 'Ben', 'Hello', now(), true);
+    $mine = Task::create(['title' => 'Reply to Ana', 'conversation_id' => $conversation->id, 'due_on' => today()]);
+    $theirs = Task::create(['title' => 'Reply to Ben', 'conversation_id' => $other->id, 'due_on' => today()]);
+
+    app(ReplyInConversation::class)($conversation, $this->admin, 'Hello Ana');
+    expect(fn () => app(ReplyInConversation::class)($other, $this->admin, 'Hello Ben'))->toThrow(ChannelNotConnected::class);
+
+    expect($mine->fresh()->done_at)->not->toBeNull()->and($theirs->fresh()->done_at)->toBeNull();
 });
