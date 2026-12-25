@@ -1390,5 +1390,13 @@
  "Can a foreigner buy it?": "Может ли иностранец купить его?",
  "Which islands do you have?": "Какие острова у вас есть?",
  "How does buying work?": "Как проходит покупка?",
- "Can a foreigner buy an island?": "Может ли иностранец купить остров?"
+ "Can a foreigner buy an island?": "Может ли иностранец купить остров?",
+ "Speak instead of typing": "Продиктовать вместо набора",
+ "Stop listening": "Остановить запись",
+ "Also ask about these similar islands": "Спросить также об этих похожих островах",
+ "What to check before you make an offer": "Что проверить, прежде чем делать предложение",
+ "Availability last confirmed by the host on :date": "Хозяин последний раз подтвердил доступность :date",
+ "Photos supplied by the owner.": "Фотографии предоставлены владельцем.",
+ "Photos supplied by the broker.": "Фотографии предоставлены брокером.",
+ "Photos are licensed stock pictures.": "Это лицензированные стоковые фотографии."
 }

@@ -25,6 +25,8 @@ class StoreEnquiryRequest extends FormRequest
             'check_out' => ['nullable', 'date', 'after:check_in', 'required_if:type,rent'],
             'needs' => ['sometimes', 'array', 'max:8'],
             'needs.*' => ['string', 'max:20'],
+            'also' => ['sometimes', 'array', 'max:3'],
+            'also.*' => ['string', 'max:255'],
             'guests' => ['nullable', 'integer', 'min:1', 'max:100'],
             'budget_band' => ['nullable', 'in:'.implode(',', array_keys(Enquiry::BUDGETS))],
             'voice_note' => ['nullable', 'file', 'max:5120', 'mimetypes:audio/webm,audio/ogg,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,video/webm'],

@@ -67,6 +67,7 @@ class ManagePanels extends SettingsPage
                 Toggle::make('abandoned_reminder')->label('Remind signed-in buyers who started an enquiry and did not send it')->helperText('One email, a day later, only if they agreed to buyer emails. Off until you switch it on.'),
                 Toggle::make('lost_survey')->label('Ask buyers who did not buy one short question: why not')->helperText('Once per lost deal, and once for a quiet enquiry after about two months. Answers show under Sales, Why buyers did not buy.'),
                 Toggle::make('deal_stage_emails')->label('Email the buyer when their deal moves to viewing, offer, contract or closed')->helperText('Plain updates with no prices or terms. Buyers can switch these off from the link in each email.'),
+                Toggle::make('enquiry_similar')->label('Buyers can send one enquiry to up to 3 similar islands')->helperText('Each of those hosts gets the message by email.'),
                 Toggle::make('voice_notes')->label('Buyers can record a short voice note with an enquiry')->helperText('Kept private on the server. You play it from the enquiry in admin.'),
                 Toggle::make('viewers_now')->label('Show how many people are looking at an island right now')->helperText('Real visitors in the last minute only, shown when there are at least 2.'),
                 Toggle::make('chat_away')->label('Show an away line in the chat outside office hours')->live(),

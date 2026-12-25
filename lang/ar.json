@@ -1390,5 +1390,13 @@
  "Can a foreigner buy it?": "هل يمكن لأجنبي شراؤها؟",
  "Which islands do you have?": "ما الجزر المتوفرة لديكم؟",
  "How does buying work?": "كيف تتم عملية الشراء؟",
- "Can a foreigner buy an island?": "هل يمكن لأجنبي شراء جزيرة؟"
+ "Can a foreigner buy an island?": "هل يمكن لأجنبي شراء جزيرة؟",
+ "Speak instead of typing": "تحدث بدلاً من الكتابة",
+ "Stop listening": "إيقاف الاستماع",
+ "Also ask about these similar islands": "اسأل أيضاً عن هذه الجزر المشابهة",
+ "What to check before you make an offer": "ما الذي يجب التحقق منه قبل تقديم عرض",
+ "Availability last confirmed by the host on :date": "آخر تأكيد للتوفر من المضيف بتاريخ :date",
+ "Photos supplied by the owner.": "الصور مقدمة من المالك.",
+ "Photos supplied by the broker.": "الصور مقدمة من الوسيط.",
+ "Photos are licensed stock pictures.": "الصور من مكتبة صور مرخصة."
 }

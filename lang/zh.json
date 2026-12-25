@@ -1390,5 +1390,13 @@
  "Can a foreigner buy it?": "外国人可以购买吗？",
  "Which islands do you have?": "你们有哪些岛屿？",
  "How does buying work?": "购买流程是怎样的？",
- "Can a foreigner buy an island?": "外国人可以购买岛屿吗？"
+ "Can a foreigner buy an island?": "外国人可以购买岛屿吗？",
+ "Speak instead of typing": "语音输入",
+ "Stop listening": "停止录音",
+ "Also ask about these similar islands": "同时咨询这些类似的岛屿",
+ "What to check before you make an offer": "出价前需要核实什么",
+ "Availability last confirmed by the host on :date": "房东最近一次确认可售的日期：:date",
+ "Photos supplied by the owner.": "照片由业主提供。",
+ "Photos supplied by the broker.": "照片由经纪人提供。",
+ "Photos are licensed stock pictures.": "照片为授权图库图片。"
 }

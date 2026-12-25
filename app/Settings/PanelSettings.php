@@ -67,6 +67,8 @@ class PanelSettings extends Settings
 
     public bool $voice_notes;
 
+    public bool $enquiry_similar;
+
     public bool $broker_invites;
 
     public bool $ai_blog_drafts;

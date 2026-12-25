@@ -63,6 +63,10 @@
         @endif
 
         @include('islands.partials.experience')
+        @php
+            $credit = ['owner' => __('Photos supplied by the owner.'), 'broker_feed' => __('Photos supplied by the broker.'), 'licensed_stock' => __('Photos are licensed stock pictures.')][$island->asset_source] ?? null;
+        @endphp
+        @if ($credit && $island->getFirstMedia('photos'))<p class="mt-2 text-xs text-navy/70">{{ $credit }}</p>@endif
 
         <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem]">
             <div>
@@ -188,6 +192,7 @@
                 @if ($island->host)
                     <section class="mt-8 rounded-2xl bg-sand p-6">@if ($island->host->photoUrl())<img src="{{ $island->host->photoUrl() }}" alt="" width="64" height="64" loading="lazy" class="mb-3 h-16 w-16 rounded-full object-cover">@endif<h2 class="text-xl font-semibold">{{ __('Hosted by') }} <a href="{{ route('hosts.show', $island->host) }}" class="underline decoration-gold">{{ $island->host->display_name }}</a></h2>
                         @if ($island->host->verified_at)<x-badge class="mt-2 !bg-teal-ink !text-white">{{ __('Verified host') }}</x-badge>@endif @if ($replyLabel = $island->host->responseTimeLabel())<x-badge class="mt-2">{{ $replyLabel }}</x-badge>@endif
+                        @if ($island->host->availability_confirmed_at)<p class="mt-2 text-xs">{{ __('Availability last confirmed by the host on :date', ['date' => $island->host->availability_confirmed_at->translatedFormat('j M Y')]) }}</p>@endif
                         <p class="mt-2 text-sm">{{ \Illuminate\Support\Str::limit($island->host->bio, 220) }}</p></section>
                 @endif
 
@@ -248,10 +253,16 @@
                                 <x-field name="email" :label="__('Email')" type="email" required autocomplete="email" :when="old('type') === 'buy'" :value="auth()->user()?->email" />
                                 <x-field name="phone" :label="__('Phone (optional)')" type="tel" autocomplete="tel" :when="old('type') === 'buy'" />
                                 <x-field name="message" :label="__('Message')" rows="3" required minlength="10" :when="old('type') === 'buy'" :placeholder="__('I am interested in :title…', ['title' => $title])" />
+                                @include('islands.partials.dictate')
                                 @include('islands.partials.qualify')
                                 @if ($panelSettings->voice_notes)@include('islands.partials.voice-note')@endif
                                 <label class="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" name="follow_up_consent" value="1" class="h-5 w-5">{{ __('Email me one follow-up about this enquiry') }}</label>
+                                @if ($panelSettings->enquiry_similar && $similar->isNotEmpty())
+                                    <fieldset class="text-xs"><legend class="font-semibold">{{ __('Also ask about these similar islands') }}</legend>
+                                        @foreach ($similar->take(3) as $other)<label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="also[]" value="{{ $other->slug }}" class="h-5 w-5">{{ $other->title }}</label>@endforeach</fieldset>
+                                @endif
                                 <x-turnstile /><button class="btn-primary w-full">{{ __('Send enquiry') }}</button>
+                                <p class="text-center text-xs"><a class="inline-flex min-h-11 items-center underline" href="{{ route('due-diligence', ['island' => $island->slug]) }}">{{ __('What to check before you make an offer') }}</a></p>
                                 <div class="border-t border-navy/10 pt-3 text-xs"><p class="font-semibold">{{ __('What happens next') }}</p>
                                     <ol class="mt-1 list-decimal space-y-0.5 ps-4 text-navy/80"><li>{{ __('Your message goes to the host by email.') }}</li><li>{{ __('The host replies to you directly, usually within a few days.') }}</li><li>{{ __('No payments are taken on this site.') }}</li></ol></div>
                             </form>

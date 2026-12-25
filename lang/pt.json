@@ -1390,5 +1390,13 @@
  "Can a foreigner buy it?": "Um estrangeiro pode comprá-la?",
  "Which islands do you have?": "Que ilhas têm?",
  "How does buying work?": "Como funciona a compra?",
- "Can a foreigner buy an island?": "Um estrangeiro pode comprar uma ilha?"
+ "Can a foreigner buy an island?": "Um estrangeiro pode comprar uma ilha?",
+ "Speak instead of typing": "Falar em vez de escrever",
+ "Stop listening": "Parar de ouvir",
+ "Also ask about these similar islands": "Perguntar também sobre estas ilhas parecidas",
+ "What to check before you make an offer": "O que verificar antes de fazer uma oferta",
+ "Availability last confirmed by the host on :date": "Disponibilidade confirmada pelo anfitrião pela última vez em :date",
+ "Photos supplied by the owner.": "Fotos fornecidas pelo proprietário.",
+ "Photos supplied by the broker.": "Fotos fornecidas pelo mediador.",
+ "Photos are licensed stock pictures.": "As fotos são imagens de arquivo licenciadas."
 }
