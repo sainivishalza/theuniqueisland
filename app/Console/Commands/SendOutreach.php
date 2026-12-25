@@ -13,7 +13,7 @@ use Illuminate\Console\Command;
 
 /**
  * Writes invitations to firms the finder found (law firms offering both property transfer and immigration first) and their one follow-up after a week without a reply.
- * With automatic sending on, it sends a few each hour, never more than the daily limit; otherwise they wait in Admin, AI agent for a person.
+ * With automatic sending on, it sends a few each hour, around the clock, never more than the daily limit; otherwise they wait in Admin, AI agent for a person.
  */
 class SendOutreach extends Command
 {
@@ -45,9 +45,9 @@ class SendOutreach extends Command
 
             return self::SUCCESS;
         }
-        // A few each hour, so the day's emails are spread out.
+        // The day's limit is spread evenly over all 24 hours, since the firms are all over the world.
         $sent = 0;
-        $perRun = max(1, (int) ceil(Outreach::cap() / 10));
+        $perRun = max(1, (int) ceil(Outreach::cap() / 24));
         foreach (AgentDraft::whereIn('source_type', $types)->where('status', 'draft')->orderByRaw("source_type = 'lead_followup' desc")->oldest('id')->limit($perRun * 3)->get() as $item) {
             if ($sent >= $perRun) {
                 break;

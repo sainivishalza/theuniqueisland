@@ -18,6 +18,7 @@ use App\Support\Agent\Outreach;
 use App\Support\Outreach\Robots;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -202,4 +203,17 @@ it('starts a search within minutes when the key is first saved or Find now is pr
     Livewire::test(ManageOutreach::class)->callAction('findNow');
     $this->artisan('outreach:find --requested')->assertSuccessful();
     Http::assertSentCount(2);
+});
+
+it('spreads the daily limit evenly over all 24 hours', function () {
+    config(['agent.outreach_per_day' => 40]);
+    foreach (range(1, 5) as $i) {
+        ($this->lead)(['domain' => "firm{$i}.example", 'email' => "info@firm{$i}.example", 'website' => "https://firm{$i}.example/"]);
+    }
+    $this->artisan('outreach:send')->assertSuccessful();
+    expect(MailMessage::where('direction', 'out')->count())->toBe(2);
+
+    $event = collect(app(Schedule::class)->events())->first(fn ($e) => str_contains((string) $e->command, 'outreach:send'));
+    $this->travelTo(now()->setTime(3, 0));
+    expect($event->expression)->toBe('0 * * * *')->and($event->filtersPass(app()))->toBeTrue();
 });
