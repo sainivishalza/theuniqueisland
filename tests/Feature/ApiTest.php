@@ -87,7 +87,7 @@ it('serves similar islands, availability, catalog data and public settings', fun
     $this->getJson("/api/v1/hosts/{$host->id}")->assertOk()->assertJsonPath('data.id', $host->id);
     $this->getJson('/api/v1/pages/about')->assertOk()->assertJsonPath('data.title', 'About');
     $this->getJson('/api/v1/pages/hidden')->assertNotFound();
-    $this->getJson('/api/v1/guides')->assertJsonCount(1, 'data');
+    $this->getJson('/api/v1/guides')->assertJsonCount(2, 'data'); // g1 and "How to pay safely", which a migration adds
     $this->getJson('/api/v1/guides/g1')->assertOk();
     $this->getJson('/api/v1/settings/public')->assertOk()->assertJsonStructure(['data' => ['site_name', 'colors' => ['teal'], 'fx_rates']])->assertJsonMissingPath('data.analytics_id');
 });
@@ -355,7 +355,7 @@ it('lets an admin list users and manage pages, banners and settings', function (
     $this->postJson('/api/v1/admin/pages', ['slug' => 'press', 'title' => 'Press', 'blocks' => [['type' => 'text', 'data' => ['text' => 'Hi']]]], $h)->assertCreated()->assertJsonPath('data.slug', 'press');
     $this->postJson('/api/v1/admin/pages', ['slug' => 'press', 'title' => 'Dup'], $h)->assertStatus(422);
     $this->putJson('/api/v1/admin/pages/'.Page::firstWhere('slug', 'press')->id, ['title' => 'Press room', 'is_published' => false], $h)->assertOk()->assertJsonPath('data.title', 'Press room');
-    $this->getJson('/api/v1/admin/pages', $h)->assertJsonCount(1, 'data');
+    $this->getJson('/api/v1/admin/pages', $h)->assertJsonCount(2, 'data'); // press and "How to pay safely", which a migration adds
     $this->deleteJson('/api/v1/admin/pages/'.Page::firstWhere('slug', 'press')->id, [], $h)->assertNoContent();
 
     $bid = $this->postJson('/api/v1/admin/banners', ['title' => 'Sale', 'target_paths' => ['/buy']], $h)->assertCreated()->json('data.id');

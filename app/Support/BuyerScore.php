@@ -67,9 +67,36 @@ class BuyerScore
                 ->latest('id')->limit(20)->pluck('body')->map(fn ($b) => self::ownWords((string) $b))->all()];
         }
         $result = $this->forText(implode("\n\n", $texts), (array) ($deal->checklist ?? []));
+        if (isset($enquiry)) {
+            $result = self::withFormAnswers($result, $enquiry);
+        }
         $deal->update(['buyer_score' => $result['score'], 'buyer_signals' => $result['signals'], 'scored_at' => now()]);
 
         return $deal;
+    }
+
+    /**
+     * Adds what the buyer chose on the enquiry form, when their own words did not already show it.
+     *
+     * @param  array{score: int, signals: array<string, string>}  $result
+     * @return array{score: int, signals: array<string, string>}
+     */
+    public static function withFormAnswers(array $result, Enquiry $enquiry): array
+    {
+        $answers = [
+            'budget' => [$enquiry->budget_band ? 'Budget: '.Enquiry::BUDGETS[$enquiry->budget_band].' (on the enquiry form)' : null, 2],
+            'timeline' => [$enquiry->buyer_timeline && $enquiry->buyer_timeline !== 'later' ? 'Timeline: '.Deal::TIMELINES[$enquiry->buyer_timeline].' (on the enquiry form)' : null, 2],
+            'financing' => [$enquiry->funding === 'financing' ? 'Financing plan: said on the enquiry form' : null, 1],
+            'funds' => [$enquiry->funding === 'cash' ? 'Paying cash: said on the enquiry form, not yet proven' : null, 2],
+        ];
+        foreach ($answers as $key => [$label, $points]) {
+            if ($label && ! isset($result['signals'][$key])) {
+                $result['signals'][$key] = $label;
+                $result['score'] = min($result['score'] + $points, 255);
+            }
+        }
+
+        return $result;
     }
 
     public static function label(?int $score): ?string

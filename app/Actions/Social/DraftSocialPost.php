@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  */
 class DraftSocialPost
 {
-    public const LANGUAGES = ['en' => 'English', 'es' => 'Spanish', 'fr' => 'French', 'fil' => 'Filipino', 'zh' => 'Chinese', 'ar' => 'Arabic'];
+    public const LANGUAGES = ['en' => 'English', 'es' => 'Spanish', 'fr' => 'French', 'fil' => 'Filipino', 'zh' => 'Chinese', 'ar' => 'Arabic', 'ru' => 'Russian'];
 
     private const SYSTEM = <<<'TXT'
 You write short social media posts for The Unique Island, a website where people buy and rent private islands.

@@ -55,6 +55,7 @@ use App\Http\Controllers\Web\ScamAlertController;
 use App\Http\Controllers\Web\SocialAuthController;
 use App\Http\Controllers\Web\StoryController;
 use App\Http\Controllers\Web\TwoFactorController;
+use App\Http\Controllers\Web\ViewingBookingController;
 use App\Http\Controllers\Web\WantedController;
 use App\Http\Controllers\Web\WhatsAppWebhookController;
 use App\Models\Island;
@@ -88,6 +89,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/island/{slug}/story', [StoryController::class, 'show'])->name('islands.story');
     Route::get('/countries', [CountryController::class, 'index'])->name('countries.index');
     Route::get('/countries/{code}', [CountryController::class, 'show'])->where('code', '[A-Za-z]{2}')->name('countries.show');
+    Route::get('/countries/{code}/regions/{region}', [CountryController::class, 'region'])->where(['code' => '[A-Za-z]{2}', 'region' => '[a-z0-9-]{1,80}'])->name('countries.region');
     Route::get('/islands/type/{type}', [IslandController::class, 'byType'])->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.type');
     Route::get('/countries/{code}/under/{amount}', [IslandController::class, 'countryUnder'])->where('code', '[A-Za-z]{2}')->whereIn('amount', IslandController::BUDGETS)->name('islands.country-under');
     Route::get('/buy/under/{amount}', [IslandController::class, 'underBudget'])->whereIn('amount', IslandController::BUDGETS)->name('islands.under');
@@ -107,6 +109,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::post('/wanted/{post}/reply', [WantedController::class, 'reply'])->whereNumber('post')->middleware(['auth', 'verified', 'throttle:10,60'])->name('wanted.reply');
     Route::get('/questions', [PublicQuestionsController::class, 'index'])->name('questions.index');
     Route::post('/questions', [PublicQuestionsController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('questions.store');
+    Route::post('/island/{slug}/viewing', [ViewingBookingController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('islands.viewing');
     Route::post('/call-request', [CallbackController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('callback.store');
     Route::get('/scam-alerts', ScamAlertController::class)->name('scam-alerts');
     Route::get('/plans', PlansController::class)->name('plans');

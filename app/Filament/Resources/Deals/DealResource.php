@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Deals;
 
+use App\Actions\Deals\DraftCaseStudy;
 use App\Filament\Resources\Deals\Pages\ManageDeals;
 use App\Filament\Resources\MailMessages\MailMessageResource;
 use App\Models\Deal;
@@ -21,6 +22,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -69,7 +71,9 @@ class DealResource extends Resource
                 ->color(fn ($state) => ['Hot' => 'success', 'Warm' => 'warning'][BuyerScore::label((int) $state)] ?? 'gray')
                 ->tooltip(fn (Deal $r) => $r->buyer_signals ? implode("\n", $r->buyer_signals) : 'Nothing stated yet about budget, funds, financing or timing.'),
             TextColumn::make('island.title')->label('Island')->searchable(),
-            TextColumn::make('host.display_name')->label('Host or broker'),
+            TextColumn::make('host.display_name')->label('Host or broker')
+                ->description(fn (Deal $r) => $r->host?->is_broker ? ($r->host->agreement_accepted_at ? 'Agreement accepted '.$r->host->agreement_accepted_at->toFormattedDateString() : 'Commission agreement not accepted yet') : null)
+                ->color(fn (Deal $r) => $r->needsAgreement() ? 'danger' : null),
             TextColumn::make('stage')->badge()->formatStateUsing(fn (string $state) => Deal::STAGES[$state] ?? $state),
             TextColumn::make('sale_value')->label('Value')->state(fn (Deal $r) => $r->sale_value === null ? null : $r->currency.' '.number_format((float) $r->sale_value)),
             TextColumn::make('commission_amount')->label('Commission')->state(fn (Deal $r) => $r->commission_amount === null ? null : $r->currency.' '.number_format((float) $r->commission_amount, 2)),
@@ -90,6 +94,7 @@ class DealResource extends Resource
                     $record->offers()->create($data);
                     if ($record->stage === 'lead' || $record->stage === 'viewing') {
                         $record->update(['stage' => 'offer']);
+                        $record->remindAgreement();
                     }
                 }),
             Action::make('task')->label('Add task')->icon('heroicon-o-clock')->color('gray')
@@ -109,6 +114,9 @@ class DealResource extends Resource
                 ->action(function (Deal $record, array $data) {
                     $record->update(['sale_value' => $data['sale_value']]);
                     $record->island->update(['status' => 'sold']);
+                    if (app(DraftCaseStudy::class)($record)) {
+                        Notification::make()->title('A case study draft is waiting in Pages')->body('Publish it only once the seller agreed.')->success()->send();
+                    }
                 }),
             Action::make('buyerPage')->label('Buyer page')->icon('heroicon-o-link')->url(fn (Deal $record) => URL::temporarySignedRoute('deal.status', now()->addDays(60), ['deal' => $record->id]))->openUrlInNewTab(),
             MailMessageResource::compose('emailBuyer')->label('Email buyer')->visible(fn (Deal $record) => filled($record->buyer_email))

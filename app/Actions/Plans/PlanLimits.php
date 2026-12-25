@@ -10,6 +10,7 @@ use App\Models\Plan;
  *
  * Interface: `planFor(host) -> Plan`, `limit(host) -> ?int`, `used(host) -> int`, `remaining(host) -> ?int`, `assertCanAdd(host, count = 1)`.
  * A plan whose end date has passed counts as the default plan (the expiry command also moves the host back). Islands that are rejected, sold or expired do not count.
+ * While every plan is free (Admin, System, Panels) there is no limit and no plan ends.
  * The limit only blocks ADDING islands: nobody's live listing is switched off because a plan ended.
  */
 class PlanLimits
@@ -18,7 +19,7 @@ class PlanLimits
     {
         $plan = $host->currentPlan;
 
-        if (! $plan || ($host->plan_ends_at && $host->plan_ends_at->isPast())) {
+        if (! $plan || (! Plan::allFree() && $host->plan_ends_at && $host->plan_ends_at->isPast())) {
             return Plan::default();
         }
 
@@ -27,6 +28,10 @@ class PlanLimits
 
     public function limit(Host $host): ?int
     {
+        if (Plan::allFree()) {
+            return null;
+        }
+
         return $this->planFor($host)->max_islands;
     }
 

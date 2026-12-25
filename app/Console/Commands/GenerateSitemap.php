@@ -3,8 +3,10 @@
 namespace App\Console\Commands;
 
 use App\Actions\Islands\SearchIslands;
+use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\IslandController;
 use App\Models\Country;
+use App\Models\CountryGuide;
 use App\Models\Host;
 use App\Models\Island;
 use App\Models\Page;
@@ -40,6 +42,12 @@ class GenerateSitemap extends Command
         Country::whereHas('islands', fn ($q) => $q->live())->each(function ($c) use ($sitemap) {
             $sitemap->add(Url::create(route('countries.show', strtolower($c->code))));
             $sitemap->add(Url::create(route('islands.index', ['country' => $c->code])));
+            foreach (CountryController::regions($c) as $region) {
+                $sitemap->add(Url::create(route('countries.region', [strtolower($c->code), $region['slug']]))->setPriority(0.7));
+            }
+            if (CountryGuide::approvedFor($c->code)) {
+                $sitemap->add(Url::create(route('buying-guides.show', strtolower($c->code))));
+            }
         });
         Page::where('kind', 'guide')->where('is_published', true)->each(fn ($g) => $sitemap->add(Url::create(route('guides.show', $g->slug))->setLastModificationDate($g->updated_at)));
         Page::where('kind', 'news')->where('is_published', true)->each(fn ($n) => $sitemap->add(Url::create(route('news.show', $n->slug))->setLastModificationDate($n->updated_at)));

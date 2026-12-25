@@ -35,11 +35,11 @@ Reply with one JSON object only:
  "intent": "general", "handoff": false, "handoff_reason": "",
  "title": "<short name of the island>", "tagline": "<one line, under 80 characters>",
  "facts": {"area_ha": <number or null>, "sale_price": <number or null>, "sale_currency": "<ISO code or null>", "rent_price_night": <number or null>, "rent_currency": "<ISO code or null>", "ownership_type": "<freehold | torrens_title | tax_declaration | leasehold | corporation | other | null>", "region": "<text or null>", "nearest_city": "<text or null>", "nearest_airport": "<text or null>", "bedrooms": <number or null>, "max_guests": <number or null>},
- "translations": {"es": {"title": "", "tagline": "", "description": ""}, "fr": {...}, "fil": {...}, "zh": {...}, "ar": {...}},
+ "translations": {"es": {"title": "", "tagline": "", "description": ""}, "fr": {...}, "fil": {...}, "zh": {...}, "ar": {...}, "ru": {...}},
  "missing": ["<facts a buyer will ask about that the details do not give>"]}
 TXT;
 
-    private const LOCALES = ['es', 'fr', 'fil', 'zh', 'ar'];
+    private const LOCALES = ['es', 'fr', 'fil', 'zh', 'ar', 'ru'];
 
     public function __construct(private AgentBrain $brain, private Guardrails $guard) {}
 

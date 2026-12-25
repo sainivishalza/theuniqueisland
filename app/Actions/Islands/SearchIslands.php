@@ -23,7 +23,7 @@ class SearchIslands
     {
         return [
             'listing' => ['nullable', Rule::in(['sale', 'rent'])],
-            'q' => 'nullable|string|max:80', 'country' => 'nullable|string|size:2',
+            'q' => 'nullable|string|max:80', 'country' => 'nullable|string|size:2', 'region' => 'nullable|string|max:120',
             'min_price' => 'nullable|numeric|min:0', 'max_price' => 'nullable|numeric|min:0',
             'price_currency' => ['nullable', Rule::in(Currency::SUPPORTED)],
             'min_ha' => 'nullable|numeric|min:0', 'max_ha' => 'nullable|numeric|min:0',
@@ -58,6 +58,7 @@ class SearchIslands
             $q->where('title', 'like', "%{$term}%")->orWhere('region', 'like', "%{$term}%")->orWhere('nearest_city', 'like', "%{$term}%");
         }))
             ->when($f['country'] ?? null, fn (Builder $q, string $c) => $q->where('country_code', strtoupper($c)))
+            ->when($f['region'] ?? null, fn (Builder $q, string $r) => $q->where('region', $r))
             ->when($f['min_price'] ?? null, fn (Builder $q, $v) => $q->whereNotNull($priceColumn)->whereRaw("{$price} >= ? + 0", [...$rates, (float) $v]))
             ->when($f['max_price'] ?? null, fn (Builder $q, $v) => $q->whereNotNull($priceColumn)->whereRaw("{$price} <= ? + 0", [...$rates, (float) $v]))
             ->when($f['min_ha'] ?? null, fn (Builder $q, $v) => $q->where('area_ha', '>=', $v))

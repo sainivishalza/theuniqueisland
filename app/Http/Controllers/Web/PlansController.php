@@ -9,6 +9,6 @@ class PlansController extends Controller
 {
     public function __invoke()
     {
-        return view('pages.plans', ['plans' => Plan::where('is_active', true)->orderBy('sort')->orderBy('price')->get()]);
+        return view('pages.plans', ['plans' => Plan::where('is_active', true)->orderBy('sort')->orderBy('price')->get(), 'allFree' => Plan::allFree()]);
     }
 }

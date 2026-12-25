@@ -282,7 +282,7 @@ it('has a production seeder that adds no demo data', function () {
     $this->seed(ProductionSeeder::class);
 
     expect(User::where('email', 'admin@theuniqueisland.com')->exists())->toBeTrue()->and(Island::count())->toBe(0)
-        ->and(User::where('email', 'like', 'demo-%')->count())->toBe(0)->and(Page::where('kind', 'guide')->count())->toBe(3);
+        ->and(User::where('email', 'like', 'demo-%')->count())->toBe(0)->and(Page::where('kind', 'guide')->count())->toBe(4); // three seeded guides and "How to pay safely", which a migration adds
 });
 
 it('defines the project check scripts and a CI workflow that runs them', function () {

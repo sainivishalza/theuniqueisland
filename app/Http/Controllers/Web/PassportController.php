@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\CountryGuide;
 use App\Models\Island;
 use App\Support\IslandVocab;
 use Illuminate\Http\Request;
@@ -23,6 +24,7 @@ class PassportController extends Controller
     {
         $island = is_string($request->query('island')) ? Island::live()->where('slug', $request->query('island'))->first() : null;
 
-        return view('pages.due-diligence', ['island' => $island]);
+        return view('pages.due-diligence', ['island' => $island, 'guide' => CountryGuide::approvedFor($island?->country_code),
+            'guides' => CountryGuide::approved()->with('country')->get()->sortBy(fn (CountryGuide $g) => $g->country?->name)]);
     }
 }

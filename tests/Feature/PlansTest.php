@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Notifications\PlanActivated;
 use App\Notifications\PlanEnding;
 use App\Notifications\PlanRequested;
+use App\Settings\PanelSettings;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,7 +26,13 @@ use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
-beforeEach(fn () => $this->seed([RolesSeeder::class, CountrySeeder::class]));
+beforeEach(function () {
+    $this->seed([RolesSeeder::class, CountrySeeder::class]);
+    // These tests cover paid plans, which only apply once the "every plan is free" switch is off. FreePlansTest covers the free mode.
+    $settings = app(PanelSettings::class);
+    $settings->free_plans = false;
+    $settings->save();
+});
 
 function planHost(): Host
 {

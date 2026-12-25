@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\Agent\SendDraft;
 use App\Models\AgentDraft;
 use App\Models\Deal;
 use App\Models\MailMessage;
@@ -10,16 +11,17 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
 /**
- * One gentle follow-up per deal, when the buyer has not answered our last email for some days. It is only a draft for the owner
- * to send, it is never written twice for the same deal, and it asks nothing of the buyer.
+ * One gentle follow-up per deal, when the buyer has not answered our last email for some days. It is never written twice for the
+ * same deal and it asks nothing of the buyer. With "send that follow-up by itself" on (Admin, AI agent) it goes out at once; otherwise
+ * it waits as a draft for the owner to send.
  */
 class FollowUpQuietBuyers extends Command
 {
     protected $signature = 'agent:quiet-buyers';
 
-    protected $description = 'Draft one follow-up for buyers who went quiet (a person sends it)';
+    protected $description = 'One follow-up for buyers who went quiet (sent by itself, or a draft, as set in Admin, AI agent)';
 
-    public function handle(): int
+    public function handle(SendDraft $send): int
     {
         if (! config('agent.enabled') || ! config('agent.quiet_followup', true)) {
             return self::SUCCESS;
@@ -41,6 +43,13 @@ class FollowUpQuietBuyers extends Command
                 'body' => "Hi {$first},\n\nI wanted to check whether you still have questions about ".($deal->island?->getTranslation('title', 'en') ?: 'the island')
                     .". There is no rush at all. If you would like more details or a call with our team, just reply here.\n\nThe Unique Island team"]);
             AgentLog::record('quiet_drafted', $draft);
+            if (config('agent.quiet_followup_auto', true)) {
+                try {
+                    $send($draft, null, $draft->subject, $draft->body);
+                } catch (\Throwable $e) {
+                    report($e); // stays a draft for the owner
+                }
+            }
             if (++$made >= 20) {
                 break;
             }

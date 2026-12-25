@@ -84,10 +84,10 @@ return [
     'default_locale' => env('APP_LOCALE', 'en'),
 
     // Add codes here (and translation files) to enable the language switcher.
-    'supported_locales' => ['en', 'es', 'fr', 'fil', 'zh', 'ar'],
+    'supported_locales' => ['en', 'es', 'fr', 'fil', 'zh', 'ar', 'ru'],
 
     /* Names shown in the language switcher, written in the language itself. */
-    'locale_names' => ['en' => 'English', 'es' => 'Español', 'fr' => 'Français', 'fil' => 'Filipino', 'zh' => '中文', 'ar' => 'العربية'],
+    'locale_names' => ['en' => 'English', 'es' => 'Español', 'fr' => 'Français', 'fil' => 'Filipino', 'zh' => '中文', 'ar' => 'العربية', 'ru' => 'Русский'],
 
     /* Languages written right to left. */
     'rtl_locales' => ['ar'],

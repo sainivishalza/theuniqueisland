@@ -12,6 +12,7 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -40,6 +41,9 @@ class CountryGuideResource extends Resource
             Textarea::make('foreign_ownership')->label('Can foreigners own land or islands there?')->required()->rows(5)->maxLength(3000),
             Textarea::make('company_route')->label('Buying through a company (if that is the usual way)')->rows(4)->maxLength(3000),
             Textarea::make('visa_note')->label('Visa or residency note')->rows(3)->maxLength(2000)->helperText('Buying property usually does not give a visa. Say what the firm told you.'),
+            TextInput::make('legal_fee_percent')->label('Typical legal fees (% of price)')->numeric()->minValue(0)->maxValue(30)->step(0.01)->helperText('Only a figure the partner firm gave you. Fills the cost calculator for this country.'),
+            TextInput::make('transfer_tax_percent')->label('Typical transfer tax and duties (% of price)')->numeric()->minValue(0)->maxValue(50)->step(0.01),
+            TextInput::make('cost_note')->label('Note on these costs')->maxLength(500)->helperText('For example: who usually pays which part, or what is left out.'),
             Select::make('checked_by_provider_id')->label('Checked by partner firm')->options(fn () => Provider::published()->where('kind', 'lawyer')->orderBy('name')->pluck('name', 'id'))->searchable(),
             DatePicker::make('checked_on')->label('Firm checked it on')->maxDate(now()),
         ])->columns(1);

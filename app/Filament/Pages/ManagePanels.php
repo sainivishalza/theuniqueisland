@@ -37,6 +37,10 @@ class ManagePanels extends SettingsPage
             Section::make('Host and broker dashboard')->schema([
                 Toggle::make('host_wanted_matches')->label('Buyers looking for islands like theirs')->helperText('Counts island wanted posts on the board for the countries and kind (sale or rent) of their listings, with a link to answer.'),
             ]),
+            Section::make('Host plans')->schema([
+                Toggle::make('free_plans')->label('Every plan is free for everyone')
+                    ->helperText('No price is shown or asked for, there is no island limit and no plan ends. A featured plan still waits for you to switch it on, at no cost. The site earns only commission on closed deals. Prices you set under Plans are kept for later.'),
+            ]),
             Section::make('Partner websites')->schema([
                 Toggle::make('partner_sites')->label('Other websites can apply to show our islands, and the islands widget works')
                     ->helperText('The page /partners explains it and takes applications. You approve each website in System, Partner websites and API keys.'),

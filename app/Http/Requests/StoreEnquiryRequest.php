@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Deal;
+use App\Models\Enquiry;
 use App\Rules\Turnstile;
 use App\Support\Currency;
 use Illuminate\Foundation\Http\FormRequest;
@@ -24,6 +26,9 @@ class StoreEnquiryRequest extends FormRequest
             'needs' => ['sometimes', 'array', 'max:8'],
             'needs.*' => ['string', 'max:20'],
             'guests' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'budget_band' => ['nullable', 'in:'.implode(',', array_keys(Enquiry::BUDGETS))],
+            'buyer_timeline' => ['nullable', 'in:'.implode(',', array_keys(Deal::TIMELINES))],
+            'funding' => ['nullable', 'in:'.implode(',', array_keys(Enquiry::FUNDING))],
             'cf-turnstile-response' => [new Turnstile],
         ];
     }

@@ -44,6 +44,11 @@ class ManageAgent extends SettingsPage
                 TextInput::make('batch')->label('Messages drafted per run (every 5 minutes)')->numeric()->integer()->minValue(1)->maxValue(50)->required()
                     ->helperText('Free AI services allow few requests a day; keep this low on a free plan.'),
             ])->columns(2),
+            Section::make('Hot buyer alerts')->description('An email to the address above, the moment a serious buyer writes, asks for a call, books a viewing or reaches the offer stage, so you can phone them straight away. With the Gmail app on your phone it arrives as a notification.')->schema([
+                Toggle::make('hot_buyer_alerts')->label('Send hot buyer alerts'),
+                TextInput::make('hot_buyer_min_score')->label('How serious an enquiry must be')->numeric()->integer()->minValue(1)->maxValue(8)->required()
+                    ->helperText('Points: signed in 2, phone number 1, a detailed message 1, words about visiting, price, title or finance 1, an offer 2, dates 1. 3 means a visitor who left a phone number and wrote in detail about price, title or a visit. Offers, call-backs and viewings always alert.'),
+            ])->columns(2),
             Section::make('Chat box on the site')->description('Its answers show straight away, so it only gives listing facts and general steps, and hands everything else to you.')->schema([
                 Toggle::make('chat_enabled')->label('Show the chat box'),
                 TextInput::make('chat_max_messages')->label('Most visitor messages in one chat')->numeric()->integer()->minValue(2)->maxValue(50)->required(),
@@ -57,8 +62,11 @@ class ManageAgent extends SettingsPage
                 Toggle::make('learn_from_edits')->label('Learn from my edits')->helperText('When you change a draft before sending it, the agent copies your tone and choices in later drafts.'),
                 Toggle::make('match_buyers')->label('Tell buyers about new islands that fit')->helperText('Drafts a short note to buyers who asked for follow-ups when a new island fits what they asked about.'),
                 Toggle::make('quiet_followup')->label('One follow-up for quiet buyers'),
+                Toggle::make('quiet_followup_auto')->label('Send that follow-up by itself')->helperText('A short, friendly note in the same email thread, once per deal. Off: it waits under AI agent for you to send.'),
                 TextInput::make('quiet_after_days')->label('Days of silence before that follow-up')->numeric()->integer()->minValue(3)->maxValue(60)->required(),
                 Toggle::make('viewing_booking')->label('Buyers can ask for a viewing in their deal chat')->helperText('You confirm every visit yourself.'),
+                Toggle::make('viewing_on_island_page')->label('Buyers can book a video call or a visit on each island page')->helperText('It lands under Sales, Call-back requests and on their deal. Nothing is confirmed until you call them.'),
+                Toggle::make('sold_alternatives')->label('When an island sells, tell waiting buyers about similar ones')->helperText('Once, only to people who saved it with price alerts on or asked for a follow-up. Sent by itself.'),
                 Toggle::make('daily_summary')->label('Morning summary email to me'),
                 Toggle::make('monthly_newsletter')->label('Draft a monthly newsletter of new islands')->helperText('It waits in Newsletter campaigns for you to send.'),
             ])->columns(2),

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Enquiries;
 
+use App\Actions\Alerts\HotBuyerAlert;
 use App\Mail\EnquiryConfirmation;
 use App\Mail\EnquiryReceived;
 use App\Models\Enquiry;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Mail;
  */
 class SubmitEnquiry
 {
-    public function __construct(private SiteSettings $site, private EnquiryScreening $screening) {}
+    public function __construct(private SiteSettings $site, private EnquiryScreening $screening, private HotBuyerAlert $hotBuyer) {}
 
     /** @param array<string, mixed> $data */
     public function __invoke(Island $island, array $data, ?User $user = null): Enquiry
@@ -45,6 +46,8 @@ class SubmitEnquiry
             Mail::to($to)->queue(new EnquiryReceived($enquiry));
         }
 
+        $this->hotBuyer->enquiry($enquiry);
+
         // A receipt goes ONLY to a signed-in person, at the address on their own account. Anonymous visitors could type
         // anybody's address, which would let the site be used to send mail to strangers; they see the on-page confirmation instead.
         if (! $isReport && ! $held && $user && strcasecmp($user->email, $enquiry->email) === 0 && ! $this->isOwnerOrAdmin($island, $user->email)) {
@@ -66,6 +69,7 @@ class SubmitEnquiry
         if ($email = $enquiry->island->host?->user?->email) {
             Mail::to($email)->queue(new EnquiryReceived($enquiry));
         }
+        $this->hotBuyer->enquiry($enquiry);
 
         return $enquiry;
     }

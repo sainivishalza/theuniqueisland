@@ -13,6 +13,9 @@
         <h1 class="text-3xl sm:text-4xl">{{ __('Buyer due-diligence checklist') }}</h1>
         @if ($island)<p class="mt-2">{{ __('For') }} <a class="underline" href="{{ route('islands.show', $island->slug) }}">{{ $island->getTranslation('title', 'en') }}</a></p>@endif
         <p class="mt-2 text-sm text-navy/70">{{ __('General guidance, not legal advice. Rules differ by country. Your ticks stay in this browser only.') }}</p>
+        @if ($guide)<p class="mt-3 rounded-xl bg-sand p-3 text-sm"><a class="font-semibold underline" href="{{ route('buying-guides.show', strtolower($guide->country_code)) }}">{{ __('Buying guide for :country, checked by a local firm', ['country' => $guide->country?->name ?? $guide->country_code]) }}</a></p>
+        @elseif (! $island && $guides->isNotEmpty())<p class="mt-3 text-sm">{{ __('Country buying guides:') }} @foreach ($guides as $g)<a class="underline" href="{{ route('buying-guides.show', strtolower($g->country_code)) }}">{{ $g->country?->name ?? $g->country_code }}</a>@if (! $loop->last), @endif @endforeach</p>@endif
+        <p class="mt-3 text-sm"><a class="underline" href="{{ route('guides.show', 'how-to-pay-safely') }}">{{ __('How to pay safely for an island') }}</a></p>
         <p class="mt-4 text-sm font-semibold" role="status"><span x-text="done.length">0</span> {{ __('of') }} {{ $total }} {{ __('done') }}</p>
         <div class="mt-2 h-2 rounded-full bg-navy/10"><div class="h-2 rounded-full bg-teal-ink" :style="`width: ${Math.round(done.length / {{ $total }} * 100)}%`"></div></div>
         @foreach ($groups as $heading => $items)

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
 class Provider extends Model
 {
     /** What a partner firm handles for a buyer. */
-    public const SERVICES = ['property' => 'Property transfer', 'immigration' => 'Immigration and visas', 'company' => 'Company formation'];
+    public const SERVICES = ['property' => 'Property transfer', 'immigration' => 'Immigration and visas', 'company' => 'Company formation', 'financing' => 'Financing and loans'];
 
     public const KINDS = ['lawyer' => 'Property lawyers', 'surveyor' => 'Surveyors and engineers', 'service' => 'Island services'];
 

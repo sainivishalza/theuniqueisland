@@ -57,6 +57,11 @@ return [
     'quiet_after_days' => 7,
     'viewing_booking' => true,
     'daily_summary' => true,
+    'quiet_followup_auto' => true,
+    'hot_buyer_alerts' => true,
+    'sold_alternatives' => true,
+    'hot_buyer_min_score' => 3,
+    'viewing_on_island_page' => true,
     'monthly_newsletter' => true,
     'summary_timezone' => env('AGENT_SUMMARY_TIMEZONE', 'Asia/Kolkata'),
 ];
