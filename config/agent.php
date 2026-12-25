@@ -58,7 +58,7 @@ return [
     'viewing_booking' => true,
     'daily_summary' => true,
     'hot_buyer_alerts' => true,
-    'hot_buyer_min_score' => 4,
+    'hot_buyer_min_score' => 3,
     'viewing_on_island_page' => true,
     'monthly_newsletter' => true,
     'summary_timezone' => env('AGENT_SUMMARY_TIMEZONE', 'Asia/Kolkata'),

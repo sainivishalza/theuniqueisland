@@ -31,7 +31,7 @@ class HotBuyerAlert
             return false;
         }
         $points = $this->score->score($enquiry);
-        if ($enquiry->type !== 'offer' && $points < (int) config('agent.hot_buyer_min_score', 4)) {
+        if ($enquiry->type !== 'offer' && $points < (int) config('agent.hot_buyer_min_score', 3)) {
             return false;
         }
         $island = $enquiry->island;

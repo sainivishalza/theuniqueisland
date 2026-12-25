@@ -47,7 +47,7 @@ class ManageAgent extends SettingsPage
             Section::make('Hot buyer alerts')->description('An email to the address above, the moment a serious buyer writes, asks for a call, books a viewing or reaches the offer stage, so you can phone them straight away. With the Gmail app on your phone it arrives as a notification.')->schema([
                 Toggle::make('hot_buyer_alerts')->label('Send hot buyer alerts'),
                 TextInput::make('hot_buyer_min_score')->label('How serious an enquiry must be')->numeric()->integer()->minValue(1)->maxValue(8)->required()
-                    ->helperText('Points: signed in 2, phone number 1, a detailed message 1, words about visiting, price, title or finance 1, an offer 2, dates 1. 4 is the "Hot" label in Enquiries. Offers, call-backs and viewings always alert.'),
+                    ->helperText('Points: signed in 2, phone number 1, a detailed message 1, words about visiting, price, title or finance 1, an offer 2, dates 1. 3 means a visitor who left a phone number and wrote in detail about price, title or a visit. Offers, call-backs and viewings always alert.'),
             ])->columns(2),
             Section::make('Chat box on the site')->description('Its answers show straight away, so it only gives listing facts and general steps, and hands everything else to you.')->schema([
                 Toggle::make('chat_enabled')->label('Show the chat box'),
