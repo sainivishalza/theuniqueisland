@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Settings\PanelSettings;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -130,5 +131,29 @@ class Host extends Model implements HasMedia
     public function islands(): HasMany
     {
         return $this->hasMany(Island::class);
+    }
+
+    public function brokerReviews(): HasMany
+    {
+        return $this->hasMany(BrokerReview::class);
+    }
+
+    /**
+     * Top partner: an approved host with at least 5 live islands, or at least 3 approved buyer reviews averaging 4.5 or more.
+     * Pass the live island count when it is already loaded, to save a query.
+     */
+    public function isTopPartner(?int $liveIslands = null): bool
+    {
+        if (! app(PanelSettings::class)->top_partner_badge || $this->status !== 'approved') {
+            return false;
+        }
+        if (($liveIslands ?? $this->islands()->live()->count()) >= 5) {
+            return true;
+        }
+        // The hosts list loads these two numbers with the hosts, so no query runs per host there.
+        $count = $this->approved_reviews_count ?? $this->brokerReviews()->where('status', 'approved')->count();
+        $average = $this->approved_reviews_avg ?? ($count ? $this->brokerReviews()->where('status', 'approved')->avg('rating') : 0);
+
+        return $count >= 3 && (float) $average >= 4.5;
     }
 }

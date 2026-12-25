@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Deals;
 
+use App\Actions\Deals\AskBrokerReview;
 use App\Actions\Deals\DraftCaseStudy;
 use App\Filament\Resources\Deals\Pages\ManageDeals;
 use App\Filament\Resources\MailMessages\MailMessageResource;
@@ -117,7 +118,16 @@ class DealResource extends Resource
                     if (app(DraftCaseStudy::class)($record)) {
                         Notification::make()->title('A case study draft is waiting in Pages')->body('Publish it only once the seller agreed.')->success()->send();
                     }
+                    if (app(AskBrokerReview::class)($record)) {
+                        Notification::make()->title('The buyer was asked to review the broker')->success()->send();
+                    }
                 }),
+            Action::make('askReview')->label('Ask buyer for a review')->icon('heroicon-o-star')->requiresConfirmation()
+                ->modalDescription('Emails the buyer once, asking how the broker or owner did. Reviews appear only after you approve them.')
+                ->visible(fn (Deal $record) => $record->stage === 'closed' && ! $record->review_asked_at && $record->host_id && $record->buyer_email)
+                ->action(fn (Deal $record) => app(AskBrokerReview::class)($record)
+                    ? Notification::make()->title('Review request sent')->success()->send()
+                    : Notification::make()->title('Not sent: buyer reviews are switched off, or the deal has no buyer email')->warning()->send()),
             Action::make('buyerPage')->label('Buyer page')->icon('heroicon-o-link')->url(fn (Deal $record) => URL::temporarySignedRoute('deal.status', now()->addDays(60), ['deal' => $record->id]))->openUrlInNewTab(),
             MailMessageResource::compose('emailBuyer')->label('Email buyer')->visible(fn (Deal $record) => filled($record->buyer_email))
                 ->fillForm(fn (Deal $record) => ['to' => $record->buyer_email, 'subject' => 'Your island enquiry'.($record->island ? ': '.$record->island->getTranslation('title', 'en') : '')]), EditAction::make(), DeleteAction::make()]);

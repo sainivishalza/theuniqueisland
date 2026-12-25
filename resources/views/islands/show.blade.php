@@ -89,6 +89,7 @@
                     @else <a href="{{ route('login') }}" class="btn-ghost !py-2">{{ __('Save') }}</a> @endauth
                     <button x-data type="button" class="btn-ghost !py-2" @click="navigator.share ? navigator.share({ title: @js($title), url: location.href }) : navigator.clipboard.writeText(location.href)">{{ __('Share') }}</button>
                     @if ($site->whatsapp)<a href="https://wa.me/{{ preg_replace('/\D/', '', $site->whatsapp) }}?text={{ urlencode('Hello, I am interested in '.$title) }}" class="btn-ghost !py-2" rel="noopener" target="_blank">{{ __('WhatsApp') }}</a>@endif
+                    <a href="https://wa.me/?text={{ urlencode($title.' '.route('islands.show', $island->slug)) }}" class="btn-ghost !py-2" rel="noopener" target="_blank">{{ __('Share on WhatsApp') }}</a>
                 </div>
 
                 @if ($island->bedrooms || $island->max_guests || $island->nearest_city || $island->distance_to_city_km)<dl class="mt-8 grid grid-cols-2 gap-4 rounded-2xl bg-sand p-6 sm:grid-cols-4">
@@ -137,6 +138,8 @@
 
                 @if ($island->getMedia('journal')->isNotEmpty())<section class="mt-8" id="updates"><h2 class="text-2xl font-semibold">Updates from the host</h2><div class="gold-rule my-3"></div>
                     <div class="grid gap-4 sm:grid-cols-2">@foreach ($island->getMedia('journal')->reverse()->take(6) as $m)<figure><img src="{{ $m->getAvailableUrl(['card']) }}" alt="{{ $m->getCustomProperty('note') }}" loading="lazy" width="800" height="600" class="aspect-[4/3] w-full rounded-lg object-cover"><figcaption class="mt-1 text-sm">{{ $m->created_at->format('j M Y') }} · {{ $m->getCustomProperty('note') }}</figcaption></figure>@endforeach</div></section>@endif
+                @if ($island->building_rules)<section class="mt-8" id="building-rules"><h2 class="text-2xl font-semibold">{{ __('What you can build') }}</h2><div class="gold-rule my-3"></div><p class="whitespace-pre-line text-sm">{{ $island->building_rules }}</p><p class="mt-2 text-xs text-navy/70">{{ __('From the seller. Your lawyer and the local planning office confirm what is allowed before you buy.') }}</p></section>@endif
+
                 @if ($island->guest_info)<section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Before you go') }}</h2><div class="gold-rule my-3"></div><p class="whitespace-pre-line text-sm">{{ $island->guest_info }}</p></section>@endif
 
                 @if ($island->nearest_airport || $island->boat_access || $island->climate || $island->nearest_city)
@@ -207,7 +210,8 @@
                             <p class="font-display text-4xl font-bold leading-tight sm:text-5xl">{{ Currency::format((float) $island->sale_price, $island->sale_currency) }}</p>
                             @if ($island->pricePerHectare())<p class="text-sm text-navy/70">about {{ Currency::format($island->pricePerHectare(), $island->sale_currency) }} per hectare</p>@endif
                             @if ($cuts->isNotEmpty())<p class="mt-1 text-sm font-semibold text-success">Price reduced from {{ Currency::format((float) $cuts->first()->old_price, $island->sale_currency) }} on {{ $cuts->first()->created_at->format('j M Y') }}</p>@endif
-                            <p class="mt-1 text-xs"><a class="underline" href="{{ route('cost-calculator', ['price' => (int) $island->sale_price]) }}">{{ __('Estimate the total cost of owning it') }}</a></p>
+                            @if ($island->offers_by && $island->offers_by->isFuture())<p class="mt-1 text-sm font-semibold">{{ __('Best offers by :date', ['date' => $island->offers_by->format('j M Y')]) }}</p>@endif
+                            <p class="mt-1 text-xs"><a class="underline" href="{{ route('cost-calculator', ['price' => (int) $island->sale_price]) }}">{{ __('Estimate the total cost of owning it') }}</a> · <a class="underline" href="{{ route('due-diligence', ['island' => $island->slug]) }}">{{ __('Checklist for this island') }}</a> · <a class="underline" href="{{ route('trip-planner', ['island' => $island->slug]) }}">{{ __('Plan a viewing trip') }}</a></p>
                             @if ($valuation)
                                 @php($scopeText = str_starts_with($valuation['scope'], 'similar') ? __('similar :type islands in this country', ['type' => mb_strtolower(__(ucfirst((string) $island->island_type)))]) : __('islands in this country'))
                                 <p class="mt-3 border-t border-navy/10 pt-3 text-xs" data-valuation>{{ __('Similar listings suggest about') }} <strong>{{ __(':low to :high', ['low' => Currency::format($valuation['low'], $valuation['currency']), 'high' => Currency::format($valuation['high'], $valuation['currency'])]) }}</strong> {{ __('for an island this size (:count :scope).', ['count' => $valuation['count'], 'scope' => $scopeText]) }}
@@ -280,4 +284,5 @@
                 <div class="flex snap-x gap-4 overflow-x-auto pb-2 max-sm:[&>*]:w-4/5 max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start sm:grid sm:grid-cols-2 sm:gap-6 sm:pb-0 lg:grid-cols-3">@foreach ($similar as $s)<x-island-card :island="$s" />@endforeach</div></section>
         @endif
     </div>
+    @if (app(\App\Settings\PanelSettings::class)->exit_popup)@include('growth.exit-popup')@endif
 </x-app-layout>

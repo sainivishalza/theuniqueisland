@@ -18,6 +18,25 @@ class PanelSettings extends Settings
     /** Every host plan costs nothing, with no island limit and no end date. The site earns only commission on closed deals. */
     public bool $free_plans;
 
+    /** How often brokers and owners get their views and enquiries by email: 7 (weekly) or 30 (monthly). */
+    public int $broker_report_days;
+
+    public bool $exit_popup;
+
+    public bool $buyer_guide_pdf;
+
+    public bool $live_qa;
+
+    public ?string $live_qa_on;
+
+    public ?string $live_qa_note;
+
+    public bool $top_partner_badge;
+
+    public bool $verified_buyers_see_private;
+
+    public bool $broker_reviews;
+
     public static function group(): string
     {
         return 'panels';

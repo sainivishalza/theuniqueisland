@@ -17,6 +17,7 @@ use App\Http\Controllers\Web\AccountChatController;
 use App\Http\Controllers\Web\AgentChatController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BrokerController;
+use App\Http\Controllers\Web\BrokerReviewController;
 use App\Http\Controllers\Web\BuyerController;
 use App\Http\Controllers\Web\BuyingGuideController;
 use App\Http\Controllers\Web\CallbackController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Web\DealRoomController;
 use App\Http\Controllers\Web\DocumentRoomController;
 use App\Http\Controllers\Web\EnquiryController;
 use App\Http\Controllers\Web\FavouriteController;
+use App\Http\Controllers\Web\GrowthController;
 use App\Http\Controllers\Web\GuideController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\HostController;
@@ -108,6 +110,10 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::post('/wanted', [WantedController::class, 'store'])->middleware(['throttle:3,10', ProtectAgainstSpam::class])->name('wanted.store');
     Route::post('/wanted/{post}/reply', [WantedController::class, 'reply'])->whereNumber('post')->middleware(['auth', 'verified', 'throttle:10,60'])->name('wanted.reply');
     Route::get('/questions', [PublicQuestionsController::class, 'index'])->name('questions.index');
+    Route::get('/investors', [GrowthController::class, 'investors'])->name('investors');
+    Route::get('/press', [GrowthController::class, 'press'])->name('press');
+    Route::get('/trip-planner', [GrowthController::class, 'tripPlanner'])->name('trip-planner');
+    Route::get('/llms.txt', [GrowthController::class, 'llms'])->name('llms');
     Route::post('/questions', [PublicQuestionsController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('questions.store');
     Route::post('/island/{slug}/viewing', [ViewingBookingController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('islands.viewing');
     Route::post('/call-request', [CallbackController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('callback.store');
@@ -162,6 +168,11 @@ Route::get('/admin/import-reports/{file}', function (string $file) {
     return Storage::disk('local')->download($path);
 })->middleware(['auth', 'signed'])->name('admin.import-report');
 
+Route::get('/buyer-guide', [GrowthController::class, 'guide'])->name('buyer-guide');
+Route::post('/buyer-guide', [GrowthController::class, 'requestGuide'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('buyer-guide.request');
+Route::get('/buyer-guide/download', [GrowthController::class, 'downloadGuide'])->middleware('throttle:10,1')->name('buyer-guide.download');
+Route::get('/live-qa', [GrowthController::class, 'liveQa'])->name('live-qa');
+Route::post('/live-qa', [GrowthController::class, 'joinLiveQa'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('live-qa.join');
 Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('newsletter.subscribe');
 Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
@@ -216,6 +227,8 @@ Route::middleware(['signed', 'throttle:30,1'])->prefix('deal/{deal}')->name('dea
     Route::get('/', [BuyerController::class, 'show'])->name('status');
     Route::post('/checklist', [BuyerController::class, 'checklist'])->name('checklist');
     Route::post('/upload', [BuyerController::class, 'upload'])->name('upload');
+    Route::get('/review', [BrokerReviewController::class, 'show'])->name('review');
+    Route::post('/review', [BrokerReviewController::class, 'store'])->name('review.store');
 });
 
 // Back to the staff account after viewing a broker's area.

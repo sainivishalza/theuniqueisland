@@ -1,5 +1,6 @@
 @php
     $site = app(\App\Settings\SiteSettings::class);
+    $panels = app(\App\Settings\PanelSettings::class);
     $cur = \App\Support\Currency::current();
     $headerMenu = \App\Models\Menu::items('header', [
         ['label' => 'Buy', 'url' => route('islands.buy')], ['label' => 'Rent', 'url' => route('islands.rent')], ['label' => 'Hosts', 'url' => route('hosts.index')],
@@ -118,14 +119,14 @@
         // Each column is a menu the admin can edit (Admin → Content → Menus). These are the links until one is saved.
         $footerColumns = [
             'Explore' => $footerMenu,
-            'Buy with care' => \App\Models\Menu::items('footer_safety', [
+            'Buy with care' => \App\Models\Menu::items('footer_safety', array_values(array_filter([
                 $link('How we verify', '/how-we-verify'), $link('Buyer checklist', '/due-diligence'), $link('Can foreigners buy an island?', '/guides/can-foreigners-buy-an-island'), $link('Scam alerts', '/scam-alerts'),
-                $link('Find my island', '/find-my-island'), $link('Cost calculator', '/cost-calculator'), $link('Asking prices', '/market'), $link('Price changes', '/price-changes'), $link('Island wanted', '/wanted'), $link('Rental calculator', '/rental-calculator'),
-            ]),
+                $link('Find my island', '/find-my-island'), $panels->buyer_guide_pdf ? $link('Free buying guide', '/buyer-guide') : null, $link('Plan a viewing trip', '/trip-planner'), $link('Cost calculator', '/cost-calculator'), $link('Asking prices', '/market'), $link('Price changes', '/price-changes'), $link('Island wanted', '/wanted'), $link('Rental calculator', '/rental-calculator'), $link('For investors', '/investors'),
+            ]))),
             'For hosts' => \App\Models\Menu::items('footer_hosts', [$link('Become a host', '/host/become'), $link('Plans', '/plans'), $link('Log in', '/login')]),
             'Company' => \App\Models\Menu::items('footer_company', array_values(array_filter([
                 $link('Contact', '/contact'), $link('Countries', '/countries'), $link('FAQ', '/faq'),
-                $hasNews ? $link('News', '/news') : null, $hasProviders ? $link('Directory', '/directory') : null,
+                $hasNews ? $link('News', '/news') : null, $hasProviders ? $link('Directory', '/directory') : null, $link('Press', '/press'), $panels->live_qa ? $link('Live Q&A', '/live-qa') : null,
             ]))),
         ];
         $social = array_filter(['Facebook' => $site->facebook, 'Instagram' => $site->instagram, 'YouTube' => $site->youtube]);

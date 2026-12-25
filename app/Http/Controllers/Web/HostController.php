@@ -4,13 +4,15 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Host;
+use App\Settings\PanelSettings;
 
 class HostController extends Controller
 {
     public function index()
     {
         $sort = in_array(request('sort'), ['verified', 'name'], true) ? request('sort') : 'islands';
-        $hosts = Host::where('status', 'approved')->withCount(['islands' => fn ($q) => $q->live()])
+        $hosts = Host::where('status', 'approved')->withCount(['islands' => fn ($q) => $q->live(), 'brokerReviews as approved_reviews_count' => fn ($q) => $q->where('status', 'approved')])
+            ->withAvg(['brokerReviews as approved_reviews_avg' => fn ($q) => $q->where('status', 'approved')], 'rating')
             ->when($sort === 'verified', fn ($q) => $q->orderByRaw('verified_at is null')->orderByDesc('islands_count'))
             ->when($sort === 'name', fn ($q) => $q->orderBy('display_name'))
             ->when($sort === 'islands', fn ($q) => $q->orderByDesc('islands_count')->orderBy('display_name'))
@@ -23,6 +25,7 @@ class HostController extends Controller
     {
         abort_unless($host->status === 'approved', 404);
 
-        return view('hosts.show', ['host' => $host, 'islands' => $host->islands()->live()->forCards()->with(['country', 'media'])->get()]);
+        return view('hosts.show', ['host' => $host, 'islands' => $host->islands()->live()->forCards()->with(['country', 'media'])->get(),
+            'reviews' => app(PanelSettings::class)->broker_reviews ? $host->brokerReviews()->where('status', 'approved')->latest()->get() : collect()]);
     }
 }
