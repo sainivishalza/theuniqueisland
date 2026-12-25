@@ -3,7 +3,7 @@
 namespace App\Support;
 
 use App\Support\Channels\ChannelRefused;
-use App\Models\AgentLog;
+use App\Support\Agent\AgentLog;
 use App\Models\SocialPost;
 use App\Support\Channels\Meta;
 

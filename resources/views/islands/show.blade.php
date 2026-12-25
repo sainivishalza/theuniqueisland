@@ -142,7 +142,7 @@
 
                 @if ($island->guest_info)<section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Before you go') }}</h2><div class="gold-rule my-3"></div><p class="whitespace-pre-line text-sm">{{ $island->guest_info }}</p></section>@endif
 
-                @if ($island->nearest_airport || $island->boat_access || $island->climate || $island->nearest_city || $island->nearest_hospital || $island->supply_port || ($island->lat && $island->lng))
+                @if ($island->nearest_airport || $island->boat_access || $island->climate || $island->nearest_city || $island->nearest_hospital || $island->supply_port)
                     <details open x-data x-init="if (window.innerWidth < 768) $el.open = false" class="group mt-8"><summary class="min-h-11 cursor-pointer md:pointer-events-none md:list-none"><h2 class="inline text-2xl font-semibold">{{ __('Getting there and climate') }}</h2></summary><div class="gold-rule my-3"></div>
                         <dl class="grid gap-3 text-sm sm:grid-cols-2">
                             @if ($island->nearest_city)<div><dt class="font-semibold">{{ __('Nearest town') }}</dt><dd>{{ $island->nearest_city }}@if ($island->distance_to_city_km), {{ rtrim(rtrim(number_format((float) $island->distance_to_city_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
@@ -152,12 +152,13 @@
                             @if ($island->climate)<div><dt class="font-semibold">{{ __('Climate') }}</dt><dd>{{ $island->climate }}</dd></div>@endif
                             @if ($island->nearest_hospital)<div><dt class="font-semibold">{{ __('Nearest hospital') }}</dt><dd>{{ $island->nearest_hospital }}@if ($island->hospital_km), {{ rtrim(rtrim(number_format((float) $island->hospital_km, 1), '0'), '.') }} km @endif</dd></div>@endif
                             @if ($island->supply_port)<div><dt class="font-semibold">{{ __('Supplies from') }}</dt><dd>{{ $island->supply_port }}@if ($island->supply_port_km), {{ rtrim(rtrim(number_format((float) $island->supply_port_km, 1), '0'), '.') }} km @endif</dd></div>@endif
-                            @if ($island->lat && $island->lng && ! $island->pin_approximate)<div class="sm:col-span-2"><dt class="font-semibold">{{ __('Flying time, roughly') }}</dt><dd>{{ collect(\App\Support\FlightTimes::from((float) $island->lat, (float) $island->lng))->take(4)->map(fn ($h, $city) => __(':city about :hours h', ['city' => $city, 'hours' => $h]))->implode(' · ') }}<span class="block text-xs text-navy/70">{{ __('Straight-line estimate before connections and the last boat or flight.') }}</span></dd></div>@endif</dl></details>
+@endif</dl></details>
                 @endif
 
                 @if ($island->lat && $island->lng)
                     <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Location') }}</h2><div class="gold-rule my-3"></div>
                         @if ($island->pin_approximate)<p class="mt-3 rounded-xl bg-sand p-3 text-sm">{{ __('Approximate location: the pin marks the area named in the listing, not the island itself.') }}</p>@endif
+                        @unless ($island->pin_approximate)<p class="mb-3 text-sm"><span class="font-semibold">{{ __('Flying time, roughly') }}:</span> {{ collect(\App\Support\FlightTimes::from((float) $island->lat, (float) $island->lng))->take(4)->map(fn ($h, $city) => __(':city about :hours h', ['city' => $city, 'hours' => $h]))->implode(' · ') }}<span class="block text-xs text-navy/70">{{ __('Straight-line estimate before connections and the last boat or flight.') }}</span></p>@endunless
                         <div x-data="islandMap(@js([['slug' => $island->slug, 'title' => $title, 'lat' => (float) $island->lat, 'lng' => (float) $island->lng]]), true, @js(['map' => __('Map'), 'satellite' => __('Satellite')]))">
                             <div class="h-80 overflow-hidden rounded-2xl ring-1 ring-navy/10"><div x-ref="map" class="h-full w-full"></div></div>
                             <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-navy/80">@unless ($island->pin_approximate)<button type="button" class="btn-ghost !py-1.5" @click="fly()">{{ __('Fly to the island (satellite)') }}</button>@endunless<button type="button" class="btn-ghost !py-1.5" @click="findNearby()" :disabled="nearby === 'loading'">{{ __('Show hospitals, airfields and ferries') }}</button><span role="status" x-show="nearby === 'none'" x-cloak>{{ __('Nothing mapped within 100 km') }}</span><span role="alert" class="text-danger" x-show="nearby === 'error'" x-cloak>{{ __('The map data service did not answer. Try again.') }}</span>
