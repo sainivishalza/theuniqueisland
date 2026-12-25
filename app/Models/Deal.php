@@ -80,7 +80,7 @@ class Deal extends Model
 
     protected function casts(): array
     {
-        return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date', 'checklist' => 'array', 'agent_paused_at' => 'datetime', 'buyer_signals' => 'array', 'scored_at' => 'datetime', 'meeting_requested_at' => 'datetime', 'viewing_requested_at' => 'datetime', 'viewing_options' => 'array'];
+        return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date', 'checklist' => 'array', 'agent_paused_at' => 'datetime', 'buyer_signals' => 'array', 'scored_at' => 'datetime', 'meeting_requested_at' => 'datetime', 'viewing_requested_at' => 'datetime', 'viewing_options' => 'array', 'review_asked_at' => 'datetime'];
     }
 
     public function offers(): HasMany

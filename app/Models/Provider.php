@@ -13,7 +13,7 @@ class Provider extends Model
     /** What a partner firm handles for a buyer. */
     public const SERVICES = ['property' => 'Property transfer', 'immigration' => 'Immigration and visas', 'company' => 'Company formation', 'financing' => 'Financing and loans'];
 
-    public const KINDS = ['lawyer' => 'Property lawyers', 'surveyor' => 'Surveyors and engineers', 'service' => 'Island services'];
+    public const KINDS = ['lawyer' => 'Property lawyers', 'surveyor' => 'Surveyors and engineers', 'builder' => 'Builders, solar power and water', 'service' => 'Island services'];
 
     protected $fillable = ['kind', 'name', 'country_code', 'role', 'languages', 'contact', 'fee_note', 'consented_on', 'is_published', 'email', 'jurisdiction', 'bar_registration', 'source_url', 'island_experience', 'invite_status', 'user_id', 'services', 'countries_served'];
 

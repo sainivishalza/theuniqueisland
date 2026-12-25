@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Settings\PanelSettings;
 use App\Actions\Agent\DraftInvitation;
 use App\Actions\Mail\BrokerMail;
 use App\Models\Deal;
@@ -39,23 +40,27 @@ class ChaseBrokers extends Command
         return self::SUCCESS;
     }
 
-    /** Once a month, brokers who agreed are told how their listings did in the last 30 days. */
+    /** Every week or month (System, Panels), brokers who agreed are told how their listings did over that time. */
     private function report(BrokerMail $mail): void
     {
-        $hosts = Host::where('permission_status', 'agreed')->whereNull('email_bounced_at')->where('permission_at', '<=', now()->subDays(30))
-            ->where(fn (Builder $q) => $q->whereNull('reported_at')->orWhere('reported_at', '<=', now()->subDays(30)))->with('user')->limit(20)->get();
+        $days = in_array(app(PanelSettings::class)->broker_report_days, [7, 30], true) ? app(PanelSettings::class)->broker_report_days : 30;
+        $hosts = Host::where('permission_status', 'agreed')->whereNull('email_bounced_at')->where('permission_at', '<=', now()->subDays($days))
+            ->where(fn (Builder $q) => $q->whereNull('reported_at')->orWhere('reported_at', '<=', now()->subDays($days)->addHour()))->with('user')->limit(50)->get();
         foreach ($hosts as $host) {
             $ids = $host->islands()->pluck('id')->all();
             if (! $ids || ! $host->user?->email) {
                 continue;
             }
-            $views = array_sum(array_map('array_sum', app(ViewCounter::class)->series($ids, 30)));
-            $enquiries = Enquiry::whereIn('island_id', $ids)->where('status', '!=', 'flagged')->where('created_at', '>=', now()->subDays(30))->count();
+            $views = array_sum(array_map('array_sum', app(ViewCounter::class)->series($ids, $days)));
+            $enquiries = Enquiry::whereIn('island_id', $ids)->where('status', '!=', 'flagged')->where('created_at', '>=', now()->subDays($days))->count();
             try {
                 $say = fn (string $text, array $values = []) => __($text, $values, $host->language);
-                $mail->send($host->user->email, $say('Your listings in the last 30 days'), $say('Hello :name', ['name' => $host->user->name]).'
+                $period = $days === 7 ? $say('Your listings this week') : $say('Your listings in the last 30 days');
+                $line = $days === 7 ? $say('This week your listings on The Unique Island had :views views and :enquiries enquiries.', ['views' => $views, 'enquiries' => $enquiries])
+                    : $say('In the last 30 days your listings on The Unique Island had :views views and :enquiries enquiries.', ['views' => $views, 'enquiries' => $enquiries]);
+                $mail->send($host->user->email, $period, $say('Hello :name', ['name' => $host->user->name]).'
 
-'.$say('In the last 30 days your listings on The Unique Island had :views views and :enquiries enquiries.', ['views' => $views, 'enquiries' => $enquiries]).'
+'.$line.'
 
 '.$say('Your page:').' '.$mail->link($host).'
 

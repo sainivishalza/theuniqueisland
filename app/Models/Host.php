@@ -131,4 +131,26 @@ class Host extends Model implements HasMedia
     {
         return $this->hasMany(Island::class);
     }
+
+    public function brokerReviews(): HasMany
+    {
+        return $this->hasMany(BrokerReview::class);
+    }
+
+    /**
+     * Top partner: an approved host with at least 5 live islands, or at least 3 approved buyer reviews averaging 4.5 or more.
+     * Pass the live island count when it is already loaded, to save a query.
+     */
+    public function isTopPartner(?int $liveIslands = null): bool
+    {
+        if (! app(\App\Settings\PanelSettings::class)->top_partner_badge || $this->status !== 'approved') {
+            return false;
+        }
+        if (($liveIslands ?? $this->islands()->live()->count()) >= 5) {
+            return true;
+        }
+        $reviews = $this->brokerReviews()->where('status', 'approved');
+
+        return $reviews->count() >= 3 && (float) $reviews->avg('rating') >= 4.5;
+    }
 }

@@ -62,6 +62,7 @@ class IslandForm
                 Tab::make('Pricing')->schema([
                     TextInput::make('sale_price')->numeric()->minValue(0)->helperText(fn (?Island $record) => $record ? PriceInsight::for($record) : null),
                     TextInput::make('sale_currency')->default('USD')->maxLength(3),
+                    DatePicker::make('offers_by')->label('Best offers by (optional date)'),
                     TextInput::make('rent_price_night')->numeric()->minValue(0),
                     TextInput::make('rent_price_week')->numeric()->minValue(0),
                     TextInput::make('rent_price_month')->numeric()->minValue(0),
@@ -78,6 +79,7 @@ class IslandForm
                     TextInput::make('bathrooms')->numeric()->minValue(0),
                     CheckboxList::make('amenities')->options(self::AMENITIES)->columns(3)->columnSpanFull(),
                     Textarea::make('rules')->columnSpanFull(),
+                    Textarea::make('building_rules')->label('What can be built (planning rules from the seller)')->columnSpanFull(),
                     Textarea::make('cancellation_policy')->columnSpanFull(),
                 ])->columns(2),
                 Tab::make('Media')->schema([

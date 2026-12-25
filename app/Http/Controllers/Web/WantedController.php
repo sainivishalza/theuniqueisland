@@ -29,11 +29,11 @@ class WantedController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:120', 'email' => 'required|email|max:160', 'listing_type' => 'required|in:sale,rent',
             'country_code' => 'nullable|exists:countries,code', 'budget' => 'nullable|numeric|min:0|max:9999999999', 'currency' => 'required|in:'.implode(',', Currency::SUPPORTED),
-            'min_area_ha' => 'nullable|numeric|min:0|max:99999999', 'description' => 'required|string|min:30|max:1000', 'consent' => 'accepted',
+            'min_area_ha' => 'nullable|numeric|min:0|max:99999999', 'description' => 'required|string|min:30|max:1000', 'consent' => 'accepted', 'co_buy' => 'nullable|boolean',
             'cf-turnstile-response' => [new Turnstile],
         ]);
         unset($data['cf-turnstile-response'], $data['consent']);
-        WantedPost::create($data + ['status' => 'pending']);
+        WantedPost::create(['co_buy' => $request->boolean('co_buy')] + $data + ['status' => 'pending']);
 
         return back()->with('status', 'Thank you. We read every post before it appears on the board.');
     }

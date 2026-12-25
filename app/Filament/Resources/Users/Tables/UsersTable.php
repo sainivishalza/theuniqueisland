@@ -7,6 +7,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -42,6 +43,7 @@ class UsersTable
                     ->searchable(),
                 TextColumn::make('currency')
                     ->searchable(),
+                IconColumn::make('verified_buyer_at')->label('Verified buyer')->boolean()->getStateUsing(fn (User $record) => $record->verified_buyer_at !== null)->toggleable(),
             ])
             ->filters([
                 //
@@ -50,6 +52,10 @@ class UsersTable
                 Action::make('shortlist')->label('Shortlist')->icon('heroicon-o-heart')->color('gray')->modalSubmitAction(false)
                     ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false)
                     ->modalContent(fn (User $record) => view('filament.shortlist', ['islands' => $record->favourites()->with('country')->latest('favourites.created_at')->limit(50)->get()])),
+                Action::make('verifiedBuyer')->label(fn (User $record) => $record->verified_buyer_at ? 'Remove verified buyer' : 'Mark verified buyer')->icon('heroicon-o-shield-check')->color('gray')
+                    ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false)->requiresConfirmation()
+                    ->modalDescription('A verified buyer sees private listings without their private link, when that is switched on in System, Panels. Mark only buyers whose identity and funds you checked.')
+                    ->action(fn (User $record) => $record->forceFill(['verified_buyer_at' => $record->verified_buyer_at ? null : now()])->save()),
                 EditAction::make(),
             ])
             ->toolbarActions([

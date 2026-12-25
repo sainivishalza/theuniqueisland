@@ -37,7 +37,7 @@ class Island extends Model implements HasMedia
         'status', 'country_code', 'region', 'lat', 'lng', 'pin_approximate', 'proposed_lat', 'proposed_lng', 'nearest_city',
         'distance_to_city_km', 'area_ha', 'island_type', 'ownership_type', 'lease_years', 'sale_price',
         'sale_currency', 'rent_price_night', 'rent_price_week', 'rent_currency', 'min_nights', 'max_guests',
-        'bedrooms', 'bathrooms', 'amenities', 'rules', 'cancellation_policy', 'video_url',
+        'bedrooms', 'bathrooms', 'amenities', 'rules', 'cancellation_policy', 'video_url', 'offers_by', 'building_rules',
         'source_url', 'is_featured', 'is_verified', 'is_demo', 'views', 'published_at',
         'expires_at', 'meta_title', 'meta_description', 'expiry_warned_at', 'rejection_reason', 'verification', 'title_owner_name', 'title_number',
         'verified_at', 'nearest_airport', 'airport_distance_km', 'airport_minutes', 'model_labels', 'boat_access', 'climate', 'documents_expire_on',
@@ -62,6 +62,7 @@ class Island extends Model implements HasMedia
             'documents_expire_on' => 'date',
             'rent_to_buy' => 'boolean',
             'is_private' => 'boolean',
+            'offers_by' => 'date',
             'pin_approximate' => 'boolean',
             'site_visited_on' => 'date',
             'rent_price_month' => 'decimal:2',
@@ -260,10 +261,11 @@ class Island extends Model implements HasMedia
 
     public function scopeLive(Builder $query): Builder
     {
-        // A private listing is only "live" for a visitor who opened its private link.
+        // A private listing is only "live" for a visitor who opened its private link, or a buyer the owner verified (when that is switched on).
         $unlocked = app()->bound('session.store') ? (array) session('unlocked_islands', []) : [];
+        $verified = app()->bound('auth') && auth()->user()?->verified_buyer_at !== null && app(\App\Settings\PanelSettings::class)->verified_buyers_see_private;
 
-        return $query->where('status', 'live')->where(fn ($q) => $q->where($q->qualifyColumn('is_private'), false)->orWhereIn($q->qualifyColumn('id'), $unlocked));
+        return $query->where('status', 'live')->when(! $verified, fn ($query) => $query->where(fn ($q) => $q->where($q->qualifyColumn('is_private'), false)->orWhereIn($q->qualifyColumn('id'), $unlocked)));
     }
 
     public function host(): BelongsTo

@@ -12,7 +12,7 @@ class WantedPost extends Model
     /** Days a post stays on the board after approval. */
     public const DAYS = 90;
 
-    protected $fillable = ['name', 'email', 'listing_type', 'country_code', 'budget', 'currency', 'min_area_ha', 'description', 'status', 'approved_at'];
+    protected $fillable = ['name', 'email', 'listing_type', 'country_code', 'budget', 'currency', 'min_area_ha', 'description', 'status', 'approved_at', 'co_buy'];
 
     protected static function booted(): void
     {
@@ -25,7 +25,7 @@ class WantedPost extends Model
 
     protected function casts(): array
     {
-        return ['budget' => 'decimal:2', 'min_area_ha' => 'decimal:2', 'approved_at' => 'datetime'];
+        return ['budget' => 'decimal:2', 'min_area_ha' => 'decimal:2', 'approved_at' => 'datetime', 'co_buy' => 'boolean'];
     }
 
     public function scopeOnBoard(Builder $query): Builder
