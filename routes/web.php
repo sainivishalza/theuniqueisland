@@ -179,9 +179,13 @@ Route::get('/admin/import-reports/{file}', function (string $file) {
     return Storage::disk('local')->download($path);
 })->middleware(['auth', 'signed'])->name('admin.import-report');
 
+Route::post('/headline-seen', [GrowthController::class, 'headlineSeen'])->middleware('throttle:20,1')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class])->name('headline.seen');
+Route::get('/island/{slug}/viewers', [GrowthController::class, 'viewers'])->middleware('throttle:30,1')->name('islands.viewers');
 Route::get('/buyer-guide', [GrowthController::class, 'guide'])->name('buyer-guide');
 Route::post('/buyer-guide', [GrowthController::class, 'requestGuide'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('buyer-guide.request');
 Route::get('/buyer-guide/download', [GrowthController::class, 'downloadGuide'])->middleware('throttle:10,1')->name('buyer-guide.download');
+Route::get('/island-value', [GrowthController::class, 'islandValue'])->name('island-value');
+Route::post('/island-value', [GrowthController::class, 'requestIslandValue'])->middleware(['throttle:5,10', ProtectAgainstSpam::class])->name('island-value.request');
 Route::get('/live-qa', [GrowthController::class, 'liveQa'])->name('live-qa');
 Route::post('/live-qa', [GrowthController::class, 'joinLiveQa'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('live-qa.join');
 Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('newsletter.subscribe');

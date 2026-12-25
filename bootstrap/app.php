@@ -34,7 +34,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->appendToGroup('web', LookOnlyWhileImpersonating::class);
-        $middleware->web(append: [SetLocale::class]);
+        $middleware->web(append: [SetLocale::class, \App\Http\Middleware\CaptureLeadSource::class, \App\Http\Middleware\MeasureRequest::class]);
+        $middleware->encryptCookies(except: ['hv']); // the headline test's a or b, set in the browser
         $middleware->append(SecurityHeaders::class);
         $middleware->append(DecoyForCopiers::class);
         // The partner key must be resolved before throttling so the limiter can use the key's own limit.
@@ -51,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->report(function (Throwable $e) {
             ErrorLog::record($e);
+            ErrorLog::alert($e);
         });
         // A private link (broker page, buyer page, calendar feed) that has expired or was cut short in an email.
         $exceptions->render(function (InvalidSignatureException $e, Request $request) {

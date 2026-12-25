@@ -27,6 +27,7 @@ class Enquiry extends Model
         'island_id', 'user_id', 'type', 'name', 'email', 'phone',
         'message', 'check_in', 'check_out', 'guests', 'status', 'offer_amount',
         'offer_currency', 'chased_at', 'escalated_at', 'budget_band', 'buyer_timeline', 'funding',
+        'utm_source', 'utm_medium', 'utm_campaign', 'referrer_host', 'voice_note', 'headline_variant',
     ];
 
     /** What a host may see: not a report about their listing, not a message the scam screen is holding. */

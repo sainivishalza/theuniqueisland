@@ -111,6 +111,56 @@ class GrowthController extends Controller
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
+    /** Counts one view of headline a or b. Only a counter: no visitor data. */
+    public function headlineSeen(Request $request)
+    {
+        if (in_array($v = $request->query('v'), ['a', 'b'], true)) {
+            \Illuminate\Support\Facades\Cache::increment('headline-views-'.$v);
+        }
+
+        return response()->noContent();
+    }
+
+    /**
+     * How many people have the island page open now: each open page checks in every 30 seconds, and a visitor counts for 75 seconds
+     * after their last check-in. Real visitors only, never padded; the page shows the number only from 2.
+     */
+    public function viewers(Request $request, string $slug, PanelSettings $panels)
+    {
+        abort_unless($panels->viewers_now, 404);
+        $id = Island::live()->where('slug', $slug)->value('id');
+        abort_unless($id, 404);
+        $key = 'viewers-'.$id;
+        $visitor = substr(sha1($request->session()->getId()), 0, 12);
+        $seen = array_filter((array) \Illuminate\Support\Facades\Cache::get($key, []), fn ($t) => $t > time() - 75);
+        $seen[$visitor] = time();
+        \Illuminate\Support\Facades\Cache::put($key, array_slice($seen, -200, null, true), now()->addMinutes(5));
+
+        return response()->json(['count' => count($seen)]);
+    }
+
+    public function islandValue()
+    {
+        return view('growth.island-value', ['countries' => Country::orderBy('name')->get(['code', 'name']), 'types' => \App\Support\IslandVocab::ISLAND_TYPES]);
+    }
+
+    /** "What is my island worth?": a range from similar listings' asking prices per hectare, shown at once and kept for a follow-up. */
+    public function requestIslandValue(Request $request, \App\Support\Valuation $valuation)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:120', 'email' => 'required|email:rfc|max:160', 'country_code' => 'required|exists:countries,code',
+            'area_ha' => 'required|numeric|min:0.01|max:9999999', 'island_type' => 'nullable|in:'.implode(',', array_keys(\App\Support\IslandVocab::ISLAND_TYPES)),
+            'details' => 'nullable|string|max:2000', 'consent' => 'accepted', 'cf-turnstile-response' => [new Turnstile],
+        ]);
+        $probe = new Island(['country_code' => $data['country_code'], 'area_ha' => $data['area_ha'], 'island_type' => $data['island_type'] ?? null, 'sale_currency' => 'USD']);
+        $probe->id = 0;
+        $estimate = $valuation->estimate($probe);
+        \App\Models\ValuationRequest::create(collect($data)->only(['name', 'email', 'country_code', 'area_ha', 'island_type', 'details'])->all()
+            + ['estimate_low' => $estimate['low'] ?? null, 'estimate_high' => $estimate['high'] ?? null]);
+
+        return back()->withInput($request->only(['country_code', 'area_ha', 'island_type']))->with('estimate', $estimate ? ['low' => $estimate['low'], 'high' => $estimate['high'], 'count' => $estimate['count']] : false);
+    }
+
     private function nextSession(PanelSettings $panels): ?Carbon
     {
         $on = $panels->live_qa_on ? Carbon::parse($panels->live_qa_on) : null;

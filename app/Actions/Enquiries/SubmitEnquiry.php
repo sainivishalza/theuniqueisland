@@ -32,6 +32,10 @@ class SubmitEnquiry
             $data['message'] = trim(($data['message'] ?? '')."\n\nPlease help arrange: ".implode(', ', $needs).'.');
         }
         unset($data['needs']);
+        if (app()->bound('session.store')) {
+            $data += array_intersect_key((array) session('lead_source', []), array_flip(['utm_source', 'utm_medium', 'utm_campaign', 'referrer_host']));
+            $data['headline_variant'] ??= in_array(request()->cookie('hv'), ['a', 'b'], true) ? request()->cookie('hv') : null;
+        }
         if (! isset($data['ref']) && app()->bound('session.store')) {
             $data['ref'] = session('ref');
         }

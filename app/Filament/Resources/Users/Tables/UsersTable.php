@@ -4,6 +4,9 @@ namespace App\Filament\Resources\Users\Tables;
 
 use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -60,6 +63,15 @@ class UsersTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('merge')->label('Merge duplicate buyers')->icon('heroicon-o-arrows-pointing-in')->color('gray')
+                        ->visible(fn () => auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false)->requiresConfirmation()
+                        ->modalDescription('Favourites, saved searches, enquiries, reviews and chats move to the account you keep. The other selected accounts are deleted. Only buyer accounts can be merged.')
+                        ->schema(fn (\Illuminate\Support\Collection $records) => [Select::make('keep')->label('Keep this account')->required()->options($records->mapWithKeys(fn (User $u) => [$u->id => $u->name.' <'.$u->email.'>'])->all())])
+                        ->action(function (\Illuminate\Support\Collection $records, array $data) {
+                            $keep = $records->firstWhere('id', (int) $data['keep']);
+                            $result = $keep ? app(\App\Actions\Account\MergeBuyers::class)($keep, $records) : 'Choose the account to keep.';
+                            is_int($result) ? Notification::make()->title($result.' account(s) merged into '.$keep->email)->success()->send() : Notification::make()->title('Not merged')->body($result)->danger()->send();
+                        })->deselectRecordsAfterCompletion(),
                     DeleteBulkAction::make(),
                 ]),
             ]);

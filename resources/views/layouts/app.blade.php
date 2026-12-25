@@ -178,6 +178,16 @@
         </script>
     @endif
 
+    @php($clarity = rescue(fn () => app(\App\Settings\IntegrationSettings::class)->clarity_id, null, false))
+    @if ($clarity && preg_match('/^[a-z0-9]+$/i', $clarity) && ! request()->is('broker/*', 'deal/*', 'account*', 'partner*', 'host*'))
+        {{-- Microsoft Clarity heatmaps, loaded only for visitors who accepted analytics cookies, and never on private pages. --}}
+        <script>
+            if (localStorage.getItem('cookies') === 'accepted') {
+                (function (c, l, a, r, i) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) }; const t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i; l.head.appendChild(t); })(window, document, 'clarity', 'script', @js($clarity));
+            }
+        </script>
+    @endif
+
     <div x-data="{ open: !localStorage.getItem('cookies'), choose: false, analytics: localStorage.getItem('cookies') === 'accepted',
                   keep(yes) { localStorage.setItem('cookies', yes ? 'accepted' : 'declined'); this.analytics = yes; this.open = false; this.choose = false } }"
          x-on:cookie-settings.window="open = true; choose = true" x-show="open" x-cloak role="dialog" aria-label="{{ __('Cookie consent') }}"

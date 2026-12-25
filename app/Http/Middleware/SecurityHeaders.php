@@ -46,11 +46,11 @@ class SecurityHeaders
         $policy = implode('; ', [
             "default-src 'self'",
             "object-src 'none'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://plausible.io https://www.googletagmanager.com",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://plausible.io https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms",
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
             "img-src 'self' data: blob: https: https://*.tile.openstreetmap.org https://server.arcgisonline.com",
             "font-src 'self' data: https://fonts.bunny.net",
-            "connect-src 'self' data: blob: https://plausible.io https://*.google-analytics.com https://www.gstatic.com https://overpass-api.de",
+            "connect-src 'self' data: blob: https://plausible.io https://*.google-analytics.com https://www.gstatic.com https://overpass-api.de https://*.clarity.ms",
             "worker-src 'self' blob:",
             "media-src 'self' blob: https:",
             'frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com',

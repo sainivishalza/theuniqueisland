@@ -91,6 +91,10 @@
                     @if ($site->whatsapp)<a href="https://wa.me/{{ preg_replace('/\D/', '', $site->whatsapp) }}?text={{ urlencode('Hello, I am interested in '.$title) }}" class="btn-ghost !py-2" rel="noopener" target="_blank">{{ __('WhatsApp') }}</a>@endif
                     <a href="https://wa.me/?text={{ urlencode($title.' '.route('islands.show', $island->slug)) }}" class="btn-ghost !py-2" rel="noopener" target="_blank">{{ __('Share on WhatsApp') }}</a>
                 </div>
+                @if (app(\App\Settings\PanelSettings::class)->viewers_now)
+                    <p x-data="{ n: 0, check() { fetch(@js(route('islands.viewers', $island->slug)), { headers: { Accept: 'application/json' } }).then(r => r.ok ? r.json() : { count: 0 }).then(d => this.n = d.count).catch(() => {}) } }"
+                       x-init="check(); setInterval(() => document.hidden || check(), 30000)" x-show="n >= 2" x-cloak class="mt-3 text-sm text-navy/70" role="status" x-text="@js(__(':n people are looking at this island now')).replace(':n', n)"></p>
+                @endif
 
                 @if ($island->bedrooms || $island->max_guests || $island->nearest_city || $island->distance_to_city_km)<dl class="mt-8 grid grid-cols-2 gap-4 rounded-2xl bg-sand p-6 sm:grid-cols-4">
                     @foreach ([['Bedrooms', $island->bedrooms], ['Max guests', $island->max_guests], ['Nearest city', $island->nearest_city], ['Distance', $island->distance_to_city_km ? $island->distance_to_city_km.' km' : null]] as [$k, $v])

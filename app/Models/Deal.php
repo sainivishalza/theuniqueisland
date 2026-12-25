@@ -17,7 +17,7 @@ class Deal extends Model
 
     public const STAGES = ['lead' => 'Lead', 'viewing' => 'Viewing', 'offer' => 'Offer', 'contract' => 'Contract', 'closed' => 'Closed', 'lost' => 'Lost'];
 
-    protected $fillable = ['island_id', 'host_id', 'enquiry_id', 'buyer_name', 'buyer_email', 'stage', 'currency', 'sale_value', 'commission_percent', 'paid_on', 'notes', 'checklist', 'agent_paused_at', 'buyer_score', 'buyer_signals', 'scored_at', 'provider_id', 'buyer_citizenship', 'buying_as', 'buyer_timeline', 'meeting_requested_at', 'viewing_requested_at', 'viewing_options', 'viewing_mode'];
+    protected $fillable = ['island_id', 'host_id', 'enquiry_id', 'buyer_name', 'buyer_email', 'stage', 'currency', 'sale_value', 'commission_percent', 'paid_on', 'notes', 'checklist', 'agent_paused_at', 'buyer_score', 'buyer_signals', 'scored_at', 'provider_id', 'buyer_citizenship', 'buying_as', 'buyer_timeline', 'meeting_requested_at', 'viewing_requested_at', 'viewing_options', 'viewing_mode', 'co_host_id', 'co_host_share'];
 
     /** Stages in order: the agent only ever moves a deal forward, never back. */
     public static function stageRank(string $stage): int
@@ -80,7 +80,27 @@ class Deal extends Model
 
     protected function casts(): array
     {
-        return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date', 'checklist' => 'array', 'agent_paused_at' => 'datetime', 'buyer_signals' => 'array', 'scored_at' => 'datetime', 'meeting_requested_at' => 'datetime', 'viewing_requested_at' => 'datetime', 'viewing_options' => 'array', 'review_asked_at' => 'datetime'];
+        return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date', 'checklist' => 'array', 'agent_paused_at' => 'datetime', 'buyer_signals' => 'array', 'scored_at' => 'datetime', 'meeting_requested_at' => 'datetime', 'viewing_requested_at' => 'datetime', 'viewing_options' => 'array', 'review_asked_at' => 'datetime', 'co_host_share' => 'decimal:2', 'survey_sent_at' => 'datetime'];
+    }
+
+    public function coHost(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Host::class, 'co_host_id');
+    }
+
+    /**
+     * When a second broker shares the commission: their part and what is left. Null without a second broker or a commission.
+     *
+     * @return array{second: float, rest: float}|null
+     */
+    public function commissionSplit(): ?array
+    {
+        if (! $this->co_host_id || $this->co_host_share === null || $this->commission_amount === null) {
+            return null;
+        }
+        $second = round((float) $this->commission_amount * (float) $this->co_host_share / 100, 2);
+
+        return ['second' => $second, 'rest' => round((float) $this->commission_amount - $second, 2)];
     }
 
     public function offers(): HasMany

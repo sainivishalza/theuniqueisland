@@ -17,7 +17,14 @@
                     @elseif ($heroIsland)<img src="{{ $heroIsland->getFirstMediaUrl('photos', 'hero') }}" alt="" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover">@endif
                     <div class="absolute inset-0 bg-navy/55" aria-hidden="true"></div>
                     <div class="relative mx-auto w-full max-w-7xl px-4 pb-10 pt-28 sm:px-6">
+                        @php($ab = app(\App\Settings\PanelSettings::class))
+                        @if ($ab->headline_test && $ab->headline_a && $ab->headline_b)
+                            {{-- Headline test: each visitor keeps one of two headlines (chosen in the browser, so cached pages still work); enquiries remember which one they saw. --}}
+                            <h1 class="max-w-2xl text-4xl leading-tight sm:text-5xl lg:text-6xl" x-data="{ v: null, init() { let m = document.cookie.match(/(?:^|; )hv=(a|b)/); this.v = m ? m[1] : (Math.random() < 0.5 ? 'a' : 'b'); if (!m) { document.cookie = 'hv=' + this.v + '; path=/; max-age=7776000; samesite=lax'; navigator.sendBeacon(@js(route('headline.seen')) + '?v=' + this.v) } } }"
+                                x-text="v === 'b' ? @js($ab->headline_b) : @js($ab->headline_a)">{{ $ab->headline_a }}</h1>
+                        @else
                         <h1 class="max-w-2xl text-4xl leading-tight sm:text-5xl lg:text-6xl">{{ $site->hero_title ?: __('Find an island of your own.') }}</h1>
+                        @endif
                         <p class="mt-4 max-w-xl text-lg text-white">{{ $site->hero_subtitle ?: __('Buy or rent private islands worldwide, with honest ownership information.') }}</p>
                         @php
                             $modes = $hasRentals ? ['buy' => 'sale', 'rent' => 'rent'] : ['buy' => 'sale'];
