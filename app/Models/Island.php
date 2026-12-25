@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Jobs\NotifyInstantSearchMatches;
 use App\Jobs\NotifyPriceDrop;
+use App\Jobs\NotifySoldIslandAlternatives;
 use App\Notifications\IslandStatusChanged;
 use App\Settings\SiteSettings;
 use App\Settings\VerificationSettings;
@@ -108,6 +109,11 @@ class Island extends Model implements HasMedia
             // A listing that just went live is matched against saved searches that want an instant email.
             if ($island->wasChanged('status') && $island->status === 'live') {
                 dispatch(new NotifyInstantSearchMatches($island->id))->afterCommit();
+            }
+
+            // A sold island: people still waiting on it hear about similar islands, once.
+            if ($island->wasChanged('status') && $island->status === 'sold') {
+                dispatch(new NotifySoldIslandAlternatives($island->id))->afterCommit();
             }
 
             if ($island->wasChanged('status') && in_array($island->status, ['live', 'rejected'], true) && $island->getOriginal('status') === 'pending') {

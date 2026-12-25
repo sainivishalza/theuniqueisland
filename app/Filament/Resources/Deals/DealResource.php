@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Deals;
 
 use App\Filament\Resources\Deals\Pages\ManageDeals;
 use App\Filament\Resources\MailMessages\MailMessageResource;
+use App\Actions\Deals\DraftCaseStudy;
+use Filament\Notifications\Notification;
 use App\Models\Deal;
 use App\Models\Host;
 use App\Models\Island;
@@ -112,6 +114,9 @@ class DealResource extends Resource
                 ->action(function (Deal $record, array $data) {
                     $record->update(['sale_value' => $data['sale_value']]);
                     $record->island->update(['status' => 'sold']);
+                    if (app(DraftCaseStudy::class)($record)) {
+                        Notification::make()->title('A case study draft is waiting in Pages')->body('Publish it only once the seller agreed.')->success()->send();
+                    }
                 }),
             Action::make('buyerPage')->label('Buyer page')->icon('heroicon-o-link')->url(fn (Deal $record) => URL::temporarySignedRoute('deal.status', now()->addDays(60), ['deal' => $record->id]))->openUrlInNewTab(),
             MailMessageResource::compose('emailBuyer')->label('Email buyer')->visible(fn (Deal $record) => filled($record->buyer_email))

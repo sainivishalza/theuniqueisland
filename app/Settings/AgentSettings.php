@@ -50,6 +50,8 @@ class AgentSettings extends Settings
 
     public bool $hot_buyer_alerts;
 
+    public bool $sold_alternatives;
+
     public int $hot_buyer_min_score;
 
     public bool $viewing_on_island_page;
@@ -71,7 +73,7 @@ class AgentSettings extends Settings
                 'agent.spam_filter' => $s->spam_filter, 'agent.learn_from_edits' => $s->learn_from_edits, 'agent.match_buyers' => $s->match_buyers,
                 'agent.quiet_followup' => $s->quiet_followup, 'agent.quiet_followup_auto' => $s->quiet_followup_auto, 'agent.quiet_after_days' => $s->quiet_after_days, 'agent.viewing_booking' => $s->viewing_booking,
                 'agent.daily_summary' => $s->daily_summary, 'agent.monthly_newsletter' => $s->monthly_newsletter,
-                'agent.hot_buyer_alerts' => $s->hot_buyer_alerts, 'agent.hot_buyer_min_score' => $s->hot_buyer_min_score, 'agent.viewing_on_island_page' => $s->viewing_on_island_page,
+                'agent.hot_buyer_alerts' => $s->hot_buyer_alerts, 'agent.sold_alternatives' => $s->sold_alternatives, 'agent.hot_buyer_min_score' => $s->hot_buyer_min_score, 'agent.viewing_on_island_page' => $s->viewing_on_island_page,
             ]);
         } catch (\Throwable) {
             // No settings saved yet: keep the values from config/agent.php.

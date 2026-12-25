@@ -66,6 +66,7 @@ class ManageAgent extends SettingsPage
                 TextInput::make('quiet_after_days')->label('Days of silence before that follow-up')->numeric()->integer()->minValue(3)->maxValue(60)->required(),
                 Toggle::make('viewing_booking')->label('Buyers can ask for a viewing in their deal chat')->helperText('You confirm every visit yourself.'),
                 Toggle::make('viewing_on_island_page')->label('Buyers can book a video call or a visit on each island page')->helperText('It lands under Sales, Call-back requests and on their deal. Nothing is confirmed until you call them.'),
+                Toggle::make('sold_alternatives')->label('When an island sells, tell waiting buyers about similar ones')->helperText('Once, only to people who saved it with price alerts on or asked for a follow-up. Sent by itself.'),
                 Toggle::make('daily_summary')->label('Morning summary email to me'),
                 Toggle::make('monthly_newsletter')->label('Draft a monthly newsletter of new islands')->helperText('It waits in Newsletter campaigns for you to send.'),
             ])->columns(2),
