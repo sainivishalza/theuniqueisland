@@ -103,7 +103,7 @@
                         <p class="mt-2 text-sm">{{ __($ownership[1]) }}</p>
                         <p class="mt-3 flex gap-2 border-t border-navy/10 pt-3 text-sm"><svg viewBox="0 0 24 24" class="icon text-teal-ink" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16h.01"/></svg><span>{{ __('Never pay a deposit before verifying title. This site does not take payments or deposits.') }}</span></p>
                         <p class="mt-3 flex flex-wrap gap-4 text-sm font-semibold"><a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.passport', $island->slug) }}">{{ __('Ownership passport') }}</a><a class="inline-flex min-h-11 items-center underline" href="{{ route('due-diligence', ['island' => $island->slug]) }}">{{ __('Buyer checklist') }}</a></p>
-                        <p class="flex flex-wrap gap-4 text-sm"><a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.access', $island->slug) }}">{{ __('Access and infrastructure') }}</a><a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.brochure', $island->slug) }}">{{ __('Brochure (PDF)') }}</a><a class="inline-flex min-h-11 items-center underline" href="{{ url('/contact') }}?topic=walkthrough">{{ __('Ask for a live walkthrough') }}</a><a class="inline-flex min-h-11 items-center underline" href="{{ url('/contact') }}?topic=consultation">{{ __('Book a consultation') }}</a><a class="inline-flex min-h-11 items-center underline" href="{{ url('/contact') }}?topic=trip">{{ __('Plan a visit') }}</a></p>
+                        <p class="flex flex-wrap gap-4 text-sm"><a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.access', $island->slug) }}">{{ __('Access and infrastructure') }}</a><a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.brochure', $island->slug) }}">{{ __('Brochure (PDF)') }}</a><a class="inline-flex min-h-11 items-center underline" href="{{ config('agent.viewing_on_island_page', true) ? '#viewing' : url('/contact').'?topic=walkthrough' }}">{{ __('Ask for a live walkthrough') }}</a><a class="inline-flex min-h-11 items-center underline" href="{{ url('/contact') }}?topic=consultation">{{ __('Book a consultation') }}</a><a class="inline-flex min-h-11 items-center underline" href="{{ config('agent.viewing_on_island_page', true) ? '#viewing' : url('/contact').'?topic=trip' }}">{{ __('Plan a visit') }}</a></p>
                         @if ($island->rent_to_buy)<p class="text-sm font-semibold">{{ __('The host is open to renting first and buying later.') }}</p>@endif
                         @auth<form method="POST" action="{{ route('documents.request', $island->slug) }}" hx-boost="false">@csrf<button class="btn-ghost">{{ __('Ask to see the ownership documents') }}</button></form>
                         @else<p class="text-sm"><a class="underline" href="{{ route('login') }}">{{ __('Log in') }}</a> {{ __('to ask for the ownership documents.') }}</p>@endauth
@@ -119,6 +119,8 @@
                 @if ($photos->count() >= 2)<p class="mt-4"><a class="btn-ghost" href="{{ route('islands.slideshow', $island->slug) }}">{{ __('Watch the photo slideshow') }}</a></p>@endif
 
                 @include('islands.partials.questions-about')
+
+                @include('islands.partials.viewing')
 
                 @if ($island->amenities)
                     <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Amenities') }}</h2><div class="gold-rule my-3"></div>

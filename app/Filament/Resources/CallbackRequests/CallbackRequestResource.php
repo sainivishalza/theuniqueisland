@@ -42,13 +42,22 @@ class CallbackRequestResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('created_at', 'desc')->recordAction(ReadAction::NAME)->columns([
+        return $table->modifyQueryUsing(fn ($query) => $query->with(['island', 'deal']))->defaultSort('created_at', 'desc')->recordAction(ReadAction::NAME)->columns([
             TextColumn::make('name')->searchable(['name', 'email', 'phone'])->wrap()->description(fn (CallbackRequest $r) => $r->phone.' · '.$r->email),
             TextColumn::make('message')->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:16rem'])->placeholder('No message')
                 ->description(fn (CallbackRequest $r) => (CallbackRequest::TOPICS[$r->topic] ?? $r->topic).($r->preferred_time ? ' · best time: '.$r->preferred_time : '')),
+            TextColumn::make('island.slug')->label('Viewing of')->placeholder('Not about one island')->wrap()
+                ->state(fn (CallbackRequest $r) => $r->island?->getTranslation('title', 'en'))
+                ->description(fn (CallbackRequest $r) => trim(($r->visit_on ? 'Visit on '.$r->visit_on->toFormattedDateString() : '').($r->deal_id ? ' · deal #'.$r->deal_id : ''), ' ·')),
             TextColumn::make('status')->badge()->color(fn ($state) => ['new' => 'warning', 'spam' => 'danger'][$state] ?? 'success'),
             TextColumn::make('created_at')->label('Asked')->since()->sortable(),
         ])->filters([
+            SelectFilter::make('kind')->label('Kind')->options(['viewing' => 'Viewings booked on an island page', 'call' => 'Other call-backs'])
+                ->query(fn ($query, array $data) => match ($data['value'] ?? null) {
+                    'viewing' => $query->whereNotNull('island_id'),
+                    'call' => $query->whereNull('island_id'),
+                    default => $query,
+                }),
             SelectFilter::make('status')->options(['inbox' => 'New and done', 'new' => 'New', 'done' => 'Done', 'spam' => 'Spam'])->default('inbox')->selectablePlaceholder(false)
                 ->query(fn ($query, array $data) => match ($data['value'] ?? 'inbox') {
                     'inbox' => $query->where('status', '!=', 'spam'),
@@ -57,6 +66,7 @@ class CallbackRequestResource extends Resource
         ])
             ->recordActions([ReadAction::make(fn (CallbackRequest $r) => [
                 'Name' => $r->name, 'Phone' => $r->phone, 'Email' => $r->email, 'About' => CallbackRequest::TOPICS[$r->topic] ?? $r->topic,
+                'Island' => $r->island?->getTranslation('title', 'en'), 'Visit on' => $r->visit_on?->toFormattedDateString(), 'Deal' => $r->deal_id ? '#'.$r->deal_id : null,
                 'Best time to call' => $r->preferred_time, 'Asked on' => $r->created_at?->format('j M Y, H:i').' UTC', 'Message' => $r->message,
                 'Your replies' => MailMessage::where('direction', 'out')->where('email', Str::lower($r->email))->where('sent_at', '>=', $r->created_at)->oldest('sent_at')->get()
                     ->map(fn (MailMessage $m) => $m->sent_at->format('j M Y, H:i').' UTC · '.$m->subject."\n".$m->body)->implode("\n\n"),

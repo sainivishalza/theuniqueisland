@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Actions\Alerts\HotBuyerAlert;
 use App\Http\Controllers\Controller;
 use App\Models\CallbackRequest;
 use App\Notifications\CallbackRequested;
@@ -15,7 +16,7 @@ use Illuminate\Validation\Rule;
 /** "Call me back": a person asks our team to phone them. Stored for the admin and emailed to the contact address. Nothing is sent to the person automatically. */
 class CallbackController extends Controller
 {
-    public function store(Request $request, SiteSettings $site)
+    public function store(Request $request, SiteSettings $site, HotBuyerAlert $hotBuyer)
     {
         $data = $request->validate([
             'name' => 'required|string|max:120', 'email' => 'required|email|max:160', 'phone' => ['required', 'string', 'max:40', 'regex:/^[0-9+()\-\s.]{6,40}$/'],
@@ -33,6 +34,7 @@ class CallbackController extends Controller
         if ($site->contact_email) {
             Notification::route('mail', $site->contact_email)->notify(new CallbackRequested($callback));
         }
+        $hotBuyer->callback($callback);
 
         return back()->with('status', 'Thank you. Our team will call you back. If you need to cancel, reply to any email from us or write to '.$site->contact_email.'.');
     }
