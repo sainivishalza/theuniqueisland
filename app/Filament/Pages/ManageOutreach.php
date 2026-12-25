@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Console\Commands\FindOutreachLeads;
 use App\Settings\OutreachSettings;
 use App\Support\Agent\Outreach;
 use App\Support\Outreach\WebSearch;
@@ -61,6 +62,12 @@ class ManageOutreach extends SettingsPage
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('findNow')->label('Find brokers and lawyers now')->icon('heroicon-o-magnifying-glass')->color('primary')
+                ->disabled(fn () => ! $this->keySaved)->tooltip(fn () => $this->keySaved ? null : 'Save a search key first.')
+                ->action(function () {
+                    FindOutreachLeads::request();
+                    Notification::make()->title('Started. The first search runs within 5 minutes.')->body('New firms show in Sales, Found brokers and lawyers. Invitations go out within the daily limit.')->success()->send();
+                }),
             Action::make('test')->label('Test the search key')->icon('heroicon-o-signal')->color('gray')
                 ->action(function (WebSearch $search) {
                     try {
@@ -71,6 +78,16 @@ class ManageOutreach extends SettingsPage
                     }
                 }),
         ];
+    }
+
+    /** The first time a key is saved, the first search starts within minutes instead of the next morning. */
+    protected function afterSave(): void
+    {
+        if (! $this->keySaved && filled(app(OutreachSettings::class)->search_api_key)) {
+            FindOutreachLeads::request();
+            $this->keySaved = true;
+            Notification::make()->title('Key saved. The first search runs within 5 minutes.')->success()->send();
+        }
     }
 
     public function form(Schema $schema): Schema

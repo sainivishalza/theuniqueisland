@@ -39,6 +39,7 @@ Schedule::command('mail:fetch')->everyFiveMinutes()->withoutOverlapping(10)->run
 Schedule::command('agent:run')->everyFiveMinutes()->withoutOverlapping(15)->runInBackground();
 Schedule::command('agent:outreach')->dailyAt('08:15');
 Schedule::command('outreach:find')->dailyAt('06:30')->withoutOverlapping(60);
+Schedule::command('outreach:find --requested')->everyFiveMinutes()->withoutOverlapping(60)->runInBackground();
 Schedule::command('outreach:send')->hourly()->between('7:00', '20:00')->withoutOverlapping(30);
 Schedule::command('buyers:score')->hourly();
 Schedule::command('social:publish')->everyFiveMinutes()->withoutOverlapping(10);

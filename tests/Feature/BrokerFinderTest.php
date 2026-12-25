@@ -180,3 +180,26 @@ it('shows the finder screens to admins only and keeps the search key hidden', fu
     $host->assignRole('host');
     $this->actingAs($host)->get('/admin/outreach-leads')->assertForbidden();
 });
+
+it('starts a search within minutes when the key is first saved or Find now is pressed', function () {
+    $s = app(OutreachSettings::class);
+    $s->search_api_key = null;
+    $s->save();
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+    $this->actingAs($admin);
+    Http::fake(['google.serper.dev/*' => Http::response(['organic' => []])]);
+
+    $this->artisan('outreach:find --requested')->assertSuccessful();
+    Http::assertNothingSent();
+
+    Livewire::test(ManageOutreach::class)->set('data.search_api_key', 'new-key-456')->call('save')->assertHasNoErrors();
+    $this->artisan('outreach:find --requested')->assertSuccessful();
+    Http::assertSentCount(1);
+
+    $this->artisan('outreach:find --requested')->assertSuccessful();
+    Http::assertSentCount(1);
+    Livewire::test(ManageOutreach::class)->callAction('findNow');
+    $this->artisan('outreach:find --requested')->assertSuccessful();
+    Http::assertSentCount(2);
+});
