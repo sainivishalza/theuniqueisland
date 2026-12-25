@@ -12,11 +12,11 @@ class OutreachLead extends Model
     public const KINDS = ['broker' => 'Island broker', 'lawyer' => 'Law firm'];
 
     public const STATUSES = [
-        'found' => 'Found, not written to', 'no_email' => 'No public business address', 'contacted' => 'Written to, no reply yet',
+        'found' => 'Found, not written to', 'no_email' => 'No public business address', 'not_island' => 'Not an island broker, skipped', 'contacted' => 'Written to, no reply yet',
         'replied' => 'Replied', 'interested' => 'Interested', 'declined' => 'Said no thanks', 'bounced' => 'Address bounced', 'joined' => 'Joined',
     ];
 
-    protected $fillable = ['kind', 'name', 'domain', 'website', 'email', 'email_page', 'country_code', 'services', 'listings', 'score', 'status', 'found_by', 'contacted_at', 'followed_up_at', 'replied_at', 'provider_id', 'notes'];
+    protected $fillable = ['kind', 'name', 'domain', 'website', 'email', 'email_page', 'country_code', 'services', 'listings', 'score', 'status', 'found_by', 'contacted_at', 'followed_up_at', 'replied_at', 'provider_id', 'host_id', 'notes'];
 
     protected function casts(): array
     {
@@ -26,6 +26,11 @@ class OutreachLead extends Model
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);
+    }
+
+    public function host(): BelongsTo
+    {
+        return $this->belongsTo(Host::class);
     }
 
     public function scopeReadyToInvite(Builder $query): Builder

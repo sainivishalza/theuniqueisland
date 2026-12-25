@@ -18,6 +18,7 @@ use App\Support\Agent\Outreach;
 use App\Support\Outreach\Robots;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -37,7 +38,7 @@ beforeEach(function () {
     $s->save();
     $this->html = fn (string $title, string $body) => Http::response("<html><head><title>{$title}</title></head><body>{$body}</body></html>", 200, ['Content-Type' => 'text/html; charset=utf-8']);
     $this->lead = fn (array $attrs = []) => OutreachLead::create($attrs + ['kind' => 'broker', 'name' => 'Blue Cay Islands', 'domain' => 'bluecay.example', 'website' => 'https://www.bluecay.example/',
-        'email' => 'info@bluecay.example', 'listings' => ['Moon Island, Belize'], 'score' => 1, 'status' => 'found']);
+        'email' => 'info@bluecay.example', 'listings' => ['Moon Island, Belize', 'Coral Cay Island, Honduras'], 'score' => 2, 'status' => 'found']);
 });
 
 it('finds a new island broker and keeps only the business address on its own site', function () {
@@ -50,14 +51,14 @@ it('finds a new island broker and keeps only the business address on its own sit
         'nobot.example/robots.txt' => Http::response("User-agent: *\nDisallow: /"),
         'www.bluecay.example/robots.txt' => Http::response('', 404),
         'www.bluecay.example/contact-us' => ($this->html)('Contact', '<p>Write to jane@bluecay.example or info@bluecay.example</p>'),
-        'www.bluecay.example/' => ($this->html)('Blue Cay Islands | Home', '<h2>Moon Island, Belize</h2><a href="/contact-us">Contact us</a><a href="mailto:bluecayowner@gmail.com">mail</a>'),
+        'www.bluecay.example/' => ($this->html)('Blue Cay Islands | Home', '<h1>Private islands for sale</h1><h2>Moon Island, Belize</h2><h2>Coral Cay Island, Honduras</h2><a href="/contact-us">Contact us</a><a href="mailto:bluecayowner@gmail.com">mail</a>'),
     ]);
 
     $result = app(FindLeads::class)('broker');
 
     $lead = OutreachLead::sole();
     expect($result['found'])->toBe(1)->and($lead->domain)->toBe('bluecay.example')->and($lead->email)->toBe('info@bluecay.example')
-        ->and($lead->email_page)->toBe('https://www.bluecay.example/contact-us')->and($lead->name)->toBe('Blue Cay Islands')->and($lead->listings)->toBe(['Moon Island, Belize']);
+        ->and($lead->email_page)->toBe('https://www.bluecay.example/contact-us')->and($lead->name)->toBe('Blue Cay Islands')->and($lead->listings)->toBe(['Moon Island, Belize', 'Coral Cay Island, Honduras']);
     Http::assertNotSent(fn (Request $r) => str_contains($r->url(), 'onepropertee') || str_contains($r->url(), 'facebook') || str_contains($r->url(), 'known.example') || $r->url() === 'https://nobot.example/');
 
     app(FindLeads::class)('broker');
@@ -202,4 +203,35 @@ it('starts a search within minutes when the key is first saved or Find now is pr
     Livewire::test(ManageOutreach::class)->callAction('findNow');
     $this->artisan('outreach:find --requested')->assertSuccessful();
     Http::assertSentCount(2);
+});
+
+it('spreads the daily limit evenly over all 24 hours', function () {
+    config(['agent.outreach_per_day' => 40]);
+    foreach (range(1, 5) as $i) {
+        ($this->lead)(['domain' => "firm{$i}.example", 'email' => "info@firm{$i}.example", 'website' => "https://firm{$i}.example/"]);
+    }
+    $this->artisan('outreach:send')->assertSuccessful();
+    expect(MailMessage::where('direction', 'out')->count())->toBe(2);
+
+    $event = collect(app(Schedule::class)->events())->first(fn ($e) => str_contains((string) $e->command, 'outreach:send'));
+    $this->travelTo(now()->setTime(3, 0));
+    expect($event->expression)->toBe('0 * * * *')->and($event->filtersPass(app()))->toBeTrue();
+});
+
+it('keeps only brokers of private islands and skips general estate agents', function () {
+    expect(FindLeads::islandBroker(['Moon Island, Belize', 'Coral Cay Island'], true))->toBeTrue()
+        ->and(FindLeads::islandBroker(['Long Island homes for sale', 'Staten Island condos', 'Rhode Island farms'], true))->toBeFalse()
+        ->and(FindLeads::islandBroker(['Moon Island, Belize', 'Coral Cay Island'], false))->toBeFalse();
+
+    Http::fake([
+        'google.serper.dev/*' => Http::response(['organic' => [['link' => 'https://homes.example/', 'title' => 'Homes']]]),
+        'homes.example/robots.txt' => Http::response('', 404),
+        'homes.example/' => ($this->html)('Best Homes', '<h2>Long Island homes for sale</h2><h2>Staten Island condos</h2><p>info@homes.example. Island living at its best.</p>'),
+    ]);
+    app(FindLeads::class)('broker');
+    expect(OutreachLead::sole()->status)->toBe('not_island')->and(OutreachLead::sole()->email)->toBeNull();
+
+    ($this->lead)(['domain' => 'old.example', 'email' => 'info@old.example', 'website' => 'https://old.example/', 'listings' => ['Long Island homes']]);
+    $this->artisan('outreach:send')->assertSuccessful();
+    expect(OutreachLead::where('domain', 'old.example')->sole()->status)->toBe('not_island')->and(MailMessage::count())->toBe(0);
 });

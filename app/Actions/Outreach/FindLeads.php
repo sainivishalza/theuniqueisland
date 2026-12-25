@@ -65,7 +65,14 @@ class FindLeads
                 $known[$domain] = true;
                 $sites++;
                 $site = $this->reader->read($host);
-                $relevant = $site && ($kind === 'broker' ? $site['island'] && $site['titles'] !== [] : $site['legal'] && array_intersect(['property', 'immigration'], $site['services']) !== []);
+                if ($site && $kind === 'broker' && ! self::islandBroker($site['titles'], $site['island_sales'])) {
+                    // A general estate agent or a site that only names a place called "... Island": kept as skipped, never written to.
+                    OutreachLead::create(['kind' => 'broker', 'name' => $site['name'], 'domain' => $domain, 'website' => 'https://'.$host.'/', 'status' => 'not_island', 'found_by' => Str::limit($query, 180, '')]);
+                    $result['skipped']++;
+
+                    continue;
+                }
+                $relevant = $site && ($kind === 'broker' || ($site['legal'] && array_intersect(['property', 'immigration'], $site['services']) !== []));
                 if (! $relevant) {
                     $result['skipped']++;
 
@@ -84,6 +91,29 @@ class FindLeads
         AgentLog::record('leads_found', null, ['kind' => $kind] + collect($result)->except('errors')->all());
 
         return $result;
+    }
+
+    /** Place names that contain "Island" but say nothing about selling islands. */
+    public const PLACE_NAMES = ['long island', 'rhode island', 'staten island', 'vancouver island', 'prince edward island', 'hilton head island', 'marco island',
+        'amelia island', 'kiawah island', 'big island', 'south island', 'north island', 'island county', 'island park', 'island city', 'treasure island', 'fire island',
+        'mercer island', 'whidbey island', 'bainbridge island', 'galveston island', 'sanibel island', 'kangaroo island', 'phillip island', 'magnetic island'];
+
+    /**
+     * A broker of private islands, not a general estate agent: its own pages speak of selling or renting islands,
+     * and at least two of its headings or links name an island once place names like Long Island are taken out.
+     *
+     * @param  array<int, string>  $titles
+     */
+    public static function islandBroker(array $titles, bool $salesPhrase = true): bool
+    {
+        return $salesPhrase && self::islandTitleCount($titles) >= 2;
+    }
+
+    /** @param  array<int, string>  $titles */
+    public static function islandTitleCount(array $titles): int
+    {
+        return collect($titles)->filter(fn ($t) => preg_match('/\b(islands?|isla|islas|île|îles|ile|iles|insel|inseln|isola|isole|atoll|caye?)\b/iu',
+            str_ireplace(self::PLACE_NAMES, ' ', (string) $t)))->count();
     }
 
     /** @return array<int, array{0: string, 1: ?string}> the next searches in turn, so every search gets used over the days */

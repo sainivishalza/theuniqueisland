@@ -77,7 +77,8 @@ TXT;
                 // The plain text is used.
             }
         }
-        $footer = "To say yes, or to ask anything, just reply to this email.\n\nIf you would rather not hear from us again, open this link and we will not write to you again:\n"
+        $listNow = $lead->kind === 'broker' ? "To list an island now (it takes about two minutes, and listing is free):\n".URL::signedRoute('quick-listing', ['lead' => $lead->id])."\n\n" : '';
+        $footer = $listNow."To say yes, or to ask anything, just reply to this email.\n\nIf you would rather not hear from us again, open this link and we will not write to you again:\n"
             .URL::signedRoute('outreach.no-thanks', ['lead' => $lead->id]);
         $subject = $lead->kind === 'lawyer' ? 'Working together for island buyers' : 'Your islands on The Unique Island';
 
