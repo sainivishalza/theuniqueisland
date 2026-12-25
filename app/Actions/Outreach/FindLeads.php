@@ -99,14 +99,15 @@ class FindLeads
         'mercer island', 'whidbey island', 'bainbridge island', 'galveston island', 'sanibel island', 'kangaroo island', 'phillip island', 'magnetic island'];
 
     /**
-     * A broker of private islands, not a general estate agent: its own pages speak of selling or renting islands,
-     * and at least two of its headings or links name an island once place names like Long Island are taken out.
+     * A site that sells or rents islands, even if it also sells other property: its own pages speak of selling or renting islands,
+     * and at least one of its headings or links names an island once place names like Long Island are taken out.
+     * General estate agents, magazines and directories with no island listing are skipped.
      *
      * @param  array<int, string>  $titles
      */
     public static function islandBroker(array $titles, bool $salesPhrase = true): bool
     {
-        return $salesPhrase && self::islandTitleCount($titles) >= 2;
+        return $salesPhrase && self::islandTitleCount($titles) >= 1;
     }
 
     /** @param  array<int, string>  $titles */

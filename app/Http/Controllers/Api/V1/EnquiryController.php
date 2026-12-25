@@ -14,7 +14,9 @@ class EnquiryController extends Controller
     public function store(StoreEnquiryRequest $request, string $slug, SubmitEnquiry $submit)
     {
         $island = Island::live()->where('slug', $slug)->firstOrFail();
-        $enquiry = $submit($island, $request->validated(), $request->user('sanctum'));
+        // An enquiry sent through a partner's key is marked as that partner's, like a visitor who came from its widget.
+        $partner = $request->attributes->get('api_key');
+        $enquiry = $submit($island, $request->validated() + ($partner?->partner_code ? ['ref' => $partner->ref()] : []), $request->user('sanctum'));
 
         return (new EnquiryResource($enquiry->load('island')))->response()->setStatusCode(201);
     }

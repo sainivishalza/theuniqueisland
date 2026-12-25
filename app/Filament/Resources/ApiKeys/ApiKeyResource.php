@@ -22,6 +22,15 @@ class ApiKeyResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    protected static ?string $navigationLabel = 'Partner websites and API keys';
+
+    protected static ?string $modelLabel = 'partner website or API key';
+
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) ApiKey::where('status', 'pending')->count() ?: null;
+    }
+
     public static function canAccess(): bool
     {
         return auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false;

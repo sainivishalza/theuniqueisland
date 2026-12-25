@@ -37,6 +37,10 @@ class ManagePanels extends SettingsPage
             Section::make('Host and broker dashboard')->schema([
                 Toggle::make('host_wanted_matches')->label('Buyers looking for islands like theirs')->helperText('Counts island wanted posts on the board for the countries and kind (sale or rent) of their listings, with a link to answer.'),
             ]),
+            Section::make('Partner websites')->schema([
+                Toggle::make('partner_sites')->label('Other websites can apply to show our islands, and the islands widget works')
+                    ->helperText('The page /partners explains it and takes applications. You approve each website in System, Partner websites and API keys.'),
+            ]),
             Section::make('Partner firm area')->schema([
                 Toggle::make('partner_profile_edit')->label('Firms can update their services, countries and languages')
                     ->helperText('Publishing in the directory still needs you. Their name, contact and fee note stay as you set them.'),

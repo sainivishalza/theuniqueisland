@@ -41,6 +41,7 @@ use App\Http\Controllers\Web\NewsletterController;
 use App\Http\Controllers\Web\OutreachOptOutController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\PartnerController;
+use App\Http\Controllers\Web\PartnerSiteController;
 use App\Http\Controllers\Web\PassportController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PinController;
@@ -161,6 +162,11 @@ Route::get('/admin/import-reports/{file}', function (string $file) {
 Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('newsletter.subscribe');
 Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
+
+// Partner websites: the page that takes applications, and the islands widget a partner frames on its own site.
+Route::get('/partners', [PartnerSiteController::class, 'show'])->name('partners');
+Route::post('/partners', [PartnerSiteController::class, 'apply'])->middleware(['throttle:3,10', ProtectAgainstSpam::class])->name('partners.apply');
+Route::get('/embed/partner/{code}', [PartnerSiteController::class, 'widget'])->where('code', '[a-z0-9-]{3,30}')->middleware('throttle:120,1')->name('partners.widget');
 
 // "List your island in two minutes", from the link in our invitation to a broker the finder found. Each island waits for review.
 Route::get('/list-your-island/{lead}', [QuickListingController::class, 'show'])->middleware(['signed', 'throttle:30,1'])->name('quick-listing');

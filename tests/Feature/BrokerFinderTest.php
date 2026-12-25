@@ -102,7 +102,7 @@ it('sends invitations by itself with a no-thanks link, or leaves them for approv
     $this->artisan('outreach:send')->assertSuccessful();
 
     $mail = MailMessage::where('direction', 'out')->sole();
-    expect($mail->email)->toBe('info@bluecay.example')->and($mail->body)->toContain('Moon Island, Belize')
+    expect($mail->email)->toBe('info@bluecay.example')->and($mail->body)->toContain('Moon Island, Belize')->and($mail->body)->toContain('send the buyers who ask about them straight to you')
         ->and($mail->body)->toContain('/outreach/no-thanks/')->and(OutreachLead::sole()->status)->toBe('contacted')
         ->and(AgentDraft::where('source_type', 'lead_invite')->sole()->reviewed_by)->toBeNull();
 });
@@ -218,8 +218,9 @@ it('spreads the daily limit evenly over all 24 hours', function () {
     expect($event->expression)->toBe('0 * * * *')->and($event->filtersPass(app()))->toBeTrue();
 });
 
-it('keeps only brokers of private islands and skips general estate agents', function () {
+it('keeps any site that sells islands and skips general estate agents', function () {
     expect(FindLeads::islandBroker(['Moon Island, Belize', 'Coral Cay Island'], true))->toBeTrue()
+        ->and(FindLeads::islandBroker(['Moon Island, Belize', 'Lakeside villas', 'City flats'], true))->toBeTrue()
         ->and(FindLeads::islandBroker(['Long Island homes for sale', 'Staten Island condos', 'Rhode Island farms'], true))->toBeFalse()
         ->and(FindLeads::islandBroker(['Moon Island, Belize', 'Coral Cay Island'], false))->toBeFalse();
 

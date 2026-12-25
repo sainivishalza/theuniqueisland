@@ -31,7 +31,7 @@ class SubmitEnquiry
             $data['message'] = trim(($data['message'] ?? '')."\n\nPlease help arrange: ".implode(', ', $needs).'.');
         }
         unset($data['needs']);
-        if (app()->bound('session.store')) {
+        if (! isset($data['ref']) && app()->bound('session.store')) {
             $data['ref'] = session('ref');
         }
 

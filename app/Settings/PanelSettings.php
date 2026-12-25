@@ -13,6 +13,8 @@ class PanelSettings extends Settings
 
     public bool $partner_profile_edit;
 
+    public bool $partner_sites;
+
     public static function group(): string
     {
         return 'panels';
