@@ -4,7 +4,7 @@
         <h1 class="mt-2 text-3xl sm:text-4xl">{{ __('Show our islands on your website') }}</h1><div class="gold-rule mt-4"></div>
         <p class="mt-4 text-navy/70">{{ __('Add every island listed on The Unique Island to your own website with one line of code. Buyers who come from your site are marked as yours, and we tell you how many enquiries you sent.') }} {{ __('Islands listed now:') }} {{ number_format($islands) }}.</p>
         <h2 class="mt-8 text-2xl">{{ __('How it works') }}</h2>
-        <ol class="mt-3 list-decimal space-y-2 ps-6">
+        <ol class="mt-3 list-decimal space-y-2 ps-5">
             <li>{{ __('Apply below. We check every website before it goes live.') }}</li>
             <li>{{ __('We email you one line of code. Paste it where you want the islands to appear.') }}</li>
             <li>{{ __('Your visitors browse and search our islands on your page. When they ask about an island, our team and the seller answer them.') }}</li>

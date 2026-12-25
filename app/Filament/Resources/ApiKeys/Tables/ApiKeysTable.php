@@ -48,7 +48,7 @@ class ApiKeysTable
                 ->action(fn (ApiKey $r) => $r->update(['status' => 'declined', 'is_active' => false])),
             Action::make('code')->label('Embed code')->icon('heroicon-o-code-bracket')->color('gray')
                 ->visible(fn (ApiKey $r) => $r->status === 'active' && filled($r->partner_code))
-                ->modalContent(fn (ApiKey $r) => new HtmlString('<p class="text-sm">Paste this on the partner\'s page:</p><pre class="mt-2 whitespace-pre-wrap break-all text-xs">'.e(PartnerSiteApproved::embedCode($r)).'</pre>'))
+                ->modalContent(fn (ApiKey $r) => new HtmlString('<p class="text-sm">Paste this on the partner\'s page:</p><pre class="mt-2 whitespace-pre-line break-all text-xs">'.e(PartnerSiteApproved::embedCode($r)).'</pre>'))
                 ->modalSubmitAction(false),
             Action::make('rotate')->icon('heroicon-o-arrow-path')->requiresConfirmation()
                 ->modalDescription('The old key stops working immediately. The new key is shown once.')
