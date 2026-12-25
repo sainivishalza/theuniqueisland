@@ -96,9 +96,14 @@ class ManageOutreach extends SettingsPage
             Section::make('Finding and writing')->description('Each morning the agent searches the web for island brokers and law firms that are not on the site yet, and reads their own website. It keeps only a business address the firm publishes on its own site, such as info@, never a personal or free mail address. Sites that ask robots not to visit are skipped, and so are onepropertee.com and mondinion.com. The daily limit ('.Outreach::cap().' emails) is set in System, AI agent settings, and is shared with broker invitations.')->schema([
                 Toggle::make('finder_enabled')->label('Find new brokers and law firms'),
                 Toggle::make('auto_send')->label('Send invitations automatically')
-                    ->helperText('On: the agent sends each invitation itself, a few each hour, within the daily limit. Off: each one waits in Sales, AI agent for you to send.'),
+                    ->helperText('On: the agent sends each invitation itself, spread evenly over all 24 hours, within the daily limit. Off: each one waits in Sales, AI agent for you to send.'),
                 TextInput::make('followup_days')->label('Days before the one follow-up')->numeric()->minValue(3)->maxValue(30)->required(),
             ])->columns(3),
+            Section::make('List your island in two minutes')->description('Each invitation to a broker carries a private link to one short form. Islands sent with it wait in Islands as pending until you approve them.')->schema([
+                Toggle::make('quick_listing_enabled')->label('Put the listing link in broker invitations'),
+                Toggle::make('quick_listing_signin')->label('After a broker\'s first island, email them a link to set a password for their broker dashboard')
+                    ->helperText('In the dashboard they see views, enquiries and saves for each listing, and can add more islands.'),
+            ])->columns(2),
             Section::make('Search service')->description('Paste a key from one of these services. Each has a free allowance; past it, the service may charge you.')->schema([
                 Select::make('search_provider')->label('Service')->options(WebSearch::PROVIDERS)->required(),
                 TextInput::make('search_api_key')->label('API key')->password()->revealable(false)->maxLength(300)

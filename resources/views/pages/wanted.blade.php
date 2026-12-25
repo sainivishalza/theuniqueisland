@@ -17,11 +17,11 @@
             <form method="POST" action="{{ route('wanted.store') }}" hx-boost="false" class="mt-4 grid gap-3 sm:grid-cols-2">@csrf <x-honeypot />
                 <x-field name="name" :label="__('Your name')" required maxlength="120" autocomplete="name" />
                 <x-field name="email" :label="__('Your email')" type="email" required maxlength="160" autocomplete="email" />
-                <label class="block text-sm font-medium">{{ __('Buy or rent') }}<select name="listing_type" class="field mt-1"><option value="sale">{{ __('I want to buy') }}</option><option value="rent" @selected(old('listing_type') === 'rent')>{{ __('I want to rent') }}</option></select></label>
+                <label class="block text-sm font-medium">{{ __('Buy or rent') }}<select name="listing_type" class="field mt-1"><option value="sale">{{ __('I want to buy') }}</option><option value="rent" @selected(old('listing_type', request('listing_type')) === 'rent')>{{ __('I want to rent') }}</option></select></label>
                 <label class="block text-sm font-medium">{{ __('Country') }}<select name="country_code" class="field mt-1"><option value="">{{ __('Any country') }}</option>@foreach ($countries as $code => $name)<option value="{{ $code }}" @selected(old('country_code') === $code)>{{ $name }}</option>@endforeach</select></label>
-                <x-field name="budget" :label="__('Budget (optional)')" type="number" min="0" />
-                <label class="block text-sm font-medium">{{ __('Currency') }}<select name="currency" class="field mt-1">@foreach (\App\Support\Currency::SUPPORTED as $code)<option @selected(old('currency') === $code)>{{ $code }}</option>@endforeach</select></label>
-                <x-field name="min_area_ha" :label="__('Smallest size in hectares (optional)')" type="number" min="0" step="0.1" wrap="sm:col-span-2" />
+                <x-field name="budget" :label="__('Budget (optional)')" type="number" min="0" :value="is_numeric(request('budget')) ? request('budget') : null" />
+                <label class="block text-sm font-medium">{{ __('Currency') }}<select name="currency" class="field mt-1">@foreach (\App\Support\Currency::SUPPORTED as $code)<option @selected(old('currency', request('currency')) === $code)>{{ $code }}</option>@endforeach</select></label>
+                <x-field name="min_area_ha" :label="__('Smallest size in hectares (optional)')" type="number" min="0" step="0.1" wrap="sm:col-span-2" :value="is_numeric(request('min_area_ha')) ? request('min_area_ha') : null" />
                 <x-field name="description" :label="__('What are you looking for, and what will you use it for?')" rows="4" required minlength="30" maxlength="1000" wrap="sm:col-span-2" />
                 <label class="flex items-start gap-2 text-sm sm:col-span-2"><input type="checkbox" name="consent" value="1" required class="mt-1"> <span>{{ __('Publish this description, and let approved hosts email me through the site.') }}</span></label>
                 <div class="sm:col-span-2"><x-turnstile /><button class="btn-primary">{{ __('Send for review') }}</button></div>

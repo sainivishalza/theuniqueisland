@@ -7,10 +7,13 @@ use App\Actions\Account\ExportAccountData;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Enquiry;
+use App\Models\WantedPost;
+use App\Settings\PanelSettings;
 use App\Support\Currency;
 use App\Support\Recommendations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class AccountController extends Controller
 {
@@ -18,12 +21,24 @@ class AccountController extends Controller
     {
         $user = $request->user();
 
+        $panels = app(PanelSettings::class);
+
         return view('account.index', [
+            'wanted' => $panels->buyer_wanted_posts ? WantedPost::whereRaw('lower(email) = ?', [Str::lower($user->email)])->whereIn('status', ['pending', 'approved', 'closed'])->latest()->limit(5)->get() : collect(),
             'favourites' => $user->favourites()->count(),
             'searches' => $user->savedSearches()->count(),
             'enquiries' => $user->enquiries()->count(),
             'recommended' => app(Recommendations::class)->for($user),
         ]);
+    }
+
+    /** The buyer found an island, so their island wanted post comes off the board. */
+    public function closeWanted(Request $request, WantedPost $post)
+    {
+        abort_unless(strcasecmp($post->email, $request->user()->email) === 0 && app(PanelSettings::class)->buyer_wanted_posts, 404);
+        $post->update(['status' => 'closed']);
+
+        return back()->with('status', __('Your post is closed and no longer on the board.'));
     }
 
     /** A printable trip sheet for a renter's own request: the dates they asked for and how to get there. */

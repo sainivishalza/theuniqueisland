@@ -23,7 +23,7 @@ class SiteReader
 
     public function __construct(private Robots $robots) {}
 
-    /** @return array{name: string, email: ?string, email_page: ?string, titles: array<int, string>, services: array<int, string>, island: bool, legal: bool}|null */
+    /** @return array{name: string, email: ?string, email_page: ?string, titles: array<int, string>, services: array<int, string>, island: bool, island_sales: bool, legal: bool}|null */
     public function read(string $host): ?array
     {
         $home = 'https://'.$host.'/';
@@ -60,8 +60,8 @@ class SiteReader
 
         return [
             'name' => $this->name($html, $host), 'email' => $email, 'email_page' => $emailPage,
-            'titles' => array_slice(array_values(array_unique($titles)), 0, 5), 'services' => $services,
-            'island' => str_contains($text, 'island'), 'legal' => (bool) preg_match('/\b(law|lawyer|lawyers|attorney|attorneys|solicitor|solicitors|advocate|advocates|legal|notary)\b/', $text),
+            'titles' => array_slice(array_values(array_unique($titles)), 0, 8), 'services' => $services,
+            'island' => str_contains($text, 'island'), 'island_sales' => (bool) preg_match('/private islands?|islands? for (sale|rent)|island (real estate|propert|broker|specialist)|buy an island|own an island|islas? en venta|îles? à vendre|inseln? zu verkaufen|isole? in vendita/u', $text), 'legal' => (bool) preg_match('/\b(law|lawyer|lawyers|attorney|attorneys|solicitor|solicitors|advocate|advocates|legal|notary)\b/', $text),
         ];
     }
 

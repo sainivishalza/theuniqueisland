@@ -41,12 +41,14 @@ use App\Http\Controllers\Web\NewsletterController;
 use App\Http\Controllers\Web\OutreachOptOutController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\PartnerController;
+use App\Http\Controllers\Web\PartnerSiteController;
 use App\Http\Controllers\Web\PassportController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PinController;
 use App\Http\Controllers\Web\PlansController;
 use App\Http\Controllers\Web\PublicQuestionsController;
 use App\Http\Controllers\Web\QuestionController;
+use App\Http\Controllers\Web\QuickListingController;
 use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\SavedSearchController;
 use App\Http\Controllers\Web\ScamAlertController;
@@ -160,6 +162,15 @@ Route::get('/admin/import-reports/{file}', function (string $file) {
 Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('newsletter.subscribe');
 Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
+
+// Partner websites: the page that takes applications, and the islands widget a partner frames on its own site.
+Route::get('/partners', [PartnerSiteController::class, 'show'])->name('partners');
+Route::post('/partners', [PartnerSiteController::class, 'apply'])->middleware(['throttle:3,10', ProtectAgainstSpam::class])->name('partners.apply');
+Route::get('/embed/partner/{code}', [PartnerSiteController::class, 'widget'])->where('code', '[a-z0-9-]{3,30}')->middleware('throttle:120,1')->name('partners.widget');
+
+// "List your island in two minutes", from the link in our invitation to a broker the finder found. Each island waits for review.
+Route::get('/list-your-island/{lead}', [QuickListingController::class, 'show'])->middleware(['signed', 'throttle:30,1'])->name('quick-listing');
+Route::post('/list-your-island/{lead}', [QuickListingController::class, 'store'])->middleware(['signed', 'throttle:6,10'])->name('quick-listing.store');
 
 // The no-thanks link in invitations to brokers and law firms the finder found: a page with a button, then the stop.
 Route::get('/outreach/no-thanks/{lead}', [OutreachOptOutController::class, 'show'])->middleware(['signed', 'throttle:30,1'])->name('outreach.no-thanks');
@@ -299,6 +310,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/account', [AccountController::class, 'index'])->name('account.index');
     Route::get('/account/trips/{enquiry}', [AccountController::class, 'trip'])->name('account.trip');
     Route::get('/account/enquiries', [AccountController::class, 'enquiries'])->name('account.enquiries');
+    Route::post('/account/wanted/{post}/close', [AccountController::class, 'closeWanted'])->whereNumber('post')->middleware('throttle:10,1')->name('account.wanted.close');
     Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
     Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
     Route::get('/account/export', [AccountController::class, 'export'])->name('account.export');
@@ -322,7 +334,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/deals/{deal}/files/{message}', [DealRoomController::class, 'file'])->middleware('throttle:30,1')->name('deals.file');
     Route::post('/account/deals/{deal}/viewing', [DealRoomController::class, 'viewing'])->middleware('throttle:5,1')->name('deals.viewing');
     Route::get('/account/deals/{deal}/pack', [DealRoomController::class, 'pack'])->name('deals.pack');
-    Route::get('/partner', PartnerController::class)->middleware('partner')->name('partner.dashboard');
+    Route::get('/partner', [PartnerController::class, 'show'])->middleware('partner')->name('partner.dashboard');
+    Route::post('/partner/profile', [PartnerController::class, 'update'])->middleware(['partner', 'throttle:10,1'])->name('partner.profile');
 
     Route::post('/host/apply', [BecomeHostController::class, 'apply'])->name('host.apply');
 

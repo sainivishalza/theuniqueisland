@@ -19,6 +19,9 @@
                 <p class="mt-2 text-sm font-semibold">{{ $r['score'] }}% {{ __('of your wishes') }} · <a class="underline" href="{{ route('islands.show', $r['island']->slug) }}?{{ http_build_query($wishes) }}">{{ __('See how it fits') }}</a></p>
                 @if ($r['met'])<p class="text-xs text-success">{{ __('Fits:') }} {{ implode(', ', $r['met']) }}</p>@endif
                 @if ($r['missed'])<p class="text-xs text-navy/70">{{ __('Does not fit or not stated:') }} {{ implode(', ', $r['missed']) }}</p>@endif</div>@endforeach</div>
+            <div class="mt-10 rounded-2xl bg-sand p-6"><h2 class="text-xl">{{ __('Not quite right?') }}</h2>
+                <p class="mt-2 text-navy/70">{{ __('Tell island brokers what you are looking for. They can write to you, and we never show your name or email.') }}</p>
+                <x-button :href="route('wanted', array_filter(['listing_type' => $wishes['listing'] ?? null, 'budget' => $wishes['budget'] ?? null, 'currency' => $cur, 'min_area_ha' => $wishes['min_area'] ?? null]))" class="mt-4">{{ __('Post what I am looking for') }}</x-button></div>
         @endif
     </div>
 </x-app-layout>
