@@ -38,6 +38,7 @@ use App\Http\Controllers\Web\MetaWebhookController;
 use App\Http\Controllers\Web\NearbyController;
 use App\Http\Controllers\Web\NewsController;
 use App\Http\Controllers\Web\NewsletterController;
+use App\Http\Controllers\Web\OutreachOptOutController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\PartnerController;
 use App\Http\Controllers\Web\PassportController;
@@ -159,6 +160,10 @@ Route::get('/admin/import-reports/{file}', function (string $file) {
 Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('newsletter.subscribe');
 Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
+
+// The no-thanks link in invitations to brokers and law firms the finder found: a page with a button, then the stop.
+Route::get('/outreach/no-thanks/{lead}', [OutreachOptOutController::class, 'show'])->middleware(['signed', 'throttle:30,1'])->name('outreach.no-thanks');
+Route::post('/outreach/no-thanks/{lead}', [OutreachOptOutController::class, 'store'])->middleware(['signed', 'throttle:30,1'])->name('outreach.no-thanks.store');
 
 // A lawyer's no-thanks link from our directory invitation.
 Route::get('/directory/no-thanks/{provider}', [InfoController::class, 'declineInvite'])->middleware(['signed', 'throttle:30,1'])->name('provider.decline');
