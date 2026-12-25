@@ -17,6 +17,12 @@ class ExpirePlans extends Command
 
     public function handle(): int
     {
+        if (Plan::allFree()) {
+            $this->info('Every plan is free, so no plan ends.');
+
+            return self::SUCCESS;
+        }
+
         $default = Plan::default();
         $warned = 0;
         $ended = 0;

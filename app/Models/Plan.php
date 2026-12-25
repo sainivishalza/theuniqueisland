@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Settings\PanelSettings;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -30,6 +31,12 @@ class Plan extends Model
 
     public function isFree(): bool
     {
-        return (float) $this->price <= 0;
+        return static::allFree() || (float) $this->price <= 0;
+    }
+
+    /** True while the admin switch "every plan is free" is on: no price is shown or asked for, no island limit, no end date. */
+    public static function allFree(): bool
+    {
+        return app(PanelSettings::class)->free_plans;
     }
 }

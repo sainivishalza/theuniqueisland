@@ -15,6 +15,9 @@ class PanelSettings extends Settings
 
     public bool $partner_sites;
 
+    /** Every host plan costs nothing, with no island limit and no end date. The site earns only commission on closed deals. */
+    public bool $free_plans;
+
     public static function group(): string
     {
         return 'panels';

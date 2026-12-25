@@ -20,7 +20,7 @@ class ActivatePlan
         $host->forceFill([
             'plan_id' => $plan->id,
             'plan' => $plan->slug, // kept in step for older exports
-            'plan_ends_at' => $plan->is_default ? null : ($endsAt ?? ($plan->period_days > 0 ? now()->addDays($plan->period_days) : null)),
+            'plan_ends_at' => $plan->is_default ? null : ($endsAt ?? (! Plan::allFree() && $plan->period_days > 0 ? now()->addDays($plan->period_days) : null)),
             'plan_warned_at' => null,
         ])->save();
 
