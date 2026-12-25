@@ -5,14 +5,18 @@ namespace App\Filament\Resources\AiProviders;
 use App\Filament\Resources\AiProviders\Pages\ManageAiProviders;
 use App\Models\AiProvider;
 use App\Support\Agent\OpenAiCompatibleBrain;
+use App\Support\Agent\ProviderPresets;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -35,10 +39,23 @@ class AiProviderResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
+            Select::make('service')->label('Company')->options(array_map(fn (array $p) => $p['name'], ProviderPresets::ALL) + ['other' => 'Other (type it yourself)'])
+                ->default('other')->selectablePlaceholder(false)->live()->dehydrated(false)
+                ->afterStateHydrated(fn (Select $component, ?AiProvider $record) => $component->state(ProviderPresets::keyFor($record?->base_url)))
+                ->afterStateUpdated(function (?string $state, Set $set) {
+                    $preset = ProviderPresets::ALL[$state] ?? null;
+                    $set('name', $preset['name'] ?? null);
+                    $set('base_url', $preset['base_url'] ?? null);
+                    $set('model', $preset['models'][0] ?? null);
+                })
+                ->helperText(fn (Get $get) => isset(ProviderPresets::ALL[$get('service')])
+                    ? ProviderPresets::ALL[$get('service')]['note'].' Key: '.ProviderPresets::ALL[$get('service')]['keys']
+                    : 'Type the name, address and model below.'),
             TextInput::make('name')->required()->maxLength(60)->placeholder('OpenRouter'),
             TextInput::make('base_url')->label('Base URL')->required()->url()->maxLength(255)->rule('starts_with:https://')
-                ->placeholder('https://openrouter.ai/api/v1')->helperText('The address that ends just before /chat/completions. It must speak the OpenAI-compatible format.'),
-            TextInput::make('model')->required()->maxLength(120)->placeholder('openrouter/free'),
+                ->placeholder('https://openrouter.ai/api/v1')->helperText('Filled in when you pick a company; you can change it. It is the address just before /chat/completions.'),
+            TextInput::make('model')->required()->maxLength(120)->placeholder('openrouter/free')
+                ->datalist(fn (Get $get) => ProviderPresets::ALL[$get('service')]['models'] ?? [])->helperText('Pick a suggestion or type any model name.'),
             TextInput::make('api_key')->label('API key')->password()->revealable(false)->autocomplete('new-password')->maxLength(500)
                 ->required(fn (string $operation) => $operation === 'create')
                 ->formatStateUsing(fn () => null)->dehydrated(fn ($state) => filled($state))

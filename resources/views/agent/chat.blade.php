@@ -13,7 +13,14 @@
             this.$nextTick(() => { this.$refs.log.scrollTop = this.$refs.log.scrollHeight; });
             let d = { state: 'busy' };
             try {
-                const r = await fetch('{{ route('agent.chat') }}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: JSON.stringify({ message, token: this.token, island: this.$root.dataset.island || null }) });
+                const ask = () => fetch('{{ route('agent.chat') }}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: JSON.stringify({ message, token: this.token, island: this.$root.dataset.island || null }) });
+                let r = await ask();
+                // A page left open past its session gets 419: take a fresh token from the same page and ask once more.
+                if (r.status === 419) {
+                    const html = await (await fetch(location.href, { cache: 'no-store' })).text();
+                    document.querySelector('meta[name=csrf-token]').content = new DOMParser().parseFromString(html, 'text/html').querySelector('meta[name=csrf-token]').content;
+                    r = await ask();
+                }
                 if (r.ok) d = await r.json();
             } catch (e) {}
             if (d.token) { this.token = d.token; localStorage.setItem('agent-chat', d.token); }

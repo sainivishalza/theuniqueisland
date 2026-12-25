@@ -25,6 +25,7 @@ use App\Support\Agent\AgentContext;
 use App\Support\Agent\AgentUnavailable;
 use App\Support\Agent\Guardrails;
 use App\Support\Agent\OpenAiCompatibleBrain;
+use App\Support\Agent\ProviderPresets;
 use App\Support\Agent\ShortMessage;
 use App\Support\ChannelNotConnected;
 use Database\Seeders\CountrySeeder;
@@ -382,4 +383,20 @@ it('lets the chat answer questions itself and keeps the judgement hand-over for 
     config(['agent.handoff_on_judgement' => true]);
     expect(AgentContext::system(chat: true))->not->toContain('Needs a person:')->toContain('Interest in buying alone is not a reason', 'asks to speak, meet or call someone')
         ->and(AgentContext::system())->toContain('Needs a person:')->not->toContain('chat box on our website');
+});
+
+it('lets the chat box get a fresh token when the page has been open too long', function () {
+    expect(view('agent.chat')->render())->toContain('r.status === 419', 'r = await ask();');
+});
+
+it('fills the name, address and model from the chosen company, and still takes typed ones', function () {
+    $page = Livewire::actingAs($this->admin)->test(ManageAiProviders::class)->mountAction('create')
+        ->fillForm(['service' => 'cerebras'])
+        ->assertSchemaStateSet(['name' => 'Cerebras', 'base_url' => 'https://api.cerebras.ai/v1', 'model' => 'gpt-oss-120b'])
+        ->fillForm(['model' => 'my-own-model', 'api_key' => 'csk-1'])->callMountedAction()->assertHasNoActionErrors();
+    expect(AiProvider::where('name', 'Cerebras')->sole()->model)->toBe('my-own-model');
+
+    $page->callAction('create', ['service' => 'other', 'name' => 'Mine', 'base_url' => 'https://ai.mine.test/v1', 'model' => 'm', 'api_key' => 'k'])->assertHasNoActionErrors();
+    expect(AiProvider::where('name', 'Mine')->sole()->base_url)->toBe('https://ai.mine.test/v1')
+        ->and(ProviderPresets::keyFor('https://api.groq.com/openai/v1'))->toBe('groq')->and(ProviderPresets::keyFor('https://ai.mine.test/v1'))->toBe('other');
 });
