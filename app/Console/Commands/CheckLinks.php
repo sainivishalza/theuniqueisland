@@ -48,7 +48,8 @@ class CheckLinks extends Command
 
         [$speed, $slow] = $this->speed($live->first());
 
-        $this->info(count($broken).' broken link(s), '.$thin->count().' incomplete listing(s), '.$slow.' slow page(s).');
+        $this->info(count($broken).' broken link(s), '.$thin->count().' incomplete listing(s).');
+        $this->info($slow.' slow page(s).');
         if (($broken || $thin->isNotEmpty() || $slow) && $site->contact_email) {
             $list = fn (iterable $lines) => implode("\n", [...$lines]) ?: 'none';
             Mail::raw('Checked '.count($urls)." links in guides and pages.\n\nBroken links:\n".$list($broken)."\n\nSites that did not answer this server (open them to check):\n".$list($unreached)
