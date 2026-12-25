@@ -6,6 +6,7 @@ use App\Actions\Islands\QuickListing;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\OutreachLead;
+use App\Settings\OutreachSettings;
 use App\Support\Currency;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class QuickListingController extends Controller
 {
     public function show(Request $request, OutreachLead $lead): View
     {
-        abort_unless($lead->kind === 'broker', 404);
+        abort_unless($lead->kind === 'broker' && app(OutreachSettings::class)->quick_listing_enabled, 404);
 
         return view('quick-listing.form', [
             'lead' => $lead, 'action' => $request->fullUrl(), 'countries' => Country::orderBy('name')->pluck('name', 'code'),
@@ -28,7 +29,7 @@ class QuickListingController extends Controller
 
     public function store(Request $request, QuickListing $list, OutreachLead $lead): RedirectResponse
     {
-        abort_unless($lead->kind === 'broker', 404);
+        abort_unless($lead->kind === 'broker' && app(OutreachSettings::class)->quick_listing_enabled, 404);
         $data = $request->validate([
             'island_name' => 'required|string|min:3|max:120', 'listing_type' => 'required|in:sale,rent', 'country_code' => 'required|exists:countries,code',
             'region' => 'nullable|string|max:120', 'area_ha' => 'nullable|numeric|min:0|max:99999999', 'price' => 'required|numeric|min:1|max:1000000000000',
@@ -38,11 +39,13 @@ class QuickListingController extends Controller
             'rights' => 'accepted',
         ]);
         try {
+            $first = ! $lead->host_id;
             $list($lead, collect($data)->except(['photos', 'rights'])->all(), $request->file('photos', []));
         } catch (RuntimeException $e) {
             return back()->withInput()->withErrors(['island_name' => $e->getMessage()]);
         }
 
-        return redirect()->to($request->fullUrl())->with('status', __('Thank you. We will check your island and let you know when it is live.'));
+        return redirect()->to($request->fullUrl())->with('status', __('Thank you. We will check your island and let you know when it is live.'))
+            ->with('dashboard', $first && app(OutreachSettings::class)->quick_listing_signin);
     }
 }

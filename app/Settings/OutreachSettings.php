@@ -27,6 +27,10 @@ class OutreachSettings extends Settings
 
     public int $followup_days;
 
+    public bool $quick_listing_enabled;
+
+    public bool $quick_listing_signin;
+
     public static function group(): string
     {
         return 'outreach';

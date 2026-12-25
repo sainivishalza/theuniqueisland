@@ -2,7 +2,7 @@
     <div class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
         <h1 class="text-3xl sm:text-4xl">{{ __('List your island') }}</h1><div class="gold-rule mt-4"></div>
         <p class="mt-4 text-navy/70">{{ __('It takes about two minutes. Listing is free, and we check every island before it appears on the site.') }}</p>
-        @if (session('status'))<p class="mt-6 rounded-lg bg-sand p-4 font-semibold" role="status">{{ session('status') }}</p>@endif
+        @if (session('status'))<p class="mt-6 rounded-lg bg-sand p-4 font-semibold" role="status">{{ session('status') }}@if (session('dashboard')) {{ __('We also emailed you a link to set a password for your broker dashboard, where you can see the views and enquiries for each listing.') }}@endif</p>@endif
         @if ($listed > 0)<p class="mt-4 text-sm">{{ __('Islands you have sent so far:') }} {{ $listed }}. {{ __('You can add another below.') }}</p>@endif
         <form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="mt-8 grid gap-4 sm:grid-cols-2" hx-boost="false">
             @csrf

@@ -71,3 +71,20 @@ it('offers buyers whose search finds little a prefilled request that brokers can
         ->assertSee('listing_type=rent', false)->assertSee('budget=900', false);
     $this->get('/wanted?listing_type=rent&budget=900&min_area_ha=2')->assertOk()->assertSee('value="900"', false)->assertSee('value="2"', false);
 });
+
+it('opens the broker dashboard after the first island, and admin can switch both parts off', function () {
+    Notification::fake();
+    $this->post($this->url, ($this->form)())->assertSessionHas('dashboard', true);
+    $broker = User::where('email', 'info@bluecay.example')->sole();
+    expect($broker->hasRole('host'))->toBeTrue()->and($broker->email_verified_at)->not->toBeNull();
+    Notification::assertSentTo($broker, \Illuminate\Auth\Notifications\ResetPassword::class);
+    $this->actingAs($broker)->get('/host')->assertOk()->assertSee('Moon Island');
+    auth()->logout();
+
+    $s = app(\App\Settings\OutreachSettings::class);
+    $s->quick_listing_enabled = false;
+    $s->save();
+    $this->get($this->url)->assertNotFound();
+    $this->lead->update(['status' => 'found', 'host_id' => null]);
+    expect(app(\App\Actions\Outreach\DraftLeadInvitation::class)($this->lead)->body)->not->toContain('/list-your-island/');
+});

@@ -9,10 +9,12 @@ use App\Models\MailMessage;
 use App\Models\OutreachLead;
 use App\Models\User;
 use App\Notifications\ListingSubmitted;
+use App\Settings\OutreachSettings;
 use App\Support\Agent\AgentLog;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -40,6 +42,7 @@ class QuickListing
             throw new RuntimeException('You have listed the most islands this link allows. Please reply to our email to add more.');
         }
 
+        $isNew = ! $lead->host;
         $island = DB::transaction(function () use ($lead, $data) {
             $host = $lead->host ?? $this->host($lead, $data['contact_name']);
             $sale = $data['listing_type'] === 'sale';
@@ -63,6 +66,10 @@ class QuickListing
             ($this->media)($island, $photos, Str::limit($island->getTranslation('title', 'en'), 150, ''));
         }
         AgentLog::record('quick_listing', $island, ['lead' => $lead->id]);
+        // The first island opens their broker dashboard: a link to set a password, sent to the address we invited.
+        if ($isNew && app(OutreachSettings::class)->quick_listing_signin) {
+            Password::sendResetLink(['email' => Str::lower((string) $lead->email)]);
+        }
         $admins = User::role(['super_admin', 'admin', 'moderator'])->get();
         if ($admins->isNotEmpty()) {
             Notification::send($admins, new ListingSubmitted($island));
@@ -84,6 +91,9 @@ class QuickListing
             'user_id' => $user->id, 'display_name' => $lead->name, 'company' => $lead->name, 'website' => $lead->website,
             'status' => 'approved', 'is_broker' => true, 'permission_status' => 'agreed', 'permission_at' => now(), 'contacted_at' => $lead->contacted_at,
         ]);
+        // The link reached this address, so it is theirs; the host role opens the broker dashboard once they set a password.
+        $user->forceFill(['email_verified_at' => $user->email_verified_at ?? now()])->save();
+        $user->assignRole('host');
         MailMessage::whereNull('host_id')->where('email', $email)->update(['host_id' => $host->id]);
         Conversation::syncEmail($email);
 
