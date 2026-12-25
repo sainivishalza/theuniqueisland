@@ -4,6 +4,8 @@ namespace App\Actions\Mail;
 
 use App\Models\Host;
 use App\Models\MailMessage;
+use App\Models\OutreachLead;
+use App\Models\OutreachSuppression;
 use App\Models\User;
 use App\Settings\SiteSettings;
 use App\Support\EnquiryScreening;
@@ -123,8 +125,12 @@ class BrokerMail
             preg_match_all('/[\w.+-]+@[\w-]+(\.[\w-]+)+/', $body, $found);
             foreach (array_unique($found[0]) as $address) {
                 $this->hostFor($address)?->update(['email_bounced_at' => now()]);
+                if (OutreachLead::where('email', Str::lower($address))->whereIn('status', ['found', 'contacted'])->update(['status' => 'bounced'])) {
+                    OutreachSuppression::addEmail($address, 'bounced');
+                }
             }
         }
+        $this->leadAnswered($from, $subject.' '.$body);
         $host = $this->hostFor($from);
         $host?->email_bounced_at && $host->update(['email_bounced_at' => null]);
         if ($host?->permission_status === 'sent') {
@@ -138,5 +144,25 @@ class BrokerMail
             'is_spam' => strcasecmp($from, (string) config('mail.from.address')) !== 0 && (MailMessage::where('email', Str::lower($from))->where('is_spam', true)->exists()
                 || (! $host && config('agent.spam_filter', true) && app(EnquiryScreening::class)->flagged($subject.' '.$body))),
         ]);
+    }
+
+    /** A firm the finder wrote to answered: it gets no follow-up, and a no thanks means it is never written to again. */
+    private function leadAnswered(string $from, string $text): void
+    {
+        $from = Str::lower($from);
+        $lead = OutreachLead::where('status', 'contacted')->where(fn ($q) => $q->where('email', $from)->orWhere('domain', Str::after($from, '@')))->first();
+        if (! $lead) {
+            return;
+        }
+        if (preg_match('/\b(unsubscribe|remove me|not interested|no thanks|no, thank you|stop (emailing|contacting|sending)|do not (contact|email)|don\'t (contact|email))\b/i', $text)) {
+            $lead->update(['status' => 'declined', 'replied_at' => now()]);
+            OutreachSuppression::addEmail($lead->email, 'declined');
+            OutreachSuppression::addDomain($lead->domain, 'declined');
+            $lead->syncProvider('declined');
+
+            return;
+        }
+        $lead->update(['status' => 'replied', 'replied_at' => now()]);
+        $lead->syncProvider('replied');
     }
 }

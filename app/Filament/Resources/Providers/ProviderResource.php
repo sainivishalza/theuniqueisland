@@ -54,7 +54,7 @@ class ProviderResource extends Resource
             TextInput::make('bar_registration')->label('Bar or law society registration')->maxLength(160)->helperText('Check it on the official register before publishing.'),
             TextInput::make('source_url')->label('Where you found them')->url()->maxLength(255),
             TextInput::make('island_experience')->label('Island or coastal property experience (from their own pages)')->maxLength(300),
-            Select::make('invite_status')->label('Invitation')->options(['none' => 'Not invited', 'sent' => 'Invited', 'agreed' => 'Agreed', 'declined' => 'Said no: never contact'])->default('none')->required(),
+            Select::make('invite_status')->label('Invitation')->options(['none' => 'Not invited', 'sent' => 'Invited, no reply yet', 'replied' => 'Replied', 'interested' => 'Interested', 'agreed' => 'Agreed', 'declined' => 'Said no: never contact'])->default('none')->required(),
             DatePicker::make('consented_on')->label('Agreed to be listed on')->maxDate(now())->required(fn (Get $get) => (bool) $get('is_published')),
             Toggle::make('is_published')->live()->helperText('Shown on the public directory. Only after they agreed and you checked their registration.'),
         ]);

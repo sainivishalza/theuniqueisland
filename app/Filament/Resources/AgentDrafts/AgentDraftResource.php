@@ -11,6 +11,7 @@ use App\Support\ListingGoal;
 use App\Support\ReplyTime;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -19,6 +20,8 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Collection;
+use RuntimeException;
 
 /** Replies the AI agent wrote, each waiting for a person, and conversations it handed over. Nothing here is sent without the Send button. */
 class AgentDraftResource extends Resource
@@ -52,7 +55,7 @@ class AgentDraftResource extends Resource
             ->columns([
                 TextColumn::make('status')->badge()->formatStateUsing(fn (string $state) => AgentDraft::STATUSES[$state] ?? $state)
                     ->color(fn (string $state) => ['draft' => 'warning', 'handed_off' => 'danger', 'sent' => 'success'][$state] ?? 'gray'),
-                TextColumn::make('source_type')->label('From')->formatStateUsing(fn (string $state) => ['mail' => 'Email', 'enquiry' => 'Enquiry', 'chat' => 'Site chat', 'invite' => 'Invitation', 'followup' => 'Follow-up', 'lawyer' => 'Lawyer invitation', 'match' => 'New island for a buyer', 'quiet' => 'Quiet buyer follow-up', 'whatsapp' => 'WhatsApp', 'facebook' => 'Facebook', 'instagram' => 'Instagram'][$state] ?? $state),
+                TextColumn::make('source_type')->label('From')->formatStateUsing(fn (string $state) => ['mail' => 'Email', 'enquiry' => 'Enquiry', 'chat' => 'Site chat', 'invite' => 'Invitation', 'followup' => 'Follow-up', 'lead_invite' => 'Invitation to a found firm', 'lead_followup' => 'Follow-up to a found firm', 'lawyer' => 'Lawyer invitation', 'match' => 'New island for a buyer', 'quiet' => 'Quiet buyer follow-up', 'whatsapp' => 'WhatsApp', 'facebook' => 'Facebook', 'instagram' => 'Instagram'][$state] ?? $state),
                 TextColumn::make('to_email')->label('Person')->searchable()->placeholder('Chat visitor, no email yet'),
                 TextColumn::make('subject')->limit(80)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->searchable(),
                 TextColumn::make('handoff_reason')->label('Why it needs you')->limit(70)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->placeholder('-'),
@@ -67,6 +70,29 @@ class AgentDraftResource extends Resource
                         'replies' => $query->whereNotIn('source_type', Outreach::TYPES),
                         'outreach' => $query->whereIn('source_type', Outreach::TYPES),
                         default => $query,
+                    }),
+            ])
+            ->toolbarActions([
+                BulkAction::make('sendOutreach')->label('Send selected invitations')->icon('heroicon-o-paper-airplane')
+                    ->modalDescription('Sends each selected invitation or follow-up as it is written, within today\'s limit. Replies, chats and anything handed to you are skipped.')
+                    ->requiresConfirmation()->deselectRecordsAfterCompletion()
+                    ->action(function (Collection $records, SendDraft $send) {
+                        $sent = 0;
+                        $skipped = 0;
+                        foreach ($records->take(50) as $r) {
+                            if ($r->status !== 'draft' || ! in_array($r->source_type, Outreach::TYPES, true)) {
+                                $skipped++;
+
+                                continue;
+                            }
+                            try {
+                                $send($r, auth()->user(), (string) $r->subject, (string) $r->body);
+                                $sent++;
+                            } catch (OutreachNotAllowed|RuntimeException) {
+                                $skipped++;
+                            }
+                        }
+                        Notification::make()->title("{$sent} sent, {$skipped} skipped.")->success()->send();
                     }),
             ])
             ->recordAction('open')
