@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Mail\BrokerMail;
+use App\Models\SlowRequest;
 use App\Support\DescriptionTranslator;
 use App\Support\HealthCheck;
 use Illuminate\Foundation\Inspiring;
@@ -56,3 +57,10 @@ Schedule::command('errors:daily')->dailyAt('06:30');
 Schedule::command('backup:verify')->monthlyOn(1, '03:30');
 Schedule::command('links:check')->weeklyOn(0, '05:30');
 Schedule::command('report:monthly')->monthlyOn(1, '06:00');
+Schedule::command('security:check')->weeklyOn(1, '04:30');
+Schedule::command('buyers:follow-up')->dailyAt('10:00');
+Schedule::command('brokers:price-suggestions')->weeklyOn(3, '09:00');
+Schedule::command('whatsapp:broadcast')->weeklyOn(5, '11:00');
+Schedule::command('blog:draft')->weeklyOn(2, '08:00');
+Schedule::command('photos:check')->weeklyOn(6, '03:00');
+Schedule::call(fn () => SlowRequest::where('created_at', '<', now()->subDays(14))->delete())->dailyAt('02:45')->name('slow-requests-prune');

@@ -22,7 +22,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class IslandController extends Controller
 {
     /** Budgets (in dollars) that get their own "islands under X" page. */
-    public const BUDGETS = ['100000', '250000', '500000', '1000000'];
+    public const BUDGETS = ['100000', '250000', '500000', '1000000', '2000000', '5000000', '10000000'];
 
     public function index(Request $request, SearchIslands $search, ?string $listing = null)
     {

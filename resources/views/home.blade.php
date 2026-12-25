@@ -17,7 +17,14 @@
                     @elseif ($heroIsland)<img src="{{ $heroIsland->getFirstMediaUrl('photos', 'hero') }}" alt="" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover">@endif
                     <div class="absolute inset-0 bg-navy/55" aria-hidden="true"></div>
                     <div class="relative mx-auto w-full max-w-7xl px-4 pb-10 pt-28 sm:px-6">
+                        @php $ab = app(\App\Settings\PanelSettings::class); @endphp
+                        @if ($ab->headline_test && $ab->headline_a && $ab->headline_b)
+                            {{-- Headline test: each visitor keeps one of two headlines (chosen in the browser, so cached pages still work); enquiries remember which one they saw. --}}
+                            <h1 class="max-w-2xl text-4xl leading-tight sm:text-5xl lg:text-6xl" x-data="{ v: null, init() { let m = document.cookie.match(/(?:^|; )hv=(a|b)/); this.v = m ? m[1] : (Math.random() < 0.5 ? 'a' : 'b'); if (!m) { document.cookie = 'hv=' + this.v + '; path=/; max-age=7776000; samesite=lax'; navigator.sendBeacon(@js(route('headline.seen')) + '?v=' + this.v) } } }"
+                                x-text="v === 'b' ? @js($ab->headline_b) : @js($ab->headline_a)">{{ $ab->headline_a }}</h1>
+                        @else
                         <h1 class="max-w-2xl text-4xl leading-tight sm:text-5xl lg:text-6xl">{{ $site->hero_title ?: __('Find an island of your own.') }}</h1>
+                        @endif
                         <p class="mt-4 max-w-xl text-lg text-white">{{ $site->hero_subtitle ?: __('Buy or rent private islands worldwide, with honest ownership information.') }}</p>
                         @php
                             $modes = $hasRentals ? ['buy' => 'sale', 'rent' => 'rent'] : ['buy' => 'sale'];
@@ -98,6 +105,13 @@
                             <button class="btn-primary">{{ __('Search') }}</button></form></div>
                     <a x-show="show" x-cloak href="#hero-search" class="btn-primary fixed bottom-4 start-4 z-30 shadow-xl md:hidden">{{ __('Search islands') }}</a>
                 </div>
+                <section class="border-b border-navy/10 bg-white" aria-label="{{ __('Describe the island you want') }}">
+                    <form action="{{ route('islands.ask') }}" method="GET" class="mx-auto flex max-w-4xl flex-wrap items-center gap-2 px-4 py-4 sm:flex-nowrap" role="search">
+                        <label for="ask" class="text-sm font-semibold sm:whitespace-nowrap">{{ __('Or just describe it:') }}</label>
+                        <input id="ask" name="ask" maxlength="200" class="field min-w-0 flex-1" placeholder="{{ __('e.g. island under 2 million in Belize with a dock') }}">
+                        <button class="btn-ghost">{{ __('Find islands') }}</button>
+                    </form>
+                </section>
                 <section class="border-b border-navy/10 bg-sand/60" aria-label="{{ __('How we keep buyers safe') }}">
                     <ul class="mx-auto grid max-w-7xl gap-5 px-4 py-6 text-sm sm:px-6 md:grid-cols-3 md:gap-8">
                         <li class="flex gap-3"><svg viewBox="0 0 24 24" class="icon mt-0.5 h-6 w-6 flex-none text-teal-ink" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM9 9l6 6M15 9l-6 6"/></svg><span><strong class="block">{{ __('No payments taken here') }}</strong><span class="text-navy/70">{{ __('You agree terms directly with the owner. Never pay a deposit before the title is checked.') }}</span></span></li>

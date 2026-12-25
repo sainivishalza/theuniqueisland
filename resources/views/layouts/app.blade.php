@@ -123,10 +123,12 @@
                 $link('How we verify', '/how-we-verify'), $link('Buyer checklist', '/due-diligence'), $link('Can foreigners buy an island?', '/guides/can-foreigners-buy-an-island'), $link('Scam alerts', '/scam-alerts'),
                 $link('Find my island', '/find-my-island'), $panels->buyer_guide_pdf ? $link('Free buying guide', '/buyer-guide') : null, $link('Plan a viewing trip', '/trip-planner'), $link('Cost calculator', '/cost-calculator'), $link('Asking prices', '/market'), $link('Price changes', '/price-changes'), $link('Island wanted', '/wanted'), $link('Rental calculator', '/rental-calculator'), $link('For investors', '/investors'),
             ]))),
-            'For hosts' => \App\Models\Menu::items('footer_hosts', [$link('Become a host', '/host/become'), $link('Plans', '/plans'), $link('Log in', '/login')]),
+            'For hosts' => \App\Models\Menu::items('footer_hosts', [$link('Become a host', '/host/become'), $link('How to list', '/how-to-list'), $link('What is my island worth?', '/island-value'), $link('Plans', '/plans'), $link('Log in', '/login')]),
             'Company' => \App\Models\Menu::items('footer_company', array_values(array_filter([
                 $link('Contact', '/contact'), $link('Countries', '/countries'), $link('FAQ', '/faq'),
                 $hasNews ? $link('News', '/news') : null, $hasProviders ? $link('Directory', '/directory') : null, $link('Press', '/press'), $panels->live_qa ? $link('Live Q&A', '/live-qa') : null,
+                $link('Island market report', '/market/report'), $link('Island packages', '/packages'), $link('Weddings and retreats', '/island-events'), $link('Residency by investment', '/residency-by-investment'),
+                app(\App\Settings\IntegrationSettings::class)->whatsapp_broadcast ? $link('New islands on WhatsApp', '/whatsapp-alerts') : null,
             ]))),
         ];
         $social = array_filter(['Facebook' => $site->facebook, 'Instagram' => $site->instagram, 'YouTube' => $site->youtube]);
@@ -141,6 +143,18 @@
                     <div class="mt-2 flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="{{ __('Your email') }}" autocomplete="email" class="field min-h-11 min-w-0 flex-1 !border-white/30 !bg-white/10 text-white placeholder:text-white/70"><button class="btn-gold shrink-0">{{ __('Subscribe') }}</button></div>
                     <x-turnstile />
                     <p class="mt-2 text-xs text-white/70">{{ __('We email you a link to confirm. Unsubscribe any time.') }}</p></form>
+                @php $pushKey = rescue(fn () => app(\App\Support\BrowserPush::class)->ready() ? app(\App\Settings\IntegrationSettings::class)->push_public_key : null, null, false); @endphp
+                @if ($pushKey)
+                    {{-- Only shown where the browser can take notifications; asks the browser's own permission first. --}}
+                    <div class="mt-4 max-w-md" x-cloak x-data="{ ok: 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, state: (window.Notification && Notification.permission === 'granted') ? 'maybe' : 'off',
+                        key(b) { const p = '='.repeat((4 - b.length % 4) % 4); const s = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...s].map(c => c.charCodeAt(0))); },
+                        async on() { try { if (await Notification.requestPermission() !== 'granted') { this.state = 'denied'; return; } const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this.key(@js($pushKey)) });
+                            await fetch(@js(route('push.subscribe')), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(sub) }); this.state = 'on'; } catch (e) { this.state = 'error'; } } }" x-show="ok">
+                        <button type="button" class="btn-ghost !border-white/30 !text-white" x-show="state !== 'on'" @click="on()">{{ __('Tell me about new islands in this browser') }}</button>
+                        <p class="text-xs text-white/70" x-show="state === 'on'" role="status">{{ __('Done. Your browser will show a notice when a new island is listed. You can turn it off in your browser settings.') }}</p>
+                        <p class="text-xs text-white/70" x-show="state === 'denied' || state === 'error'" role="status">{{ __('Your browser did not allow notifications. You can change that in its settings.') }}</p>
+                    </div>
+                @endif
             </div>
             <div class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:col-span-7">
                 @foreach ($footerColumns as $heading => $links)
@@ -174,6 +188,16 @@
                 const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id={{ $site->analytics_id }}'; document.head.appendChild(s);
                 window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
                 gtag('js', new Date()); gtag('config', '{{ $site->analytics_id }}', { anonymize_ip: true });
+            }
+        </script>
+    @endif
+
+    @php($clarity = rescue(fn () => app(\App\Settings\IntegrationSettings::class)->clarity_id, null, false))
+    @if ($clarity && preg_match('/^[a-z0-9]+$/i', $clarity) && ! request()->is('broker/*', 'deal/*', 'account*', 'partner*', 'host*'))
+        {{-- Microsoft Clarity heatmaps, loaded only for visitors who accepted analytics cookies, and never on private pages. --}}
+        <script>
+            if (localStorage.getItem('cookies') === 'accepted') {
+                (function (c, l, a, r, i) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) }; const t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i; l.head.appendChild(t); })(window, document, 'clarity', 'script', @js($clarity));
             }
         </script>
     @endif

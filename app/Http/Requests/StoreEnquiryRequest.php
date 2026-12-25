@@ -27,6 +27,7 @@ class StoreEnquiryRequest extends FormRequest
             'needs.*' => ['string', 'max:20'],
             'guests' => ['nullable', 'integer', 'min:1', 'max:100'],
             'budget_band' => ['nullable', 'in:'.implode(',', array_keys(Enquiry::BUDGETS))],
+            'voice_note' => ['nullable', 'file', 'max:5120', 'mimetypes:audio/webm,audio/ogg,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,video/webm'],
             'buyer_timeline' => ['nullable', 'in:'.implode(',', array_keys(Deal::TIMELINES))],
             'funding' => ['nullable', 'in:'.implode(',', array_keys(Enquiry::FUNDING))],
             'cf-turnstile-response' => [new Turnstile],

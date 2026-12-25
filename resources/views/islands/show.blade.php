@@ -7,6 +7,7 @@
     $embed = \App\Support\VideoEmbed::embedUrl($island->video_url);
     $cuts = $island->priceChanges->where('created_at', '>=', now()->subDays(\App\Models\Island::PRICE_DROP_DAYS))->filter(fn ($c) => (float) $c->new_price < (float) $c->old_price);
     $site = app(\App\Settings\SiteSettings::class);
+    $panelSettings = app(\App\Settings\PanelSettings::class);
     $blocked = $island->availability->map(fn ($a) => ['from' => $a->date_from->toDateString(), 'to' => $a->date_to->toDateString()])->values();
     $nightly = $island->rent_price_night ? round(Currency::convert((float) $island->rent_price_night, $island->rent_currency)) : 0;
     $labels = \App\Support\IslandVocab::AMENITIES;
@@ -91,6 +92,10 @@
                     @if ($site->whatsapp)<a href="https://wa.me/{{ preg_replace('/\D/', '', $site->whatsapp) }}?text={{ urlencode('Hello, I am interested in '.$title) }}" class="btn-ghost !py-2" rel="noopener" target="_blank">{{ __('WhatsApp') }}</a>@endif
                     <a href="https://wa.me/?text={{ urlencode($title.' '.route('islands.show', $island->slug)) }}" class="btn-ghost !py-2" rel="noopener" target="_blank">{{ __('Share on WhatsApp') }}</a>
                 </div>
+                @if ($panelSettings->viewers_now)
+                    <p x-data="{ n: 0, check() { fetch(@js(route('islands.viewers', $island->slug)), { headers: { Accept: 'application/json' } }).then(r => r.ok ? r.json() : { count: 0 }).then(d => this.n = d.count).catch(() => {}) } }"
+                       x-init="check(); setInterval(() => document.hidden || check(), 30000)" x-show="n >= 2" x-cloak class="mt-3 text-sm text-navy/70" role="status" x-text="@js(__(':n people are looking at this island now')).replace(':n', n)"></p>
+                @endif
 
                 @if ($island->bedrooms || $island->max_guests || $island->nearest_city || $island->distance_to_city_km)<dl class="mt-8 grid grid-cols-2 gap-4 rounded-2xl bg-sand p-6 sm:grid-cols-4">
                     @foreach ([['Bedrooms', $island->bedrooms], ['Max guests', $island->max_guests], ['Nearest city', $island->nearest_city], ['Distance', $island->distance_to_city_km ? $island->distance_to_city_km.' km' : null]] as [$k, $v])
@@ -142,19 +147,23 @@
 
                 @if ($island->guest_info)<section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Before you go') }}</h2><div class="gold-rule my-3"></div><p class="whitespace-pre-line text-sm">{{ $island->guest_info }}</p></section>@endif
 
-                @if ($island->nearest_airport || $island->boat_access || $island->climate || $island->nearest_city)
+                @if ($island->nearest_airport || $island->boat_access || $island->climate || $island->nearest_city || $island->nearest_hospital || $island->supply_port)
                     <details open x-data x-init="if (window.innerWidth < 768) $el.open = false" class="group mt-8"><summary class="min-h-11 cursor-pointer md:pointer-events-none md:list-none"><h2 class="inline text-2xl font-semibold">{{ __('Getting there and climate') }}</h2></summary><div class="gold-rule my-3"></div>
                         <dl class="grid gap-3 text-sm sm:grid-cols-2">
                             @if ($island->nearest_city)<div><dt class="font-semibold">{{ __('Nearest town') }}</dt><dd>{{ $island->nearest_city }}@if ($island->distance_to_city_km), {{ rtrim(rtrim(number_format((float) $island->distance_to_city_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
                             @if ($island->airport_minutes)<div><dt class="font-semibold">{{ __('Minutes from airport') }}</dt><dd>{{ $island->airport_minutes }}</dd></div>@endif
                             @if ($island->nearest_airport)<div><dt class="font-semibold">{{ __('Nearest airport') }}</dt><dd>{{ $island->nearest_airport }}@if ($island->airport_distance_km), {{ rtrim(rtrim(number_format((float) $island->airport_distance_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
                             @if ($island->boat_access)<div><dt class="font-semibold">{{ __('How you get there') }}</dt><dd>{{ $island->boat_access }}</dd></div>@endif
-                            @if ($island->climate)<div><dt class="font-semibold">{{ __('Climate') }}</dt><dd>{{ $island->climate }}</dd></div>@endif</dl></details>
+                            @if ($island->climate)<div><dt class="font-semibold">{{ __('Climate') }}</dt><dd>{{ $island->climate }}</dd></div>@endif
+                            @if ($island->nearest_hospital)<div><dt class="font-semibold">{{ __('Nearest hospital') }}</dt><dd>{{ $island->nearest_hospital }}@if ($island->hospital_km), {{ rtrim(rtrim(number_format((float) $island->hospital_km, 1), '0'), '.') }} km @endif</dd></div>@endif
+                            @if ($island->supply_port)<div><dt class="font-semibold">{{ __('Supplies from') }}</dt><dd>{{ $island->supply_port }}@if ($island->supply_port_km), {{ rtrim(rtrim(number_format((float) $island->supply_port_km, 1), '0'), '.') }} km @endif</dd></div>@endif
+                            </dl></details>
                 @endif
 
                 @if ($island->lat && $island->lng)
                     <section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Location') }}</h2><div class="gold-rule my-3"></div>
                         @if ($island->pin_approximate)<p class="mt-3 rounded-xl bg-sand p-3 text-sm">{{ __('Approximate location: the pin marks the area named in the listing, not the island itself.') }}</p>@endif
+                        @unless ($island->pin_approximate)<p class="mb-3 text-sm"><span class="font-semibold">{{ __('Flying time, roughly') }}:</span> {{ collect(\App\Support\FlightTimes::from((float) $island->lat, (float) $island->lng))->take(4)->map(fn ($h, $city) => __(':city about :hours h', ['city' => $city, 'hours' => $h]))->implode(' · ') }}<span class="block text-xs text-navy/70">{{ __('Straight-line estimate before connections and the last boat or flight.') }}</span></p>@endunless
                         <div x-data="islandMap(@js([['slug' => $island->slug, 'title' => $title, 'lat' => (float) $island->lat, 'lng' => (float) $island->lng]]), true, @js(['map' => __('Map'), 'satellite' => __('Satellite')]))">
                             <div class="h-80 overflow-hidden rounded-2xl ring-1 ring-navy/10"><div x-ref="map" class="h-full w-full"></div></div>
                             <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-navy/80">@unless ($island->pin_approximate)<button type="button" class="btn-ghost !py-1.5" @click="fly()">{{ __('Fly to the island (satellite)') }}</button>@endunless<button type="button" class="btn-ghost !py-1.5" @click="findNearby()" :disabled="nearby === 'loading'">{{ __('Show hospitals, airfields and ferries') }}</button><span role="status" x-show="nearby === 'none'" x-cloak>{{ __('Nothing mapped within 100 km') }}</span><span role="alert" class="text-danger" x-show="nearby === 'error'" x-cloak>{{ __('The map data service did not answer. Try again.') }}</span>
@@ -210,7 +219,9 @@
                             <p class="font-display text-4xl font-bold leading-tight sm:text-5xl">{{ Currency::format((float) $island->sale_price, $island->sale_currency) }}</p>
                             @if ($island->pricePerHectare())<p class="text-sm text-navy/70">about {{ Currency::format($island->pricePerHectare(), $island->sale_currency) }} per hectare</p>@endif
                             @if ($cuts->isNotEmpty())<p class="mt-1 text-sm font-semibold text-success">Price reduced from {{ Currency::format((float) $cuts->first()->old_price, $island->sale_currency) }} on {{ $cuts->first()->created_at->format('j M Y') }}</p>@endif
-                            @if ($island->offers_by && $island->offers_by->isFuture())<p class="mt-1 text-sm font-semibold">{{ __('Best offers by :date', ['date' => $island->offers_by->format('j M Y')]) }}</p>@endif
+                            @if ($island->offers_by && $island->offers_by->isFuture())<p class="mt-1 text-sm font-semibold">{{ __('Best offers by :date', ['date' => $island->offers_by->format('j M Y')]) }}
+                                <span x-data="{ end: {{ $island->offers_by->copy()->endOfDay()->getTimestamp() * 1000 }}, left: '', tick() { const s = Math.max(0, Math.floor((this.end - Date.now()) / 1000)); this.left = Math.floor(s / 86400) + @js(__('d')) + ' ' + Math.floor(s % 86400 / 3600) + @js(__('h')) + ' ' + Math.floor(s % 3600 / 60) + @js(__('m')) } }"
+                                      x-init="tick(); setInterval(() => tick(), 60000)" class="font-normal text-navy/70" x-text="'(' + left + ' ' + @js(__('left')) + ')'"></span></p>@endif
                             <p class="mt-1 text-xs"><a class="underline" href="{{ route('cost-calculator', ['price' => (int) $island->sale_price]) }}">{{ __('Estimate the total cost of owning it') }}</a> · <a class="underline" href="{{ route('due-diligence', ['island' => $island->slug]) }}">{{ __('Checklist for this island') }}</a> · <a class="underline" href="{{ route('trip-planner', ['island' => $island->slug]) }}">{{ __('Plan a viewing trip') }}</a></p>
                             @if ($valuation)
                                 @php($scopeText = str_starts_with($valuation['scope'], 'similar') ? __('similar :type islands in this country', ['type' => mb_strtolower(__(ucfirst((string) $island->island_type)))]) : __('islands in this country'))
@@ -230,13 +241,15 @@
                                     <x-field name="message" :label="__('Anything the host should know (conditions, timing)')" rows="2" required minlength="10" :when="old('type') === 'offer'" :value="__('I would like to make an offer on :title.', ['title' => $title])" />
                                     <x-turnstile /><button class="btn-ghost w-full">{{ __('Send my offer') }}</button>
                                     <p class="text-xs text-navy/70">{{ __('An offer is a message to the host. It is not binding and no money is taken here. Never pay anything before an independent lawyer has checked the title.') }}</p></form></details>
-                            <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false">@csrf <x-honeypot />
+                            <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false" enctype="multipart/form-data">@csrf <x-honeypot />
                                 <input type="hidden" name="type" value="buy">
+                                @auth @if ($panelSettings->abandoned_reminder)<div x-data x-init="$el.closest('form').addEventListener('input', () => fetch(@js(route('islands.started', $island->slug)), { method: 'POST', headers: { 'X-CSRF-TOKEN': @js(csrf_token()) } }), { once: true })"></div>@endif @endauth
                                 <x-field name="name" :label="__('Your name')" required autocomplete="name" :when="old('type') === 'buy'" :value="auth()->user()?->name" />
                                 <x-field name="email" :label="__('Email')" type="email" required autocomplete="email" :when="old('type') === 'buy'" :value="auth()->user()?->email" />
                                 <x-field name="phone" :label="__('Phone (optional)')" type="tel" autocomplete="tel" :when="old('type') === 'buy'" />
                                 <x-field name="message" :label="__('Message')" rows="3" required minlength="10" :when="old('type') === 'buy'" :placeholder="__('I am interested in :title…', ['title' => $title])" />
                                 @include('islands.partials.qualify')
+                                @if ($panelSettings->voice_notes)@include('islands.partials.voice-note')@endif
                                 <label class="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" name="follow_up_consent" value="1" class="h-5 w-5">{{ __('Email me one follow-up about this enquiry') }}</label>
                                 <x-turnstile /><button class="btn-primary w-full">{{ __('Send enquiry') }}</button>
                                 <div class="border-t border-navy/10 pt-3 text-xs"><p class="font-semibold">{{ __('What happens next') }}</p>
@@ -284,5 +297,5 @@
                 <div class="flex snap-x gap-4 overflow-x-auto pb-2 max-sm:[&>*]:w-4/5 max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start sm:grid sm:grid-cols-2 sm:gap-6 sm:pb-0 lg:grid-cols-3">@foreach ($similar as $s)<x-island-card :island="$s" />@endforeach</div></section>
         @endif
     </div>
-    @if (app(\App\Settings\PanelSettings::class)->exit_popup)@include('growth.exit-popup')@endif
+    @if ($panelSettings->exit_popup)@include('growth.exit-popup')@endif
 </x-app-layout>

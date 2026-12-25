@@ -113,7 +113,7 @@ it('follows the browser language the first time, lets a visitor override it, and
     $this->withHeaders(['Accept-Language' => 'fr-CA,fr;q=0.9'])->get('/')->assertSee('Trouvez votre propre île.');
     $this->withHeaders(['Accept-Language' => 'tl-PH,tl;q=0.9'])->get('/')->assertSee('Hanapin ang sarili mong isla.');
     $this->withHeaders(['Accept-Language' => 'zh-CN,zh;q=0.9'])->get('/')->assertSee('找到属于你的岛屿。');
-    $this->withHeaders(['Accept-Language' => 'ja,de;q=0.8'])->get('/')->assertSee('Find an island of your own.'); // none offered
+    $this->withHeaders(['Accept-Language' => 'ja,ko;q=0.8'])->get('/')->assertSee('Find an island of your own.'); // none offered
 
     $this->get('/locale/fr');
     $this->withHeaders(['Accept-Language' => 'es'])->get('/')->assertSee('Trouvez votre propre île.'); // their own choice beats the browser

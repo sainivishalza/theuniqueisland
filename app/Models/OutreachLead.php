@@ -20,7 +20,7 @@ class OutreachLead extends Model
 
     protected function casts(): array
     {
-        return ['services' => 'array', 'listings' => 'array', 'contacted_at' => 'datetime', 'followed_up_at' => 'datetime', 'replied_at' => 'datetime'];
+        return ['opened_at' => 'datetime', 'services' => 'array', 'listings' => 'array', 'contacted_at' => 'datetime', 'followed_up_at' => 'datetime', 'replied_at' => 'datetime'];
     }
 
     public function provider(): BelongsTo

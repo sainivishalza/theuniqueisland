@@ -18,6 +18,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\HtmlString;
 
 class EnquiriesTable
 {
@@ -57,6 +58,8 @@ class EnquiriesTable
                     'Guests' => $r->guests, 'Offer' => $r->offer_amount ? $r->offer_currency.' '.number_format((float) $r->offer_amount) : null,
                     'Sent on' => $r->created_at?->format('j M Y, H:i').' UTC', 'Message' => $r->message,
                 ])->iconButton()->tooltip('Read'),
+                Action::make('voice')->label('Voice note')->iconButton()->tooltip('Voice note')->icon('heroicon-o-microphone')->color('gray')->visible(fn (Enquiry $r) => (bool) $r->voice_note)
+                    ->modalSubmitAction(false)->modalContent(fn (Enquiry $r) => new HtmlString('<audio controls preload="none" class="w-full" src="'.e(route('admin.voice-note', $r)).'"></audio>')),
                 Action::make('whatsapp')->label('WhatsApp')->iconButton()->tooltip('WhatsApp')->icon('heroicon-o-chat-bubble-left-right')->color('gray')
                     ->visible(fn ($record) => self::whatsappLink($record) !== null)->url(fn ($record) => self::whatsappLink($record), shouldOpenInNewTab: true),
                 Action::make('buyer')->label('Buyer record')->iconButton()->tooltip('Buyer record')->icon('heroicon-o-user-circle')->color('gray')->modalSubmitAction(false)

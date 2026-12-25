@@ -37,6 +37,50 @@ class PanelSettings extends Settings
 
     public bool $broker_reviews;
 
+    public ?string $how_to_list_video;
+
+    public bool $headline_test;
+
+    public ?string $headline_a;
+
+    public ?string $headline_b;
+
+    public bool $error_alerts;
+
+    public bool $slow_monitor;
+
+    public int $slow_ms;
+
+    public bool $security_check;
+
+    public ?string $dkim_selector;
+
+    public bool $abandoned_reminder;
+
+    public bool $lost_survey;
+
+    public bool $price_suggestion;
+
+    public bool $deal_stage_emails;
+
+    public bool $viewers_now;
+
+    public bool $voice_notes;
+
+    public bool $broker_invites;
+
+    public bool $ai_blog_drafts;
+
+    public bool $chat_away;
+
+    public string $office_start;
+
+    public string $office_end;
+
+    public string $office_timezone;
+
+    public ?string $away_text;
+
     public static function group(): string
     {
         return 'panels';

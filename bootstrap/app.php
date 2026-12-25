@@ -6,10 +6,12 @@ use App\Actions\Reviews\ReviewEligibility;
 use App\Actions\Reviews\ReviewNotAllowed;
 use App\Http\Middleware\ApiCacheHeaders;
 use App\Http\Middleware\ApiKeyAuth;
+use App\Http\Middleware\CaptureLeadSource;
 use App\Http\Middleware\DecoyForCopiers;
 use App\Http\Middleware\EnsureHost;
 use App\Http\Middleware\EnsurePartner;
 use App\Http\Middleware\LookOnlyWhileImpersonating;
+use App\Http\Middleware\MeasureRequest;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Models\Redirect;
@@ -34,7 +36,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->appendToGroup('web', LookOnlyWhileImpersonating::class);
-        $middleware->web(append: [SetLocale::class]);
+        $middleware->web(append: [SetLocale::class, CaptureLeadSource::class, MeasureRequest::class]);
+        $middleware->encryptCookies(except: ['hv']); // the headline test's a or b, set in the browser
         $middleware->append(SecurityHeaders::class);
         $middleware->append(DecoyForCopiers::class);
         // The partner key must be resolved before throttling so the limiter can use the key's own limit.
@@ -51,6 +54,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->report(function (Throwable $e) {
             ErrorLog::record($e);
+            ErrorLog::alert($e);
         });
         // A private link (broker page, buyer page, calendar feed) that has expired or was cut short in an email.
         $exceptions->render(function (InvalidSignatureException $e, Request $request) {

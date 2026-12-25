@@ -4,6 +4,7 @@ namespace App\Support\Channels;
 
 use App\Models\ChannelMessage;
 use App\Models\Conversation;
+use App\Models\WhatsappSubscriber;
 use App\Settings\WhatsAppSettings;
 use App\Support\ChannelNotConnected;
 use Illuminate\Http\Client\PendingRequest;
@@ -82,6 +83,20 @@ class WhatsApp
         return $message;
     }
 
+    /** Sends an approved message template with one text value to a number that asked for it. Returns null when it went, or the reason. */
+    public function sendTemplate(string $phone, string $template, string $language, string $text): ?string
+    {
+        if (! $this->connected()) {
+            return 'WhatsApp is not connected.';
+        }
+        $response = $this->http()->post($this->url($this->settings->phone_number_id.'/messages'), [
+            'messaging_product' => 'whatsapp', 'to' => preg_replace('/\D/', '', $phone), 'type' => 'template',
+            'template' => ['name' => $template, 'language' => ['code' => $language], 'components' => [['type' => 'body', 'parameters' => [['type' => 'text', 'text' => Str::limit($text, 1000, '')]]]]],
+        ]);
+
+        return $response->successful() ? null : Str::limit((string) ($response->json('error.message') ?? 'HTTP '.$response->status()), 200);
+    }
+
     /** True when the webhook call really comes from Meta: its signature matches the app secret. */
     public function signatureValid(string $rawBody, ?string $signature): bool
     {
@@ -117,6 +132,10 @@ class WhatsApp
                         continue;
                     }
                     $text = ($message['type'] ?? '') === 'text' ? (string) ($message['text']['body'] ?? '') : '['.Str::limit((string) ($message['type'] ?? 'message'), 20, '').' received: open WhatsApp to see it]';
+                    // STOP ends the weekly island alerts on WhatsApp; START turns them back on for someone who signed up on the site.
+                    if (in_array($command = strtoupper(trim($text)), ['STOP', 'START'], true)) {
+                        WhatsappSubscriber::where('phone', $from)->update($command === 'STOP' ? ['unsubscribed_at' => now()] : ['unsubscribed_at' => null, 'confirmed_at' => now()]);
+                    }
                     $at = isset($message['timestamp']) ? Carbon::createFromTimestamp((int) $message['timestamp']) : now();
                     $conversation = Conversation::record('whatsapp', $from, $names[$from] ?? null, $text, $at, true);
                     ChannelMessage::create(['conversation_id' => $conversation->id, 'direction' => 'in', 'body' => Str::limit($text, 4000, ''), 'external_id' => $id, 'sent_at' => $at]);

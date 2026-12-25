@@ -6,12 +6,19 @@ use App\Actions\Newsletter\Subscribe;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Island;
+use App\Models\PushSubscription;
 use App\Models\QaSignup;
+use App\Models\ValuationRequest;
 use App\Rules\Turnstile;
 use App\Settings\PanelSettings;
+use App\Support\BrowserPush;
 use App\Support\BuyerGuide;
+use App\Support\IslandVocab;
+use App\Support\PhotoFingerprint;
+use App\Support\Valuation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 /** Public pages that help visitors find islands and get in touch: the buyer guide, the live Q&A, the investor and press pages, the trip planner and llms.txt. */
 class GrowthController extends Controller
@@ -109,6 +116,96 @@ class GrowthController extends Controller
         $lines[] = '- Contact: '.route('page', 'contact');
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /** Counts one view of headline a or b. Only a counter: no visitor data. */
+    public function headlineSeen(Request $request)
+    {
+        if (in_array($v = $request->query('v'), ['a', 'b'], true)) {
+            Cache::increment('headline-views-'.$v);
+        }
+
+        return response()->noContent();
+    }
+
+    /**
+     * How many people have the island page open now: each open page checks in every 30 seconds, and a visitor counts for 75 seconds
+     * after their last check-in. Real visitors only, never padded; the page shows the number only from 2.
+     */
+    public function viewers(Request $request, string $slug, PanelSettings $panels)
+    {
+        abort_unless($panels->viewers_now, 404);
+        $id = Island::live()->where('slug', $slug)->value('id');
+        abort_unless($id, 404);
+        $key = 'viewers-'.$id;
+        $visitor = substr(sha1($request->session()->getId()), 0, 12);
+        $seen = array_filter((array) Cache::get($key, []), fn ($t) => $t > time() - 75);
+        $seen[$visitor] = time();
+        Cache::put($key, array_slice($seen, -200, null, true), now()->addMinutes(5));
+
+        return response()->json(['count' => count($seen)]);
+    }
+
+    /** A browser asks for new-island notifications. Only its push address and keys are kept. */
+    public function pushSubscribe(Request $request, BrowserPush $push)
+    {
+        abort_unless($push->ready(), 404);
+        $data = $request->validate([
+            'endpoint' => ['required', 'string', 'max:500', 'url:https'],
+            'keys.p256dh' => ['required', 'string', 'max:200', 'regex:/^[A-Za-z0-9_\-=]+$/'],
+            'keys.auth' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9_\-=]+$/'],
+        ]);
+        PushSubscription::updateOrCreate(['endpoint' => $data['endpoint']], ['public_key' => $data['keys']['p256dh'], 'auth_token' => $data['keys']['auth'], 'locale' => app()->getLocale()]);
+
+        return response()->noContent();
+    }
+
+    public function pushUnsubscribe(Request $request)
+    {
+        $endpoint = $request->input('endpoint');
+        if (is_string($endpoint)) {
+            PushSubscription::where('endpoint', $endpoint)->delete();
+        }
+
+        return response()->noContent();
+    }
+
+    public function photoSearch()
+    {
+        return view('growth.photo-search', ['islands' => collect(), 'searched' => false]);
+    }
+
+    /** Search by photo: islands whose listing photos look most like the uploaded one. The upload is read and thrown away, never kept. */
+    public function searchByPhoto(Request $request)
+    {
+        $request->validate(['photo' => 'required|image|max:5120']);
+        $hash = PhotoFingerprint::ofFile($request->file('photo')->getRealPath());
+        $ids = $hash ? PhotoFingerprint::similarIslands($hash) : collect();
+        $islands = Island::live()->whereIn('id', $ids)->forCards()->with(['country', 'media'])->get()->sortBy(fn (Island $i) => $ids->search($i->id))->values();
+
+        return view('growth.photo-search', ['islands' => $islands, 'searched' => true]);
+    }
+
+    public function islandValue()
+    {
+        return view('growth.island-value', ['countries' => Country::orderBy('name')->get(['code', 'name']), 'types' => IslandVocab::ISLAND_TYPES]);
+    }
+
+    /** "What is my island worth?": a range from similar listings' asking prices per hectare, shown at once and kept for a follow-up. */
+    public function requestIslandValue(Request $request, Valuation $valuation)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:120', 'email' => 'required|email:rfc|max:160', 'country_code' => 'required|exists:countries,code',
+            'area_ha' => 'required|numeric|min:0.01|max:9999999', 'island_type' => 'nullable|in:'.implode(',', array_keys(IslandVocab::ISLAND_TYPES)),
+            'details' => 'nullable|string|max:2000', 'consent' => 'accepted', 'cf-turnstile-response' => [new Turnstile],
+        ]);
+        $probe = new Island(['country_code' => $data['country_code'], 'area_ha' => $data['area_ha'], 'island_type' => $data['island_type'] ?? null, 'sale_currency' => 'USD']);
+        $probe->id = 0;
+        $estimate = $valuation->estimate($probe);
+        ValuationRequest::create(collect($data)->only(['name', 'email', 'country_code', 'area_ha', 'island_type', 'details'])->all()
+            + ['estimate_low' => $estimate['low'] ?? null, 'estimate_high' => $estimate['high'] ?? null]);
+
+        return back()->withInput($request->only(['country_code', 'area_ha', 'island_type']))->with('estimate', $estimate ? ['low' => $estimate['low'], 'high' => $estimate['high'], 'count' => $estimate['count']] : false);
     }
 
     private function nextSession(PanelSettings $panels): ?Carbon

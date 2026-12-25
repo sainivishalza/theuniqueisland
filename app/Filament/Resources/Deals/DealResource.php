@@ -58,6 +58,8 @@ class DealResource extends Resource
             Select::make('currency')->options(array_combine(Currency::SUPPORTED, Currency::SUPPORTED))->default('USD')->required(),
             TextInput::make('sale_value')->label('Sale or rental value')->numeric()->minValue(0),
             TextInput::make('commission_percent')->label('Commission %')->numeric()->minValue(0)->maxValue(100),
+            Select::make('co_host_id')->label('Second broker sharing the commission (optional)')->options(fn () => Host::orderBy('display_name')->pluck('display_name', 'id'))->searchable()->different('host_id'),
+            TextInput::make('co_host_share')->label('Second broker\'s share of the commission %')->numeric()->minValue(0)->maxValue(100)->requiredWith('co_host_id'),
             DatePicker::make('paid_on')->label('Commission received on'),
             Textarea::make('notes')->helperText('Staff only. The broker never sees this.')->columnSpanFull(),
         ]);
@@ -77,7 +79,8 @@ class DealResource extends Resource
                 ->color(fn (Deal $r) => $r->needsAgreement() ? 'danger' : null),
             TextColumn::make('stage')->badge()->formatStateUsing(fn (string $state) => Deal::STAGES[$state] ?? $state),
             TextColumn::make('sale_value')->label('Value')->state(fn (Deal $r) => $r->sale_value === null ? null : $r->currency.' '.number_format((float) $r->sale_value)),
-            TextColumn::make('commission_amount')->label('Commission')->state(fn (Deal $r) => $r->commission_amount === null ? null : $r->currency.' '.number_format((float) $r->commission_amount, 2)),
+            TextColumn::make('commission_amount')->label('Commission')->state(fn (Deal $r) => $r->commission_amount === null ? null : $r->currency.' '.number_format((float) $r->commission_amount, 2))
+                ->description(fn (Deal $r) => ($split = $r->commissionSplit()) ? 'Second broker '.$r->currency.' '.number_format($split['second'], 2).', rest '.number_format($split['rest'], 2) : null),
             TextColumn::make('paid_on')->date(),
         ])->recordActions([
             Action::make('score')->label('Score again')->icon('heroicon-o-arrow-path')->color('gray')

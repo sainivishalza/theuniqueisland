@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** A post for the Facebook Page or Instagram. Only a person's Publish or Schedule ever sends it. */
 class SocialPost extends Model
 {
-    public const CHANNELS = ['facebook' => 'Facebook', 'instagram' => 'Instagram'];
+    public const CHANNELS = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'pinterest' => 'Pinterest', 'linkedin' => 'LinkedIn'];
 
     public const STATUSES = ['draft' => 'Draft', 'scheduled' => 'Scheduled', 'published' => 'Published', 'failed' => 'Failed', 'discarded' => 'Discarded'];
 

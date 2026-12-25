@@ -19,12 +19,14 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BrokerController;
 use App\Http\Controllers\Web\BrokerReviewController;
 use App\Http\Controllers\Web\BuyerController;
+use App\Http\Controllers\Web\BuyerMessagesController;
 use App\Http\Controllers\Web\BuyingGuideController;
 use App\Http\Controllers\Web\CallbackController;
 use App\Http\Controllers\Web\CompareController;
 use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\CurrencyController;
 use App\Http\Controllers\Web\DealRoomController;
+use App\Http\Controllers\Web\DiscoverController;
 use App\Http\Controllers\Web\DocumentRoomController;
 use App\Http\Controllers\Web\EnquiryController;
 use App\Http\Controllers\Web\FavouriteController;
@@ -60,11 +62,13 @@ use App\Http\Controllers\Web\TwoFactorController;
 use App\Http\Controllers\Web\ViewingBookingController;
 use App\Http\Controllers\Web\WantedController;
 use App\Http\Controllers\Web\WhatsAppWebhookController;
+use App\Models\Enquiry;
 use App\Models\Island;
 use App\Models\Page;
 use App\Support\Area;
 use App\Support\HealthCheck;
 use App\Support\IslandVocab;
+use App\Support\SmartSearch;
 use App\Support\ViewCounter;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
@@ -77,6 +81,15 @@ use Spatie\ResponseCache\Middlewares\CacheResponse;
 // Public, read-only pages are cached for guests (see App\Support\GuestPageCache).
 // How many islands the home search would show, asked as the visitor fills it in.
 Route::get('/search/count', [IslandController::class, 'count'])->middleware('throttle:60,1')->name('islands.count');
+// "Describe the island you want": a sentence turned into the search filters.
+Route::get('/search/ask', function (Request $request) {
+    $text = is_string($request->query('ask')) ? mb_substr(trim($request->query('ask')), 0, 200) : '';
+    $filters = $text === '' ? [] : SmartSearch::parse($text);
+    $listing = $filters['listing'] ?? null;
+    unset($filters['listing']);
+
+    return redirect()->to(($listing === 'rent' ? route('islands.rent') : ($listing === 'sale' ? route('islands.buy') : route('islands.index'))).($filters ? '?'.http_build_query($filters) : ''));
+})->middleware('throttle:30,1')->name('islands.ask');
 
 Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/', HomeController::class)->name('home');
@@ -114,6 +127,16 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/press', [GrowthController::class, 'press'])->name('press');
     Route::get('/trip-planner', [GrowthController::class, 'tripPlanner'])->name('trip-planner');
     Route::get('/llms.txt', [GrowthController::class, 'llms'])->name('llms');
+    Route::get('/market/report', [DiscoverController::class, 'report'])->name('market.report');
+    Route::get('/market/report.pdf', [DiscoverController::class, 'reportPdf'])->name('market.report.pdf');
+    Route::get('/feed.xml', [DiscoverController::class, 'rss'])->name('feed.rss');
+    Route::get('/feed.json', [DiscoverController::class, 'json'])->name('feed.json');
+    Route::get('/packages', [DiscoverController::class, 'packages'])->name('packages');
+    Route::get('/packages/{slug}', [DiscoverController::class, 'package'])->where('slug', '[a-z0-9-]+')->name('packages.show');
+    Route::get('/island-events', [DiscoverController::class, 'events'])->name('island-events');
+    Route::get('/residency-by-investment', [DiscoverController::class, 'residency'])->name('residency');
+    Route::get('/how-to-list', [DiscoverController::class, 'howToList'])->name('how-to-list');
+    Route::get('/compare/{pair}', [DiscoverController::class, 'versus'])->where('pair', '[a-z0-9-]+-vs-[a-z0-9-]+')->name('compare.versus');
     Route::post('/questions', [PublicQuestionsController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('questions.store');
     Route::post('/island/{slug}/viewing', [ViewingBookingController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('islands.viewing');
     Route::post('/call-request', [CallbackController::class, 'store'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('callback.store');
@@ -168,9 +191,32 @@ Route::get('/admin/import-reports/{file}', function (string $file) {
     return Storage::disk('local')->download($path);
 })->middleware(['auth', 'signed'])->name('admin.import-report');
 
+// Browser notifications for new islands. No form token: the cached public pages carry none, and all this stores is the browser's own push address.
+Route::post('/push/subscribe', [GrowthController::class, 'pushSubscribe'])->middleware('throttle:10,1')->withoutMiddleware([PreventRequestForgery::class])->name('push.subscribe');
+Route::post('/push/unsubscribe', [GrowthController::class, 'pushUnsubscribe'])->middleware('throttle:10,1')->withoutMiddleware([PreventRequestForgery::class])->name('push.unsubscribe');
+Route::post('/headline-seen', [GrowthController::class, 'headlineSeen'])->middleware('throttle:20,1')->withoutMiddleware([PreventRequestForgery::class])->name('headline.seen');
+Route::get('/island/{slug}/viewers', [GrowthController::class, 'viewers'])->middleware('throttle:30,1')->name('islands.viewers');
 Route::get('/buyer-guide', [GrowthController::class, 'guide'])->name('buyer-guide');
 Route::post('/buyer-guide', [GrowthController::class, 'requestGuide'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('buyer-guide.request');
 Route::get('/buyer-guide/download', [GrowthController::class, 'downloadGuide'])->middleware('throttle:10,1')->name('buyer-guide.download');
+Route::middleware(['signed', 'throttle:30,1'])->group(function () {
+    Route::get('/email-preferences', [BuyerMessagesController::class, 'preferences'])->name('email.preferences');
+    Route::post('/email-preferences', [BuyerMessagesController::class, 'savePreferences'])->name('email.preferences.save');
+    Route::get('/survey', [BuyerMessagesController::class, 'survey'])->name('survey');
+    Route::post('/survey', [BuyerMessagesController::class, 'saveSurvey'])->name('survey.save');
+});
+Route::get('/admin-files/voice-note/{enquiry}', function (Enquiry $enquiry) {
+    abort_unless(auth()->user()?->hasAnyRole(['super_admin', 'admin', 'moderator']) && $enquiry->voice_note && Storage::disk('local')->exists($enquiry->voice_note), 404);
+
+    return Storage::disk('local')->response($enquiry->voice_note);
+})->middleware('auth')->name('admin.voice-note');
+Route::post('/island/{slug}/started', [BuyerMessagesController::class, 'started'])->middleware(['auth', 'throttle:10,1'])->name('islands.started');
+Route::get('/whatsapp-alerts', [BuyerMessagesController::class, 'whatsapp'])->name('whatsapp-alerts');
+Route::post('/whatsapp-alerts', [BuyerMessagesController::class, 'joinWhatsapp'])->middleware(['throttle:5,10', ProtectAgainstSpam::class])->name('whatsapp-alerts.join');
+Route::get('/search/photo', [GrowthController::class, 'photoSearch'])->name('islands.photo-search');
+Route::post('/search/photo', [GrowthController::class, 'searchByPhoto'])->middleware('throttle:10,1')->name('islands.photo-search.run');
+Route::get('/island-value', [GrowthController::class, 'islandValue'])->name('island-value');
+Route::post('/island-value', [GrowthController::class, 'requestIslandValue'])->middleware(['throttle:5,10', ProtectAgainstSpam::class])->name('island-value.request');
 Route::get('/live-qa', [GrowthController::class, 'liveQa'])->name('live-qa');
 Route::post('/live-qa', [GrowthController::class, 'joinLiveQa'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('live-qa.join');
 Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('newsletter.subscribe');
