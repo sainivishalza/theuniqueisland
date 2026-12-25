@@ -55,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
 
         // The owner's switches in Admin, AI agent settings take over from config/agent.php once saved.
         $this->app->booted(fn () => AgentSettings::applyToConfig());
+        $this->app->booted(fn () => \App\Settings\IntegrationSettings::applyToConfig());
 
         // Outside production a field missing from a model's $fillable list raises an error, so tests catch it. The live site never fails a request over it.
         Model::preventSilentlyDiscardingAttributes(! app()->isProduction());

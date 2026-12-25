@@ -142,14 +142,17 @@
 
                 @if ($island->guest_info)<section class="mt-8"><h2 class="text-2xl font-semibold">{{ __('Before you go') }}</h2><div class="gold-rule my-3"></div><p class="whitespace-pre-line text-sm">{{ $island->guest_info }}</p></section>@endif
 
-                @if ($island->nearest_airport || $island->boat_access || $island->climate || $island->nearest_city)
+                @if ($island->nearest_airport || $island->boat_access || $island->climate || $island->nearest_city || $island->nearest_hospital || $island->supply_port || ($island->lat && $island->lng))
                     <details open x-data x-init="if (window.innerWidth < 768) $el.open = false" class="group mt-8"><summary class="min-h-11 cursor-pointer md:pointer-events-none md:list-none"><h2 class="inline text-2xl font-semibold">{{ __('Getting there and climate') }}</h2></summary><div class="gold-rule my-3"></div>
                         <dl class="grid gap-3 text-sm sm:grid-cols-2">
                             @if ($island->nearest_city)<div><dt class="font-semibold">{{ __('Nearest town') }}</dt><dd>{{ $island->nearest_city }}@if ($island->distance_to_city_km), {{ rtrim(rtrim(number_format((float) $island->distance_to_city_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
                             @if ($island->airport_minutes)<div><dt class="font-semibold">{{ __('Minutes from airport') }}</dt><dd>{{ $island->airport_minutes }}</dd></div>@endif
                             @if ($island->nearest_airport)<div><dt class="font-semibold">{{ __('Nearest airport') }}</dt><dd>{{ $island->nearest_airport }}@if ($island->airport_distance_km), {{ rtrim(rtrim(number_format((float) $island->airport_distance_km, 1), '0'), '.') }} km away @endif</dd></div>@endif
                             @if ($island->boat_access)<div><dt class="font-semibold">{{ __('How you get there') }}</dt><dd>{{ $island->boat_access }}</dd></div>@endif
-                            @if ($island->climate)<div><dt class="font-semibold">{{ __('Climate') }}</dt><dd>{{ $island->climate }}</dd></div>@endif</dl></details>
+                            @if ($island->climate)<div><dt class="font-semibold">{{ __('Climate') }}</dt><dd>{{ $island->climate }}</dd></div>@endif
+                            @if ($island->nearest_hospital)<div><dt class="font-semibold">{{ __('Nearest hospital') }}</dt><dd>{{ $island->nearest_hospital }}@if ($island->hospital_km), {{ rtrim(rtrim(number_format((float) $island->hospital_km, 1), '0'), '.') }} km @endif</dd></div>@endif
+                            @if ($island->supply_port)<div><dt class="font-semibold">{{ __('Supplies from') }}</dt><dd>{{ $island->supply_port }}@if ($island->supply_port_km), {{ rtrim(rtrim(number_format((float) $island->supply_port_km, 1), '0'), '.') }} km @endif</dd></div>@endif
+                            @if ($island->lat && $island->lng && ! $island->pin_approximate)<div class="sm:col-span-2"><dt class="font-semibold">{{ __('Flying time, roughly') }}</dt><dd>{{ collect(\App\Support\FlightTimes::from((float) $island->lat, (float) $island->lng))->take(4)->map(fn ($h, $city) => __(':city about :hours h', ['city' => $city, 'hours' => $h]))->implode(' · ') }}<span class="block text-xs text-navy/70">{{ __('Straight-line estimate before connections and the last boat or flight.') }}</span></dd></div>@endif</dl></details>
                 @endif
 
                 @if ($island->lat && $island->lng)
@@ -210,7 +213,9 @@
                             <p class="font-display text-4xl font-bold leading-tight sm:text-5xl">{{ Currency::format((float) $island->sale_price, $island->sale_currency) }}</p>
                             @if ($island->pricePerHectare())<p class="text-sm text-navy/70">about {{ Currency::format($island->pricePerHectare(), $island->sale_currency) }} per hectare</p>@endif
                             @if ($cuts->isNotEmpty())<p class="mt-1 text-sm font-semibold text-success">Price reduced from {{ Currency::format((float) $cuts->first()->old_price, $island->sale_currency) }} on {{ $cuts->first()->created_at->format('j M Y') }}</p>@endif
-                            @if ($island->offers_by && $island->offers_by->isFuture())<p class="mt-1 text-sm font-semibold">{{ __('Best offers by :date', ['date' => $island->offers_by->format('j M Y')]) }}</p>@endif
+                            @if ($island->offers_by && $island->offers_by->isFuture())<p class="mt-1 text-sm font-semibold">{{ __('Best offers by :date', ['date' => $island->offers_by->format('j M Y')]) }}
+                                <span x-data="{ end: {{ $island->offers_by->copy()->endOfDay()->getTimestamp() * 1000 }}, left: '', tick() { const s = Math.max(0, Math.floor((this.end - Date.now()) / 1000)); this.left = Math.floor(s / 86400) + @js(__('d')) + ' ' + Math.floor(s % 86400 / 3600) + @js(__('h')) + ' ' + Math.floor(s % 3600 / 60) + @js(__('m')) } }"
+                                      x-init="tick(); setInterval(() => tick(), 60000)" class="font-normal text-navy/70" x-text="'(' + left + ' ' + @js(__('left')) + ')'"></span></p>@endif
                             <p class="mt-1 text-xs"><a class="underline" href="{{ route('cost-calculator', ['price' => (int) $island->sale_price]) }}">{{ __('Estimate the total cost of owning it') }}</a> · <a class="underline" href="{{ route('due-diligence', ['island' => $island->slug]) }}">{{ __('Checklist for this island') }}</a> · <a class="underline" href="{{ route('trip-planner', ['island' => $island->slug]) }}">{{ __('Plan a viewing trip') }}</a></p>
                             @if ($valuation)
                                 @php($scopeText = str_starts_with($valuation['scope'], 'similar') ? __('similar :type islands in this country', ['type' => mb_strtolower(__(ucfirst((string) $island->island_type)))]) : __('islands in this country'))

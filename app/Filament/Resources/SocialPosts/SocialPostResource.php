@@ -103,7 +103,7 @@ class SocialPostResource extends Resource
                     ->action(function (SocialPost $r) {
                         try {
                             $r->update(['approved_by' => auth()->id()]);
-                            app(Meta::class)->publish($r);
+                            app(\App\Support\SocialPublisher::class)->publish($r);
                             Notification::make()->title('Published on '.SocialPost::CHANNELS[$r->channel])->success()->send();
                         } catch (\Throwable $e) {
                             $r->update(['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 290)]);
