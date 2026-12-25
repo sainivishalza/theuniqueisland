@@ -8,8 +8,10 @@ use App\Mail\EnquiryReceived;
 use App\Models\Enquiry;
 use App\Models\Island;
 use App\Models\User;
+use App\Settings\PanelSettings;
 use App\Settings\SiteSettings;
 use App\Support\EnquiryScreening;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -29,8 +31,8 @@ class SubmitEnquiry
     {
         unset($data['cf-turnstile-response']);
         // A voice note is kept on the private disk, never in the public folder; staff listen to it from the admin.
-        if (($data['voice_note'] ?? null) instanceof \Illuminate\Http\UploadedFile) {
-            $data['voice_note'] = app(\App\Settings\PanelSettings::class)->voice_notes ? $data['voice_note']->store('voice-notes', 'local') : null;
+        if (($data['voice_note'] ?? null) instanceof UploadedFile) {
+            $data['voice_note'] = app(PanelSettings::class)->voice_notes ? $data['voice_note']->store('voice-notes', 'local') : null;
         }
         if ($needs = array_values(array_intersect_key(Enquiry::NEEDS, array_flip((array) ($data['needs'] ?? []))))) {
             $data['message'] = trim(($data['message'] ?? '')."\n\nPlease help arrange: ".implode(', ', $needs).'.');

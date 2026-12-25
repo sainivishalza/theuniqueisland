@@ -58,7 +58,7 @@ class SmartSearch
         foreach (Country::whereHas('islands', fn ($q) => $q->live())->get(['code', 'name']) as $country) {
             $names = array_filter([mb_strtolower((string) $country->getRawOriginal('name')), mb_strtolower((string) $country->name)]);
             foreach ($names as $name) {
-                if ($name !== '' && str_contains($t, ' '.$name) ) {
+                if ($name !== '' && str_contains($t, ' '.$name)) {
                     $f['country'] = $country->code;
                     break 2;
                 }
@@ -75,6 +75,8 @@ class SmartSearch
     {
         $n = (float) str_replace(',', '.', $number);
 
-        return (int) round($n * match ($unit) { 'k', 'thousand' => 1000, 'm', 'mn', 'million' => 1000000, 'bn', 'billion' => 1000000000, default => 1 });
+        return (int) round($n * match ($unit) {
+            'k', 'thousand' => 1000, 'm', 'mn', 'million' => 1000000, 'bn', 'billion' => 1000000000, default => 1
+        });
     }
 }

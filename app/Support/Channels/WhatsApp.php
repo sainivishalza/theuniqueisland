@@ -4,6 +4,7 @@ namespace App\Support\Channels;
 
 use App\Models\ChannelMessage;
 use App\Models\Conversation;
+use App\Models\WhatsappSubscriber;
 use App\Settings\WhatsAppSettings;
 use App\Support\ChannelNotConnected;
 use Illuminate\Http\Client\PendingRequest;
@@ -133,7 +134,7 @@ class WhatsApp
                     $text = ($message['type'] ?? '') === 'text' ? (string) ($message['text']['body'] ?? '') : '['.Str::limit((string) ($message['type'] ?? 'message'), 20, '').' received: open WhatsApp to see it]';
                     // STOP ends the weekly island alerts on WhatsApp; START turns them back on for someone who signed up on the site.
                     if (in_array($command = strtoupper(trim($text)), ['STOP', 'START'], true)) {
-                        \App\Models\WhatsappSubscriber::where('phone', $from)->update($command === 'STOP' ? ['unsubscribed_at' => now()] : ['unsubscribed_at' => null, 'confirmed_at' => now()]);
+                        WhatsappSubscriber::where('phone', $from)->update($command === 'STOP' ? ['unsubscribed_at' => now()] : ['unsubscribed_at' => null, 'confirmed_at' => now()]);
                     }
                     $at = isset($message['timestamp']) ? Carbon::createFromTimestamp((int) $message['timestamp']) : now();
                     $conversation = Conversation::record('whatsapp', $from, $names[$from] ?? null, $text, $at, true);

@@ -18,18 +18,18 @@ use App\Http\Controllers\Web\AgentChatController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BrokerController;
 use App\Http\Controllers\Web\BrokerReviewController;
-use App\Http\Controllers\Web\BuyerMessagesController;
 use App\Http\Controllers\Web\BuyerController;
+use App\Http\Controllers\Web\BuyerMessagesController;
 use App\Http\Controllers\Web\BuyingGuideController;
 use App\Http\Controllers\Web\CallbackController;
 use App\Http\Controllers\Web\CompareController;
 use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\CurrencyController;
 use App\Http\Controllers\Web\DealRoomController;
+use App\Http\Controllers\Web\DiscoverController;
 use App\Http\Controllers\Web\DocumentRoomController;
 use App\Http\Controllers\Web\EnquiryController;
 use App\Http\Controllers\Web\FavouriteController;
-use App\Http\Controllers\Web\DiscoverController;
 use App\Http\Controllers\Web\GrowthController;
 use App\Http\Controllers\Web\GuideController;
 use App\Http\Controllers\Web\HomeController;
@@ -62,11 +62,13 @@ use App\Http\Controllers\Web\TwoFactorController;
 use App\Http\Controllers\Web\ViewingBookingController;
 use App\Http\Controllers\Web\WantedController;
 use App\Http\Controllers\Web\WhatsAppWebhookController;
+use App\Models\Enquiry;
 use App\Models\Island;
 use App\Models\Page;
 use App\Support\Area;
 use App\Support\HealthCheck;
 use App\Support\IslandVocab;
+use App\Support\SmartSearch;
 use App\Support\ViewCounter;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
@@ -80,9 +82,9 @@ use Spatie\ResponseCache\Middlewares\CacheResponse;
 // How many islands the home search would show, asked as the visitor fills it in.
 Route::get('/search/count', [IslandController::class, 'count'])->middleware('throttle:60,1')->name('islands.count');
 // "Describe the island you want": a sentence turned into the search filters.
-Route::get('/search/ask', function (\Illuminate\Http\Request $request) {
+Route::get('/search/ask', function (Request $request) {
     $text = is_string($request->query('ask')) ? mb_substr(trim($request->query('ask')), 0, 200) : '';
-    $filters = $text === '' ? [] : \App\Support\SmartSearch::parse($text);
+    $filters = $text === '' ? [] : SmartSearch::parse($text);
     $listing = $filters['listing'] ?? null;
     unset($filters['listing']);
 
@@ -189,7 +191,7 @@ Route::get('/admin/import-reports/{file}', function (string $file) {
     return Storage::disk('local')->download($path);
 })->middleware(['auth', 'signed'])->name('admin.import-report');
 
-Route::post('/headline-seen', [GrowthController::class, 'headlineSeen'])->middleware('throttle:20,1')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class])->name('headline.seen');
+Route::post('/headline-seen', [GrowthController::class, 'headlineSeen'])->middleware('throttle:20,1')->withoutMiddleware([PreventRequestForgery::class])->name('headline.seen');
 Route::get('/island/{slug}/viewers', [GrowthController::class, 'viewers'])->middleware('throttle:30,1')->name('islands.viewers');
 Route::get('/buyer-guide', [GrowthController::class, 'guide'])->name('buyer-guide');
 Route::post('/buyer-guide', [GrowthController::class, 'requestGuide'])->middleware(['throttle:5,1', ProtectAgainstSpam::class])->name('buyer-guide.request');
@@ -200,10 +202,10 @@ Route::middleware(['signed', 'throttle:30,1'])->group(function () {
     Route::get('/survey', [BuyerMessagesController::class, 'survey'])->name('survey');
     Route::post('/survey', [BuyerMessagesController::class, 'saveSurvey'])->name('survey.save');
 });
-Route::get('/admin-files/voice-note/{enquiry}', function (\App\Models\Enquiry $enquiry) {
-    abort_unless(auth()->user()?->hasAnyRole(['super_admin', 'admin', 'moderator']) && $enquiry->voice_note && \Illuminate\Support\Facades\Storage::disk('local')->exists($enquiry->voice_note), 404);
+Route::get('/admin-files/voice-note/{enquiry}', function (Enquiry $enquiry) {
+    abort_unless(auth()->user()?->hasAnyRole(['super_admin', 'admin', 'moderator']) && $enquiry->voice_note && Storage::disk('local')->exists($enquiry->voice_note), 404);
 
-    return \Illuminate\Support\Facades\Storage::disk('local')->response($enquiry->voice_note);
+    return Storage::disk('local')->response($enquiry->voice_note);
 })->middleware('auth')->name('admin.voice-note');
 Route::post('/island/{slug}/started', [BuyerMessagesController::class, 'started'])->middleware(['auth', 'throttle:10,1'])->name('islands.started');
 Route::get('/whatsapp-alerts', [BuyerMessagesController::class, 'whatsapp'])->name('whatsapp-alerts');

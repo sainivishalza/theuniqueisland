@@ -136,7 +136,7 @@ class Host extends Model implements HasMedia
     /** Brought other brokers or owners who were approved: shown as a "Brings partners" badge while broker invites are on. */
     public function bringsPartners(): bool
     {
-        if (! $this->user_id || ! rescue(fn () => app(\App\Settings\PanelSettings::class)->broker_invites, false, false)) {
+        if (! $this->user_id || ! rescue(fn () => app(PanelSettings::class)->broker_invites, false, false)) {
             return false;
         }
 

@@ -9,6 +9,7 @@ use App\Models\IslandPackage;
 use App\Settings\PanelSettings;
 use App\Support\Currency;
 use App\Support\MarketReport;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 /** Public pages for search engines and visitors: the market report, the new-listings feeds, island packages, events, residency, how to list, and "A vs B" comparisons. */
@@ -91,7 +92,7 @@ class DiscoverController extends Controller
         return view('compare', ['islands' => $islands, 'shareSlugs' => [$a, $b], 'versus' => $islands->map(fn (Island $i) => $i->getTranslation('title', app()->getLocale()))->implode(' vs ')]);
     }
 
-    /** @return \Illuminate\Database\Eloquent\Collection<int, Island> */
+    /** @return Collection<int, Island> */
     private function newest()
     {
         return Island::live()->where('is_demo', false)->with(['country', 'media'])->orderByDesc('published_at')->orderByDesc('id')->limit(50)->get();

@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Jobs\AnnounceNewIsland;
 use App\Jobs\NotifyInstantSearchMatches;
 use App\Jobs\NotifyPriceDrop;
 use App\Jobs\NotifySoldIslandAlternatives;
 use App\Notifications\IslandStatusChanged;
+use App\Settings\IntegrationSettings;
 use App\Settings\PanelSettings;
 use App\Settings\SiteSettings;
 use App\Settings\VerificationSettings;
@@ -111,8 +113,8 @@ class Island extends Model implements HasMedia
             // A listing that just went live is matched against saved searches that want an instant email.
             if ($island->wasChanged('status') && $island->status === 'live') {
                 dispatch(new NotifyInstantSearchMatches($island->id))->afterCommit();
-                if (rescue(fn () => app(\App\Settings\IntegrationSettings::class)->telegram_alerts, false, false)) {
-                    dispatch(new \App\Jobs\AnnounceNewIsland($island->id))->afterCommit();
+                if (rescue(fn () => app(IntegrationSettings::class)->telegram_alerts, false, false)) {
+                    dispatch(new AnnounceNewIsland($island->id))->afterCommit();
                 }
             }
 

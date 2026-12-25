@@ -8,7 +8,7 @@
                 <thead><tr class="text-start"><th class="py-2 text-start">Country</th><th class="py-2 text-start">Buyer interest</th><th class="py-2 text-end">Enquiries</th><th class="py-2 text-end">Wanted</th><th class="py-2 text-end">Searches</th><th class="py-2 text-end">Live islands</th><th class="py-2 text-end">Buyers per island</th></tr></thead>
                 <tbody>
                     @foreach ($rows as $row)
-                        <tr class="border-t border-gray-200 dark:border-white/10">
+                        <tr class="border-t border-black/10 dark:border-white/10">
                             <td class="py-2">{{ $row['country'] }}</td>
                             <td class="w-1/4 py-2"><div class="h-2 rounded bg-primary-500" style="width: {{ max(2, round($row['demand'] / $max * 100)) }}%"></div></td>
                             <td class="py-2 text-end">{{ $row['enquiries'] }}</td><td class="py-2 text-end">{{ $row['wanted'] }}</td><td class="py-2 text-end">{{ $row['searches'] }}</td>

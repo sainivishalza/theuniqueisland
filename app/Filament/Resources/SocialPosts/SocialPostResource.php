@@ -7,6 +7,7 @@ use App\Filament\Resources\SocialPosts\Pages\ManageSocialPosts;
 use App\Models\Island;
 use App\Models\SocialPost;
 use App\Support\Channels\Meta;
+use App\Support\SocialPublisher;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
@@ -103,7 +104,7 @@ class SocialPostResource extends Resource
                     ->action(function (SocialPost $r) {
                         try {
                             $r->update(['approved_by' => auth()->id()]);
-                            app(\App\Support\SocialPublisher::class)->publish($r);
+                            app(SocialPublisher::class)->publish($r);
                             Notification::make()->title('Published on '.SocialPost::CHANNELS[$r->channel])->success()->send();
                         } catch (\Throwable $e) {
                             $r->update(['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 290)]);

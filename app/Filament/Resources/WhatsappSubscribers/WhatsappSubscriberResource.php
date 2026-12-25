@@ -35,8 +35,8 @@ class WhatsappSubscriberResource extends Resource
                 TextColumn::make('created_at')->label('Signed up')->dateTime()->sortable(),
             ])
             ->filters([TernaryFilter::make('active')->label('Getting messages')->queries(
-                true: fn (Builder $q) => $q->whereNotNull('confirmed_at')->whereNull('unsubscribed_at'),
-                false: fn (Builder $q) => $q->where(fn ($q) => $q->whereNull('confirmed_at')->orWhereNotNull('unsubscribed_at')),
+                true: fn (Builder $query) => $query->whereNotNull('confirmed_at')->whereNull('unsubscribed_at'),
+                false: fn (Builder $query) => $query->where(fn ($inner) => $inner->whereNull('confirmed_at')->orWhereNotNull('unsubscribed_at')),
             )])
             ->recordActions([DeleteAction::make()]);
     }

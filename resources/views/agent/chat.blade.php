@@ -28,7 +28,7 @@
             <button type="button" class="min-h-11 text-sm underline" @click="open = false">{{ __('Close') }}</button>
         </div>
         <p class="mt-2 text-xs">{{ __('An AI assistant answers from our listings. Our team handles offers, prices and visits.') }}</p>
-        @php($chatPanels = app(\App\Settings\PanelSettings::class))
+        @php $chatPanels = app(\App\Settings\PanelSettings::class); @endphp
         @if ($chatPanels->chat_away)
             {{-- Worked out in the browser, because this page can be cached: the team's office hours in its own time zone. --}}
             <p class="mt-2 rounded-xl bg-sand p-2 text-xs" role="status" x-cloak

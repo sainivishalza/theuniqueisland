@@ -19,13 +19,16 @@ use App\Models\Review;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Settings\AgentSettings;
+use App\Settings\IntegrationSettings;
 use App\Support\Agent\AgentBrain;
 use App\Support\Agent\OpenAiCompatibleBrain;
 use App\Support\PageCache;
+use App\Support\SlowLog;
 use Filament\Tables\Table;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -55,10 +58,10 @@ class AppServiceProvider extends ServiceProvider
 
         // The owner's switches in Admin, AI agent settings take over from config/agent.php once saved.
         $this->app->booted(fn () => AgentSettings::applyToConfig());
-        $this->app->booted(fn () => \App\Settings\IntegrationSettings::applyToConfig());
-        \Illuminate\Support\Facades\DB::listen(function ($query) {
+        $this->app->booted(fn () => IntegrationSettings::applyToConfig());
+        DB::listen(function ($query) {
             if ($query->time >= 500) {
-                \App\Support\SlowLog::query($query->sql, $query->time);
+                SlowLog::query($query->sql, $query->time);
             }
         });
 

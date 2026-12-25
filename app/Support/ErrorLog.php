@@ -2,7 +2,10 @@
 
 namespace App\Support;
 
+use App\Settings\PanelSettings;
+use App\Settings\SiteSettings;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 /** Counts the errors of the day by kind, without request data, for the morning email. Never throws: it runs while something is already wrong. */
@@ -31,7 +34,7 @@ class ErrorLog
     public static function alert(\Throwable $e): void
     {
         try {
-            if (! app(\App\Settings\PanelSettings::class)->error_alerts || app()->runningUnitTests()) {
+            if (! app(PanelSettings::class)->error_alerts || app()->runningUnitTests()) {
                 return;
             }
             $key = get_class($e).' at '.Str::after($e->getFile(), base_path().DIRECTORY_SEPARATOR).':'.$e->getLine();
@@ -43,9 +46,9 @@ class ErrorLog
                 return;
             }
             Cache::put('error-alerts-hour', $sent + 1, now()->addHour());
-            $to = config('agent.alert_email') ?: app(\App\Settings\SiteSettings::class)->contact_email;
+            $to = config('agent.alert_email') ?: app(SiteSettings::class)->contact_email;
             if ($to) {
-                \Illuminate\Support\Facades\Mail::raw("An error happened on the site:\n\n{$key}\n\nAt ".now()->toDateTimeString().' UTC. The same error will not be emailed again for an hour. The morning email counts them all.', fn ($m) => $m->to($to)->subject('Site error: '.class_basename($e)));
+                Mail::raw("An error happened on the site:\n\n{$key}\n\nAt ".now()->toDateTimeString().' UTC. The same error will not be emailed again for an hour. The morning email counts them all.', fn ($m) => $m->to($to)->subject('Site error: '.class_basename($e)));
             }
         } catch (\Throwable) {
         }

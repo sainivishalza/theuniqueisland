@@ -2,9 +2,9 @@
 
 namespace App\Support;
 
-use App\Support\Channels\ChannelRefused;
-use App\Support\Agent\AgentLog;
 use App\Models\SocialPost;
+use App\Support\Agent\AgentLog;
+use App\Support\Channels\ChannelRefused;
 use App\Support\Channels\Meta;
 
 /** Publishes one approved social post on its own channel: Facebook and Instagram through Meta, Pinterest and LinkedIn through their own keys. */

@@ -157,7 +157,7 @@
                             @if ($island->climate)<div><dt class="font-semibold">{{ __('Climate') }}</dt><dd>{{ $island->climate }}</dd></div>@endif
                             @if ($island->nearest_hospital)<div><dt class="font-semibold">{{ __('Nearest hospital') }}</dt><dd>{{ $island->nearest_hospital }}@if ($island->hospital_km), {{ rtrim(rtrim(number_format((float) $island->hospital_km, 1), '0'), '.') }} km @endif</dd></div>@endif
                             @if ($island->supply_port)<div><dt class="font-semibold">{{ __('Supplies from') }}</dt><dd>{{ $island->supply_port }}@if ($island->supply_port_km), {{ rtrim(rtrim(number_format((float) $island->supply_port_km, 1), '0'), '.') }} km @endif</dd></div>@endif
-@endif</dl></details>
+                            </dl></details>
                 @endif
 
                 @if ($island->lat && $island->lng)

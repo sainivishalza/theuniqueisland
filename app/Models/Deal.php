@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Actions\Alerts\HotBuyerAlert;
+use App\Actions\Deals\SendDealUpdate;
 use App\Support\Agent\AgentLog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -74,7 +75,7 @@ class Deal extends Model
         // The buyer hears when their purchase moves forward, if deal update emails are on.
         static::updated(function (Deal $deal) {
             if ($deal->wasChanged('stage')) {
-                rescue(fn () => app(\App\Actions\Deals\SendDealUpdate::class)($deal));
+                rescue(fn () => app(SendDealUpdate::class)($deal));
             }
         });
 
@@ -90,7 +91,7 @@ class Deal extends Model
         return ['sale_value' => 'decimal:2', 'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2', 'paid_on' => 'date', 'checklist' => 'array', 'agent_paused_at' => 'datetime', 'buyer_signals' => 'array', 'scored_at' => 'datetime', 'meeting_requested_at' => 'datetime', 'viewing_requested_at' => 'datetime', 'viewing_options' => 'array', 'review_asked_at' => 'datetime', 'co_host_share' => 'decimal:2', 'survey_sent_at' => 'datetime'];
     }
 
-    public function coHost(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function coHost(): BelongsTo
     {
         return $this->belongsTo(Host::class, 'co_host_id');
     }

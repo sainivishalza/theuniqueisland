@@ -7,6 +7,7 @@ use App\Models\ValuationRequest;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\Select;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -49,7 +50,7 @@ class ValuationRequestResource extends Resource
             ->filters([SelectFilter::make('status')->options(ValuationRequest::STATUSES)])
             ->recordActions([
                 Action::make('status')->label('Set status')->icon('heroicon-o-flag')->color('gray')
-                    ->schema([\Filament\Forms\Components\Select::make('status')->options(ValuationRequest::STATUSES)->required()])
+                    ->schema([Select::make('status')->options(ValuationRequest::STATUSES)->required()])
                     ->fillForm(fn (ValuationRequest $r) => ['status' => $r->status])->action(fn (ValuationRequest $r, array $data) => $r->update(['status' => $data['status']])),
                 DeleteAction::make(),
             ]);

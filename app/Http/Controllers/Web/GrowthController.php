@@ -7,11 +7,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Island;
 use App\Models\QaSignup;
+use App\Models\ValuationRequest;
 use App\Rules\Turnstile;
 use App\Settings\PanelSettings;
 use App\Support\BuyerGuide;
+use App\Support\IslandVocab;
+use App\Support\PhotoFingerprint;
+use App\Support\Valuation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 /** Public pages that help visitors find islands and get in touch: the buyer guide, the live Q&A, the investor and press pages, the trip planner and llms.txt. */
 class GrowthController extends Controller
@@ -115,7 +120,7 @@ class GrowthController extends Controller
     public function headlineSeen(Request $request)
     {
         if (in_array($v = $request->query('v'), ['a', 'b'], true)) {
-            \Illuminate\Support\Facades\Cache::increment('headline-views-'.$v);
+            Cache::increment('headline-views-'.$v);
         }
 
         return response()->noContent();
@@ -132,9 +137,9 @@ class GrowthController extends Controller
         abort_unless($id, 404);
         $key = 'viewers-'.$id;
         $visitor = substr(sha1($request->session()->getId()), 0, 12);
-        $seen = array_filter((array) \Illuminate\Support\Facades\Cache::get($key, []), fn ($t) => $t > time() - 75);
+        $seen = array_filter((array) Cache::get($key, []), fn ($t) => $t > time() - 75);
         $seen[$visitor] = time();
-        \Illuminate\Support\Facades\Cache::put($key, array_slice($seen, -200, null, true), now()->addMinutes(5));
+        Cache::put($key, array_slice($seen, -200, null, true), now()->addMinutes(5));
 
         return response()->json(['count' => count($seen)]);
     }
@@ -148,8 +153,8 @@ class GrowthController extends Controller
     public function searchByPhoto(Request $request)
     {
         $request->validate(['photo' => 'required|image|max:5120']);
-        $hash = \App\Support\PhotoFingerprint::ofFile($request->file('photo')->getRealPath());
-        $ids = $hash ? \App\Support\PhotoFingerprint::similarIslands($hash) : collect();
+        $hash = PhotoFingerprint::ofFile($request->file('photo')->getRealPath());
+        $ids = $hash ? PhotoFingerprint::similarIslands($hash) : collect();
         $islands = Island::live()->whereIn('id', $ids)->forCards()->with(['country', 'media'])->get()->sortBy(fn (Island $i) => $ids->search($i->id))->values();
 
         return view('growth.photo-search', ['islands' => $islands, 'searched' => true]);
@@ -157,21 +162,21 @@ class GrowthController extends Controller
 
     public function islandValue()
     {
-        return view('growth.island-value', ['countries' => Country::orderBy('name')->get(['code', 'name']), 'types' => \App\Support\IslandVocab::ISLAND_TYPES]);
+        return view('growth.island-value', ['countries' => Country::orderBy('name')->get(['code', 'name']), 'types' => IslandVocab::ISLAND_TYPES]);
     }
 
     /** "What is my island worth?": a range from similar listings' asking prices per hectare, shown at once and kept for a follow-up. */
-    public function requestIslandValue(Request $request, \App\Support\Valuation $valuation)
+    public function requestIslandValue(Request $request, Valuation $valuation)
     {
         $data = $request->validate([
             'name' => 'required|string|max:120', 'email' => 'required|email:rfc|max:160', 'country_code' => 'required|exists:countries,code',
-            'area_ha' => 'required|numeric|min:0.01|max:9999999', 'island_type' => 'nullable|in:'.implode(',', array_keys(\App\Support\IslandVocab::ISLAND_TYPES)),
+            'area_ha' => 'required|numeric|min:0.01|max:9999999', 'island_type' => 'nullable|in:'.implode(',', array_keys(IslandVocab::ISLAND_TYPES)),
             'details' => 'nullable|string|max:2000', 'consent' => 'accepted', 'cf-turnstile-response' => [new Turnstile],
         ]);
         $probe = new Island(['country_code' => $data['country_code'], 'area_ha' => $data['area_ha'], 'island_type' => $data['island_type'] ?? null, 'sale_currency' => 'USD']);
         $probe->id = 0;
         $estimate = $valuation->estimate($probe);
-        \App\Models\ValuationRequest::create(collect($data)->only(['name', 'email', 'country_code', 'area_ha', 'island_type', 'details'])->all()
+        ValuationRequest::create(collect($data)->only(['name', 'email', 'country_code', 'area_ha', 'island_type', 'details'])->all()
             + ['estimate_low' => $estimate['low'] ?? null, 'estimate_high' => $estimate['high'] ?? null]);
 
         return back()->withInput($request->only(['country_code', 'area_ha', 'island_type']))->with('estimate', $estimate ? ['low' => $estimate['low'], 'high' => $estimate['high'], 'count' => $estimate['count']] : false);

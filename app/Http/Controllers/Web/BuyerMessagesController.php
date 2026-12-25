@@ -8,6 +8,7 @@ use App\Models\EmailPreference;
 use App\Models\Enquiry;
 use App\Models\EnquiryStart;
 use App\Models\Island;
+use App\Models\NewsletterSubscriber;
 use App\Models\SurveyAnswer;
 use App\Models\WhatsappSubscriber;
 use App\Rules\Turnstile;
@@ -31,7 +32,7 @@ class BuyerMessagesController extends Controller
         $values = collect(array_keys(EmailPreference::KINDS))->mapWithKeys(fn ($k) => [$k => ! $all && $request->boolean($k)])->all();
         EmailPreference::updateOrCreate(['email' => $email], $values + ['unsubscribed_all_at' => $all ? now() : null]);
         if ($all || ! $values['island_alerts']) {
-            \App\Models\NewsletterSubscriber::where('email', $email)->whereNull('unsubscribed_at')->update(['unsubscribed_at' => now()]);
+            NewsletterSubscriber::where('email', $email)->whereNull('unsubscribed_at')->update(['unsubscribed_at' => now()]);
         }
 
         return back()->with('status', 'Saved. We will only send you what you chose.');
