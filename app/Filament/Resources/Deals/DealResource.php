@@ -2,10 +2,9 @@
 
 namespace App\Filament\Resources\Deals;
 
+use App\Actions\Deals\DraftCaseStudy;
 use App\Filament\Resources\Deals\Pages\ManageDeals;
 use App\Filament\Resources\MailMessages\MailMessageResource;
-use App\Actions\Deals\DraftCaseStudy;
-use Filament\Notifications\Notification;
 use App\Models\Deal;
 use App\Models\Host;
 use App\Models\Island;
@@ -23,6 +22,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;

@@ -6,6 +6,7 @@ use App\Actions\Alerts\HotBuyerAlert;
 use App\Models\CallbackRequest;
 use App\Models\Deal;
 use App\Models\Enquiry;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -17,7 +18,7 @@ class HotBuyers
 {
     public const DAYS = 14;
 
-    /** @return Collection<int, array{kind: string, name: string, phone: ?string, email: ?string, what: string, at: \Illuminate\Support\Carbon, heat: int, link: string}> */
+    /** @return Collection<int, array{kind: string, name: string, phone: ?string, email: ?string, what: string, at: Carbon, heat: int, link: string}> */
     public static function list(int $limit = 10): Collection
     {
         $since = now()->subDays(self::DAYS);
