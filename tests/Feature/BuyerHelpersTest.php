@@ -69,3 +69,9 @@ it('fills the cost calculator from an approved country guide, and links country 
     $this->get(route('guides.show', 'how-to-pay-safely'))->assertOk()->assertSee('escrow');
     expect(Page::where('slug', 'how-to-pay-safely')->value('is_published'))->toBeTrue();
 });
+
+it('offers the site in Russian', function () {
+    expect(config('app.supported_locales'))->toContain('ru');
+    $this->get('/?lang=ru')->assertOk()->assertSee('Русский')->assertSee('lang="ru"', false);
+    $this->get(route('islands.show', $this->island->slug).'?lang=ru')->assertOk()->assertSee(__('See this island before you decide', [], 'ru'));
+});
