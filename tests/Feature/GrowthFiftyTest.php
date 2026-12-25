@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\PushNewIsland;
 use App\Models\Deal;
 use App\Models\EmailPreference;
 use App\Models\Enquiry;
@@ -7,12 +8,14 @@ use App\Models\Host;
 use App\Models\Island;
 use App\Models\IslandPackage;
 use App\Models\Page;
+use App\Models\PushSubscription;
 use App\Models\SurveyAnswer;
 use App\Models\User;
 use App\Models\WhatsappSubscriber;
 use App\Notifications\BuyerNote;
 use App\Settings\IntegrationSettings;
 use App\Settings\PanelSettings;
+use App\Support\BrowserPush;
 use App\Support\FlightTimes;
 use App\Support\PhotoFingerprint;
 use App\Support\SmartSearch;
@@ -183,7 +186,7 @@ it('takes browser sign-ups for new-island notices only once the keys are made an
     $this->postJson('/push/subscribe', $sub)->assertNotFound();
     $this->get('/')->assertDontSee('Tell me about new islands in this browser');
 
-    $keys = App\Support\BrowserPush::makeKeys();
+    $keys = BrowserPush::makeKeys();
     $settings = app(IntegrationSettings::class);
     $settings->push_alerts = true;
     $settings->push_public_key = $keys['publicKey'];
@@ -193,18 +196,18 @@ it('takes browser sign-ups for new-island notices only once the keys are made an
     $this->get('/')->assertSee('Tell me about new islands in this browser');
     $this->postJson('/push/subscribe', $sub)->assertNoContent();
     $this->postJson('/push/subscribe', $sub)->assertNoContent();
-    expect(App\Models\PushSubscription::count())->toBe(1);
+    expect(PushSubscription::count())->toBe(1);
     $this->postJson('/push/subscribe', ['endpoint' => 'http://not-secure.test/x', 'keys' => ['p256dh' => 'a', 'auth' => 'b']])->assertUnprocessable();
 
     $this->postJson('/push/unsubscribe', ['endpoint' => $sub['endpoint']])->assertNoContent();
-    expect(App\Models\PushSubscription::count())->toBe(0);
+    expect(PushSubscription::count())->toBe(0);
 });
 
 it('sends one browser notice when an island goes live, and only when switched on', function () {
-    $push = Mockery::mock(App\Support\BrowserPush::class);
+    $push = Mockery::mock(BrowserPush::class);
     $push->shouldReceive('ready')->andReturn(true);
     $push->shouldReceive('announce')->once()->andReturn(1);
-    app()->instance(App\Support\BrowserPush::class, $push);
+    app()->instance(BrowserPush::class, $push);
 
     $draft = Island::factory()->create(['host_id' => $this->host->id, 'status' => 'pending', 'country_code' => 'PH']);
     $draft->update(['status' => 'live']);
@@ -214,5 +217,5 @@ it('sends one browser notice when an island goes live, and only when switched on
     $settings->save();
     $second = Island::factory()->create(['host_id' => $this->host->id, 'status' => 'pending', 'country_code' => 'PH']);
     $second->update(['status' => 'live']);
-    (new App\Jobs\PushNewIsland($second->id))->handle($push);
+    (new PushNewIsland($second->id))->handle($push);
 });

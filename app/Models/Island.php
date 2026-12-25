@@ -6,6 +6,7 @@ use App\Jobs\AnnounceNewIsland;
 use App\Jobs\NotifyInstantSearchMatches;
 use App\Jobs\NotifyPriceDrop;
 use App\Jobs\NotifySoldIslandAlternatives;
+use App\Jobs\PushNewIsland;
 use App\Notifications\IslandStatusChanged;
 use App\Settings\IntegrationSettings;
 use App\Settings\PanelSettings;
@@ -117,7 +118,7 @@ class Island extends Model implements HasMedia
                     dispatch(new AnnounceNewIsland($island->id))->afterCommit();
                 }
                 if (rescue(fn () => app(IntegrationSettings::class)->push_alerts, false, false)) {
-                    dispatch(new \App\Jobs\PushNewIsland($island->id))->afterCommit();
+                    dispatch(new PushNewIsland($island->id))->afterCommit();
                 }
             }
 

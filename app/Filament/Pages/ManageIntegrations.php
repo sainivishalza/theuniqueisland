@@ -2,7 +2,9 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\PushSubscription;
 use App\Settings\IntegrationSettings;
+use App\Support\BrowserPush;
 use App\Support\Integrations;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -48,12 +50,12 @@ class ManageIntegrations extends SettingsPage
         $keys = Action::make('pushKeys')->label('Make browser notification keys')->color('gray')
             ->requiresConfirmation()->modalDescription('New keys stop notifications to browsers that signed up with the old ones. Make them once, before you switch notifications on.')
             ->action(function () {
-                $made = \App\Support\BrowserPush::makeKeys();
+                $made = BrowserPush::makeKeys();
                 $settings = app(IntegrationSettings::class);
                 $settings->push_public_key = $made['publicKey'];
                 $settings->push_private_key = $made['privateKey'];
                 $settings->save();
-                \App\Models\PushSubscription::query()->delete();
+                PushSubscription::query()->delete();
                 $this->saved['push_private_key'] = true;
                 Notification::make()->title('Keys made')->success()->send();
             });
@@ -112,7 +114,7 @@ class ManageIntegrations extends SettingsPage
                 Toggle::make('whatsapp_broadcast')->label('Send the weekly new-islands message to people who asked for it'),
                 TextInput::make('whatsapp_template')->label('Approved template name')->maxLength(100)->helperText('A template with one text variable for the list of new islands.'),
             ])->columns(2),
-            Section::make('Browser notifications for new islands')->description(fn () => 'Visitors who press "Tell me about new islands" in the site footer get a notice in their browser when an island goes live. First press "Make browser notification keys" above. Browsers signed up: '.\App\Models\PushSubscription::count().'.')->schema([
+            Section::make('Browser notifications for new islands')->description(fn () => 'Visitors who press "Tell me about new islands" in the site footer get a notice in their browser when an island goes live. First press "Make browser notification keys" above. Browsers signed up: '.PushSubscription::count().'.')->schema([
                 Toggle::make('push_alerts')->label('Send a browser notice for each new island')
                     ->helperText(fn () => filled(app(IntegrationSettings::class)->push_public_key) ? 'Keys are made.' : 'Make the keys first.'),
             ]),

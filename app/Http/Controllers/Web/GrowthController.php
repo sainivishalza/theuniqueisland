@@ -6,10 +6,12 @@ use App\Actions\Newsletter\Subscribe;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Island;
+use App\Models\PushSubscription;
 use App\Models\QaSignup;
 use App\Models\ValuationRequest;
 use App\Rules\Turnstile;
 use App\Settings\PanelSettings;
+use App\Support\BrowserPush;
 use App\Support\BuyerGuide;
 use App\Support\IslandVocab;
 use App\Support\PhotoFingerprint;
@@ -145,7 +147,7 @@ class GrowthController extends Controller
     }
 
     /** A browser asks for new-island notifications. Only its push address and keys are kept. */
-    public function pushSubscribe(Request $request, \App\Support\BrowserPush $push)
+    public function pushSubscribe(Request $request, BrowserPush $push)
     {
         abort_unless($push->ready(), 404);
         $data = $request->validate([
@@ -153,7 +155,7 @@ class GrowthController extends Controller
             'keys.p256dh' => ['required', 'string', 'max:200', 'regex:/^[A-Za-z0-9_\-=]+$/'],
             'keys.auth' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9_\-=]+$/'],
         ]);
-        \App\Models\PushSubscription::updateOrCreate(['endpoint' => $data['endpoint']], ['public_key' => $data['keys']['p256dh'], 'auth_token' => $data['keys']['auth'], 'locale' => app()->getLocale()]);
+        PushSubscription::updateOrCreate(['endpoint' => $data['endpoint']], ['public_key' => $data['keys']['p256dh'], 'auth_token' => $data['keys']['auth'], 'locale' => app()->getLocale()]);
 
         return response()->noContent();
     }
@@ -162,7 +164,7 @@ class GrowthController extends Controller
     {
         $endpoint = $request->input('endpoint');
         if (is_string($endpoint)) {
-            \App\Models\PushSubscription::where('endpoint', $endpoint)->delete();
+            PushSubscription::where('endpoint', $endpoint)->delete();
         }
 
         return response()->noContent();
