@@ -12,6 +12,7 @@ use App\Settings\SiteSettings;
 use App\Support\Agent\Outreach;
 use App\Support\ListingGoal;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
@@ -36,6 +37,7 @@ class WeeklySummary extends Command
             ListingGoal::line(),
             'New live listings this week: '.Island::where('status', 'live')->where('published_at', '>=', $from)->count().' | invitations and follow-ups sent: '.AgentDraft::whereIn('source_type', Outreach::TYPES)->where('status', 'sent')->where('reviewed_at', '>=', $from)->count()
                 .' | waiting for you in AI agent: '.AgentDraft::whereIn('status', ['draft', 'handed_off'])->count(),
+            $this->drafts($from),
             '',
             'Visitor numbers are in Google Analytics.',
         ];
@@ -43,5 +45,17 @@ class WeeklySummary extends Command
         $this->info('Sent.');
 
         return self::SUCCESS;
+    }
+
+    /** How good the AI's drafts were: many edited or dropped ones mean it writes badly somewhere. */
+    private function drafts(Carbon $from): string
+    {
+        $reviewed = AgentDraft::where('reviewed_at', '>=', $from)->whereNotIn('source_type', Outreach::TYPES)->get(['status', 'body', 'original_body', 'reviewed_by']);
+        $sent = $reviewed->where('status', 'sent')->whereNotNull('original_body');
+        $unchanged = $sent->filter(fn (AgentDraft $d) => $d->body === $d->original_body)->count();
+        $dropped = $reviewed->where('status', 'discarded');
+
+        return 'AI drafts: sent unchanged: '.$unchanged.' | sent after your edit: '.($sent->count() - $unchanged)
+            .' | dropped by you: '.$dropped->whereNotNull('reviewed_by')->count().' | dropped on their own: '.$dropped->whereNull('reviewed_by')->count();
     }
 }

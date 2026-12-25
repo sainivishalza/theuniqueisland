@@ -78,7 +78,10 @@ class AccountChatMessage
     public static function fileInInbox(AgentChat $chat, string $text, bool $incoming): void
     {
         $chat->loadMissing('user');
-        Conversation::record('site', 'chat:'.$chat->id, $chat->user?->name ?: 'Customer', ($incoming ? 'Customer: ' : 'Team: ').$text, now(), $incoming);
+        $conversation = Conversation::record('site', 'chat:'.$chat->id, $chat->user?->name ?: 'Customer', ($incoming ? 'Customer: ' : 'Team: ').$text, now(), $incoming);
+        if ($incoming) {
+            $conversation->learnBuyer();
+        }
     }
 
     private function handOver(AgentChat $chat, string $reason): void

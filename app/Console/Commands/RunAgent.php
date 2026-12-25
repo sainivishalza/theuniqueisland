@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Actions\Agent\DraftPublicAnswer;
 use App\Actions\Agent\DraftReply;
+use App\Actions\Agent\DropStaleDrafts;
 use App\Models\AgentDraft;
 use App\Models\ChannelMessage;
 use App\Models\Enquiry;
@@ -21,8 +22,10 @@ class RunAgent extends Command
 
     protected $description = 'Draft AI replies to new mail and enquiries (a person approves each one)';
 
-    public function handle(DraftReply $draft, AgentBrain $brain, DraftPublicAnswer $publicAnswer, WhatsApp $whatsapp, Meta $meta): int
+    public function handle(DraftReply $draft, AgentBrain $brain, DraftPublicAnswer $publicAnswer, WhatsApp $whatsapp, Meta $meta, DropStaleDrafts $dropStale): int
     {
+        $dropStale();
+
         if (! config('agent.enabled') || ! $brain->configured()) {
             $this->info('The agent is off or has no AI provider.');
 

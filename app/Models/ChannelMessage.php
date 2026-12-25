@@ -19,4 +19,13 @@ class ChannelMessage extends Model
     {
         return $this->belongsTo(Conversation::class);
     }
+
+    protected static function booted(): void
+    {
+        static::created(function (self $message): void {
+            if ($message->direction === 'in') {
+                $message->conversation?->learnBuyer();
+            }
+        });
+    }
 }

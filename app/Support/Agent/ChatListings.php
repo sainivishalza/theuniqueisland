@@ -64,7 +64,8 @@ class ChatListings
         return ['block' => $block, 'amounts' => $amounts];
     }
 
-    private function names(Country $country, string $text): bool
+    /** Whether the text names the country, in any of the site's languages. */
+    public function names(Country $country, string $text): bool
     {
         $names = [$country->getRawOriginal('name'), $this->english($country)];
         foreach (config('app.supported_locales') as $locale) {

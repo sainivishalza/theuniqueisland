@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Agent\BuyerDetails;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,7 +16,7 @@ class Conversation extends Model
 
     public const ICONS = ['email' => 'heroicon-o-envelope', 'whatsapp' => 'heroicon-o-chat-bubble-left-ellipsis', 'facebook' => 'heroicon-o-hand-thumb-up', 'instagram' => 'heroicon-o-camera', 'deal' => 'heroicon-o-users', 'site' => 'heroicon-o-chat-bubble-oval-left'];
 
-    protected $fillable = ['channel', 'contact_key', 'contact_name', 'host_id', 'last_preview', 'last_message_at', 'unread'];
+    protected $fillable = ['channel', 'contact_key', 'contact_name', 'host_id', 'last_preview', 'last_message_at', 'unread', 'buyer_country', 'buyer_budget', 'buyer_wants'];
 
     protected function casts(): array
     {
@@ -97,6 +98,29 @@ class Conversation extends Model
         // reorder(): the relation is oldest-first, which would hand back the oldest messages instead of the latest.
         return $this->channelMessages()->reorder()->latest('sent_at')->latest('id')->limit($limit)->get()->reverse()
             ->map(fn (ChannelMessage $m) => ['direction' => $m->direction, 'kind' => $m->kind, 'subject' => null, 'body' => $m->body, 'at' => $m->sent_at])->values()->all();
+    }
+
+    /** Saves what they said they want (country, budget, buy or rent) from their chat messages. */
+    public function learnBuyer(): void
+    {
+        $texts = match ($this->channel) {
+            'whatsapp', 'facebook', 'instagram' => $this->channelMessages()->where('direction', 'in')->reorder()->latest('sent_at')->latest('id')->limit(30)->pluck('body'),
+            'site' => collect(AgentChat::find($this->chatId())?->messages ?? [])->where('role', 'user')->pluck('text')->reverse()->take(30),
+            default => null,
+        };
+        if ($texts?->isNotEmpty()) {
+            $this->update(array_filter(app(BuyerDetails::class)->read($texts)));
+        }
+    }
+
+    /** "Philippines · to buy · budget $500k", or null when they have said none of it. */
+    public function buyerSummary(): ?string
+    {
+        return implode(' · ', array_filter([
+            $this->buyer_country ? (\Locale::getDisplayRegion('-'.$this->buyer_country, 'en') ?: $this->buyer_country) : null,
+            $this->buyer_wants ? 'to '.$this->buyer_wants : null,
+            $this->buyer_budget ? 'budget '.$this->buyer_budget : null,
+        ])) ?: null;
     }
 
     /** Their address or number. Null when all we hold is the channel's own code (dm:123), which means nothing to a reader. */

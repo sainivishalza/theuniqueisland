@@ -103,7 +103,7 @@ class TaskResource extends Resource
     private static function about(Task $task): ?string
     {
         return match (true) {
-            $task->conversation !== null => Conversation::CHANNELS[$task->conversation->channel] ?? $task->conversation->channel,
+            $task->conversation !== null => implode(' · ', array_filter([Conversation::CHANNELS[$task->conversation->channel] ?? $task->conversation->channel, $task->conversation->buyerSummary()])),
             $task->deal !== null => 'Buyer, deal #'.$task->deal_id,
             $task->host !== null => 'Broker',
             default => null,

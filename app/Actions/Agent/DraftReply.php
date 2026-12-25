@@ -10,11 +10,13 @@ use App\Models\Enquiry;
 use App\Models\Host;
 use App\Models\Island;
 use App\Models\MailMessage;
+use App\Models\Task;
 use App\Support\Agent\AgentBrain;
 use App\Support\Agent\AgentContext;
 use App\Support\Agent\AgentLog;
 use App\Support\Agent\AgentUnavailable;
 use App\Support\Agent\Guardrails;
+use App\Support\Agent\ShortMessage;
 use App\Support\EnquiryScreening;
 use Illuminate\Support\Str;
 
@@ -74,6 +76,12 @@ class DraftReply
         if ($message->direction !== 'in' || ! $conversation || $this->drafted($conversation->channel, $message->id)) {
             return null;
         }
+        if (ShortMessage::textless($message->body)) {
+            return $this->leaveToPerson($message, $conversation);
+        }
+        if (ShortMessage::greeting($message->body) && ! $conversation->channelMessages()->where('direction', 'out')->where('sent_at', '>=', now()->subDays(30))->exists()) {
+            return $this->greet($message, $conversation);
+        }
         if ($this->isSpam($message->body)) {
             AgentDraft::create(['source_type' => $conversation->channel, 'source_id' => $message->id, 'conversation_id' => $conversation->id, 'incoming' => Str::limit($message->body, 20000, ''), 'status' => 'discarded', 'handoff_reason' => 'Held as spam: it looks like a scam or an advert.']);
             AgentLog::record('spam_held', $message);
@@ -85,6 +93,33 @@ class DraftReply
         $label = Conversation::CHANNELS[$conversation->channel] ?? $conversation->channel;
         $draft = $this->run($conversation->channel, $message->id, null, $conversation->contact_name, $label.' message', $message->body, 'buyer or visitor writing on '.$label.' (keep the reply short, like a chat message, and leave out the signature)', null, null, null, $thread);
         $draft?->update(['conversation_id' => $conversation->id]);
+
+        return $draft;
+    }
+
+    /** A reel, photo or sticker on its own: no draft and no AI, only one open task for the person. */
+    private function leaveToPerson(ChannelMessage $message, Conversation $conversation): AgentDraft
+    {
+        $draft = AgentDraft::create(['source_type' => $conversation->channel, 'source_id' => $message->id, 'conversation_id' => $conversation->id,
+            'incoming' => Str::limit($message->body, 20000, ''), 'status' => 'discarded', 'handoff_reason' => 'No words to answer: left to you as a task.']);
+        $answered = $conversation->channelMessages()->where('direction', 'out')->where('sent_at', '>=', $message->sent_at)->exists();
+        if (! $answered && ! Task::whereNull('done_at')->where('conversation_id', $conversation->id)->exists()) {
+            $what = str_starts_with($message->body, 'Reel: ') ? 'Sent a reel' : 'Sent something without words';
+            Task::create(['title' => Str::limit('Reply to '.$conversation->label(), 200, ''), 'note' => $what.', open it.', 'conversation_id' => $conversation->id, 'due_on' => today()]);
+        }
+
+        return $draft;
+    }
+
+    /** A bare hello gets the same three questions every time; it waits for approval like any draft. */
+    private function greet(ChannelMessage $message, Conversation $conversation): AgentDraft
+    {
+        $base = ['source_type' => $conversation->channel, 'source_id' => $message->id, 'conversation_id' => $conversation->id, 'incoming' => $message->body];
+        if (AgentDraft::where('conversation_id', $conversation->id)->where('status', 'draft')->exists()) {
+            return AgentDraft::create($base + ['status' => 'discarded', 'handoff_reason' => 'A reply to them is already waiting for you.']);
+        }
+        $draft = AgentDraft::create($base + ['status' => 'draft', 'intent' => 'general', 'body' => ShortMessage::GREETING_REPLY, 'original_body' => ShortMessage::GREETING_REPLY]);
+        AgentLog::record('drafted', $draft, ['source' => $conversation->channel]);
 
         return $draft;
     }

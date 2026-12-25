@@ -1,11 +1,15 @@
 <?php
 
+use App\Actions\Agent\DraftReply;
+use App\Actions\Agent\DropStaleDrafts;
 use App\Actions\Mail\BrokerMail;
 use App\Filament\Resources\AgentDrafts\Pages\ManageAgentDrafts;
 use App\Filament\Resources\AiProviders\Pages\ManageAiProviders;
 use App\Models\AgentChat;
 use App\Models\AgentDraft;
 use App\Models\AiProvider;
+use App\Models\ChannelMessage;
+use App\Models\Conversation;
 use App\Models\Deal;
 use App\Models\Enquiry;
 use App\Models\Island;
@@ -13,16 +17,19 @@ use App\Models\MailMessage;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\DealNeedsYou;
+use App\Settings\SiteSettings;
 use App\Support\Agent\AgentAnswer;
 use App\Support\Agent\AgentBrain;
 use App\Support\Agent\AgentUnavailable;
 use App\Support\Agent\Guardrails;
 use App\Support\Agent\OpenAiCompatibleBrain;
+use App\Support\Agent\ShortMessage;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
@@ -275,4 +282,68 @@ it('tries the next provider when one is over its limit, and records which one an
 
     Livewire::actingAs($this->admin)->test(ManageAiProviders::class)->callTableAction('test', $second);
     expect((new OpenAiCompatibleBrain)->test($first))->toBe('over its limit (HTTP 429)');
+});
+
+function chatFrom(string $body, string $key = 'dm:9'): ChannelMessage
+{
+    $conversation = Conversation::record('facebook', $key, 'Ana', $body, now(), true);
+
+    return ChannelMessage::create(['conversation_id' => $conversation->id, 'direction' => 'in', 'body' => $body, 'sent_at' => now()]);
+}
+
+it('writes no draft for a message with no words, only one task', function () {
+    app(DraftReply::class)->forChannelMessage(chatFrom('Reel: https://www.instagram.com/reel/abc/'));
+    app(DraftReply::class)->forChannelMessage(chatFrom('[attachment or removed message: open Facebook to see it]'));
+
+    expect(AgentDraft::where('status', 'discarded')->count())->toBe(2)->and($this->brain->prompts)->toBeEmpty()
+        ->and(Task::sole()->note)->toBe('Sent a reel, open it.');
+    Notification::assertNothingSent();
+});
+
+it('answers a bare hello with the three questions, without the AI, and waits for approval', function () {
+    $draft = app(DraftReply::class)->forChannelMessage(chatFrom('Hello!'));
+    app(DraftReply::class)->forChannelMessage(chatFrom('hi'));
+
+    expect($draft->status)->toBe('draft')->and($draft->body)->toContain('budget')->and($this->brain->prompts)->toBeEmpty()
+        ->and(AgentDraft::where('status', 'draft')->count())->toBe(1)
+        ->and(ShortMessage::greeting('Hello, is the island still for sale?'))->toBeFalse()
+        ->and(ShortMessage::textless('Is this it? https://example.test'))->toBeFalse();
+});
+
+it('drops a draft after you answer yourself, or after a week, but not before', function () {
+    $answered = app(DraftReply::class)->forChannelMessage(chatFrom('Hello', 'dm:1'));
+    $old = app(DraftReply::class)->forChannelMessage(chatFrom('Hello', 'dm:2'));
+    $fresh = app(DraftReply::class)->forChannelMessage(chatFrom('Hello', 'dm:3'));
+    $old->forceFill(['created_at' => now()->subDays(8)])->save();
+    ChannelMessage::create(['conversation_id' => $answered->conversation_id, 'direction' => 'out', 'body' => 'Hi Ana', 'sent_at' => now()->addMinute()]);
+
+    expect(app(DropStaleDrafts::class)())->toBe(2)
+        ->and($answered->fresh()->handoff_reason)->toContain('already answered')
+        ->and($old->fresh()->handoff_reason)->toContain('7 days')
+        ->and($fresh->fresh()->status)->toBe('draft');
+});
+
+it('saves the country, budget and buy or rent a buyer mentions', function () {
+    chatFrom('I want to buy an island in the Philippines');
+    $conversation = chatFrom('My budget is USD 500k')->conversation;
+
+    expect($conversation->fresh()->buyerSummary())->toBe('Philippines · to buy · budget USD 500k');
+
+    chatFrom('Call me on +63 917 123 4567');
+    expect($conversation->fresh()->buyer_budget)->toBe('USD 500k');
+});
+
+it('tells the owner in the weekly summary how many drafts were sent unchanged, edited or dropped', function () {
+    app(SiteSettings::class)->fill(['contact_email' => 'owner@example.test'])->save();
+    foreach ([['sent', 'a', 'a', $this->admin->id], ['sent', 'b', 'a', $this->admin->id], ['discarded', 'a', 'a', $this->admin->id], ['discarded', 'a', 'a', null]] as $i => [$status, $body, $original, $by]) {
+        AgentDraft::create(['source_type' => 'mail', 'source_id' => $i + 1, 'status' => $status, 'body' => $body, 'original_body' => $original, 'reviewed_by' => $by, 'reviewed_at' => now()]);
+    }
+    $text = '';
+    Mail::shouldReceive('raw')->once()->andReturnUsing(function (string $body) use (&$text) {
+        $text = $body;
+    });
+
+    $this->artisan('summary:weekly')->assertSuccessful();
+
+    expect($text)->toContain('AI drafts: sent unchanged: 1 | sent after your edit: 1 | dropped by you: 1 | dropped on their own: 1');
 });
