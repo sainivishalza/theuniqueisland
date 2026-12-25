@@ -32,6 +32,24 @@ class AgentChatController extends Controller
             'island_id' => ! empty($data['island']) ? Island::live()->where('slug', $data['island'])->value('id') : null,
         ]);
 
-        return response()->json(['token' => $chat->token] + $reply($chat, $data['message']))->header('Cache-Control', 'no-store');
+        $result = $reply($chat, $data['message']);
+
+        return response()->json(['token' => $chat->token] + $result + ['cards' => $this->cards((string) $result['reply'])])->header('Cache-Control', 'no-store');
+    }
+
+    /** A small card with a photo for each of our listings the answer names. */
+    private function cards(string $reply): array
+    {
+        preg_match_all('#/island/([a-z0-9-]+)#', $reply, $found);
+        if ($found[1] === []) {
+            return [];
+        }
+
+        return Island::live()->where('is_private', false)->whereIn('slug', array_unique($found[1]))->with('media')->limit(3)->get()->map(fn (Island $island) => [
+            'title' => $island->title,
+            'url' => route('islands.show', $island->slug, false),
+            'price' => $island->sale_price > 0 ? $island->sale_currency.' '.number_format((float) $island->sale_price) : null,
+            'photo' => $island->getFirstMediaUrl('photos', 'thumb') ?: null,
+        ])->all();
     }
 }

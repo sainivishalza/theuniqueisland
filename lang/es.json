@@ -743,7 +743,6 @@
  "Our team has this chat now and will answer here.": "Nuestro equipo tiene ahora este chat y responderá aquí.",
  "Our team is away right now. The assistant still answers, and a person replies when the office opens.": "Nuestro equipo no está disponible ahora. El asistente sigue respondiendo y una persona te contestará cuando abra la oficina.",
  "Our team visited or independently confirmed the island on this date": "Nuestro equipo visitó o confirmó la isla de forma independiente en esta fecha",
- "Our team will take this from here. Please write your email address below and they will reply to you.": "Nuestro equipo se encargará a partir de aquí. Escriba abajo su dirección de correo y le responderán.",
  "Over :n years": "En :n años",
  "Over USD 5 million": "Más de 5 millones USD",
  "Overview": "Resumen",
@@ -1384,5 +1383,12 @@
  "within": "dentro",
  "years": "años",
  "your islands are featured": "sus islas están destacadas",
- "· verified: completed an enquiry with the host": "· verificada: completó una consulta con el anfitrión"
+ "· verified: completed an enquiry with the host": "· verificada: completó una consulta con el anfitrión",
+ "Our team will take this from here. Please write your email address or WhatsApp number below and they will reply to you.": "Nuestro equipo se encarga a partir de aquí. Escriba abajo su correo o su número de WhatsApp y le responderán.",
+ "What is the price?": "¿Cuál es el precio?",
+ "How do I get there?": "¿Cómo se llega?",
+ "Can a foreigner buy it?": "¿Puede comprarla un extranjero?",
+ "Which islands do you have?": "¿Qué islas tienen?",
+ "How does buying work?": "¿Cómo es el proceso de compra?",
+ "Can a foreigner buy an island?": "¿Puede un extranjero comprar una isla?"
 }

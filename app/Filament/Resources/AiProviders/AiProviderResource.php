@@ -62,6 +62,7 @@ class AiProviderResource extends Resource
                 ->helperText(fn (?AiProvider $record) => filled($record?->api_key) ? 'Saved key ends in '.$record->maskedKey().'. Leave empty to keep it.'
                     : 'Stored encrypted. You will not see it again.'.(($page = $record?->keyPage()) ? ' Get a key at '.$page : '')),
             Toggle::make('is_active')->label('In use')->default(true),
+            Toggle::make('chat_only')->label('Keep for the chat box')->helperText('Written drafts do not use it, so they cannot use up the chat\'s allowance.'),
         ]);
     }
 
@@ -73,6 +74,8 @@ class AiProviderResource extends Resource
                 TextColumn::make('name'), TextColumn::make('model'),
                 TextColumn::make('key')->label('Key')->state(fn (AiProvider $r) => filled($r->api_key) ? $r->maskedKey() : 'Add your key'),
                 IconColumn::make('is_active')->label('In use')->boolean(),
+                IconColumn::make('chat_only')->label('Chat only')->boolean(),
+                TextColumn::make('paused_until')->label('Resting until')->state(fn (AiProvider $r) => $r->paused_until?->isFuture() ? $r->paused_until->diffForHumans() : null)->placeholder('-'),
                 TextColumn::make('last_ok_at')->label('Last worked')->since()->placeholder('Never'),
                 TextColumn::make('last_error')->label('Last problem')->description(fn (AiProvider $r) => $r->last_error_at?->diffForHumans())->placeholder('-'),
             ])

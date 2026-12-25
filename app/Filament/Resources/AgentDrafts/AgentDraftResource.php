@@ -4,6 +4,7 @@ namespace App\Filament\Resources\AgentDrafts;
 
 use App\Actions\Agent\SendDraft;
 use App\Filament\Resources\AgentDrafts\Pages\ManageAgentDrafts;
+use App\Models\AgentChat;
 use App\Models\AgentDraft;
 use App\Support\Agent\Outreach;
 use App\Support\Agent\OutreachNotAllowed;
@@ -125,6 +126,13 @@ class AgentDraftResource extends Resource
                     }),
                 Action::make('drop')->label('Drop')->icon('heroicon-o-x-mark')->color('gray')->visible($open)
                     ->action(fn (AgentDraft $r) => $r->update(['status' => 'discarded', 'reviewed_by' => auth()->id(), 'reviewed_at' => now()])),
+                Action::make('giveBack')->label('Give the chat back to the AI')->icon('heroicon-o-arrow-uturn-left')->color('gray')->requiresConfirmation()
+                    ->visible(fn (AgentDraft $r) => $r->source_type === 'chat' && AgentChat::whereKey($r->source_id)->whereNotNull('handed_off_at')->exists())
+                    ->action(function (AgentDraft $r) {
+                        AgentChat::whereKey($r->source_id)->update(['handed_off_at' => null]);
+                        $r->update(['status' => 'discarded', 'reviewed_by' => auth()->id(), 'reviewed_at' => now()]);
+                        Notification::make()->title('The AI will answer this visitor\'s next message.')->success()->send();
+                    }),
                 Action::make('resume')->label('Let the agent reply on this deal again')->icon('heroicon-o-arrow-path')->color('gray')
                     ->visible(fn (AgentDraft $r) => (bool) $r->deal?->agent_paused_at)->requiresConfirmation()
                     ->action(fn (AgentDraft $r) => $r->deal->update(['agent_paused_at' => null])),

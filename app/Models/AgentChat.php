@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** One visitor's conversation with the chat box. Messages are plain text, kept as [{role, text}]. */
 class AgentChat extends Model
 {
-    protected $fillable = ['token', 'user_id', 'island_id', 'messages', 'email', 'handed_off_at'];
+    protected $fillable = ['token', 'user_id', 'island_id', 'messages', 'email', 'phone', 'handed_off_at'];
 
     protected function casts(): array
     {

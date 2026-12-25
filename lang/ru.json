@@ -743,7 +743,6 @@
  "Our team has this chat now and will answer here.": "Теперь этим чатом занимается наша команда, она ответит здесь.",
  "Our team is away right now. The assistant still answers, and a person replies when the office opens.": "Наша команда сейчас не на месте. Ассистент продолжает отвечать, а сотрудник ответит, когда откроется офис.",
  "Our team visited or independently confirmed the island on this date": "Наша команда посетила остров или независимо подтвердила данные в эту дату",
- "Our team will take this from here. Please write your email address below and they will reply to you.": "Дальше этим займётся наша команда. Укажите ниже свой адрес электронной почты, и вам ответят.",
  "Over :n years": "Более :n лет",
  "Over USD 5 million": "Более 5 млн USD",
  "Overview": "Обзор",
@@ -1384,5 +1383,12 @@
  "within": "в пределах",
  "years": "лет",
  "your islands are featured": "ваши острова в рекомендуемых",
- "· verified: completed an enquiry with the host": "· проверено: запрос к владельцу завершён"
+ "· verified: completed an enquiry with the host": "· проверено: запрос к владельцу завершён",
+ "Our team will take this from here. Please write your email address or WhatsApp number below and they will reply to you.": "Дальше вам поможет наша команда. Напишите ниже свой email или номер WhatsApp, и вам ответят.",
+ "What is the price?": "Какая цена?",
+ "How do I get there?": "Как туда добраться?",
+ "Can a foreigner buy it?": "Может ли иностранец купить его?",
+ "Which islands do you have?": "Какие острова у вас есть?",
+ "How does buying work?": "Как проходит покупка?",
+ "Can a foreigner buy an island?": "Может ли иностранец купить остров?"
 }

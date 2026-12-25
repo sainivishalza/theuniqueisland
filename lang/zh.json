@@ -743,7 +743,6 @@
  "Our team has this chat now and will answer here.": "我们的团队已接手此对话，并将在这里回复。",
  "Our team is away right now. The assistant still answers, and a person replies when the office opens.": "我们的团队暂时不在。助手仍会回复，办公时间开始后会有专人答复您。",
  "Our team visited or independently confirmed the island on this date": "我们的团队在此日期实地考察或独立确认了该岛",
- "Our team will take this from here. Please write your email address below and they will reply to you.": "接下来由我们的团队处理。请在下方填写您的电子邮箱，他们会回复您。",
  "Over :n years": ":n 年合计",
  "Over USD 5 million": "500万美元以上",
  "Overview": "概览",
@@ -1384,5 +1383,12 @@
  "within": "处于",
  "years": "年",
  "your islands are featured": "您的岛屿已设为精选",
- "· verified: completed an enquiry with the host": "· 已核实:已与房东完成咨询"
+ "· verified: completed an enquiry with the host": "· 已核实:已与房东完成咨询",
+ "Our team will take this from here. Please write your email address or WhatsApp number below and they will reply to you.": "接下来由我们的团队处理。请在下方填写您的邮箱或 WhatsApp 号码，我们会回复您。",
+ "What is the price?": "价格是多少？",
+ "How do I get there?": "怎么去那里？",
+ "Can a foreigner buy it?": "外国人可以购买吗？",
+ "Which islands do you have?": "你们有哪些岛屿？",
+ "How does buying work?": "购买流程是怎样的？",
+ "Can a foreigner buy an island?": "外国人可以购买岛屿吗？"
 }

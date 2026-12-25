@@ -743,7 +743,6 @@
  "Our team has this chat now and will answer here.": "فريقنا يتولى هذه المحادثة الآن وسيجيب هنا.",
  "Our team is away right now. The assistant still answers, and a person replies when the office opens.": "فريقنا غير متاح حاليًا. لا يزال المساعد يجيب، وسيرد عليك أحد موظفينا عند فتح المكتب.",
  "Our team visited or independently confirmed the island on this date": "زار فريقنا الجزيرة أو أكّدها بشكل مستقل في هذا التاريخ",
- "Our team will take this from here. Please write your email address below and they will reply to you.": "سيتولى فريقنا الأمر من هنا. يرجى كتابة بريدك الإلكتروني أدناه وسيردون عليك.",
  "Over :n years": "على مدى :n سنوات",
  "Over USD 5 million": "أكثر من 5 ملايين دولار",
  "Overview": "نظرة عامة",
@@ -1384,5 +1383,12 @@
  "within": "ضمن",
  "years": "سنوات",
  "your islands are featured": "جزرك مميزة",
- "· verified: completed an enquiry with the host": "· موثّق: أكمل استفساراً مع المضيف"
+ "· verified: completed an enquiry with the host": "· موثّق: أكمل استفساراً مع المضيف",
+ "Our team will take this from here. Please write your email address or WhatsApp number below and they will reply to you.": "سيتولى فريقنا الأمر من هنا. اكتب بريدك الإلكتروني أو رقم واتساب أدناه وسيردون عليك.",
+ "What is the price?": "ما هو السعر؟",
+ "How do I get there?": "كيف أصل إلى هناك؟",
+ "Can a foreigner buy it?": "هل يمكن لأجنبي شراؤها؟",
+ "Which islands do you have?": "ما الجزر المتوفرة لديكم؟",
+ "How does buying work?": "كيف تتم عملية الشراء؟",
+ "Can a foreigner buy an island?": "هل يمكن لأجنبي شراء جزيرة؟"
 }

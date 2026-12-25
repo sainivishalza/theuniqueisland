@@ -743,7 +743,6 @@
  "Our team has this chat now and will answer here.": "अब यह चैट हमारी टीम के पास है और वह यहीं जवाब देगी।",
  "Our team is away right now. The assistant still answers, and a person replies when the office opens.": "हमारी टीम अभी उपलब्ध नहीं है। असिस्टेंट फिर भी जवाब देता है, और ऑफ़िस खुलने पर कोई व्यक्ति जवाब देगा।",
  "Our team visited or independently confirmed the island on this date": "हमारी टीम ने इस तारीख को द्वीप का दौरा किया या स्वतंत्र रूप से इसकी पुष्टि की",
- "Our team will take this from here. Please write your email address below and they will reply to you.": "अब हमारी टीम इसे आगे संभालेगी। कृपया नीचे अपना ईमेल पता लिखें, टीम आपको जवाब देगी।",
  "Over :n years": ":n साल में",
  "Over USD 5 million": "USD 5 मिलियन से ज़्यादा",
  "Overview": "ओवरव्यू",
@@ -1384,5 +1383,12 @@
  "within": "के भीतर",
  "years": "साल",
  "your islands are featured": "आपके द्वीप फ़ीचर्ड हैं",
- "· verified: completed an enquiry with the host": "· सत्यापित: होस्ट के साथ पूछताछ पूरी की"
+ "· verified: completed an enquiry with the host": "· सत्यापित: होस्ट के साथ पूछताछ पूरी की",
+ "Our team will take this from here. Please write your email address or WhatsApp number below and they will reply to you.": "आगे हमारी टीम संभालेगी। नीचे अपना ईमेल या WhatsApp नंबर लिखें, वे आपको जवाब देंगे।",
+ "What is the price?": "कीमत क्या है?",
+ "How do I get there?": "वहाँ कैसे पहुँचें?",
+ "Can a foreigner buy it?": "क्या कोई विदेशी इसे खरीद सकता है?",
+ "Which islands do you have?": "आपके पास कौन से आइलैंड हैं?",
+ "How does buying work?": "खरीदने की प्रक्रिया क्या है?",
+ "Can a foreigner buy an island?": "क्या कोई विदेशी आइलैंड खरीद सकता है?"
 }
