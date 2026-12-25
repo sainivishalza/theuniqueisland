@@ -12,6 +12,7 @@ use App\Settings\SiteSettings;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 
 uses(RefreshDatabase::class);
@@ -56,7 +57,7 @@ it('switches a host to a plan without the featured spot at once, with no invoice
     $host->refresh();
     expect($host->plan_id)->toBe($pro->id)->and($host->plan_ends_at)->toBeNull()->and(PlanRequest::first()->status)->toBe('activated');
     Notification::assertSentTo($host->user, PlanActivated::class);
-    Notification::assertNothingSentTo(new Illuminate\Notifications\AnonymousNotifiable, PlanRequested::class);
+    Notification::assertNothingSentTo(new AnonymousNotifiable, PlanRequested::class);
 });
 
 it('sends a featured plan to the team to switch on free, and the email asks for no invoice', function () {
@@ -71,7 +72,7 @@ it('sends a featured plan to the team to switch on free, and the email asks for 
 
     expect(PlanRequest::first()->status)->toBe('pending')->and($host->fresh()->plan_id)->toBeNull();
     Notification::assertSentOnDemand(PlanRequested::class, function ($n) {
-        $text = (string) $n->toMail(new Illuminate\Notifications\AnonymousNotifiable)->render();
+        $text = (string) $n->toMail(new AnonymousNotifiable)->render();
 
         return str_contains($text, 'there is no invoice') && ! str_contains($text, 'USD');
     });

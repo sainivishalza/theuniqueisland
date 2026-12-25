@@ -5,12 +5,13 @@ namespace App\Http\Controllers\Web;
 use App\Actions\Islands\SearchIslands;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
+use App\Models\CountryGuide;
 use App\Models\Host;
 use App\Models\Island;
 use App\Models\Page;
 use App\Support\Currency;
-use App\Models\CountryGuide;
 use App\Support\IslandVocab;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -125,9 +126,9 @@ class CountryController extends Controller
     /**
      * The regions of a country with enough live islands for a page of their own, most islands first.
      *
-     * @return \Illuminate\Support\Collection<int, array{name: string, slug: string, count: int}>
+     * @return Collection<int, array{name: string, slug: string, count: int}>
      */
-    public static function regions(Country $country): \Illuminate\Support\Collection
+    public static function regions(Country $country): Collection
     {
         return Island::live()->where('country_code', $country->code)->whereNotNull('region')->where('region', '!=', '')
             ->selectRaw('region, count(*) as total')->groupBy('region')->having('total', '>=', self::REGION_MIN)->orderByDesc('total')->orderBy('region')->get()

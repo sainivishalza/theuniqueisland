@@ -3,8 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Actions\Islands\SearchIslands;
-use App\Http\Controllers\Web\IslandController;
 use App\Http\Controllers\Web\CountryController;
+use App\Http\Controllers\Web\IslandController;
 use App\Models\Country;
 use App\Models\CountryGuide;
 use App\Models\Host;

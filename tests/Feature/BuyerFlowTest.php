@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Alerts\HotBuyerAlert;
 use App\Models\CallbackRequest;
 use App\Models\Deal;
 use App\Models\DealMessage;
@@ -13,6 +14,7 @@ use Database\Seeders\CountrySeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
@@ -29,7 +31,7 @@ beforeEach(function () {
     $this->island = Island::factory()->create(['status' => 'live', 'country_code' => 'PH', 'region' => 'Palawan', 'title' => ['en' => 'Coral Key'], 'listing_type' => 'sale', 'sale_price' => 450000, 'sale_currency' => 'USD', 'published_at' => now()]);
 });
 
-function hotAlerts(): Illuminate\Support\Collection
+function hotAlerts(): Collection
 {
     return Notification::sent(new AnonymousNotifiable, HotBuyerFound::class);
 }
@@ -58,11 +60,11 @@ it('always alerts about an offer, once, and never about a report or a held scam 
     Notification::assertSentOnDemandTimes(HotBuyerFound::class, 1);
 
     $enquiry = Enquiry::latest('id')->first();
-    app(App\Actions\Alerts\HotBuyerAlert::class)->enquiry($enquiry);
+    app(HotBuyerAlert::class)->enquiry($enquiry);
     Notification::assertSentOnDemandTimes(HotBuyerFound::class, 1); // the same offer does not alert twice
 
     $report = Enquiry::create(['island_id' => $this->island->id, 'type' => 'report', 'name' => 'X', 'email' => 'x@example.test', 'message' => 'This listing looks wrong to me, please check it.', 'offer_amount' => 1, 'offer_currency' => 'USD']);
-    expect(app(App\Actions\Alerts\HotBuyerAlert::class)->enquiry($report))->toBeFalse();
+    expect(app(HotBuyerAlert::class)->enquiry($report))->toBeFalse();
 });
 
 it('alerts about a call-back about buying, and when a deal reaches the offer stage, and can be switched off', function () {
