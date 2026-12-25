@@ -39,7 +39,7 @@ Reply with one JSON object only:
  "missing": ["<facts a buyer will ask about that the details do not give>"]}
 TXT;
 
-    private const LOCALES = ['es', 'fr', 'fil', 'zh', 'ar', 'ru'];
+    private const LOCALES = ['es', 'fr', 'fil', 'zh', 'ar', 'ru', 'hi', 'de', 'pt', 'it'];
 
     public function __construct(private AgentBrain $brain, private Guardrails $guard) {}
 
