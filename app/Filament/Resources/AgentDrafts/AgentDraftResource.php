@@ -8,6 +8,7 @@ use App\Models\AgentChat;
 use App\Models\AgentDraft;
 use App\Support\Agent\Outreach;
 use App\Support\Agent\OutreachNotAllowed;
+use App\Support\Agent\Tidy;
 use App\Support\ListingGoal;
 use App\Support\ReplyTime;
 use BackedEnum;
@@ -105,7 +106,7 @@ class AgentDraftResource extends Resource
                     ->fillForm(fn (AgentDraft $r) => ['subject' => $r->subject, 'body' => $r->body])
                     ->schema([
                         TextInput::make('subject')->required()->maxLength(200),
-                        Textarea::make('body')->label('Reply')->rows(14)->required()->maxLength(10000)
+                        Textarea::make('body')->label('Reply')->rows(14)->required()->maxLength(10000)->hintAction(Tidy::button())
                             ->helperText('Read it as if you wrote it. Nothing goes until you press Send.'),
                     ])
                     ->modalSubmitActionLabel('Send')

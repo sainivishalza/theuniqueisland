@@ -100,6 +100,8 @@ class ManageIntegrations extends SettingsPage
             Section::make('Telegram island alerts')->description('Make a public Telegram channel, add your bot to it as an admin, and enter the bot token from @BotFather and the channel (for example @theuniqueisland). Each new island is posted there; visitors who join the channel get them.')->schema([
                 Toggle::make('telegram_alerts')->label('Post each new island to the Telegram channel')->columnSpanFull(),
                 $secret('telegram_token', 'Bot token'),
+                Toggle::make('morning_telegram')->label('Send me the morning message on Telegram too')->columnSpanFull(),
+                TextInput::make('telegram_owner_chat')->label('My own Telegram chat ID')->maxLength(40)->helperText('Write to your bot once, then ask @userinfobot for your number. Not the public channel.'),
                 TextInput::make('telegram_chat')->label('Channel')->maxLength(100),
             ])->columns(2),
             Section::make('Pinterest and LinkedIn')->description('Posts are drafted under Social posts like Facebook and Instagram, and go out only after you approve each one.')->schema([

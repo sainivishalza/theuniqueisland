@@ -50,6 +50,10 @@ class IntegrationSettings extends Settings
 
     public bool $indexnow;
 
+    public bool $morning_telegram;
+
+    public ?string $telegram_owner_chat;
+
     public ?string $push_public_key;
 
     public ?string $push_private_key;

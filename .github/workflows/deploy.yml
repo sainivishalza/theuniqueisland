@@ -1,0 +1,59 @@
+# One button: GitHub, Actions, Deploy, "Run workflow". Deploys the main branch, so the laptop does not have to be on.
+# It does nothing until these repository secrets exist (Settings, Secrets and variables, Actions):
+#   DEPLOY_SSH_KEY (a private key the server accepts), DEPLOY_KNOWN_HOSTS (output of: ssh-keyscan -p PORT HOST),
+#   DEPLOY_HOST, DEPLOY_PORT, DEPLOY_USER, DEPLOY_PATH, DEPLOY_PUBLIC (only if public_html is separate).
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-live
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, intl, gd, exif, zip, pdo_sqlite, sqlite3, bcmath
+          coverage: none
+
+      - name: Install PHP packages for the tests
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Set up SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$KEY" || { echo "DEPLOY_SSH_KEY is not set."; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+
+      - name: Back up the database, then deploy
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_PUBLIC: ${{ secrets.DEPLOY_PUBLIC }}
+          REMOTE_PHP_DIR: /opt/alt/php85/usr/bin
+        run: |
+          export DEPLOY_KEY="$HOME/.ssh/deploy"
+          ssh -i "$DEPLOY_KEY" -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "cd '$DEPLOY_PATH' && $REMOTE_PHP_DIR/php artisan backup:run --only-db"
+          bash scripts/deploy.sh
+
+      - name: Check the site answers
+        run: curl -fsS https://www.theuniqueisland.com/health

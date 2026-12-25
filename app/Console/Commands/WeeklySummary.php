@@ -10,6 +10,7 @@ use App\Models\Island;
 use App\Models\MailMessage;
 use App\Settings\SiteSettings;
 use App\Support\Agent\Outreach;
+use App\Support\CommissionForecast;
 use App\Support\ListingGoal;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -34,6 +35,9 @@ class WeeklySummary extends Command
             'Emails and replies received: '.MailMessage::where('direction', 'in')->where('sent_at', '>=', $from)->count().' ('.MailMessage::where('direction', 'in')->whereNull('read_at')->count().' unread)',
             'Brokers who agreed this week: '.Host::where('permission_status', 'agreed')->where('permission_at', '>=', $from)->count().' | agreed in total: '.Host::where('permission_status', 'agreed')->count().' | waiting for an answer: '.Host::where('permission_status', 'sent')->count(),
             'Open deals: '.Deal::whereNotIn('stage', ['closed', 'lost'])->count(),
+            'New buyers this week: '.Deal::where('created_at', '>=', $from)->count().' | deals closed this week: '.Deal::where('stage', 'closed')->where('updated_at', '>=', $from)->count(),
+            'New brokers this week: '.Host::where('is_broker', true)->where('created_at', '>=', $from)->count(),
+            'Commission waiting to be received (US dollars): '.number_format(CommissionForecast::summary()['waiting']),
             ListingGoal::line(),
             'New live listings this week: '.Island::where('status', 'live')->where('published_at', '>=', $from)->count().' | invitations and follow-ups sent: '.AgentDraft::whereIn('source_type', Outreach::TYPES)->where('status', 'sent')->where('reviewed_at', '>=', $from)->count()
                 .' | waiting for you in AI agent: '.AgentDraft::whereIn('status', ['draft', 'handed_off'])->count(),

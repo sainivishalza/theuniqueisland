@@ -7,6 +7,7 @@ use App\Filament\Resources\CallbackRequests\Pages\ListCallbackRequests;
 use App\Filament\Support\ReadAction;
 use App\Models\CallbackRequest;
 use App\Models\MailMessage;
+use App\Support\Agent\Tidy;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -87,7 +88,7 @@ class CallbackRequestResource extends Resource
             ])
             ->schema([
                 TextInput::make('subject')->required()->maxLength(200),
-                Textarea::make('body')->label('Message')->rows(12)->required()->maxLength(10000)
+                Textarea::make('body')->label('Message')->rows(12)->required()->maxLength(10000)->hintAction(Tidy::button())
                     ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail) {
                         if (str_contains((string) $value, '[write your reply here]')) {
                             $fail('Write your reply in place of [write your reply here].');

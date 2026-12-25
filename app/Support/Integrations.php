@@ -76,6 +76,24 @@ class Integrations
         return $response->successful() ? null : 'Telegram said: '.($response->json('description') ?? 'no answer');
     }
 
+    /**
+     * A private message to the owner, with buttons that open admin pages.
+     *
+     * @param  array<string, string>  $buttons  label => address
+     */
+    public function tellOwner(string $text, array $buttons): ?string
+    {
+        if (! $this->settings->morning_telegram || ! $this->settings->telegram_token || ! $this->settings->telegram_owner_chat) {
+            return 'The Telegram morning message is off.';
+        }
+        $response = Http::timeout(10)->post('https://api.telegram.org/bot'.$this->settings->telegram_token.'/sendMessage', [
+            'chat_id' => $this->settings->telegram_owner_chat, 'text' => mb_substr($text, 0, 4000),
+            'reply_markup' => ['inline_keyboard' => collect($buttons)->map(fn (string $url, string $label) => [['text' => $label, 'url' => $url]])->values()->all()],
+        ]);
+
+        return $response->successful() ? null : 'Telegram said: '.($response->json('description') ?? 'no answer');
+    }
+
     /** Publishes an approved social post on Pinterest as a pin with the island's photo and link. */
     public function pin(Island $island, string $text): ?string
     {

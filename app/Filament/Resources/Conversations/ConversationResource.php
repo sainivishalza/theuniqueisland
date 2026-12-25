@@ -9,6 +9,7 @@ use App\Models\AgentDraft;
 use App\Models\Conversation;
 use App\Models\Deal;
 use App\Support\Agent\OutreachNotAllowed;
+use App\Support\Agent\Tidy;
 use App\Support\ChannelNotConnected;
 use App\Support\Channels\ChannelRefused;
 use App\Support\Channels\Meta;
@@ -123,7 +124,7 @@ class ConversationResource extends Resource
                     ->schema([
                         Hidden::make('draft_id'),
                         TextInput::make('subject')->required(fn (Conversation $record) => $record->channel === 'email')->visible(fn (Conversation $record) => $record->channel === 'email')->maxLength(200),
-                        Textarea::make('body')->label('Message')->rows(12)->required()->maxLength(10000),
+                        Textarea::make('body')->label('Message')->rows(12)->required()->maxLength(10000)->hintAction(Tidy::button()),
                     ])
                     ->action(function (Conversation $record, array $data) {
                         try {

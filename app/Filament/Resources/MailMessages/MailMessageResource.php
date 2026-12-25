@@ -8,6 +8,7 @@ use App\Models\Conversation;
 use App\Models\Host;
 use App\Models\MailMessage;
 use App\Settings\SiteSettings;
+use App\Support\Agent\Tidy;
 use App\Support\MailText;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -79,7 +80,7 @@ class MailMessageResource extends Resource
                     }),
                 TextInput::make('to')->label('To')->email()->required()->maxLength(160),
                 TextInput::make('subject')->required()->maxLength(200)->rule(self::filledIn()),
-                Textarea::make('body')->label('Message')->rows(14)->required()->maxLength(10000)->rule(self::filledIn())
+                Textarea::make('body')->label('Message')->rows(14)->required()->maxLength(10000)->hintAction(Tidy::button())->rule(self::filledIn())
                     ->helperText('{name}, {company} and {sender} are filled in when sent. Replace anything in [square brackets] yourself.'),
                 FileUpload::make('files')->label('Attachments (10 MB each at most)')->disk('local')->directory('mail-attachments/out')->visibility('private')->multiple()->maxFiles(5)->maxSize(10240)->storeFileNamesIn('file_names'),
                 DateTimePicker::make('send_at')->label('Send later (optional, UTC)')->seconds(false)->minDate(fn () => now()),
