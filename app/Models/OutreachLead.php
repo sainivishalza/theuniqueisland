@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/** An island broker or law firm found on the web, and where our invitation to them stands. */
+class OutreachLead extends Model
+{
+    public const KINDS = ['broker' => 'Island broker', 'lawyer' => 'Law firm'];
+
+    public const STATUSES = [
+        'found' => 'Found, not written to', 'no_email' => 'No public business address', 'contacted' => 'Written to, no reply yet',
+        'replied' => 'Replied', 'interested' => 'Interested', 'declined' => 'Said no thanks', 'bounced' => 'Address bounced', 'joined' => 'Joined',
+    ];
+
+    protected $fillable = ['kind', 'name', 'domain', 'website', 'email', 'email_page', 'country_code', 'services', 'listings', 'score', 'status', 'found_by', 'contacted_at', 'followed_up_at', 'replied_at', 'provider_id', 'notes'];
+
+    protected function casts(): array
+    {
+        return ['services' => 'array', 'listings' => 'array', 'contacted_at' => 'datetime', 'followed_up_at' => 'datetime', 'replied_at' => 'datetime'];
+    }
+
+    public function provider(): BelongsTo
+    {
+        return $this->belongsTo(Provider::class);
+    }
+
+    public function scopeReadyToInvite(Builder $query): Builder
+    {
+        return $query->where('status', 'found')->whereNotNull('email');
+    }
+
+    /** Firms that handle both property transfer and immigration come first, then those with the most of the three services. */
+    public static function lawyerScore(array $services): int
+    {
+        $services = array_values(array_intersect(array_keys(Provider::SERVICES), $services));
+
+        return count($services) + (in_array('property', $services, true) && in_array('immigration', $services, true) ? 3 : 0);
+    }
+
+    /** Keeps the firm's row in the lawyer directory in step with our invitation, so the directory shows who answered. */
+    public function syncProvider(string $inviteStatus): void
+    {
+        if ($this->kind !== 'lawyer') {
+            return;
+        }
+        $provider = $this->provider ?? Provider::create([
+            'kind' => 'lawyer', 'name' => $this->name, 'country_code' => $this->country_code, 'email' => $this->email, 'contact' => (string) $this->email, 'source_url' => $this->website,
+            'services' => $this->services ?: null, 'invite_status' => 'sent', 'is_published' => false,
+        ]);
+        if ($provider->invite_status !== 'agreed') {
+            $provider->update(['invite_status' => $inviteStatus]);
+        }
+        if ($this->provider_id !== $provider->id) {
+            $this->update(['provider_id' => $provider->id]);
+        }
+    }
+}
