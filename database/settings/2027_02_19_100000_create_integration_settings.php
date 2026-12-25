@@ -19,7 +19,7 @@ return new class extends SettingsMigration
             'how_to_list_video' => null, 'headline_test' => false, 'headline_a' => null, 'headline_b' => null,
             'error_alerts' => true, 'slow_monitor' => true, 'slow_ms' => 2000, 'security_check' => true, 'dkim_selector' => 'default',
             'abandoned_reminder' => false, 'lost_survey' => false, 'price_suggestion' => false, 'deal_stage_emails' => false,
-            'outreach_open_tracking' => false, 'viewers_now' => true, 'voice_notes' => true, 'broker_invites' => true, 'ai_blog_drafts' => true,
+            'viewers_now' => true, 'voice_notes' => true, 'broker_invites' => true, 'ai_blog_drafts' => true,
             'chat_away' => false, 'office_start' => '09:00', 'office_end' => '18:00', 'office_timezone' => 'Asia/Kolkata', 'away_text' => null,
         ] as $key => $value) {
             $this->migrator->add('panels.'.$key, $value);

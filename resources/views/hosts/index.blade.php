@@ -4,7 +4,7 @@
         @if ($hosts->isEmpty())<div class="mt-8 rounded-2xl bg-sand p-10 text-center"><p class="font-display text-2xl">{{ __('No hosts to show yet.') }}</p><a class="btn-primary mt-4" href="{{ route('islands.index') }}">{{ __('Browse islands') }}</a></div>@endif
         <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">@foreach ($hosts as $h)
             <a href="{{ route('hosts.show', $h) }}" class="card flex flex-col p-6"><div class="flex items-center gap-3"><span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-navy font-display text-lg font-semibold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($h->display_name, 0, 1)) }}</span>
-                <div class="min-w-0"><h2 class="truncate text-xl font-semibold">{{ $h->display_name }}</h2>@if ($h->verified_at)<x-badge class="mt-1 !bg-teal-ink !text-white">{{ __('Verified') }}</x-badge>@endif @if ($h->isTopPartner($h->islands_count))<x-badge class="mt-1 !bg-gold !text-navy">{{ __('Top partner') }}</x-badge>@endif</div></div>
+                <div class="min-w-0"><h2 class="truncate text-xl font-semibold">{{ $h->display_name }}</h2>@if ($h->verified_at)<x-badge class="mt-1 !bg-teal-ink !text-white">{{ __('Verified') }}</x-badge>@endif @if ($h->isTopPartner($h->islands_count))<x-badge class="mt-1 !bg-gold !text-navy">{{ __('Top partner') }}</x-badge>@endif @if ($h->bringsPartners())<x-badge class="mt-1">{{ __('Brings partners') }}</x-badge>@endif</div></div>
                 <p class="mt-3 line-clamp-3 text-sm text-navy/70">{{ $h->bio }}</p><p class="mt-auto pt-4 text-sm font-semibold">{{ $h->islands_count }} {{ __('islands') }}</p></a>@endforeach</div>
         <div class="mt-8">{{ $hosts->links() }}</div></div>
 </x-app-layout>

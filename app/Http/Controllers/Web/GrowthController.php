@@ -139,6 +139,22 @@ class GrowthController extends Controller
         return response()->json(['count' => count($seen)]);
     }
 
+    public function photoSearch()
+    {
+        return view('growth.photo-search', ['islands' => collect(), 'searched' => false]);
+    }
+
+    /** Search by photo: islands whose listing photos look most like the uploaded one. The upload is read and thrown away, never kept. */
+    public function searchByPhoto(Request $request)
+    {
+        $request->validate(['photo' => 'required|image|max:5120']);
+        $hash = \App\Support\PhotoFingerprint::ofFile($request->file('photo')->getRealPath());
+        $ids = $hash ? \App\Support\PhotoFingerprint::similarIslands($hash) : collect();
+        $islands = Island::live()->whereIn('id', $ids)->forCards()->with(['country', 'media'])->get()->sortBy(fn (Island $i) => $ids->search($i->id))->values();
+
+        return view('growth.photo-search', ['islands' => $islands, 'searched' => true]);
+    }
+
     public function islandValue()
     {
         return view('growth.island-value', ['countries' => Country::orderBy('name')->get(['code', 'name']), 'types' => \App\Support\IslandVocab::ISLAND_TYPES]);

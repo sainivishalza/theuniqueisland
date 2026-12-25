@@ -28,6 +28,10 @@ class SubmitEnquiry
     public function __invoke(Island $island, array $data, ?User $user = null): Enquiry
     {
         unset($data['cf-turnstile-response']);
+        // A voice note is kept on the private disk, never in the public folder; staff listen to it from the admin.
+        if (($data['voice_note'] ?? null) instanceof \Illuminate\Http\UploadedFile) {
+            $data['voice_note'] = app(\App\Settings\PanelSettings::class)->voice_notes ? $data['voice_note']->store('voice-notes', 'local') : null;
+        }
         if ($needs = array_values(array_intersect_key(Enquiry::NEEDS, array_flip((array) ($data['needs'] ?? []))))) {
             $data['message'] = trim(($data['message'] ?? '')."\n\nPlease help arrange: ".implode(', ', $needs).'.');
         }

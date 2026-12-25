@@ -105,6 +105,13 @@
                             <button class="btn-primary">{{ __('Search') }}</button></form></div>
                     <a x-show="show" x-cloak href="#hero-search" class="btn-primary fixed bottom-4 start-4 z-30 shadow-xl md:hidden">{{ __('Search islands') }}</a>
                 </div>
+                <section class="border-b border-navy/10 bg-white" aria-label="{{ __('Describe the island you want') }}">
+                    <form action="{{ route('islands.ask') }}" method="GET" class="mx-auto flex max-w-4xl flex-wrap items-center gap-2 px-4 py-4 sm:flex-nowrap" role="search">
+                        <label for="ask" class="text-sm font-semibold sm:whitespace-nowrap">{{ __('Or just describe it:') }}</label>
+                        <input id="ask" name="ask" maxlength="200" class="field min-w-0 flex-1" placeholder="{{ __('e.g. island under 2 million in Belize with a dock') }}">
+                        <button class="btn-ghost">{{ __('Find islands') }}</button>
+                    </form>
+                </section>
                 <section class="border-b border-navy/10 bg-sand/60" aria-label="{{ __('How we keep buyers safe') }}">
                     <ul class="mx-auto grid max-w-7xl gap-5 px-4 py-6 text-sm sm:px-6 md:grid-cols-3 md:gap-8">
                         <li class="flex gap-3"><svg viewBox="0 0 24 24" class="icon mt-0.5 h-6 w-6 flex-none text-teal-ink" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM9 9l6 6M15 9l-6 6"/></svg><span><strong class="block">{{ __('No payments taken here') }}</strong><span class="text-navy/70">{{ __('You agree terms directly with the owner. Never pay a deposit before the title is checked.') }}</span></span></li>

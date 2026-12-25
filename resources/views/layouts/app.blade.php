@@ -123,10 +123,12 @@
                 $link('How we verify', '/how-we-verify'), $link('Buyer checklist', '/due-diligence'), $link('Can foreigners buy an island?', '/guides/can-foreigners-buy-an-island'), $link('Scam alerts', '/scam-alerts'),
                 $link('Find my island', '/find-my-island'), $panels->buyer_guide_pdf ? $link('Free buying guide', '/buyer-guide') : null, $link('Plan a viewing trip', '/trip-planner'), $link('Cost calculator', '/cost-calculator'), $link('Asking prices', '/market'), $link('Price changes', '/price-changes'), $link('Island wanted', '/wanted'), $link('Rental calculator', '/rental-calculator'), $link('For investors', '/investors'),
             ]))),
-            'For hosts' => \App\Models\Menu::items('footer_hosts', [$link('Become a host', '/host/become'), $link('Plans', '/plans'), $link('Log in', '/login')]),
+            'For hosts' => \App\Models\Menu::items('footer_hosts', [$link('Become a host', '/host/become'), $link('How to list', '/how-to-list'), $link('What is my island worth?', '/island-value'), $link('Plans', '/plans'), $link('Log in', '/login')]),
             'Company' => \App\Models\Menu::items('footer_company', array_values(array_filter([
                 $link('Contact', '/contact'), $link('Countries', '/countries'), $link('FAQ', '/faq'),
                 $hasNews ? $link('News', '/news') : null, $hasProviders ? $link('Directory', '/directory') : null, $link('Press', '/press'), $panels->live_qa ? $link('Live Q&A', '/live-qa') : null,
+                $link('Island market report', '/market/report'), $link('Island packages', '/packages'), $link('Weddings and retreats', '/island-events'), $link('Residency by investment', '/residency-by-investment'),
+                app(\App\Settings\IntegrationSettings::class)->whatsapp_broadcast ? $link('New islands on WhatsApp', '/whatsapp-alerts') : null,
             ]))),
         ];
         $social = array_filter(['Facebook' => $site->facebook, 'Instagram' => $site->instagram, 'YouTube' => $site->youtube]);

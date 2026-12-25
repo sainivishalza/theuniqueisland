@@ -38,7 +38,7 @@ class Host extends Model implements HasMedia
 
     protected function casts(): array
     {
-        return ['verified_at' => 'datetime', 'plan_ends_at' => 'datetime', 'plan_warned_at' => 'datetime', 'is_broker' => 'boolean', 'commission_percent' => 'decimal:2', 'agreement_signed_on' => 'date', 'rent_commission_percent' => 'decimal:2',
+        return ['opened_at' => 'datetime', 'verified_at' => 'datetime', 'plan_ends_at' => 'datetime', 'plan_warned_at' => 'datetime', 'is_broker' => 'boolean', 'commission_percent' => 'decimal:2', 'agreement_signed_on' => 'date', 'rent_commission_percent' => 'decimal:2',
             'contacted_at' => 'datetime', 'followed_up_at' => 'datetime', 'permission_at' => 'datetime', 'availability_asked_at' => 'datetime', 'availability_confirmed_at' => 'datetime', 'agreement_accepted_at' => 'datetime', 'email_bounced_at' => 'datetime', 'reported_at' => 'datetime'];
     }
 
@@ -131,6 +131,16 @@ class Host extends Model implements HasMedia
     public function islands(): HasMany
     {
         return $this->hasMany(Island::class);
+    }
+
+    /** Brought other brokers or owners who were approved: shown as a "Brings partners" badge while broker invites are on. */
+    public function bringsPartners(): bool
+    {
+        if (! $this->user_id || ! rescue(fn () => app(\App\Settings\PanelSettings::class)->broker_invites, false, false)) {
+            return false;
+        }
+
+        return ($this->approved_referrals_count ?? $this->referrals()->where('status', 'approved')->count()) >= 1;
     }
 
     public function brokerReviews(): HasMany

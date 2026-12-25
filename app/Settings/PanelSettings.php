@@ -63,8 +63,6 @@ class PanelSettings extends Settings
 
     public bool $deal_stage_emails;
 
-    public bool $outreach_open_tracking;
-
     public bool $viewers_now;
 
     public bool $voice_notes;

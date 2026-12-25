@@ -27,6 +27,7 @@ class BrokerController extends Controller
     public function show(Host $host): View
     {
         $this->speak($host);
+        $host->opened_at ?? $host->forceFill(['opened_at' => now()])->saveQuietly();
 
         return view('broker.page', [
             'host' => $host,

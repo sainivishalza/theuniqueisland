@@ -59,6 +59,7 @@ class OutreachLeadResource extends Resource
                     ->color(fn (string $state) => ['replied' => 'warning', 'interested' => 'success', 'joined' => 'success', 'declined' => 'gray', 'bounced' => 'danger'][$state] ?? 'info'),
                 TextColumn::make('score')->label('Fit')->sortable()->tooltip('Law firms with both property transfer and immigration score highest. Brokers score by islands seen on their site.'),
                 TextColumn::make('contacted_at')->label('Written to')->since()->sortable()->placeholder('-'),
+                TextColumn::make('opened_at')->label('Opened the link')->since()->sortable()->placeholder('-'),
             ])
             ->filters([
                 SelectFilter::make('kind')->options(OutreachLead::KINDS),

@@ -31,6 +31,7 @@ return new class extends Migration
             $table->string('referrer_host', 160)->nullable();
             $table->string('voice_note', 255)->nullable();
             $table->string('headline_variant', 2)->nullable();
+            $table->timestamp('survey_sent_at')->nullable();
         });
         Schema::table('deals', function (Blueprint $table) {
             $table->foreignId('co_host_id')->nullable()->constrained('hosts')->nullOnDelete();
@@ -84,6 +85,14 @@ return new class extends Migration
             $table->timestamp('unsubscribed_at')->nullable();
             $table->timestamps();
         });
+        Schema::create('enquiry_starts', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('island_id')->constrained()->cascadeOnDelete();
+            $table->timestamp('started_at');
+            $table->timestamp('reminded_at')->nullable();
+            $table->unique(['user_id', 'island_id']);
+        });
         Schema::table('outreach_leads', fn (Blueprint $table) => $table->timestamp('opened_at')->nullable());
         Schema::table('hosts', fn (Blueprint $table) => $table->timestamp('opened_at')->nullable());
     }
@@ -92,6 +101,7 @@ return new class extends Migration
     {
         Schema::table('hosts', fn (Blueprint $table) => $table->dropColumn('opened_at'));
         Schema::table('outreach_leads', fn (Blueprint $table) => $table->dropColumn('opened_at'));
+        Schema::dropIfExists('enquiry_starts');
         Schema::dropIfExists('whatsapp_subscribers');
         Schema::dropIfExists('slow_requests');
         Schema::dropIfExists('valuation_requests');
@@ -101,7 +111,7 @@ return new class extends Migration
             $table->dropConstrainedForeignId('co_host_id');
             $table->dropColumn(['co_host_share', 'survey_sent_at']);
         });
-        Schema::table('enquiries', fn (Blueprint $table) => $table->dropColumn(['utm_source', 'utm_medium', 'utm_campaign', 'referrer_host', 'voice_note', 'headline_variant']));
+        Schema::table('enquiries', fn (Blueprint $table) => $table->dropColumn(['utm_source', 'utm_medium', 'utm_campaign', 'referrer_host', 'voice_note', 'headline_variant', 'survey_sent_at']));
         Schema::dropIfExists('island_packages');
         Schema::table('islands', fn (Blueprint $table) => $table->dropColumn(['nearest_hospital', 'hospital_km', 'supply_port', 'supply_port_km']));
     }

@@ -28,6 +28,14 @@
             <button type="button" class="min-h-11 text-sm underline" @click="open = false">{{ __('Close') }}</button>
         </div>
         <p class="mt-2 text-xs">{{ __('An AI assistant answers from our listings. Our team handles offers, prices and visits.') }}</p>
+        @php($chatPanels = app(\App\Settings\PanelSettings::class))
+        @if ($chatPanels->chat_away)
+            {{-- Worked out in the browser, because this page can be cached: the team's office hours in its own time zone. --}}
+            <p class="mt-2 rounded-xl bg-sand p-2 text-xs" role="status" x-cloak
+               x-data="{ away: (() => { try { const p = new Intl.DateTimeFormat('en-GB', { timeZone: @js($chatPanels->office_timezone), hour: '2-digit', minute: '2-digit', hour12: false, weekday: 'short' }).formatToParts(new Date()); const g = t => (p.find(x => x.type === t) || {}).value; const now = g('hour') + ':' + g('minute'); return ['Sat', 'Sun'].includes(g('weekday')) || now < @js($chatPanels->office_start) || now >= @js($chatPanels->office_end); } catch (e) { return false; } })() }" x-show="away">
+                {{ $chatPanels->away_text ?: __('Our team is away right now. The assistant still answers, and a person replies when the office opens.') }}
+            </p>
+        @endif
         <div x-ref="log" class="mt-3 h-[min(20rem,40vh)] overflow-y-auto text-sm" aria-live="polite">
             {{-- Text only, never HTML. Paths to our own listing pages (every odd part of the split) become links. No spaces inside the p: they would show. --}}
             <template x-for="(item, i) in items" :key="i"><p class="mt-2 whitespace-pre-line break-words rounded-2xl p-3" :class="item.me ? 'ms-auto bg-sand' : 'bg-navy text-white'"><template x-for="(part, j) in item.text.split(/(\/(?:island|buy|rent|scam-alerts|directory|can-foreigners-buy-an-island)(?![a-z])(?:[\/?][\w=&\/?-]*)?)/)" :key="j"><span><template x-if="j % 2 === 1"><a class="underline" hx-boost="false" :href="part" x-text="part"></a></template><template x-if="j % 2 === 0"><span x-text="part"></span></template></span></template></p></template>

@@ -20,6 +20,8 @@ class QuickListingController extends Controller
     public function show(Request $request, OutreachLead $lead): View
     {
         abort_unless($lead->kind === 'broker' && app(OutreachSettings::class)->quick_listing_enabled, 404);
+        // The invitation is plain text, so opening it cannot be seen; opening its link can.
+        $lead->opened_at ?? $lead->forceFill(['opened_at' => now()])->saveQuietly();
 
         return view('quick-listing.form', [
             'lead' => $lead, 'action' => $request->fullUrl(), 'countries' => Country::orderBy('name')->pluck('name', 'code'),

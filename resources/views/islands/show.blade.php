@@ -7,6 +7,7 @@
     $embed = \App\Support\VideoEmbed::embedUrl($island->video_url);
     $cuts = $island->priceChanges->where('created_at', '>=', now()->subDays(\App\Models\Island::PRICE_DROP_DAYS))->filter(fn ($c) => (float) $c->new_price < (float) $c->old_price);
     $site = app(\App\Settings\SiteSettings::class);
+    $panelSettings = app(\App\Settings\PanelSettings::class);
     $blocked = $island->availability->map(fn ($a) => ['from' => $a->date_from->toDateString(), 'to' => $a->date_to->toDateString()])->values();
     $nightly = $island->rent_price_night ? round(Currency::convert((float) $island->rent_price_night, $island->rent_currency)) : 0;
     $labels = \App\Support\IslandVocab::AMENITIES;
@@ -91,7 +92,7 @@
                     @if ($site->whatsapp)<a href="https://wa.me/{{ preg_replace('/\D/', '', $site->whatsapp) }}?text={{ urlencode('Hello, I am interested in '.$title) }}" class="btn-ghost !py-2" rel="noopener" target="_blank">{{ __('WhatsApp') }}</a>@endif
                     <a href="https://wa.me/?text={{ urlencode($title.' '.route('islands.show', $island->slug)) }}" class="btn-ghost !py-2" rel="noopener" target="_blank">{{ __('Share on WhatsApp') }}</a>
                 </div>
-                @if (app(\App\Settings\PanelSettings::class)->viewers_now)
+                @if ($panelSettings->viewers_now)
                     <p x-data="{ n: 0, check() { fetch(@js(route('islands.viewers', $island->slug)), { headers: { Accept: 'application/json' } }).then(r => r.ok ? r.json() : { count: 0 }).then(d => this.n = d.count).catch(() => {}) } }"
                        x-init="check(); setInterval(() => document.hidden || check(), 30000)" x-show="n >= 2" x-cloak class="mt-3 text-sm text-navy/70" role="status" x-text="@js(__(':n people are looking at this island now')).replace(':n', n)"></p>
                 @endif
@@ -240,13 +241,15 @@
                                     <x-field name="message" :label="__('Anything the host should know (conditions, timing)')" rows="2" required minlength="10" :when="old('type') === 'offer'" :value="__('I would like to make an offer on :title.', ['title' => $title])" />
                                     <x-turnstile /><button class="btn-ghost w-full">{{ __('Send my offer') }}</button>
                                     <p class="text-xs text-navy/70">{{ __('An offer is a message to the host. It is not binding and no money is taken here. Never pay anything before an independent lawyer has checked the title.') }}</p></form></details>
-                            <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false">@csrf <x-honeypot />
+                            <form method="POST" action="{{ route('enquiries.store', $island->slug) }}" class="mt-4 space-y-3" hx-boost="false" enctype="multipart/form-data">@csrf <x-honeypot />
                                 <input type="hidden" name="type" value="buy">
+                                @auth @if ($panelSettings->abandoned_reminder)<div x-data x-init="$el.closest('form').addEventListener('input', () => fetch(@js(route('islands.started', $island->slug)), { method: 'POST', headers: { 'X-CSRF-TOKEN': @js(csrf_token()) } }), { once: true })"></div>@endif @endauth
                                 <x-field name="name" :label="__('Your name')" required autocomplete="name" :when="old('type') === 'buy'" :value="auth()->user()?->name" />
                                 <x-field name="email" :label="__('Email')" type="email" required autocomplete="email" :when="old('type') === 'buy'" :value="auth()->user()?->email" />
                                 <x-field name="phone" :label="__('Phone (optional)')" type="tel" autocomplete="tel" :when="old('type') === 'buy'" />
                                 <x-field name="message" :label="__('Message')" rows="3" required minlength="10" :when="old('type') === 'buy'" :placeholder="__('I am interested in :title…', ['title' => $title])" />
                                 @include('islands.partials.qualify')
+                                @if ($panelSettings->voice_notes)@include('islands.partials.voice-note')@endif
                                 <label class="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" name="follow_up_consent" value="1" class="h-5 w-5">{{ __('Email me one follow-up about this enquiry') }}</label>
                                 <x-turnstile /><button class="btn-primary w-full">{{ __('Send enquiry') }}</button>
                                 <div class="border-t border-navy/10 pt-3 text-xs"><p class="font-semibold">{{ __('What happens next') }}</p>
@@ -294,5 +297,5 @@
                 <div class="flex snap-x gap-4 overflow-x-auto pb-2 max-sm:[&>*]:w-4/5 max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start sm:grid sm:grid-cols-2 sm:gap-6 sm:pb-0 lg:grid-cols-3">@foreach ($similar as $s)<x-island-card :island="$s" />@endforeach</div></section>
         @endif
     </div>
-    @if (app(\App\Settings\PanelSettings::class)->exit_popup)@include('growth.exit-popup')@endif
+    @if ($panelSettings->exit_popup)@include('growth.exit-popup')@endif
 </x-app-layout>

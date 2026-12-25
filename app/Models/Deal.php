@@ -71,6 +71,13 @@ class Deal extends Model
 
     protected static function booted(): void
     {
+        // The buyer hears when their purchase moves forward, if deal update emails are on.
+        static::updated(function (Deal $deal) {
+            if ($deal->wasChanged('stage')) {
+                rescue(fn () => app(\App\Actions\Deals\SendDealUpdate::class)($deal));
+            }
+        });
+
         // Worked out in whole cents and hundredths of a percent, so the rounding is exact.
         static::saving(function (Deal $deal) {
             $deal->commission_amount = $deal->sale_value === null || $deal->commission_percent === null ? null
