@@ -251,8 +251,8 @@ it('keeps AI keys encrypted, masked in the admin and unchanged when the field is
         ->callAction('create', ['name' => 'OpenRouter', 'base_url' => 'https://ai.example.test/v1', 'model' => 'openrouter/free', 'api_key' => 'sk-secret-key-1234', 'is_active' => true])
         ->assertHasNoActionErrors();
 
-    $provider = AiProvider::sole();
-    expect(DB::table('ai_providers')->value('api_key'))->not->toContain('sk-secret')->and($provider->api_key)->toBe('sk-secret-key-1234')
+    $provider = AiProvider::where('name', 'OpenRouter')->sole();
+    expect(DB::table('ai_providers')->where('id', $provider->id)->value('api_key'))->not->toContain('sk-secret')->and($provider->api_key)->toBe('sk-secret-key-1234')
         ->and($provider->toArray())->not->toHaveKey('api_key');
     $page->assertSee('…1234')->assertDontSee('sk-secret-key-1234');
 
@@ -361,4 +361,18 @@ it('marks their task done once you reply from the Inbox, and keeps it open if th
     expect(fn () => app(ReplyInConversation::class)($other, $this->admin, 'Hello Ben'))->toThrow(ChannelNotConnected::class);
 
     expect($mine->fresh()->done_at)->not->toBeNull()->and($theirs->fresh()->done_at)->toBeNull();
+});
+
+it('has Groq and Gemini rows ready that are skipped until a key is saved', function () {
+    Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => '{"reply": "ok"}']]]])]);
+    $rows = AiProvider::orderBy('sort')->get();
+    expect($rows->pluck('name')->all())->toBe(['Groq', 'Google AI Studio (Gemini)'])->and((new OpenAiCompatibleBrain)->configured())->toBeFalse();
+    Livewire::actingAs($this->admin)->test(ManageAiProviders::class)->assertSee('Add your key')->assertTableActionHidden('test', $rows[0]);
+
+    Livewire::actingAs($this->admin)->test(ManageAiProviders::class)
+        ->callTableAction('edit', $rows[1], ['name' => $rows[1]->name, 'base_url' => $rows[1]->base_url, 'model' => $rows[1]->model, 'api_key' => 'gem-key-9876'])
+        ->assertHasNoTableActionErrors();
+    expect((new OpenAiCompatibleBrain)->answer('Rules', [['role' => 'user', 'content' => 'Hi']])->reply)->toBe('ok');
+    Http::assertSentCount(1);
+    Http::assertSent(fn ($request) => $request->url() === 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' && $request->hasHeader('Authorization', 'Bearer gem-key-9876'));
 });

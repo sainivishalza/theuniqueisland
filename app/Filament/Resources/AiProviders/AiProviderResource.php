@@ -42,7 +42,8 @@ class AiProviderResource extends Resource
             TextInput::make('api_key')->label('API key')->password()->revealable(false)->autocomplete('new-password')->maxLength(500)
                 ->required(fn (string $operation) => $operation === 'create')
                 ->formatStateUsing(fn () => null)->dehydrated(fn ($state) => filled($state))
-                ->helperText(fn (?AiProvider $record) => $record ? 'Saved key ends in '.$record->maskedKey().'. Leave empty to keep it.' : 'Stored encrypted. You will not see it again.'),
+                ->helperText(fn (?AiProvider $record) => filled($record?->api_key) ? 'Saved key ends in '.$record->maskedKey().'. Leave empty to keep it.'
+                    : 'Stored encrypted. You will not see it again.'.(($page = $record?->keyPage()) ? ' Get a key at '.$page : '')),
             Toggle::make('is_active')->label('In use')->default(true),
         ]);
     }
@@ -50,16 +51,16 @@ class AiProviderResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->defaultSort('sort')->reorderable('sort')
-            ->description('The agent asks the top provider first and moves down the list when one fails or is over its limit. Drag to change the order.')
+            ->description('The agent asks the top provider first and moves down the list when one fails or is over its limit. A row without a key is skipped. Drag to change the order.')
             ->columns([
                 TextColumn::make('name'), TextColumn::make('model'),
-                TextColumn::make('key')->label('Key')->state(fn (AiProvider $r) => $r->maskedKey()),
+                TextColumn::make('key')->label('Key')->state(fn (AiProvider $r) => filled($r->api_key) ? $r->maskedKey() : 'Add your key'),
                 IconColumn::make('is_active')->label('In use')->boolean(),
                 TextColumn::make('last_ok_at')->label('Last worked')->since()->placeholder('Never'),
                 TextColumn::make('last_error')->label('Last problem')->description(fn (AiProvider $r) => $r->last_error_at?->diffForHumans())->placeholder('-'),
             ])
             ->recordActions([
-                Action::make('test')->label('Test')->icon('heroicon-o-signal')->action(function (AiProvider $r) {
+                Action::make('test')->label('Test')->icon('heroicon-o-signal')->visible(fn (AiProvider $r) => filled($r->api_key))->action(function (AiProvider $r) {
                     $problem = app(OpenAiCompatibleBrain::class)->test($r);
                     $problem === null
                         ? Notification::make()->title($r->name.' works')->success()->send()

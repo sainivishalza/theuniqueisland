@@ -16,6 +16,17 @@ class AiProvider extends Model
         return ['api_key' => 'encrypted', 'is_active' => 'boolean', 'last_ok_at' => 'datetime', 'last_error_at' => 'datetime'];
     }
 
+    /** Where the owner creates a key for this service, when it is one we know. */
+    public function keyPage(): ?string
+    {
+        return match (parse_url((string) $this->base_url, PHP_URL_HOST)) {
+            'api.groq.com' => 'console.groq.com/keys',
+            'generativelanguage.googleapis.com' => 'aistudio.google.com/apikey',
+            'openrouter.ai' => 'openrouter.ai/keys',
+            default => null,
+        };
+    }
+
     /** The last four characters only, for recognising which key is saved. */
     public function maskedKey(): string
     {
