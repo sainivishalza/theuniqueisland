@@ -35,8 +35,27 @@ class Deal extends Model
         $this->update(['stage' => $stage]);
         AgentLog::record('stage_moved', $this, ['from' => $from, 'to' => $stage, 'why' => $why]);
         app(HotBuyerAlert::class)->deal($this);
+        $this->remindAgreement();
 
         return true;
+    }
+
+    /** True when the broker on this deal has not accepted the commission agreement yet, so the commission is not agreed in writing. */
+    public function needsAgreement(): bool
+    {
+        $host = $this->host;
+
+        return $host !== null && $host->is_broker && $host->agreement_accepted_at === null;
+    }
+
+    /** Once a deal reaches the offer stage, a task for today if the broker has not accepted the commission agreement. Made only once per deal. */
+    public function remindAgreement(): void
+    {
+        if (! in_array($this->stage, ['offer', 'contract'], true) || ! $this->needsAgreement()) {
+            return;
+        }
+        $title = 'Get the commission agreement accepted by '.$this->host->display_name.' before deal #'.$this->id.' goes further';
+        Task::firstOrCreate(['deal_id' => $this->id, 'title' => $title], ['due_on' => today(), 'host_id' => $this->host_id]);
     }
 
     public const BUYING_AS = ['person' => 'In my own name', 'company' => 'Through a company', 'unsure' => 'Not sure yet'];

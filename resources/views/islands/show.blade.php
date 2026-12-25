@@ -232,6 +232,7 @@
                                 <x-field name="email" :label="__('Email')" type="email" required autocomplete="email" :when="old('type') === 'buy'" :value="auth()->user()?->email" />
                                 <x-field name="phone" :label="__('Phone (optional)')" type="tel" autocomplete="tel" :when="old('type') === 'buy'" />
                                 <x-field name="message" :label="__('Message')" rows="3" required minlength="10" :when="old('type') === 'buy'" :placeholder="__('I am interested in :title…', ['title' => $title])" />
+                                @include('islands.partials.qualify')
                                 <label class="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" name="follow_up_consent" value="1" class="h-5 w-5">{{ __('Email me one follow-up about this enquiry') }}</label>
                                 <x-turnstile /><button class="btn-primary w-full">{{ __('Send enquiry') }}</button>
                                 <div class="border-t border-navy/10 pt-3 text-xs"><p class="font-semibold">{{ __('What happens next') }}</p>

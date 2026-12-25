@@ -38,6 +38,8 @@ class AgentSettings extends Settings
 
     public bool $quiet_followup;
 
+    public bool $quiet_followup_auto;
+
     public int $quiet_after_days;
 
     public bool $viewing_booking;
@@ -67,7 +69,7 @@ class AgentSettings extends Settings
                 'agent.chat_enabled' => $s->chat_enabled, 'agent.chat_max_messages' => $s->chat_max_messages, 'agent.chat_daily_limit' => $s->chat_daily_limit,
                 'agent.outreach_enabled' => $s->outreach_enabled, 'agent.outreach_per_day' => $s->outreach_per_day,
                 'agent.spam_filter' => $s->spam_filter, 'agent.learn_from_edits' => $s->learn_from_edits, 'agent.match_buyers' => $s->match_buyers,
-                'agent.quiet_followup' => $s->quiet_followup, 'agent.quiet_after_days' => $s->quiet_after_days, 'agent.viewing_booking' => $s->viewing_booking,
+                'agent.quiet_followup' => $s->quiet_followup, 'agent.quiet_followup_auto' => $s->quiet_followup_auto, 'agent.quiet_after_days' => $s->quiet_after_days, 'agent.viewing_booking' => $s->viewing_booking,
                 'agent.daily_summary' => $s->daily_summary, 'agent.monthly_newsletter' => $s->monthly_newsletter,
                 'agent.hot_buyer_alerts' => $s->hot_buyer_alerts, 'agent.hot_buyer_min_score' => $s->hot_buyer_min_score, 'agent.viewing_on_island_page' => $s->viewing_on_island_page,
             ]);

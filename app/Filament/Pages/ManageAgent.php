@@ -62,6 +62,7 @@ class ManageAgent extends SettingsPage
                 Toggle::make('learn_from_edits')->label('Learn from my edits')->helperText('When you change a draft before sending it, the agent copies your tone and choices in later drafts.'),
                 Toggle::make('match_buyers')->label('Tell buyers about new islands that fit')->helperText('Drafts a short note to buyers who asked for follow-ups when a new island fits what they asked about.'),
                 Toggle::make('quiet_followup')->label('One follow-up for quiet buyers'),
+                Toggle::make('quiet_followup_auto')->label('Send that follow-up by itself')->helperText('A short, friendly note in the same email thread, once per deal. Off: it waits under AI agent for you to send.'),
                 TextInput::make('quiet_after_days')->label('Days of silence before that follow-up')->numeric()->integer()->minValue(3)->maxValue(60)->required(),
                 Toggle::make('viewing_booking')->label('Buyers can ask for a viewing in their deal chat')->helperText('You confirm every visit yourself.'),
                 Toggle::make('viewing_on_island_page')->label('Buyers can book a video call or a visit on each island page')->helperText('It lands under Sales, Call-back requests and on their deal. Nothing is confirmed until you call them.'),

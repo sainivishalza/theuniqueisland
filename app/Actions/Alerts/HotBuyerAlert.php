@@ -62,7 +62,8 @@ class HotBuyerAlert
             return false;
         }
         $deal->loadMissing('island', 'enquiry');
-        $what = 'reached the '.Deal::STAGES[$deal->stage].' stage on '.$deal->island?->title.($deal->buyer_score ? ' (buyer score '.$deal->buyer_score.')' : '');
+        $what = 'reached the '.Deal::STAGES[$deal->stage].' stage on '.$deal->island?->title.($deal->buyer_score ? ' (buyer score '.$deal->buyer_score.')' : '').'.'
+            .($deal->needsAgreement() ? ' The broker has not accepted the commission agreement yet: get it accepted before the deal goes further.' : '');
 
         return $this->send('deal:'.$deal->id.':'.$deal->stage, (string) $deal->buyer_name, $deal->enquiry?->phone, $deal->buyer_email, $what, null, url('/admin/deals/'.$deal->id.'/edit'));
     }

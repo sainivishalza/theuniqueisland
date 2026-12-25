@@ -69,7 +69,9 @@ class DealResource extends Resource
                 ->color(fn ($state) => ['Hot' => 'success', 'Warm' => 'warning'][BuyerScore::label((int) $state)] ?? 'gray')
                 ->tooltip(fn (Deal $r) => $r->buyer_signals ? implode("\n", $r->buyer_signals) : 'Nothing stated yet about budget, funds, financing or timing.'),
             TextColumn::make('island.title')->label('Island')->searchable(),
-            TextColumn::make('host.display_name')->label('Host or broker'),
+            TextColumn::make('host.display_name')->label('Host or broker')
+                ->description(fn (Deal $r) => $r->host?->is_broker ? ($r->host->agreement_accepted_at ? 'Agreement accepted '.$r->host->agreement_accepted_at->toFormattedDateString() : 'Commission agreement not accepted yet') : null)
+                ->color(fn (Deal $r) => $r->needsAgreement() ? 'danger' : null),
             TextColumn::make('stage')->badge()->formatStateUsing(fn (string $state) => Deal::STAGES[$state] ?? $state),
             TextColumn::make('sale_value')->label('Value')->state(fn (Deal $r) => $r->sale_value === null ? null : $r->currency.' '.number_format((float) $r->sale_value)),
             TextColumn::make('commission_amount')->label('Commission')->state(fn (Deal $r) => $r->commission_amount === null ? null : $r->currency.' '.number_format((float) $r->commission_amount, 2)),
@@ -90,6 +92,7 @@ class DealResource extends Resource
                     $record->offers()->create($data);
                     if ($record->stage === 'lead' || $record->stage === 'viewing') {
                         $record->update(['stage' => 'offer']);
+                        $record->remindAgreement();
                     }
                 }),
             Action::make('task')->label('Add task')->icon('heroicon-o-clock')->color('gray')
