@@ -149,8 +149,10 @@ class Host extends Model implements HasMedia
         if (($liveIslands ?? $this->islands()->live()->count()) >= 5) {
             return true;
         }
-        $reviews = $this->brokerReviews()->where('status', 'approved');
+        // The hosts list loads these two numbers with the hosts, so no query runs per host there.
+        $count = $this->approved_reviews_count ?? $this->brokerReviews()->where('status', 'approved')->count();
+        $average = $this->approved_reviews_avg ?? ($count ? $this->brokerReviews()->where('status', 'approved')->avg('rating') : 0);
 
-        return $reviews->count() >= 3 && (float) $reviews->avg('rating') >= 4.5;
+        return $count >= 3 && (float) $average >= 4.5;
     }
 }

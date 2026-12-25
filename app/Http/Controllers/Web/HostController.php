@@ -10,7 +10,8 @@ class HostController extends Controller
     public function index()
     {
         $sort = in_array(request('sort'), ['verified', 'name'], true) ? request('sort') : 'islands';
-        $hosts = Host::where('status', 'approved')->withCount(['islands' => fn ($q) => $q->live()])
+        $hosts = Host::where('status', 'approved')->withCount(['islands' => fn ($q) => $q->live(), 'brokerReviews as approved_reviews_count' => fn ($q) => $q->where('status', 'approved')])
+            ->withAvg(['brokerReviews as approved_reviews_avg' => fn ($q) => $q->where('status', 'approved')], 'rating')
             ->when($sort === 'verified', fn ($q) => $q->orderByRaw('verified_at is null')->orderByDesc('islands_count'))
             ->when($sort === 'name', fn ($q) => $q->orderBy('display_name'))
             ->when($sort === 'islands', fn ($q) => $q->orderByDesc('islands_count')->orderBy('display_name'))

@@ -142,3 +142,12 @@ it('sends brokers their numbers weekly when set to every week', function () {
     $this->artisan('brokers:chase');
     expect(\App\Models\MailMessage::where('subject', 'Your listings this week')->count())->toBe(2);
 });
+
+it('gives the top partner badge to hosts with three approved reviews averaging 4.5, on the hosts list too', function () {
+    foreach ([5, 5, 4] as $i => $rating) {
+        BrokerReview::create(['host_id' => $this->host->id, 'name' => 'Buyer '.$i, 'rating' => $rating, 'status' => 'approved']);
+    }
+    BrokerReview::create(['host_id' => $this->host->id, 'name' => 'Hidden', 'rating' => 1, 'status' => 'rejected']);
+    expect($this->host->fresh()->isTopPartner())->toBeTrue();
+    $this->get('/hosts')->assertOk()->assertSee('Top partner');
+});
