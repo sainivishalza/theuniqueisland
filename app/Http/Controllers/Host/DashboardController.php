@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Host;
 
 use App\Http\Controllers\Controller;
+use App\Models\WantedPost;
+use App\Settings\PanelSettings;
 use App\Support\ListingQuality;
 use App\Support\ViewCounter;
 use Illuminate\Http\Request;
@@ -21,7 +23,15 @@ class DashboardController extends Controller
         $quality = app(ListingQuality::class);
         $minPhotos = IslandWizardController::MIN_PHOTOS;
 
+        // Buyers on the island wanted board looking for the kind of island this host lists, in the same countries or anywhere.
+        $live = $islands->whereIn('status', ['live', 'pending']);
+        $wanted = app(PanelSettings::class)->host_wanted_matches && $live->isNotEmpty()
+            ? WantedPost::onBoard()->whereIn('listing_type', $live->flatMap(fn ($i) => $i->listing_type === 'both' ? ['sale', 'rent'] : [$i->listing_type])->unique()->all())
+                ->where(fn ($q) => $q->whereNull('country_code')->orWhereIn('country_code', $live->pluck('country_code')->filter()->unique()->all()))->count()
+            : 0;
+
         return view('host.dashboard', [
+            'wanted' => $wanted,
             'host' => $host,
             'referral' => ['url' => route('host.become', ['ref' => $request->user()->referralCode()]), 'total' => $host->referrals()->count(), 'approved' => $host->referrals()->where('status', 'approved')->count()],
             'series' => $counter->series($islands->pluck('id')->all()),

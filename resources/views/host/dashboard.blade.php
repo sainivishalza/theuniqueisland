@@ -21,6 +21,12 @@
             <p class="mt-1 text-navy/70">{{ __('Share this link. When they apply through it we note that you sent them (:total so far, :approved approved).', ['total' => $referral['total'], 'approved' => $referral['approved']]) }}</p>
             <p class="mt-2 break-all rounded-xl bg-sand p-3"><code>{{ $referral['url'] }}</code></p></section>
 
+        @if ($wanted > 0)
+            <section class="mt-8 card flex flex-wrap items-center justify-between gap-4 p-5 text-sm" aria-label="{{ __('Buyers looking for islands like yours') }}">
+                <div><h2 class="text-lg font-semibold">{{ __('Buyers looking for islands like yours') }}</h2><p class="text-navy/70">{{ trans_choice(':count buyer on the island wanted board is looking in your countries.|:count buyers on the island wanted board are looking in your countries.', $wanted, ['count' => $wanted]) }}</p></div>
+                <a href="{{ route('wanted') }}" class="btn-primary">{{ __('See and answer') }}</a></section>
+        @endif
+
         <dl class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
             @foreach (['Views' => $stats['views'], 'Enquiries' => $stats['enquiries'], 'New enquiries' => $stats['new_enquiries'], 'Favourites' => $stats['favourites']] as $k => $v)
                 <div class="panel-stat"><dt class="text-xs uppercase tracking-wide text-navy/70">{{ $k }}</dt><dd class="font-display text-3xl font-bold">{{ number_format($v) }}</dd></div>@endforeach

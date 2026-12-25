@@ -11,6 +11,12 @@
             <a href="{{ route('account.profile') }}" class="panel-stat"><span class="font-semibold">{{ __('Profile and privacy') }}</span><span class="text-xs text-navy/70">{{ __('Name, currency, your data') }} →</span></a>
             <a href="{{ route('security.show') }}" class="panel-stat"><span class="font-semibold">{{ __('Security') }}</span><span class="text-xs text-navy/70">{{ __('Password and two-factor') }} →</span></a>
         </div>
+        @if ($wanted->isNotEmpty())
+            <section class="mt-10" aria-label="{{ __('Your island wanted posts') }}"><h2 class="text-2xl font-semibold">{{ __('Your island wanted posts') }}</h2>
+                <ul class="mt-4 space-y-3">@foreach ($wanted as $post)<li class="card flex flex-wrap items-center justify-between gap-3 p-4 text-sm"><div><p class="font-semibold">{{ \Illuminate\Support\Str::limit($post->description, 90) }}</p>
+                    <p class="text-navy/70">{{ ['pending' => __('Waiting for our check'), 'approved' => __('On the board'), 'closed' => __('Closed')][$post->status] ?? $post->status }} · {{ trans_choice(':count reply|:count replies', $post->replies_count, ['count' => $post->replies_count]) }}</p></div>
+                    @if ($post->status !== 'closed')<form method="POST" action="{{ route('account.wanted.close', $post->id) }}" hx-boost="false">@csrf<button class="btn-ghost">{{ __('I found one, close it') }}</button></form>@endif</li>@endforeach</ul></section>
+        @endif
         @if ($recommended->isNotEmpty())
             <section class="mt-10" aria-label="Recommended islands"><h2 class="text-2xl font-semibold">{{ __('Islands you might like') }}</h2><p class="text-sm text-navy/70">{{ __('Based on the islands you saved. Nothing else about you is tracked.') }}</p>
                 <div class="mt-4 grid gap-6 sm:grid-cols-2">@foreach ($recommended as $island)<x-island-card :island="$island" :level="2" />@endforeach</div></section>

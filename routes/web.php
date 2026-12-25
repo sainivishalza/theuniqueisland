@@ -304,6 +304,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/account', [AccountController::class, 'index'])->name('account.index');
     Route::get('/account/trips/{enquiry}', [AccountController::class, 'trip'])->name('account.trip');
     Route::get('/account/enquiries', [AccountController::class, 'enquiries'])->name('account.enquiries');
+    Route::post('/account/wanted/{post}/close', [AccountController::class, 'closeWanted'])->whereNumber('post')->middleware('throttle:10,1')->name('account.wanted.close');
     Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
     Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
     Route::get('/account/export', [AccountController::class, 'export'])->name('account.export');
@@ -327,7 +328,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/deals/{deal}/files/{message}', [DealRoomController::class, 'file'])->middleware('throttle:30,1')->name('deals.file');
     Route::post('/account/deals/{deal}/viewing', [DealRoomController::class, 'viewing'])->middleware('throttle:5,1')->name('deals.viewing');
     Route::get('/account/deals/{deal}/pack', [DealRoomController::class, 'pack'])->name('deals.pack');
-    Route::get('/partner', PartnerController::class)->middleware('partner')->name('partner.dashboard');
+    Route::get('/partner', [PartnerController::class, 'show'])->middleware('partner')->name('partner.dashboard');
+    Route::post('/partner/profile', [PartnerController::class, 'update'])->middleware(['partner', 'throttle:10,1'])->name('partner.profile');
 
     Route::post('/host/apply', [BecomeHostController::class, 'apply'])->name('host.apply');
 
