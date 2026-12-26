@@ -37,7 +37,7 @@ class SendOutreach extends Command
         foreach ($due as $lead) {
             $room -= $draft($lead, true) ? 1 : 0;
         }
-        $new = OutreachLead::readyToInvite()->orderByDesc('score')->oldest('id')->limit(max(0, $room))->get();
+        $new = OutreachLead::readyToInvite()->orderByRaw("kind = 'broker' desc")->orderByDesc('score')->oldest('id')->limit(max(0, $room))->get();
         foreach ($new as $lead) {
             // Firms found before the island check came in are checked again on what we kept from their site.
             if ($lead->kind === 'broker' && ! FindLeads::islandBroker($lead->listings ?? [])) {

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\OutreachLeads;
 
+use App\Actions\Outreach\ListFromLinks;
 use App\Filament\Resources\OutreachLeads\Pages\ManageOutreachLeads;
 use App\Models\OutreachLead;
 use App\Models\OutreachSuppression;
@@ -10,11 +11,15 @@ use App\Support\Agent\Outreach;
 use App\Support\ListingGoal;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use RuntimeException;
 
 /** Island brokers and law firms the agent found on the web, and where each invitation stands. */
 class OutreachLeadResource extends Resource
@@ -71,6 +76,24 @@ class OutreachLeadResource extends Resource
             ])
             ->recordActions([
                 Action::make('site')->label('Website')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')->url(fn (OutreachLead $r) => $r->website, true),
+                Action::make('fromLinks')->label('Add their listings')->icon('heroicon-o-link')->color('primary')
+                    ->visible(fn (OutreachLead $r) => $r->kind === 'broker' && filled($r->email) && in_array($r->status, ['contacted', 'replied', 'interested', 'joined'], true))
+                    ->modalDescription('Use this after the broker sent links and asked us to list them. Each island is drafted from their own page, without photos, and waits for your review. Nothing is sent to them.')
+                    ->schema([
+                        Textarea::make('links')->label('Links they sent, one per line (up to 5)')->rows(5)->required(),
+                        Checkbox::make('agreed')->label('They asked us to list these')->accepted(),
+                    ])
+                    ->action(function (OutreachLead $r, array $data) {
+                        try {
+                            $result = app(ListFromLinks::class)($r, preg_split('/\R/', (string) $data['links']));
+                        } catch (RuntimeException $e) {
+                            Notification::make()->title('Nothing was added')->body($e->getMessage())->danger()->send();
+
+                            return;
+                        }
+                        Notification::make()->title($result['added'].' island(s) added, waiting for review')->body(implode(' | ', $result['problems']))
+                            ->color($result['added'] ? 'success' : 'warning')->persistent()->send();
+                    }),
                 Action::make('interested')->label('Interested')->icon('heroicon-o-hand-thumb-up')->color('success')
                     ->visible(fn (OutreachLead $r) => in_array($r->status, ['contacted', 'replied'], true))
                     ->action(function (OutreachLead $r) {

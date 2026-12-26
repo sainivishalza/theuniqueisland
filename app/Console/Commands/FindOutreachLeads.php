@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Actions\Outreach\FindLeads;
+use App\Settings\OutreachSettings;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 
@@ -31,7 +32,8 @@ class FindOutreachLeads extends Command
 
             return self::SUCCESS;
         }
-        foreach ($this->argument('kind') === 'both' ? ['broker', 'lawyer'] : [(string) $this->argument('kind')] as $kind) {
+        $both = app(OutreachSettings::class)->find_lawyers ? ['broker', 'lawyer'] : ['broker'];
+        foreach ($this->argument('kind') === 'both' ? $both : [(string) $this->argument('kind')] as $kind) {
             $r = $find($kind);
             $this->info("{$kind}: {$r['searched']} search(es), {$r['found']} new firm(s), {$r['with_email']} with a business address.".($r['errors'] ? ' '.implode(' ', $r['errors']) : ''));
         }

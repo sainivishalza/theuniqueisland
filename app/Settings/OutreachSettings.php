@@ -33,6 +33,8 @@ class OutreachSettings extends Settings
 
     public bool $local_language;
 
+    public bool $find_lawyers;
+
     public static function group(): string
     {
         return 'outreach';

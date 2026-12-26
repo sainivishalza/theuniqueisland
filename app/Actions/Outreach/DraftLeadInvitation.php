@@ -53,6 +53,16 @@ TXT;
         'Portuguese' => ['Olá,', 'Para publicar uma ilha agora (cerca de dois minutos, grátis):', 'Para aceitar ou perguntar algo, basta responder a este e-mail.', 'Se preferir não receber mais mensagens, abra esta ligação e não voltaremos a escrever:', "Com os melhores cumprimentos,\nA equipa The Unique Island"],
     ];
 
+    /** The easiest way in for a broker: reply with a link and we do the typing. */
+    private const SEND_LINK = [
+        'French' => 'Ou répondez simplement avec le lien de vos annonces : nous les ajouterons pour vous, gratuitement.',
+        'Spanish' => 'O simplemente responda con el enlace a sus anuncios y los publicaremos por usted, gratis.',
+        'German' => 'Oder antworten Sie einfach mit dem Link zu Ihren Angeboten, dann stellen wir sie kostenlos für Sie ein.',
+        'Italian' => 'Oppure risponda con il link ai suoi annunci: li pubblicheremo noi per lei, gratis.',
+        'Portuguese' => 'Ou responda apenas com a ligação para os seus anúncios e nós publicamo-los por si, grátis.',
+        'English' => 'Or simply reply with the link to your listings, and we will add them for you, free.',
+    ];
+
     public function __construct(private AgentBrain $brain, private Guardrails $guard) {}
 
     public function __invoke(OutreachLead $lead, bool $followUp = false): ?AgentDraft
@@ -93,7 +103,8 @@ TXT;
         // Another language only around an AI-written middle: the plain fallback is English, so the whole letter stays English then.
         [$hello, $listNowText, $replyText, $stopText, $bye] = ($model ? self::FRAME[$language] ?? null : null) ?? ['Hello,', 'To list an island now (it takes about two minutes, and listing is free):', 'To say yes, or to ask anything, just reply to this email.', 'If you would rather not hear from us again, open this link and we will not write to you again:', "Kind regards,\nThe Unique Island team"];
         $listNow = $lead->kind === 'broker' && app(OutreachSettings::class)->quick_listing_enabled ? $listNowText."\n".URL::signedRoute('quick-listing', ['lead' => $lead->id])."\n\n" : '';
-        $footer = $listNow.$replyText."\n\n".$stopText."\n".URL::signedRoute('outreach.no-thanks', ['lead' => $lead->id]);
+        $sendLink = $lead->kind === 'broker' && ! $followUp ? self::SEND_LINK[$model && isset(self::FRAME[$language]) ? $language : 'English']."\n\n" : '';
+        $footer = $listNow.$sendLink.$replyText."\n\n".$stopText."\n".URL::signedRoute('outreach.no-thanks', ['lead' => $lead->id]);
         $subject = $lead->kind === 'lawyer' ? 'Working together for island buyers' : 'Your islands on The Unique Island';
 
         return AgentDraft::create([

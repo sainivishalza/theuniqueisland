@@ -114,6 +114,7 @@ class ManageOutreach extends SettingsPage
             ])->columns(2),
             Section::make('What to search for')->description('One search per line. The agent uses a few each morning, in turn.')->schema([
                 Textarea::make('broker_searches')->label('Searches for island brokers')->rows(8),
+                Toggle::make('find_lawyers')->label('Also search for law firms')->helperText('Off: every round looks for island brokers and owners only.'),
                 Textarea::make('lawyer_searches')->label('Searches for law firms')->rows(4)->helperText('{country} is replaced with each country that has islands on the site.'),
             ])->columns(2),
         ]);

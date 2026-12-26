@@ -33,7 +33,7 @@ class QuickListing
      * @param  array{island_name: string, listing_type: string, country_code: string, region?: ?string, area_ha?: ?float, price: float, currency: string, description: string, contact_name: string, contact_email: string, phone?: ?string}  $data
      * @param  array<int, UploadedFile>  $photos
      */
-    public function __invoke(OutreachLead $lead, array $data, array $photos): Island
+    public function __invoke(OutreachLead $lead, array $data, array $photos, bool $signInLink = true): Island
     {
         if ($lead->kind !== 'broker' || ! $lead->email) {
             throw new RuntimeException('This link is not for listing islands.');
@@ -67,7 +67,7 @@ class QuickListing
         }
         AgentLog::record('quick_listing', $island, ['lead' => $lead->id]);
         // The first island opens their broker dashboard: a link to set a password, sent to the address we invited.
-        if ($isNew && app(OutreachSettings::class)->quick_listing_signin) {
+        if ($isNew && $signInLink && app(OutreachSettings::class)->quick_listing_signin) {
             Password::sendResetLink(['email' => Str::lower((string) $lead->email)]);
         }
         $admins = User::role(['super_admin', 'admin', 'moderator'])->get();

@@ -43,7 +43,9 @@ class FindLeads
         }
         $known = $this->knownDomains();
         $sites = 0;
-        foreach ($this->nextSearches($kind, max(1, $settings->searches_per_run)) as [$query, $country]) {
+        // With law firms switched off, brokers get their share of each round too.
+        $share = $kind === 'broker' && ! $settings->find_lawyers ? 2 : 1;
+        foreach ($this->nextSearches($kind, max(1, $settings->searches_per_run) * $share) as [$query, $country]) {
             try {
                 $rows = $this->search->search($query);
             } catch (Throwable $e) {
@@ -52,7 +54,7 @@ class FindLeads
             }
             $result['searched']++;
             foreach ($rows as $row) {
-                if ($sites >= max(1, $settings->sites_per_run)) {
+                if ($sites >= max(1, $settings->sites_per_run) * $share) {
                     break 2;
                 }
                 $host = Str::lower((string) parse_url($row['url'], PHP_URL_HOST));

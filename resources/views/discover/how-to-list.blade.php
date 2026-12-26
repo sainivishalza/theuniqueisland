@@ -1,4 +1,4 @@
-<x-app-layout :title="__('How to list your island')" :description="__('List your private island for free in a few minutes: what you need, how it works and what happens next.')">
+<x-app-layout :title="__('List your private island for sale or rent, free')" :description="__('List your private island for free in a few minutes: what you need, how it works and what happens next.')">
     <div class="mx-auto max-w-3xl px-4 py-10"><h1 class="text-4xl font-bold">{{ __('How to list your island') }}</h1><div class="gold-rule mt-3"></div>
         <p class="mt-6">{{ __('Owners and brokers list for free. We earn a commission only when a sale or rental we introduced closes.') }}</p>
         @if ($video && preg_match('~(?:youtube\.com/watch\?v=|youtu\.be/)([\w-]{11})~', $video, $m))
