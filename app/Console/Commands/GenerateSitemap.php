@@ -77,7 +77,6 @@ class GenerateSitemap extends Command
                     $sitemap->add(Url::create(route('compare.versus', $group[0]->slug.'-vs-'.$group[1]->slug))->setPriority(0.5));
                 }
             });
-        Island::live()->where('story_enabled', true)->each(fn (Island $i) => $sitemap->add(Url::create(route('islands.story', $i->slug))->setLastModificationDate($i->updated_at)->setPriority(0.6)));
         Host::where('status', 'approved')->each(fn (Host $h) => $sitemap->add(Url::create(route('hosts.show', $h))));
 
         foreach (IslandController::BUDGETS as $budget) {

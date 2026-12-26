@@ -109,13 +109,11 @@ it('gives the story its own script file, so no other page downloads the scroll l
     $this->get(route('islands.show', storyIsland()->slug))->assertOk()->assertDontSee('story-', false)->assertSee('Explore the story');
 });
 
-it('lists story pages in the sitemap and sets a story canonical page title', function () {
+it('keeps story pages out of the sitemap and gives them their own page title', function () {
     $on = storyIsland();
-    $off = Island::factory()->create(['status' => 'live', 'story_enabled' => false]);
 
     $this->artisan('sitemap:generate')->assertSuccessful();
-    $xml = file_get_contents(public_path('sitemap.xml'));
 
-    expect($xml)->toContain(route('islands.story', $on->slug))->not->toContain(route('islands.story', $off->slug));
+    expect(file_get_contents(public_path('sitemap.xml')))->not->toContain(route('islands.story', $on->slug));
     $this->get(route('islands.story', $on->slug))->assertSee('Island Story', false);
 });

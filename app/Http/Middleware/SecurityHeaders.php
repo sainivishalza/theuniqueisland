@@ -10,7 +10,10 @@ use Symfony\Component\HttpFoundation\Response;
 class SecurityHeaders
 {
     /** Pages that must never appear in search results: private areas, forms, utilities and the API. */
-    public const NOINDEX_PATHS = ['broker/*', 'staff/*', 'deal/*', 'deal-outcome/*', 'admin*', 'host', 'host/*', 'account*', 'login', 'register', 'forgot-password', 'reset-password/*', 'auth/*', 'api/*', 'docs/*', 'compare', 'currency/*', 'locale/*', 'islands-near', 'csp-report', 'island/*/view', 'logout', 'health', 'newsletter/*', 'island/*/availability.ics', 'shortlist/*', 'two-factor', 'embed/*'];
+    public const NOINDEX_PATHS = ['broker/*', 'staff/*', 'deal/*', 'deal-outcome/*', 'admin*', 'host', 'host/*', 'account*', 'login', 'register', 'forgot-password', 'reset-password/*', 'auth/*', 'api/*', 'docs/*', 'compare', 'currency/*', 'locale/*', 'islands-near', 'csp-report', 'island/*/view', 'logout', 'health', 'newsletter/*', 'island/*/availability.ics', 'shortlist/*', 'two-factor', 'embed/*', 'private/*', 'list-your-island/*', 'outreach/*', 'directory/no-thanks/*', 'email-preferences', 'saved', 'units/*', 'partner', 'partner/*', 'connect/*', 'documents/*', 'admin-files/*', 'webhooks/*', 'survey', 'filament/*'];
+
+    /** Extra views of one listing: useful to a visitor, near copies of the island page to a search engine. */
+    private const LISTING_EXTRAS = ['islands.passport', 'islands.brochure', 'islands.slideshow', 'islands.story', 'islands.access'];
 
     public static function isPrivatePath(Request $request): bool
     {
@@ -35,6 +38,8 @@ class SecurityHeaders
 
         if (self::isPrivatePath($request)) {
             $h->set('X-Robots-Tag', 'noindex, nofollow');
+        } elseif ($request->routeIs(...self::LISTING_EXTRAS)) {
+            $h->set('X-Robots-Tag', 'noindex, follow');
         }
 
         if ($request->isSecure() && app()->isProduction()) {

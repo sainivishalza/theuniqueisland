@@ -104,6 +104,13 @@ class Island extends Model implements HasMedia
         });
 
         static::updated(function (Island $island) {
+            // Search engines hear about a live listing whose words or price changed. Going live is handled below.
+            if ($island->status === 'live' && ! $island->is_private && ! $island->wasChanged('status')
+                && $island->wasChanged(['title', 'description', 'sale_price', 'rent_price_night', 'rent_price_week', 'slug'])
+                && rescue(fn () => app(IntegrationSettings::class)->indexnow, false, false)) {
+                dispatch(new PingIndexNow($island->id))->afterCommit();
+            }
+
             // Remember every change of the asking price, so visitors can see "price reduced" and history.
             if ($island->wasChanged('sale_price') && (float) $island->getOriginal('sale_price') > 0 && (float) $island->sale_price > 0) {
                 $island->priceChanges()->create(['old_price' => $island->getOriginal('sale_price'), 'new_price' => $island->sale_price, 'currency' => $island->sale_currency ?? 'USD']);

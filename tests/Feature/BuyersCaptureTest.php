@@ -11,7 +11,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->withoutMiddleware(ProtectAgainstSpam::class);
-    $this->island = Island::factory()->create(['status' => 'live']);
+    $this->island = Island::factory()->create(['status' => 'live', 'listing_type' => 'sale', 'sale_price' => 500000]);
 });
 
 it('lets a guest keep islands without an account and see them on one page', function () {

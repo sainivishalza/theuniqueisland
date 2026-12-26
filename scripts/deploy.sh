@@ -116,6 +116,8 @@ php artisan optimize
 php artisan filament:optimize
 php artisan queue:restart
 php artisan app:flush-page-cache
+# The sitemap is otherwise rebuilt only at night, so new pages would be missing from it until then.
+php artisan sitemap:generate || echo "(sitemap not rebuilt, the nightly run will do it)"
 if [ -n "$PUBLIC" ]; then
   cp -R public/build/. "$PUBLIC/build/" 2>/dev/null || { mkdir -p "$PUBLIC/build" && cp -R public/build/. "$PUBLIC/build/"; }
   cp public/.htaccess "$PUBLIC/.htaccess"
