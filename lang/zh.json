@@ -1444,5 +1444,13 @@
  "Under :amount": ":amount 以下",
  ":amount and more": ":amount 及以上",
  "By country": "按国家",
- "See islands for sale": "查看在售岛屿"
+ "See islands for sale": "查看在售岛屿",
+ "Email me these islands": "把这些岛屿发到我的邮箱",
+ "Send the list": "发送清单",
+ "One email with these islands. Your address is not added to any list.": "只发送一封包含这些岛屿的邮件。您的邮箱不会加入任何名单。",
+ "Sent. Check your inbox in a few minutes.": "已发送。请几分钟后查看收件箱。",
+ "Saved islands": "已收藏的岛屿",
+ "Nothing saved yet. Press the heart on an island to keep it here.": "还没有收藏。点击岛屿上的心形即可保存到这里。",
+ "Saved in this browser only. Sign in to keep them on every device.": "仅保存在本浏览器中。登录后可在所有设备上查看。",
+ "Get the free buying guide": "获取免费购买指南"
 }

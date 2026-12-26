@@ -1444,5 +1444,13 @@
  "Under :amount": "Mababa sa :amount",
  ":amount and more": ":amount pataas",
  "By country": "Ayon sa bansa",
- "See islands for sale": "Tingnan ang mga islang ibinebenta"
+ "See islands for sale": "Tingnan ang mga islang ibinebenta",
+ "Email me these islands": "I-email sa akin ang mga islang ito",
+ "Send the list": "Ipadala ang listahan",
+ "One email with these islands. Your address is not added to any list.": "Isang email na may mga islang ito. Hindi idadagdag ang address mo sa anumang listahan.",
+ "Sent. Check your inbox in a few minutes.": "Naipadala na. Tingnan ang inbox mo sa loob ng ilang minuto.",
+ "Saved islands": "Mga naka-save na isla",
+ "Nothing saved yet. Press the heart on an island to keep it here.": "Wala pang naka-save. Pindutin ang puso sa isang isla para itago rito.",
+ "Saved in this browser only. Sign in to keep them on every device.": "Sa browser na ito lang naka-save. Mag-sign in para makita sa lahat ng device.",
+ "Get the free buying guide": "Kunin ang libreng gabay sa pagbili"
 }

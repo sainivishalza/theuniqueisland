@@ -8,6 +8,17 @@ htmx.config.globalViewTransitions = true; // smooth hx-boost navigations (CSS tu
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Compare list (max 3) kept in localStorage.
+// Islands a guest keeps without an account: in this browser only.
+Alpine.store('saved', {
+    slugs: JSON.parse(localStorage.getItem('saved') || '[]'),
+    has(slug) { return this.slugs.includes(slug); },
+    toggle(slug) {
+        this.slugs = this.has(slug) ? this.slugs.filter((s) => s !== slug) : [...this.slugs, slug].slice(-20);
+        localStorage.setItem('saved', JSON.stringify(this.slugs));
+    },
+    get url() { return '/saved?' + this.slugs.map((s) => 'i[]=' + encodeURIComponent(s)).join('&'); },
+});
+
 Alpine.store('compare', {
     slugs: JSON.parse(localStorage.getItem('compare') || '[]'),
     has(slug) { return this.slugs.includes(slug); },

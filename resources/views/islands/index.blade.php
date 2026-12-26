@@ -141,6 +141,16 @@
                 </div>
             </div>
         </div>
+        @guest
+            <section class="mt-12 rounded-2xl bg-sand p-6" data-search-alerts aria-label="{{ __('Get new islands by email') }}">
+                <h2 class="text-xl font-semibold">{{ __('Get new islands by email') }}</h2>
+                <p class="mt-1 text-sm text-navy/80">{{ __('We send new islands for sale and price drops, about once a week. Confirm by email; unsubscribe at any time.') }}</p>
+                <form method="POST" action="{{ route('newsletter.subscribe') }}" hx-boost="false" class="mt-3 flex max-w-xl flex-wrap items-end gap-3">@csrf <x-honeypot />
+                    <x-field name="email" :label="__('Your email')" type="email" required maxlength="190" autocomplete="email" wrap="flex-1" />
+                    <x-turnstile /><button class="btn-primary">{{ __('Send me new islands') }}</button></form>
+                @if (app(\App\Settings\PanelSettings::class)->buyer_guide_pdf)<p class="mt-3 text-sm"><a class="underline" href="{{ route('buyer-guide') }}">{{ __('Get the free buying guide') }}</a></p>@endif
+            </section>
+        @endguest
         <p class="mt-12 border-t border-navy/10 pt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy/70"><span>{{ __('Browse by:') }}</span>@foreach (\App\Support\IslandVocab::ISLAND_TYPES as $k => $l)<a href="{{ route('islands.type', $k) }}" class="inline-flex min-h-7 items-center underline">{{ __($l) }}</a>@endforeach @foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $b)<a href="{{ route('islands.under', $b) }}" class="inline-flex min-h-7 items-center underline">{{ __('Under :price', ['price' => '$'.number_format((int) $b)]) }}</a>@endforeach</p>
     </div>
 </x-app-layout>

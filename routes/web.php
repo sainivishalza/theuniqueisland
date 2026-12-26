@@ -55,6 +55,7 @@ use App\Http\Controllers\Web\PublicQuestionsController;
 use App\Http\Controllers\Web\QuestionController;
 use App\Http\Controllers\Web\QuickListingController;
 use App\Http\Controllers\Web\ReviewController;
+use App\Http\Controllers\Web\SavedIslandsController;
 use App\Http\Controllers\Web\SavedSearchController;
 use App\Http\Controllers\Web\ScamAlertController;
 use App\Http\Controllers\Web\SeoPagesController;
@@ -109,6 +110,7 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/countries/{code}/regions/{region}', [CountryController::class, 'region'])->where(['code' => '[A-Za-z]{2}', 'region' => '[a-z0-9-]{1,80}'])->name('countries.region');
     Route::get('/islands/type/{type}', [IslandController::class, 'byType'])->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.type');
     Route::get('/countries/{code}/type/{type}', [IslandController::class, 'countryType'])->where('code', '[A-Za-z]{2}')->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.country-type');
+    Route::get('/saved', [SavedIslandsController::class, 'show'])->name('islands.saved');
     Route::get('/island-prices', [SeoPagesController::class, 'prices'])->name('island-prices');
     Route::get('/countries/{code}/under/{amount}', [IslandController::class, 'countryUnder'])->where('code', '[A-Za-z]{2}')->whereIn('amount', IslandController::BUDGETS)->name('islands.country-under');
     Route::get('/buy/under/{amount}', [IslandController::class, 'underBudget'])->whereIn('amount', IslandController::BUDGETS)->name('islands.under');
@@ -217,6 +219,7 @@ Route::get('/admin-files/voice-note/{enquiry}', function (Enquiry $enquiry) {
     return Storage::disk('local')->response($enquiry->voice_note);
 })->middleware('auth')->name('admin.voice-note');
 Route::post('/island/{slug}/started', [BuyerMessagesController::class, 'started'])->middleware(['auth', 'throttle:10,1'])->name('islands.started');
+Route::post('/saved/email', [SavedIslandsController::class, 'email'])->middleware(['throttle:3,10', ProtectAgainstSpam::class])->name('islands.email');
 Route::get('/whatsapp-alerts', [BuyerMessagesController::class, 'whatsapp'])->name('whatsapp-alerts');
 Route::post('/whatsapp-alerts', [BuyerMessagesController::class, 'joinWhatsapp'])->middleware(['throttle:5,10', ProtectAgainstSpam::class])->name('whatsapp-alerts.join');
 Route::get('/search/photo', [GrowthController::class, 'photoSearch'])->name('islands.photo-search');

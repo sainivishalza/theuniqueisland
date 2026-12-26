@@ -1444,5 +1444,13 @@
  "Under :amount": "أقل من :amount",
  ":amount and more": ":amount فأكثر",
  "By country": "حسب البلد",
- "See islands for sale": "تصفح الجزر المعروضة للبيع"
+ "See islands for sale": "تصفح الجزر المعروضة للبيع",
+ "Email me these islands": "أرسلوا لي هذه الجزر بالبريد",
+ "Send the list": "إرسال القائمة",
+ "One email with these islands. Your address is not added to any list.": "رسالة واحدة بهذه الجزر. لا يُضاف عنوانك إلى أي قائمة.",
+ "Sent. Check your inbox in a few minutes.": "أُرسلت. تحقق من بريدك خلال دقائق.",
+ "Saved islands": "الجزر المحفوظة",
+ "Nothing saved yet. Press the heart on an island to keep it here.": "لا شيء محفوظ بعد. اضغط القلب على أي جزيرة لحفظها هنا.",
+ "Saved in this browser only. Sign in to keep them on every device.": "محفوظة في هذا المتصفح فقط. سجّل الدخول للاحتفاظ بها على كل أجهزتك.",
+ "Get the free buying guide": "احصل على دليل الشراء المجاني"
 }

@@ -1444,5 +1444,13 @@
  "Under :amount": "До :amount",
  ":amount and more": ":amount и выше",
  "By country": "По странам",
- "See islands for sale": "Смотреть острова на продажу"
+ "See islands for sale": "Смотреть острова на продажу",
+ "Email me these islands": "Прислать мне эти острова на почту",
+ "Send the list": "Отправить список",
+ "One email with these islands. Your address is not added to any list.": "Одно письмо с этими островами. Ваш адрес не добавляется ни в какие списки.",
+ "Sent. Check your inbox in a few minutes.": "Отправлено. Проверьте почту через несколько минут.",
+ "Saved islands": "Сохранённые острова",
+ "Nothing saved yet. Press the heart on an island to keep it here.": "Пока ничего не сохранено. Нажмите на сердечко у острова.",
+ "Saved in this browser only. Sign in to keep them on every device.": "Сохранено только в этом браузере. Войдите, чтобы видеть их на всех устройствах.",
+ "Get the free buying guide": "Получить бесплатное руководство покупателя"
 }

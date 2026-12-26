@@ -226,6 +226,7 @@
         @if (\App\Support\Agent\ChatBox::shown())
             @include('agent.chat')
         @endif
+        @guest<a x-data x-cloak x-show="$store.saved.slugs.length" :href="$store.saved.url" hx-boost="false" data-saved-link class="flex h-12 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-navy shadow-lg ring-1 ring-navy/10">{{ __('Saved islands') }} <span class="tabular-nums" x-text="$store.saved.slugs.length"></span></a>@endguest
         @if ($site->whatsapp)<a href="https://wa.me/{{ preg_replace('/\D/', '', $site->whatsapp) }}" rel="noopener" target="_blank" aria-label="{{ __('Chat on WhatsApp') }}" title="{{ __('Chat on WhatsApp') }}" class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-teal-ink text-white shadow-xl"><svg class="h-6 w-6 fill-none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.1-4.6A9 9 0 1 1 21 12z"/><path d="M9 8.5c-.3 3.5 3 6.8 6.5 6.5l.7-1.6-2-1-.8.9c-1-.4-2-1.4-2.4-2.4l.9-.8-1-2z"/></svg></a>@endif
     </div>
     @if (session()->has('impersonator'))

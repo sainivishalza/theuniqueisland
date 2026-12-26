@@ -1444,5 +1444,13 @@
  "Under :amount": "Menos de :amount",
  ":amount and more": ":amount o más",
  "By country": "Por país",
- "See islands for sale": "Ver islas en venta"
+ "See islands for sale": "Ver islas en venta",
+ "Email me these islands": "Enviarme estas islas por correo",
+ "Send the list": "Enviar la lista",
+ "One email with these islands. Your address is not added to any list.": "Un solo correo con estas islas. Su dirección no se añade a ninguna lista.",
+ "Sent. Check your inbox in a few minutes.": "Enviado. Revise su correo en unos minutos.",
+ "Saved islands": "Islas guardadas",
+ "Nothing saved yet. Press the heart on an island to keep it here.": "Aún no hay nada guardado. Pulse el corazón de una isla para guardarla aquí.",
+ "Saved in this browser only. Sign in to keep them on every device.": "Guardadas solo en este navegador. Inicie sesión para tenerlas en todos sus dispositivos.",
+ "Get the free buying guide": "Obtener la guía de compra gratuita"
 }
