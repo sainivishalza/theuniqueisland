@@ -1427,5 +1427,22 @@
  "What is the asking price of :title? Please send me more details.": "Magkano ang hinihinging presyo ng :title? Pakipadalhan ako ng karagdagang detalye.",
  "Ask for the price": "Itanong ang presyo",
  "Buyer links for your listings": "Mga link para sa mamimili ng iyong mga listing",
- "Send these to your own buyers. Enquiries through them are marked as yours.": "Ipadala ang mga ito sa sarili mong mamimili. Ang mga tanong na dumaan dito ay nakapangalan sa iyo."
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "Ipadala ang mga ito sa sarili mong mamimili. Ang mga tanong na dumaan dito ay nakapangalan sa iyo.",
+ "How many private islands are listed in :country?": "Ilang pribadong isla ang nakalista sa :country?",
+ ":count listed now: :sale for sale, :rent to rent.": ":count ang nakalista ngayon: :sale ibinebenta, :rent pinauupahan.",
+ "What do islands there cost?": "Magkano ang mga isla roon?",
+ "Prices are given on request.": "Ang presyo ay ibinibigay kapag tinanong.",
+ "Asking prices run from :low to :high. These are asking prices, not sale prices.": "Ang hinihinging presyo ay mula :low hanggang :high. Hinihinging presyo ito, hindi presyo ng bentahan.",
+ "It depends on the country and the title. Ask an independent local lawyer before you pay anything.": "Depende sa bansa at sa titulo. Magtanong muna sa independiyenteng lokal na abogado bago magbayad.",
+ "Questions about islands in :country": "Mga tanong tungkol sa mga isla sa :country",
+ "What does a private island cost?": "Magkano ang isang pribadong isla?",
+ ":type islands in :country": "Mga islang :type sa :country",
+ ":type islands listed in :country, with asking prices and ownership notes.": "Mga islang :type sa :country, may hinihinging presyo at tala sa pagmamay-ari.",
+ "Asking prices of the private islands listed today, by price band and by country.": "Hinihinging presyo ng mga pribadong islang nakalista ngayon, ayon sa halaga at bansa.",
+ "Asking prices of the islands listed on this site today, not sale prices. Demo listings are left out.": "Hinihinging presyo ng mga islang nakalista rito ngayon, hindi presyo ng bentahan. Hindi kasama ang mga demo.",
+ "Middle asking price of :count islands: :price": "Gitnang hinihinging presyo ng :count isla: :price",
+ "Under :amount": "Mababa sa :amount",
+ ":amount and more": ":amount pataas",
+ "By country": "Ayon sa bansa",
+ "See islands for sale": "Tingnan ang mga islang ibinebenta"
 }

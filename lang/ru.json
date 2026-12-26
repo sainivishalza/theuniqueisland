@@ -1427,5 +1427,22 @@
  "What is the asking price of :title? Please send me more details.": "Какая цена у :title? Пришлите, пожалуйста, подробности.",
  "Ask for the price": "Узнать цену",
  "Buyer links for your listings": "Ссылки для покупателей на ваши объявления",
- "Send these to your own buyers. Enquiries through them are marked as yours.": "Отправьте их своим покупателям. Запросы по ним отмечаются как ваши."
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "Отправьте их своим покупателям. Запросы по ним отмечаются как ваши.",
+ "How many private islands are listed in :country?": "Сколько частных островов выставлено в стране :country?",
+ ":count listed now: :sale for sale, :rent to rent.": "Сейчас :count: продажа — :sale, аренда — :rent.",
+ "What do islands there cost?": "Сколько стоят острова там?",
+ "Prices are given on request.": "Цены по запросу.",
+ "Asking prices run from :low to :high. These are asking prices, not sale prices.": "Цены предложения — от :low до :high. Это запрашиваемые цены, а не цены сделок.",
+ "It depends on the country and the title. Ask an independent local lawyer before you pay anything.": "Это зависит от страны и правового титула. Перед любой оплатой проконсультируйтесь с независимым местным юристом.",
+ "Questions about islands in :country": "Вопросы об островах: :country",
+ "What does a private island cost?": "Сколько стоит частный остров?",
+ ":type islands in :country": "Острова (:type): :country",
+ ":type islands listed in :country, with asking prices and ownership notes.": "Острова (:type) в стране :country с ценами и сведениями о праве собственности.",
+ "Asking prices of the private islands listed today, by price band and by country.": "Цены выставленных сегодня частных островов по диапазонам и странам.",
+ "Asking prices of the islands listed on this site today, not sale prices. Demo listings are left out.": "Запрашиваемые цены островов, выставленных на сайте сегодня, а не цены сделок. Демонстрационные объявления не учитываются.",
+ "Middle asking price of :count islands: :price": "Медианная цена :count островов: :price",
+ "Under :amount": "До :amount",
+ ":amount and more": ":amount и выше",
+ "By country": "По странам",
+ "See islands for sale": "Смотреть острова на продажу"
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Country;
 use App\Models\Page;
 
 class GuideController extends Controller
@@ -25,6 +26,11 @@ class GuideController extends Controller
 
         $related = Page::where('kind', 'guide')->where('is_published', true)->where('id', '!=', $guide->id)->latest()->take(3)->get();
 
-        return view('guides.show', ['guide' => $guide, 'related' => $related]);
+        // Countries the guide is about, by name in its English title or address.
+        $about = strtolower($guide->getTranslation('title', 'en').' '.str_replace('-', ' ', $guide->slug));
+        $countries = Country::whereHas('islands', fn ($q) => $q->where('status', 'live')->where('is_private', false))->get(['code', 'name'])
+            ->filter(fn (Country $c) => preg_match('/\b'.preg_quote(strtolower($c->name), '/').'\b/', $about))->take(3);
+
+        return view('guides.show', ['guide' => $guide, 'related' => $related, 'countries' => $countries]);
     }
 }

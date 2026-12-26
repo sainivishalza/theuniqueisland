@@ -6,7 +6,7 @@
             <div class="rounded-2xl bg-sand p-4"><dt class="text-xs uppercase text-navy/70">{{ __('Live listings') }}</dt><dd class="font-display text-3xl font-bold">{{ $stats['count'] }}</dd><dd class="text-xs">{{ $stats['sale'] }} for sale · {{ $stats['rent'] }} to rent</dd></div>
             @if ($stats['min_price'])<div class="rounded-2xl bg-sand p-4"><dt class="text-xs uppercase text-navy/70">{{ __('Asking prices') }}</dt><dd class="font-display text-xl font-bold">{{ \App\Support\Currency::format((float) $stats['min_price'], 'USD') }} to {{ number_format(\App\Support\Currency::convert((float) $stats['max_price'], 'USD')) }}</dd></div>@endif
             @if ($stats['median_per_ha'])<div class="rounded-2xl bg-sand p-4"><dt class="text-xs uppercase text-navy/70">{{ __('Typical price per hectare') }}</dt><dd class="font-display text-xl font-bold">{{ \App\Support\Currency::format((float) $stats['median_per_ha'], 'USD') }}</dd><dd class="text-xs text-navy/70">{{ __('median asking price') }}</dd></div>@endif
-            <div class="rounded-2xl bg-sand p-4"><dt class="text-xs uppercase text-navy/70">{{ __('Island types') }}</dt><dd>@foreach ($stats['types'] as $t => $n)<span class="mr-2">{{ $typeLabels[$t] ?? $t }} ({{ $n }})</span>@endforeach</dd></div>
+            <div class="rounded-2xl bg-sand p-4"><dt class="text-xs uppercase text-navy/70">{{ __('Island types') }}</dt><dd>@foreach ($stats['types'] as $t => $n)@if (isset($typeLabels[$t]))<a class="me-2 inline-flex min-h-11 items-center underline" href="{{ route('islands.country-type', [strtolower($country->code), $t]) }}">{{ __($typeLabels[$t]) }} ({{ $n }})</a>@endif @endforeach</dd></div>
         </dl>
         <p class="mt-4 text-xs text-navy/70">{{ __('Figures come from the live listings on this site and are asking prices, not sale prices. Ownership rules for foreigners differ by country: ask an independent local lawyer before you pay anything.') }}</p>
         @if ($regions->isNotEmpty())
@@ -27,6 +27,7 @@
         @endif
         <x-verify-note class="mt-8 -mb-4" />
         <div class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">@foreach ($islands as $island)<x-island-card :island="$island" :level="2" />@endforeach</div>
+        @include('countries.partials.questions')
         <p class="mt-8 flex flex-wrap gap-3 text-sm">@foreach (\App\Http\Controllers\Web\IslandController::BUDGETS as $budget)@if ($stats['min_price'] && $stats['min_price'] <= $budget)<a class="underline" href="{{ route('islands.country-under', [strtolower($country->code), $budget]) }}">Under {{ \App\Support\Currency::format((float) $budget, 'USD') }}</a>@endif @endforeach</p>
         <p class="mt-8"><a class="btn-ghost" href="{{ route('islands.index', ['country' => $country->code]) }}">Filter all islands in {{ $country->name }}</a></p>
     </div>

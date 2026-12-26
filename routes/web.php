@@ -108,6 +108,8 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/countries/{code}', [CountryController::class, 'show'])->where('code', '[A-Za-z]{2}')->name('countries.show');
     Route::get('/countries/{code}/regions/{region}', [CountryController::class, 'region'])->where(['code' => '[A-Za-z]{2}', 'region' => '[a-z0-9-]{1,80}'])->name('countries.region');
     Route::get('/islands/type/{type}', [IslandController::class, 'byType'])->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.type');
+    Route::get('/countries/{code}/type/{type}', [IslandController::class, 'countryType'])->where('code', '[A-Za-z]{2}')->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.country-type');
+    Route::get('/island-prices', [SeoPagesController::class, 'prices'])->name('island-prices');
     Route::get('/countries/{code}/under/{amount}', [IslandController::class, 'countryUnder'])->where('code', '[A-Za-z]{2}')->whereIn('amount', IslandController::BUDGETS)->name('islands.country-under');
     Route::get('/buy/under/{amount}', [IslandController::class, 'underBudget'])->whereIn('amount', IslandController::BUDGETS)->name('islands.under');
     Route::get('/island/{slug}/passport', [PassportController::class, 'show'])->name('islands.passport');

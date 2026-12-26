@@ -1427,5 +1427,22 @@
  "What is the asking price of :title? Please send me more details.": "Qual è il prezzo richiesto per :title? Vi prego di inviarmi maggiori dettagli.",
  "Ask for the price": "Chiedi il prezzo",
  "Buyer links for your listings": "Link per acquirenti dei tuoi annunci",
- "Send these to your own buyers. Enquiries through them are marked as yours.": "Inviali ai tuoi acquirenti. Le richieste arrivate da qui risultano tue."
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "Inviali ai tuoi acquirenti. Le richieste arrivate da qui risultano tue.",
+ "How many private islands are listed in :country?": "Quante isole private sono in elenco in :country?",
+ ":count listed now: :sale for sale, :rent to rent.": ":count in elenco: :sale in vendita, :rent in affitto.",
+ "What do islands there cost?": "Quanto costano le isole lì?",
+ "Prices are given on request.": "Prezzi su richiesta.",
+ "Asking prices run from :low to :high. These are asking prices, not sale prices.": "I prezzi richiesti vanno da :low a :high. Sono prezzi richiesti, non di vendita.",
+ "It depends on the country and the title. Ask an independent local lawyer before you pay anything.": "Dipende dal paese e dal titolo. Chiedete a un avvocato locale indipendente prima di pagare.",
+ "Questions about islands in :country": "Domande sulle isole in :country",
+ "What does a private island cost?": "Quanto costa un’isola privata?",
+ ":type islands in :country": "Isole :type in :country",
+ ":type islands listed in :country, with asking prices and ownership notes.": "Isole :type in elenco in :country, con prezzi richiesti e note sulla proprietà.",
+ "Asking prices of the private islands listed today, by price band and by country.": "Prezzi richiesti delle isole private in elenco oggi, per fascia e per paese.",
+ "Asking prices of the islands listed on this site today, not sale prices. Demo listings are left out.": "Prezzi richiesti delle isole in elenco oggi, non di vendita. Gli annunci dimostrativi sono esclusi.",
+ "Middle asking price of :count islands: :price": "Prezzo richiesto mediano di :count isole: :price",
+ "Under :amount": "Meno di :amount",
+ ":amount and more": ":amount e oltre",
+ "By country": "Per paese",
+ "See islands for sale": "Vedi le isole in vendita"
 }

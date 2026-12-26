@@ -46,6 +46,18 @@ class IslandController extends Controller
     }
 
     /** /countries/bs/under/1000000: islands for sale in one country up to a price. Empty combinations do not exist. */
+    /** One kind of island in one country, e.g. lake islands in Canada. */
+    public function countryType(Request $request, SearchIslands $search, string $code, string $type)
+    {
+        $country = Country::where('code', strtoupper($code))->firstOrFail();
+        abort_unless(Island::live()->where('is_private', false)->where('country_code', $country->code)->where('island_type', $type)->exists(), 404);
+        $label = __(IslandVocab::ISLAND_TYPES[$type]);
+
+        return $this->render($request, $search, null, ['country' => $country->code, 'island_type' => $type],
+            __(':type islands in :country', ['type' => $label, 'country' => $country->name]),
+            __(':type islands listed in :country, with asking prices and ownership notes.', ['type' => $label, 'country' => $country->name]));
+    }
+
     public function countryUnder(Request $request, SearchIslands $search, string $code, string $amount)
     {
         $country = Country::where('code', strtoupper($code))->firstOrFail();

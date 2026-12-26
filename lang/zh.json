@@ -1427,5 +1427,22 @@
  "What is the asking price of :title? Please send me more details.": ":title 的要价是多少？请发给我更多信息。",
  "Ask for the price": "询问价格",
  "Buyer links for your listings": "您房源的买家链接",
- "Send these to your own buyers. Enquiries through them are marked as yours.": "把这些链接发给您的买家。通过链接来的咨询会记在您名下。"
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "把这些链接发给您的买家。通过链接来的咨询会记在您名下。",
+ "How many private islands are listed in :country?": ":country 目前有多少座私人岛屿在售或出租？",
+ ":count listed now: :sale for sale, :rent to rent.": "现有 :count 处：出售 :sale，出租 :rent。",
+ "What do islands there cost?": "那里的岛屿多少钱？",
+ "Prices are given on request.": "价格需询问。",
+ "Asking prices run from :low to :high. These are asking prices, not sale prices.": "要价从 :low 到 :high。这是要价，不是成交价。",
+ "It depends on the country and the title. Ask an independent local lawyer before you pay anything.": "这取决于国家和产权类型。付款前请咨询当地独立律师。",
+ "Questions about islands in :country": "关于:country岛屿的问题",
+ "What does a private island cost?": "一座私人岛屿要多少钱？",
+ ":type islands in :country": ":country的:type岛屿",
+ ":type islands listed in :country, with asking prices and ownership notes.": ":country在售的:type岛屿，附要价和产权说明。",
+ "Asking prices of the private islands listed today, by price band and by country.": "今日在售私人岛屿的要价，按价位和国家分类。",
+ "Asking prices of the islands listed on this site today, not sale prices. Demo listings are left out.": "本站今日在售岛屿的要价，并非成交价。演示房源不计入。",
+ "Middle asking price of :count islands: :price": ":count 座岛屿的要价中位数：:price",
+ "Under :amount": ":amount 以下",
+ ":amount and more": ":amount 及以上",
+ "By country": "按国家",
+ "See islands for sale": "查看在售岛屿"
 }

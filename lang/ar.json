@@ -1427,5 +1427,22 @@
  "What is the asking price of :title? Please send me more details.": "ما السعر المطلوب لـ :title؟ يرجى إرسال المزيد من التفاصيل.",
  "Ask for the price": "اسأل عن السعر",
  "Buyer links for your listings": "روابط المشترين لإعلاناتك",
- "Send these to your own buyers. Enquiries through them are marked as yours.": "أرسلها إلى المشترين لديك. الاستفسارات الواردة عبرها تُسجَّل باسمك."
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "أرسلها إلى المشترين لديك. الاستفسارات الواردة عبرها تُسجَّل باسمك.",
+ "How many private islands are listed in :country?": "كم جزيرة خاصة معروضة في :country؟",
+ ":count listed now: :sale for sale, :rent to rent.": "المعروض الآن :count: ‏:sale للبيع و:rent للإيجار.",
+ "What do islands there cost?": "كم تبلغ أسعار الجزر هناك؟",
+ "Prices are given on request.": "الأسعار عند الطلب.",
+ "Asking prices run from :low to :high. These are asking prices, not sale prices.": "تتراوح الأسعار المطلوبة من :low إلى :high. هذه أسعار مطلوبة لا أسعار بيع فعلية.",
+ "It depends on the country and the title. Ask an independent local lawyer before you pay anything.": "يعتمد ذلك على البلد وسند الملكية. استشر محاميًا محليًا مستقلًا قبل دفع أي مبلغ.",
+ "Questions about islands in :country": "أسئلة حول الجزر في :country",
+ "What does a private island cost?": "كم تكلف الجزيرة الخاصة؟",
+ ":type islands in :country": "جزر :type في :country",
+ ":type islands listed in :country, with asking prices and ownership notes.": "جزر :type المعروضة في :country مع الأسعار المطلوبة وملاحظات الملكية.",
+ "Asking prices of the private islands listed today, by price band and by country.": "الأسعار المطلوبة للجزر الخاصة المعروضة اليوم حسب الفئة السعرية والبلد.",
+ "Asking prices of the islands listed on this site today, not sale prices. Demo listings are left out.": "الأسعار المطلوبة للجزر المعروضة في هذا الموقع اليوم، وليست أسعار بيع. الإعلانات التجريبية مستثناة.",
+ "Middle asking price of :count islands: :price": "السعر الأوسط المطلوب لـ :count جزيرة: :price",
+ "Under :amount": "أقل من :amount",
+ ":amount and more": ":amount فأكثر",
+ "By country": "حسب البلد",
+ "See islands for sale": "تصفح الجزر المعروضة للبيع"
 }

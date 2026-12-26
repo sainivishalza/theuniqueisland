@@ -1427,5 +1427,22 @@
  "What is the asking price of :title? Please send me more details.": ":title की माँगी गई कीमत क्या है? कृपया और जानकारी भेजें।",
  "Ask for the price": "कीमत पूछें",
  "Buyer links for your listings": "आपकी लिस्टिंग के बायर लिंक",
- "Send these to your own buyers. Enquiries through them are marked as yours.": "ये अपने बायर को भेजें। इनसे आई पूछताछ आपके नाम दर्ज होगी।"
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "ये अपने बायर को भेजें। इनसे आई पूछताछ आपके नाम दर्ज होगी।",
+ "How many private islands are listed in :country?": ":country में कितने प्राइवेट आइलैंड सूचीबद्ध हैं?",
+ ":count listed now: :sale for sale, :rent to rent.": "अभी :count सूचीबद्ध: :sale बिक्री के लिए, :rent किराये के लिए।",
+ "What do islands there cost?": "वहाँ आइलैंड की कीमत कितनी है?",
+ "Prices are given on request.": "कीमत पूछने पर बताई जाती है।",
+ "Asking prices run from :low to :high. These are asking prices, not sale prices.": "माँगी गई कीमत :low से :high तक है। ये माँगी गई कीमतें हैं, बिक्री कीमतें नहीं।",
+ "It depends on the country and the title. Ask an independent local lawyer before you pay anything.": "यह देश और टाइटल पर निर्भर करता है। कुछ भी देने से पहले किसी स्वतंत्र स्थानीय वकील से पूछें।",
+ "Questions about islands in :country": ":country के आइलैंड के बारे में सवाल",
+ "What does a private island cost?": "एक प्राइवेट आइलैंड की कीमत कितनी होती है?",
+ ":type islands in :country": ":country के :type आइलैंड",
+ ":type islands listed in :country, with asking prices and ownership notes.": ":country में सूचीबद्ध :type आइलैंड, माँगी गई कीमत और स्वामित्व की जानकारी के साथ।",
+ "Asking prices of the private islands listed today, by price band and by country.": "आज सूचीबद्ध प्राइवेट आइलैंड की माँगी गई कीमतें, कीमत के स्तर और देश के अनुसार।",
+ "Asking prices of the islands listed on this site today, not sale prices. Demo listings are left out.": "इस साइट पर आज सूचीबद्ध आइलैंड की माँगी गई कीमतें, बिक्री कीमतें नहीं। डेमो लिस्टिंग शामिल नहीं हैं।",
+ "Middle asking price of :count islands: :price": ":count आइलैंड की बीच वाली माँगी गई कीमत: :price",
+ "Under :amount": ":amount से कम",
+ ":amount and more": ":amount और उससे अधिक",
+ "By country": "देश के अनुसार",
+ "See islands for sale": "बिक्री वाले आइलैंड देखें"
 }

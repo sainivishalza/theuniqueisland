@@ -34,6 +34,7 @@ class GenerateSitemap extends Command
         $sitemap->add(Url::create(route('plans')));
         $sitemap->add(Url::create(route('due-diligence')));
         $sitemap->add(Url::create(route('matchmaker')));
+        $sitemap->add(Url::create(route('island-prices')));
         foreach (array_keys(IslandVocab::ISLAND_TYPES) as $type) {
             $sitemap->add(Url::create(route('islands.type', $type)));
         }
@@ -43,6 +44,11 @@ class GenerateSitemap extends Command
         Country::whereHas('islands', fn ($q) => $q->live())->each(function ($c) use ($sitemap) {
             $sitemap->add(Url::create(route('countries.show', strtolower($c->code))));
             $sitemap->add(Url::create(route('islands.index', ['country' => $c->code])));
+            foreach (Island::live()->where('is_private', false)->where('country_code', $c->code)->whereNotNull('island_type')->distinct()->pluck('island_type') as $type) {
+                if (isset(IslandVocab::ISLAND_TYPES[$type])) {
+                    $sitemap->add(Url::create(route('islands.country-type', [strtolower($c->code), $type]))->setPriority(0.6));
+                }
+            }
             foreach (CountryController::regions($c) as $region) {
                 $sitemap->add(Url::create(route('countries.region', [strtolower($c->code), $region['slug']]))->setPriority(0.7));
             }

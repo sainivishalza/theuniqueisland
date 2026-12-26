@@ -1427,5 +1427,22 @@
  "What is the asking price of :title? Please send me more details.": "Qual é o preço pedido por :title? Por favor, enviem-me mais detalhes.",
  "Ask for the price": "Perguntar o preço",
  "Buyer links for your listings": "Ligações para compradores dos seus anúncios",
- "Send these to your own buyers. Enquiries through them are marked as yours.": "Envie-as aos seus compradores. Os pedidos recebidos por elas ficam marcados como seus."
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "Envie-as aos seus compradores. Os pedidos recebidos por elas ficam marcados como seus.",
+ "How many private islands are listed in :country?": "Quantas ilhas privadas estão anunciadas em :country?",
+ ":count listed now: :sale for sale, :rent to rent.": ":count anunciadas agora: :sale à venda, :rent para arrendar.",
+ "What do islands there cost?": "Quanto custam as ilhas lá?",
+ "Prices are given on request.": "Preços sob consulta.",
+ "Asking prices run from :low to :high. These are asking prices, not sale prices.": "Os preços pedidos vão de :low a :high. São preços pedidos, não de venda.",
+ "It depends on the country and the title. Ask an independent local lawyer before you pay anything.": "Depende do país e do título. Consulte um advogado local independente antes de pagar.",
+ "Questions about islands in :country": "Perguntas sobre ilhas em :country",
+ "What does a private island cost?": "Quanto custa uma ilha privada?",
+ ":type islands in :country": "Ilhas :type em :country",
+ ":type islands listed in :country, with asking prices and ownership notes.": "Ilhas :type anunciadas em :country, com preços pedidos e notas sobre a propriedade.",
+ "Asking prices of the private islands listed today, by price band and by country.": "Preços pedidos das ilhas privadas anunciadas hoje, por escalão e por país.",
+ "Asking prices of the islands listed on this site today, not sale prices. Demo listings are left out.": "Preços pedidos das ilhas anunciadas hoje neste site, não preços de venda. Os anúncios de demonstração ficam de fora.",
+ "Middle asking price of :count islands: :price": "Preço pedido mediano de :count ilhas: :price",
+ "Under :amount": "Menos de :amount",
+ ":amount and more": ":amount ou mais",
+ "By country": "Por país",
+ "See islands for sale": "Ver ilhas à venda"
 }
