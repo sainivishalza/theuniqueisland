@@ -103,6 +103,8 @@ class PanelSettings extends Settings
 
     public bool $referral_page = false;
 
+    public bool $ai_translate_listings = false;
+
     public static function group(): string
     {
         return 'panels';

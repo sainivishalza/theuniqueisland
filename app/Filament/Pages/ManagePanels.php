@@ -42,6 +42,9 @@ class ManagePanels extends SettingsPage
             Section::make('Host and broker dashboard')->schema([
                 Toggle::make('host_wanted_matches')->label('Buyers looking for islands like theirs')->helperText('Counts island wanted posts on the board for the countries and kind (sale or rent) of their listings, with a link to answer.'),
             ]),
+            Section::make('Listing translation')->schema([
+                Toggle::make('ai_translate_listings')->label('Translate listing descriptions with AI')->helperText('A few each night, in Spanish, French, Chinese, Arabic and German, saved as drafts under Admin, Listing translations. Nothing shows until you approve it.'),
+            ]),
             Section::make('Bringing buyers')->description('All of these send or post something. They start switched off.')->schema([
                 Toggle::make('auto_first_reply')->label('Send a first reply to every enquiry')->helperText('A short receipt with the island link and the safety reminder, at most one a day to each address.'),
                 Toggle::make('enquiry_telegram')->label('Telegram me every new enquiry')->helperText('Uses the Telegram bot and your own chat ID from Admin, Integrations (morning message must be on).'),

@@ -56,6 +56,7 @@ Schedule::command('newsletter:draft-weekly')->weeklyOn(1, '06:15');
 Schedule::command('newsletter:draft-monthly')->monthlyOn(1, '06:00');
 Schedule::command('brokers:chase')->dailyAt('10:00');
 Schedule::command('summary:weekly')->weeklyOn(1, '07:00');
+Schedule::command('listings:translate')->dailyAt('05:30')->withoutOverlapping(30);
 Schedule::call(fn () => DescriptionTranslator::fillMissing())->dailyAt('05:00')->name('translate-descriptions');
 Schedule::call(fn () => app(BrokerMail::class)->sendDue())->everyMinute()->name('send-scheduled-mail')->withoutOverlapping(5);
 Schedule::command('reminders:daily')->dailyAt('07:30');
