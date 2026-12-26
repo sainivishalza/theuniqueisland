@@ -1,5 +1,5 @@
 <x-mail::message>
-# Thank you{{ $nameless ? '' : ', '.$enquiry->name }}
+# Thank you{{ ($nameless ?? false) ? '' : ', '.$enquiry->name }}
 
 Your {{ $enquiry->type === 'rent' ? 'booking request' : 'enquiry' }} about **{{ $enquiry->island->getTranslation('title', 'en') }}** has been sent to the host, who will reply to this email address.
 
