@@ -47,12 +47,19 @@ class AiProviderResource extends Resource
                     $set('name', $preset['name'] ?? null);
                     $set('base_url', $preset['base_url'] ?? null);
                     $set('model', $preset['models'][0] ?? null);
+                    $set('account_id', null);
                 })
                 ->helperText(fn (Get $get) => isset(ProviderPresets::ALL[$get('service')])
                     ? ProviderPresets::ALL[$get('service')]['note'].' Key: '.ProviderPresets::ALL[$get('service')]['keys']
                     : 'Type the name, address and model below.'),
+            TextInput::make('account_id')->label('Cloudflare Account ID')->dehydrated(false)->live(onBlur: true)->maxLength(64)
+                ->visible(fn (Get $get) => $get('service') === 'cloudflare')
+                ->afterStateHydrated(fn (TextInput $component, ?AiProvider $record) => $component->state(preg_match('~/accounts/([A-Za-z0-9]+)/~', (string) $record?->base_url, $m) ? $m[1] : null))
+                ->afterStateUpdated(fn (?string $state, Set $set) => $set('base_url', str_replace('{ACCOUNT_ID}', preg_replace('/[^A-Za-z0-9]/', '', (string) $state) ?: '{ACCOUNT_ID}', ProviderPresets::ALL['cloudflare']['base_url'])))
+                ->helperText('On the Workers AI page of your Cloudflare dashboard.'),
             TextInput::make('name')->required()->maxLength(60)->placeholder('OpenRouter'),
-            TextInput::make('base_url')->label('Base URL')->required()->url()->maxLength(255)->rule('starts_with:https://')
+            TextInput::make('base_url')->label('Base URL')->required()->maxLength(255)->rule('starts_with:https://')->rule('not_regex:/[{}]/')
+                ->validationMessages(['not_regex' => 'Type your Cloudflare Account ID above, or finish the address.'])
                 ->placeholder('https://openrouter.ai/api/v1')->helperText('Filled in when you pick a company; you can change it. It is the address just before /chat/completions.'),
             TextInput::make('model')->required()->maxLength(120)->placeholder('openrouter/free')
                 ->datalist(fn (Get $get) => ProviderPresets::ALL[$get('service')]['models'] ?? [])->helperText('Pick a suggestion or type any model name.'),

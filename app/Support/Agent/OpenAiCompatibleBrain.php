@@ -100,7 +100,16 @@ class OpenAiCompatibleBrain implements AgentBrain
                 $p['record']?->update(['paused_until' => self::pauseUntil($response->header('Retry-After'), $response->header('X-RateLimit-Reset') ?: (string) data_get($response->json(), 'error.metadata.headers.X-RateLimit-Reset'))]);
             }
 
-            return $this->failed($p, $response->status() === 429 ? 'over its limit (HTTP 429)' : 'answered HTTP '.$response->status());
+            // No credit left: asking again in a minute will not help.
+            if ($response->status() === 402) {
+                $p['record']?->update(['paused_until' => now()->addHours(6)]);
+            }
+
+            return $this->failed($p, match ($response->status()) {
+                429 => 'over its limit (HTTP 429)',
+                402 => 'is out of credit (HTTP 402)',
+                default => 'answered HTTP '.$response->status(),
+            });
         }
         $data = self::json((string) data_get($response->json(), 'choices.0.message.content'));
         if ($data === null) {

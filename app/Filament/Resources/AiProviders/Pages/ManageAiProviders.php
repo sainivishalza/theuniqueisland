@@ -22,7 +22,7 @@ class ManageAiProviders extends ManageRecords
                     ->map(fn (AiProvider $p) => ($problem = app(OpenAiCompatibleBrain::class)->test($p)) === null ? '✅ '.$p->name.' ('.$p->model.') works' : '❌ '.$p->name.' ('.$p->model.'): it '.$problem);
                 Notification::make()->title('Tested '.$lines->count().' AI services')->body($lines->map(fn (string $line) => e($line))->implode('<br>'))->persistent()->send();
             }),
-            CreateAction::make(),
+            CreateAction::make()->after(fn (AiProvider $record) => $record->placeByRank()),
         ];
     }
 }
