@@ -357,7 +357,7 @@ it('lets an admin list users and manage pages, banners and settings', function (
     $this->postJson('/api/v1/admin/pages', ['slug' => 'press', 'title' => 'Press', 'blocks' => [['type' => 'text', 'data' => ['text' => 'Hi']]]], $h)->assertCreated()->assertJsonPath('data.slug', 'press');
     $this->postJson('/api/v1/admin/pages', ['slug' => 'press', 'title' => 'Dup'], $h)->assertStatus(422);
     $this->putJson('/api/v1/admin/pages/'.Page::firstWhere('slug', 'press')->id, ['title' => 'Press room', 'is_published' => false], $h)->assertOk()->assertJsonPath('data.title', 'Press room');
-    $this->getJson('/api/v1/admin/pages', $h)->assertJsonCount(6, 'data'); // press, "How to pay safely" and four country guide drafts, which migrations add
+    $this->getJson('/api/v1/admin/pages', $h)->assertJsonCount(8, 'data'); // press, "How to pay safely" and six country guide drafts, which migrations add
     $this->deleteJson('/api/v1/admin/pages/'.Page::firstWhere('slug', 'press')->id, [], $h)->assertNoContent();
 
     $bid = $this->postJson('/api/v1/admin/banners', ['title' => 'Sale', 'target_paths' => ['/buy']], $h)->assertCreated()->json('data.id');
