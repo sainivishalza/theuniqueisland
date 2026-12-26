@@ -21,7 +21,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @if ($site->google_verification)<meta name="google-site-verification" content="{{ $site->google_verification }}">@endif
     @if ($site->bing_verification)<meta name="msvalidate.01" content="{{ $site->bing_verification }}">@endif
-    <title>{{ isset($title) && $title ? $title.' · ' : '' }}{{ $site->site_name }}</title>
+    <title>{{ isset($title) && $title ? (mb_strlen($title.' · '.$site->site_name) <= 70 ? $title.' · '.$site->site_name : $title) : $site->site_name }}</title>
     <meta name="description" content="{{ $description ?? 'Buy or rent a private island anywhere in the world.' }}">
     @php $lang = in_array(request()->query('lang'), config('app.supported_locales'), true) && request()->query('lang') !== 'en' ? request()->query('lang') : null; @endphp
     @php $address = \App\Support\Seo\PageAddress::base(request()); $canonical = \App\Support\Seo\PageAddress::in($address, $lang); @endphp
@@ -60,7 +60,7 @@
                 @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" @if (! empty($item['new_tab'])) target="_blank" rel="noopener" @endif class="hover:text-gold">{{ __($item['label']) }}</a>@endforeach
                 @if (count(config('app.supported_locales')) > 1)
                     <details class="relative"><summary class="cursor-pointer list-none hover:text-gold" aria-label="Language: {{ config('app.locale_names')[app()->getLocale()] ?? app()->getLocale() }}"><svg viewBox="0 0 24 24" class="icon mr-1 align-[-3px]" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>{{ config('app.locale_names')[app()->getLocale()] ?? strtoupper(app()->getLocale()) }}</summary>
-                        <div class="absolute end-0 z-40 mt-2 min-w-44 rounded-xl bg-white p-2 text-navy shadow-xl ring-1 ring-navy/10">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" hx-boost="false" lang="{{ $code }}" hreflang="{{ $code }}" @if ($code === app()->getLocale()) aria-current="true" @endif class="flex items-center justify-between gap-4 rounded-lg px-4 py-2 hover:bg-sand {{ $code === app()->getLocale() ? 'font-semibold' : '' }}">{{ config('app.locale_names')[$code] ?? strtoupper($code) }}@if ($code === app()->getLocale())<span aria-hidden="true" class="text-teal-ink">✓</span>@endif</a>@endforeach</div></details>
+                        <div class="absolute end-0 z-40 mt-2 min-w-44 rounded-xl bg-white p-2 text-navy shadow-xl ring-1 ring-navy/10">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" rel="nofollow" hx-boost="false" lang="{{ $code }}" hreflang="{{ $code }}" @if ($code === app()->getLocale()) aria-current="true" @endif class="flex items-center justify-between gap-4 rounded-lg px-4 py-2 hover:bg-sand {{ $code === app()->getLocale() ? 'font-semibold' : '' }}">{{ config('app.locale_names')[$code] ?? strtoupper($code) }}@if ($code === app()->getLocale())<span aria-hidden="true" class="text-teal-ink">✓</span>@endif</a>@endforeach</div></details>
                 @endif
                 <details class="relative"><summary class="cursor-pointer list-none hover:text-gold">{{ $cur }}</summary>
                     <div class="absolute end-0 mt-2 rounded-xl bg-white p-2 text-navy shadow-xl">
@@ -89,7 +89,7 @@
         </div>
         <nav x-show="menu" x-cloak class="mt-3 grid gap-1 bg-navy px-4 pb-4 text-white md:hidden" aria-label="Mobile">
             @foreach ($headerMenu as $item)<a href="{{ $item['url'] }}" class="flex min-h-11 items-center">{{ __($item['label']) }}</a>@endforeach
-            @if (count(config('app.supported_locales')) > 1)<div class="flex flex-wrap gap-x-4 gap-y-1 py-2 text-sm" aria-label="Language">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" hx-boost="false" lang="{{ $code }}" class="py-1 {{ $code === app()->getLocale() ? 'font-bold text-gold' : '' }}">{{ config('app.locale_names')[$code] ?? strtoupper($code) }}</a>@endforeach</div>@endif
+            @if (count(config('app.supported_locales')) > 1)<div class="flex flex-wrap gap-x-4 gap-y-1 py-2 text-sm" aria-label="Language">@foreach (config('app.supported_locales') as $code)<a href="{{ route('locale', $code) }}" rel="nofollow" hx-boost="false" lang="{{ $code }}" class="py-1 {{ $code === app()->getLocale() ? 'font-bold text-gold' : '' }}">{{ config('app.locale_names')[$code] ?? strtoupper($code) }}</a>@endforeach</div>@endif
             @auth <a href="{{ route('account.index') }}" class="py-2">{{ __('My account') }}</a>@if (auth()->user()->host?->status === 'approved')<a href="{{ route('host.dashboard') }}" class="py-2">{{ __('Host dashboard') }}</a>@endif @if (auth()->user()->hasAnyRole(['super_admin', 'admin', 'moderator']))<a href="/admin" hx-boost="false" class="py-2">{{ __('Admin panel') }}</a>@endif @else <a href="{{ route('login') }}" class="py-2">{{ __('Log in') }}</a> @endauth
             <a href="{{ route('host.become') }}" class="btn-gold mt-2">{{ __('List your island') }}</a>
         </nav>

@@ -1,4 +1,4 @@
-@if ($image)<img src="{{ $image }}" alt="" loading="lazy" class="exp-img">@endif
+@if ($image)<img src="{{ $image }}" alt="{{ $title_ }}" loading="lazy" class="exp-img">@endif
 <span class="exp-shade" aria-hidden="true"></span>
 <span class="exp-icon" aria-hidden="true">@if ($kind === 'tour')<svg viewBox="0 0 24 24" class="h-6 w-6 fill-none stroke-current" stroke-width="1.6"><ellipse cx="12" cy="12" rx="10" ry="5"/><path d="M12 3a9 9 0 1 0 0 18M16 15l2 2-2 2"/></svg>@elseif ($kind === 'video')<svg viewBox="0 0 24 24" class="h-6 w-6 fill-current"><path d="M8 5v14l11-7z"/></svg>@elseif ($kind === 'model')<svg viewBox="0 0 24 24" class="h-6 w-6 fill-none stroke-current" stroke-width="1.6"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>@else<svg viewBox="0 0 24 24" class="h-6 w-6 fill-none stroke-current" stroke-width="1.6"><path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM17 8h2v12h-9"/></svg>@endif</span>
 <span class="exp-text"><span class="exp-title">{{ $title_ }}</span><span class="exp-sub">{{ $sub }}</span></span>

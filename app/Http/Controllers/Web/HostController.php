@@ -25,7 +25,7 @@ class HostController extends Controller
     {
         abort_unless($host->status === 'approved', 404);
 
-        return view('hosts.show', ['host' => $host, 'islands' => $host->islands()->live()->forCards()->with(['country', 'media'])->get(),
+        return view('hosts.show', ['host' => $host, 'islands' => $host->islands()->live()->forCards()->with(['country', 'media'])->latest('id')->paginate(24),
             'reviews' => app(PanelSettings::class)->broker_reviews ? $host->brokerReviews()->where('status', 'approved')->latest()->get() : collect()]);
     }
 }

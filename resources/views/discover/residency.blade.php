@@ -8,7 +8,7 @@
         </ul>
         @if ($guides->isNotEmpty())<h2 class="mt-8 text-2xl font-semibold">{{ __('Buying guides checked by local firms') }}</h2><div class="gold-rule my-3"></div>
             <ul class="grid gap-2 text-sm sm:grid-cols-2">@foreach ($guides as $guide)<li><a class="underline" href="{{ route('buying-guides.show', strtolower($guide->country_code)) }}">{{ $guide->country?->name }}</a></li>@endforeach</ul>@endif
-        <p class="mt-8 text-sm"><a class="underline" href="{{ route('directory') }}">{{ __('Find a lawyer in the directory') }}</a> · <a class="underline" href="{{ route('guides.index') }}">{{ __('Read the buying guides') }}</a></p>
+        <p class="mt-8 text-sm">@if (\App\Models\Provider::published()->exists())<a class="underline" href="{{ route('directory') }}">{{ __('Find a lawyer in the directory') }}</a> · @endif <a class="underline" href="{{ route('guides.index') }}">{{ __('Read the buying guides') }}</a></p>
         <p class="mt-6 text-xs text-navy/70">{{ __('General information only, not legal or immigration advice.') }}</p>
     </div>
 </x-app-layout>

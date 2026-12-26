@@ -13,8 +13,8 @@
             @case('hero')
                 <section class="on-dark relative flex min-h-[40rem] items-end overflow-hidden bg-navy text-white lg:min-h-[44rem]">
                     @if ($heroVideo)<video class="absolute inset-0 h-full w-full object-cover" src="{{ $heroVideo }}" autoplay muted loop playsinline aria-hidden="true"></video>
-                    @elseif ($site->hero_image)<img src="{{ $site->hero_image }}" alt="" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover">
-                    @elseif ($heroIsland)<img src="{{ $heroIsland->getFirstMediaUrl('photos', 'hero') }}" alt="" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover">@endif
+                    @elseif ($site->hero_image)<img src="{{ $site->hero_image }}" alt="{{ $site->site_name }}" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover">
+                    @elseif ($heroIsland)<img src="{{ $heroIsland->getFirstMediaUrl('photos', 'hero') }}" alt="{{ $heroIsland->title }}" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover">@endif
                     <div class="absolute inset-0 bg-navy/55" aria-hidden="true"></div>
                     <div class="relative mx-auto w-full max-w-7xl px-4 pb-10 pt-28 sm:px-6">
                         @php $ab = app(\App\Settings\PanelSettings::class); @endphp

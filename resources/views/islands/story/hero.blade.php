@@ -2,7 +2,7 @@
     @if ($video)
         <video data-story-video src="{{ $island->video_url }}" poster="{{ $hero?->getUrl('hero') }}" preload="none" muted loop playsinline class="story-bg absolute inset-0 h-full w-full object-cover" aria-hidden="true"></video>
     @elseif (! $hero && $tour['panoramas'])
-        <img src="{{ $tour['panoramas'][0]['preview'] }}" alt="" fetchpriority="high" class="story-bg story-zoom absolute inset-0 h-full w-full object-cover">
+        <img src="{{ $tour['panoramas'][0]['preview'] }}" alt="{{ $island->title }}" fetchpriority="high" class="story-bg story-zoom absolute inset-0 h-full w-full object-cover">
     @else
         <x-island-media :island="$island" conversion="hero" :priority="true" class="story-bg story-zoom absolute inset-0 h-full w-full object-cover object-[50%_40%] portrait:object-[40%_50%]" />
     @endif

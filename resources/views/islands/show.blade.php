@@ -191,7 +191,7 @@
                 @endif
 
                 @if ($island->host)
-                    <section class="mt-8 rounded-2xl bg-sand p-6">@if ($island->host->photoUrl())<img src="{{ $island->host->photoUrl() }}" alt="" width="64" height="64" loading="lazy" class="mb-3 h-16 w-16 rounded-full object-cover">@endif<h2 class="text-xl font-semibold">{{ __('Hosted by') }} <a href="{{ route('hosts.show', $island->host) }}" class="underline decoration-gold">{{ $island->host->display_name }}</a></h2>
+                    <section class="mt-8 rounded-2xl bg-sand p-6">@if ($island->host->photoUrl())<img src="{{ $island->host->photoUrl() }}" alt="{{ $island->host->display_name }}" width="64" height="64" loading="lazy" class="mb-3 h-16 w-16 rounded-full object-cover">@endif<h2 class="text-xl font-semibold">{{ __('Hosted by') }} <a href="{{ route('hosts.show', $island->host) }}" class="underline decoration-gold">{{ $island->host->display_name }}</a></h2>
                         @if ($island->host->verified_at)<x-badge class="mt-2 !bg-teal-ink !text-white">{{ __('Verified host') }}</x-badge>@endif @if ($replyLabel = $island->host->responseTimeLabel())<x-badge class="mt-2">{{ $replyLabel }}</x-badge>@endif
                         @if ($island->host->availability_confirmed_at)<p class="mt-2 text-xs">{{ __('Availability last confirmed by the host on :date', ['date' => $island->host->availability_confirmed_at->translatedFormat('j M Y')]) }}</p>@endif
                         <p class="mt-2 text-sm">{{ \Illuminate\Support\Str::limit($island->host->bio, 220) }}</p></section>

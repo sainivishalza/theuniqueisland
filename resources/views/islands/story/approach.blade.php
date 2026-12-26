@@ -2,7 +2,7 @@
     @if ($video)
         <video data-story-video src="{{ $island->video_url }}" poster="{{ $hero?->getUrl('hero') }}" preload="none" muted loop playsinline class="story-bg absolute inset-0 h-full w-full object-cover" aria-label="{{ __('Video of') }} {{ $title }}"></video>
     @elseif ($photos->get(1))
-        <img src="{{ $photos->get(1)->getUrl('hero') }}" alt="" loading="lazy" class="story-bg absolute inset-0 h-full w-full object-cover">
+        <img src="{{ $photos->get(1)->getUrl('hero') }}" alt="{{ $island->title }}" loading="lazy" class="story-bg absolute inset-0 h-full w-full object-cover">
     @endif
     <div class="absolute inset-0 bg-navy/40" aria-hidden="true"></div>
     <div class="relative z-10 px-5 sm:px-10" data-reveal>

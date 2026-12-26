@@ -53,7 +53,7 @@
             <template x-for="(item, i) in items" :key="i"><p class="mt-2 whitespace-pre-line break-words rounded-2xl p-3" :class="item.me ? 'ms-auto bg-sand' : 'bg-navy text-white'"><template x-for="(part, j) in item.text.split(/(\/(?:island|buy|rent|scam-alerts|directory|can-foreigners-buy-an-island)(?![a-z])(?:[\/?][\w=&\/?-]*)?)/)" :key="j"><span><template x-if="j % 2 === 1"><a class="underline" hx-boost="false" :href="part" x-text="part"></a></template><template x-if="j % 2 === 0"><span x-text="part"></span></template></span></template></p></template>
             <template x-for="(card, k) in items.flatMap((item, n) => (item.cards || []).map(c => ({ ...c, n }))).filter(c => c.n === items.length - 1)" :key="k">
                 <a class="mt-2 flex items-center gap-3 rounded-2xl border border-navy/10 p-2" hx-boost="false" :href="card.url">
-                    <template x-if="card.photo"><img :src="card.photo" alt="" class="h-14 w-20 rounded-xl object-cover" loading="lazy"></template>
+                    <template x-if="card.photo"><img :src="card.photo" :alt="card.title" class="h-14 w-20 rounded-xl object-cover" loading="lazy"></template>
                     <span><span class="block font-semibold" x-text="card.title"></span><span class="block text-xs" x-text="card.price || ''"></span></span>
                 </a>
             </template>
