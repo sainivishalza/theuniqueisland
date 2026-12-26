@@ -33,6 +33,16 @@ class OutreachLead extends Model
         return ['opened_at' => 'datetime', 'services' => 'array', 'listings' => 'array', 'contacted_at' => 'datetime', 'followed_up_at' => 'datetime', 'replied_at' => 'datetime'];
     }
 
+    /** A message from a firm we invited, or one that quotes our invitation: it is an answer we asked for, so it is never filed as junk. */
+    public static function answersUs(string $from, string $text = ''): bool
+    {
+        $from = strtolower($from);
+        $domain = substr((string) strrchr($from, '@'), 1);
+
+        return ($domain !== '' && self::whereNotNull('contacted_at')->where(fn ($q) => $q->where('email', $from)->orWhere('domain', $domain))->exists())
+            || str_contains($text, url('/outreach/no-thanks/'));
+    }
+
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);

@@ -142,8 +142,8 @@ class BrokerMail
         return MailMessage::create([
             'host_id' => $host?->id, 'attachments' => $files ?: null, 'direction' => 'in', 'email' => Str::limit(Str::lower($from), 158, ''), 'name' => Str::limit((string) $name, 158, ''),
             'subject' => Str::limit($subject, 250, ''), 'body' => Str::limit($body, 20000, ''), 'message_id' => $messageId, 'sent_at' => $date,
-            // A sender already marked as junk stays junk; a stranger's message with several scam signs starts there.
-            'is_spam' => strcasecmp($from, (string) config('mail.from.address')) !== 0 && (MailMessage::where('email', Str::lower($from))->where('is_spam', true)->exists()
+            // A sender already marked as junk stays junk; a stranger's message with several scam signs starts there. A firm answering our invitation never does.
+            'is_spam' => strcasecmp($from, (string) config('mail.from.address')) !== 0 && ! OutreachLead::answersUs($from, $body) && (MailMessage::where('email', Str::lower($from))->where('is_spam', true)->exists()
                 || (! $host && config('agent.spam_filter', true) && app(EnquiryScreening::class)->flagged($subject.' '.$body))),
         ]);
     }

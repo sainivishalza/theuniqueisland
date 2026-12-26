@@ -10,6 +10,7 @@ use App\Models\Enquiry;
 use App\Models\Host;
 use App\Models\Island;
 use App\Models\MailMessage;
+use App\Models\OutreachLead;
 use App\Models\Task;
 use App\Support\Agent\AgentBrain;
 use App\Support\Agent\AgentContext;
@@ -38,7 +39,7 @@ class DraftReply
             || preg_match('/^(mailer-daemon|postmaster|no-?reply|do-?not-?reply|bounce)/i', $email) || $this->drafted('mail', $message->id)) {
             return null;
         }
-        if ($this->isSpam((string) $message->subject."\n".(string) $message->body)) {
+        if (! OutreachLead::answersUs($email, (string) $message->body) && $this->isSpam((string) $message->subject."\n".(string) $message->body)) {
             $message->update(['is_spam' => true]);
             AgentLog::record('spam_held', $message);
 
