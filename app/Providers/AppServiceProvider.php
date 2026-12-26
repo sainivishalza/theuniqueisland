@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Actions\Mail\RecordSentMail;
 use App\Actions\Media\StripImageMetadata;
 use App\Actions\Media\WatermarkPhoto;
 use App\Models\Banner;
@@ -28,6 +29,7 @@ use Filament\Tables\Table;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -105,6 +107,7 @@ class AppServiceProvider extends ServiceProvider
             $model::deleted($clear);
         }
         Event::listen(SettingsSaved::class, $clear);
+        Event::listen(MessageSent::class, [RecordSentMail::class, 'handle']);
 
         // API docs (/docs/api): open outside production, admins only in production.
         Gate::define('viewApiDocs', fn (?User $user = null) => ! app()->isProduction() || $user?->hasAnyRole(['super_admin', 'admin']));

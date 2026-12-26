@@ -44,8 +44,8 @@ it('never lets staff view another staff account', function () {
 it('threads messages with one person and keeps a junk sender in junk', function () {
     $mail = app(BrokerMail::class);
     $first = $mail->receive('<1@x>', 'sam@example.test', 'Sam', 'Hello', 'First', now()->subHour());
-    $second = $mail->receive('<2@x>', 'sam@example.test', 'Sam', 'Again', 'Second', now());
-    expect(MailText::conversation($second)->pluck('id')->all())->toBe([$first->id]);
+    $second = $mail->receive('<2@x>', 'sam@example.test', 'Sam', 'Re: Hello', 'Second', now());
+    expect(MailText::thread($second)->pluck('id')->all())->toBe([$first->id, $second->id]);
 
     Livewire::actingAs($this->admin)->test(ManageMailMessages::class)->callTableAction('junk', $second)->assertCanNotSeeTableRecords([$first, $second]);
     expect($mail->receive('<3@x>', 'sam@example.test', 'Sam', 'More', 'Third', now())->is_spam)->toBeTrue();

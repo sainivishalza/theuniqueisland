@@ -30,6 +30,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class MailMessageResource extends Resource
@@ -46,7 +47,10 @@ class MailMessageResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        return (string) MailMessage::where('direction', 'in')->where('is_spam', false)->whereNull('read_at')->notFromSite()->count() ?: null;
+        // Chats with something unread, not single emails.
+        $unread = MailMessage::where('direction', 'in')->where('is_spam', false)->whereNull('read_at')->whereNotIn('person', MailMessage::siteAddresses())->select('person', 'topic')->distinct();
+
+        return (string) DB::query()->fromSub($unread, 'chats')->count() ?: null;
     }
 
     /** The same form writes a new message and a reply. */
@@ -121,52 +125,96 @@ class MailMessageResource extends Resource
         };
     }
 
+    /** The newest email from this person, else the row itself: what a reply answers. */
+    private static function lastReceived(MailMessage $row): MailMessage
+    {
+        return $row->inSameChat()->where('direction', 'in')->latest('sent_at')->latest('id')->first() ?? $row;
+    }
+
+    /** Chats with at least one email that fits. */
+    private static function chats(\Closure $fits): \Closure
+    {
+        return fn ($query) => $query->whereExists($fits(MailMessage::sameChatAsRow('fit')));
+    }
+
+    private static function name(MailMessage $row): ?string
+    {
+        return $row->getAttribute('person_name') ?: MailText::correspondent($row)['name'];
+    }
+
+    /** @return array<int, array{path: string, name: string}> every file sent either way in this chat */
+    private static function files(MailMessage $row): array
+    {
+        return $row->inSameChat()->whereNotNull('attachments')->latest('sent_at')->get()->flatMap(fn (MailMessage $m) => $m->attachments ?? [])->values()->all();
+    }
+
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with(['host' => fn ($q) => $q->withCount('islands')]))
+            ->modifyQueryUsing(fn ($query) => $query->newestPerChat()->select('mail_messages.*')
+                ->selectSub(MailMessage::sameChatAsRow('m')->selectRaw('count(*)'), 'emails')
+                ->selectSub(MailMessage::sameChatAsRow('u')->where('u.direction', 'in')->whereNull('u.read_at')->selectRaw('count(*)'), 'unread')
+                ->selectSub(MailMessage::query()->from('mail_messages as n')->whereColumn('n.person', 'mail_messages.person')->whereColumn('n.email', 'n.person')->where('n.name', '!=', '')
+                    ->latest('n.sent_at')->limit(1)->select('n.name'), 'person_name')
+                ->with(['host' => fn ($q) => $q->withCount('islands')]))
             ->defaultSort('sent_at', 'desc')
             ->columns([
-                TextColumn::make('direction')->label('')->badge()->formatStateUsing(fn (string $state) => ['in' => 'Received', 'due' => 'Scheduled'][$state] ?? 'Sent')->color(fn (string $state) => ['in' => 'success', 'due' => 'warning'][$state] ?? 'gray'),
-                TextColumn::make('email')->label('From / to')->searchable()->state(fn (MailMessage $r) => MailText::correspondent($r)['name'] ?: MailText::correspondent($r)['email'])
-                    ->description(fn (MailMessage $r) => MailText::correspondent($r)['name'] ? MailText::correspondent($r)['email'] : null),
+                TextColumn::make('direction')->label('Last')->badge()->formatStateUsing(fn (string $state) => ['in' => 'Received', 'due' => 'Scheduled'][$state] ?? 'Sent')->color(fn (string $state) => ['in' => 'success', 'due' => 'warning'][$state] ?? 'gray'),
+                TextColumn::make('person')->label('Person')->state(fn (MailMessage $r) => static::name($r) ?: $r->person)
+                    ->description(fn (MailMessage $r) => (static::name($r) ? $r->person.' · ' : '').$r->getAttribute('emails').' email'.($r->getAttribute('emails') > 1 ? 's' : ''))
+                    // A word from any older email of the chat finds it too.
+                    ->searchable(query: fn ($query, string $search) => static::chats(fn ($all) => $all->where(fn ($q) => $q->where('fit.person', 'like', '%'.$search.'%')
+                        ->orWhere('fit.name', 'like', '%'.$search.'%')->orWhere('fit.subject', 'like', '%'.$search.'%')))($query)),
                 TextColumn::make('host.display_name')->label('Broker')->visibleFrom('md')->description(fn (MailMessage $r) => $r->host ? $r->host->islands_count.' islands' : null),
-                TextColumn::make('subject')->searchable()->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->weight(fn (MailMessage $r) => $r->read_at ? null : 'bold'),
+                TextColumn::make('subject')->limit(120)->wrap()->extraCellAttributes(['style' => 'min-width:18rem'])->weight(fn (MailMessage $r) => $r->getAttribute('unread') ? 'bold' : null),
                 TextColumn::make('sent_at')->label('Date')->visibleFrom('sm')->dateTime('j M Y H:i')->sortable(),
             ])
             ->filters([
-                SelectFilter::make('source')->label('Show')->options(['people' => 'Mail from people', 'site' => 'Notices from the site', 'all' => 'Everything'])->default('people')->selectablePlaceholder(false)
+                SelectFilter::make('source')->label('Show')->options(['people' => 'Mail from people', 'auto' => 'Automatic mail, no reply yet', 'site' => 'Notices from the site', 'all' => 'Everything'])->default('people')->selectablePlaceholder(false)
                     ->query(fn ($query, array $data) => match ($data['value'] ?? 'people') {
-                        'site' => $query->fromSite(),
+                        'site' => $query->whereIn('person', MailMessage::siteAddresses()),
+                        'auto' => $query->whereNotExists(MailMessage::sameChatAsRow('hand')->where('hand.auto', false)),
                         'all' => $query,
-                        default => $query->notFromSite(),
+                        // A chat of only automatic mail waits under its own choice until somebody writes.
+                        default => static::chats(fn ($all) => $all->where('fit.auto', false))($query->whereNotIn('person', MailMessage::siteAddresses())),
                     }),
-                SelectFilter::make('direction')->options(['in' => 'Received', 'out' => 'Sent', 'due' => 'Scheduled']),
+                SelectFilter::make('direction')->options(['in' => 'Received', 'out' => 'Sent', 'due' => 'Scheduled'])
+                    ->query(fn ($query, array $data) => filled($data['value'] ?? null) ? static::chats(fn ($all) => $all->where('fit.direction', $data['value']))($query) : $query),
+                // Without junk hides a chat only when all of it is junk.
                 TernaryFilter::make('is_spam')->label('Junk')->placeholder('Without junk')->trueLabel('Junk only')->falseLabel('Without junk')
-                    ->queries(true: fn ($query) => $query->where('is_spam', true), false: fn ($query) => $query->where('is_spam', false), blank: fn ($query) => $query->where('is_spam', false)),
+                    ->queries(true: static::chats(fn ($all) => $all->where('fit.is_spam', true)), false: static::chats(fn ($all) => $all->where('fit.is_spam', false)), blank: static::chats(fn ($all) => $all->where('fit.is_spam', false))),
             ])
             ->recordAction('open')
             ->recordActions([
-                Action::make('open')->icon('heroicon-o-envelope-open')->modalHeading(fn (MailMessage $r) => $r->subject ?: '(no subject)')
+                Action::make('open')->icon('heroicon-o-chat-bubble-left-right')->modalHeading(fn (MailMessage $r) => $r->subject ?: '(no subject)')
                     ->modalContent(fn (MailMessage $r) => view('filament.mail-message', ['message' => $r->load('host')]))
-                    ->modalSubmitAction(false)->mountUsing(fn (MailMessage $record) => $record->read_at ?: $record->update(['read_at' => now()])),
-                Action::make('files')->icon('heroicon-o-paper-clip')->label(fn (MailMessage $r) => count($r->attachments ?? []).' file(s)')
-                    ->visible(fn (MailMessage $r) => ! empty($r->attachments))->modalSubmitActionLabel('Download')
-                    ->schema(fn (MailMessage $r) => [Select::make('file')->options(collect($r->attachments)->pluck('name')->all())->default(0)->required()])
+                    ->modalSubmitAction(false)
+                    ->mountUsing(function (MailMessage $record) {
+                        $unread = $record->inSameChat()->whereNull('read_at')->get();
+                        $unread->each(fn (MailMessage $m) => $m->update(['read_at' => now()]));
+                    }),
+                Action::make('files')->icon('heroicon-o-paper-clip')->label(fn (MailMessage $r) => count(static::files($r)).' file(s)')
+                    ->visible(fn (MailMessage $r) => static::files($r) !== [])->modalSubmitActionLabel('Download')
+                    ->schema(fn (MailMessage $r) => [Select::make('file')->options(collect(static::files($r))->pluck('name')->all())->default(0)->required()])
                     ->action(function (MailMessage $r, array $data) {
-                        $file = $r->attachments[(int) $data['file']];
+                        $file = static::files($r)[(int) $data['file']];
 
                         return Storage::disk('local')->download($file['path'], $file['name']);
                     }),
                 Action::make('junk')->icon('heroicon-o-no-symbol')->color('gray')
-                    ->label(fn (MailMessage $r) => $r->is_spam ? 'Not junk' : 'Junk')
-                    ->visible(fn (MailMessage $r) => $r->direction === 'in')
-                    // Everything from the same sender moves with it, and their next messages arrive as junk too.
-                    ->action(fn (MailMessage $r) => strcasecmp($r->email, (string) config('mail.from.address')) === 0
-                        ? $r->update(['is_spam' => ! $r->is_spam])
-                        : tap(MailMessage::where('direction', 'in')->where('email', $r->email)->update(['is_spam' => ! $r->is_spam]), fn () => Conversation::syncEmail($r->email))),
+                    ->label(fn (MailMessage $r) => static::lastReceived($r)->is_spam ? 'Not junk' : 'Junk')
+                    ->visible(fn (MailMessage $r) => static::lastReceived($r)->direction === 'in')
+                    // Everything received from the person moves with it, and their next messages arrive as junk too.
+                    ->action(function (MailMessage $r) {
+                        $junk = ! static::lastReceived($r)->is_spam;
+                        // Junk is about the sender, so all their subjects move.
+                        $received = MailMessage::where('person', $r->person)->where('direction', 'in');
+                        $addresses = (clone $received)->distinct()->pluck('email');
+                        $received->update(['is_spam' => $junk]);
+                        $addresses->each(fn (string $email) => Conversation::syncEmail($email));
+                    }),
                 DeleteAction::make('cancel')->label('Cancel')->visible(fn (MailMessage $r) => $r->direction === 'due'),
-                static::compose('reply')->fillForm(fn (MailMessage $r) => MailText::reply($r, (string) auth()->user()?->name)),
+                static::compose('reply')->fillForm(fn (MailMessage $r) => MailText::reply(static::lastReceived($r), (string) auth()->user()?->name)),
             ]);
     }
 

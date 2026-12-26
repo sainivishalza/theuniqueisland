@@ -50,13 +50,10 @@ class MailText
         return 'https://wa.me/'.$digits.'?text='.rawurlencode($text);
     }
 
-    /** Other messages to or from the same person, newest first. */
-    public static function conversation(MailMessage $message): Collection
+    /** Everything with the same person about the same subject, oldest first, like a chat. Junk and our own sent mail included. */
+    public static function thread(MailMessage $message): Collection
     {
-        $email = self::correspondent($message)['email'];
-
-        return MailMessage::where('id', '!=', $message->id)->where(fn ($q) => $q->where('email', $email)->orWhere(fn ($q) => $q->where('email', config('mail.from.address'))->where('body', 'like', '%('.$email.'%')))
-            ->latest('sent_at')->limit(20)->get();
+        return $message->inSameChat()->latest('sent_at')->latest('id')->limit(200)->get()->reverse()->values();
     }
 
     /**
