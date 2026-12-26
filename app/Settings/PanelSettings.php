@@ -101,6 +101,8 @@ class PanelSettings extends Settings
 
     public bool $weekly_newsletter_draft = false;
 
+    public bool $referral_page = false;
+
     public static function group(): string
     {
         return 'panels';

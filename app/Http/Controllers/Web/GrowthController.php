@@ -77,7 +77,10 @@ class GrowthController extends Controller
 
     public function press()
     {
-        return view('growth.press', ['islands' => Island::live()->count(), 'countries' => Island::live()->distinct()->count('country_code')]);
+        return view('growth.press', [
+            'islands' => Island::live()->count(), 'countries' => Island::live()->distinct()->count('country_code'),
+            'newest' => Island::live()->where('is_private', false)->where('is_demo', false)->with('country')->latest('published_at')->limit(6)->get(),
+        ]);
     }
 
     public function tripPlanner(Request $request)

@@ -10,6 +10,10 @@
             <li>{{ __('The site never takes payments or deposits; buyers pay through their own lawyer.') }}</li>
             <li>{{ __('Owners and brokers list for free.') }}</li>
         </ul>
+        @if ($newest->isNotEmpty())
+            <h2 class="mt-8 text-2xl font-semibold">{{ __('Newest islands, for your story') }}</h2><div class="gold-rule my-3"></div>
+            <ul class="divide-y divide-navy/10 text-sm" data-press-kit>@foreach ($newest as $i)<li class="py-2"><a class="inline-flex min-h-11 items-center underline" href="{{ route('islands.show', $i->slug) }}">{{ $i->getTranslation('title', 'en') }}</a> · {{ $i->country?->name }} · {{ \App\Support\Area::format($i->area_ha) }}</li>@endforeach</ul>
+        @endif
         <p class="mt-6">{{ __('For interviews, figures or photos, write to us through the contact page.') }} <a class="underline" href="{{ route('page', 'contact') }}">{{ __('Contact us') }}</a></p>
     </div>
 </x-app-layout>

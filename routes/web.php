@@ -68,6 +68,7 @@ use App\Http\Controllers\Web\WhatsAppWebhookController;
 use App\Models\Enquiry;
 use App\Models\Island;
 use App\Models\Page;
+use App\Settings\PanelSettings;
 use App\Support\Area;
 use App\Support\HealthCheck;
 use App\Support\IslandVocab;
@@ -111,6 +112,11 @@ Route::middleware(CacheResponse::class)->group(function () {
     Route::get('/islands/type/{type}', [IslandController::class, 'byType'])->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.type');
     Route::get('/countries/{code}/type/{type}', [IslandController::class, 'countryType'])->where('code', '[A-Za-z]{2}')->whereIn('type', array_keys(IslandVocab::ISLAND_TYPES))->name('islands.country-type');
     Route::get('/saved', [SavedIslandsController::class, 'show'])->name('islands.saved');
+    Route::get('/refer', function () {
+        abort_unless(app(PanelSettings::class)->referral_page, 404);
+
+        return view('pages.refer');
+    })->name('refer');
     Route::get('/island-prices', [SeoPagesController::class, 'prices'])->name('island-prices');
     Route::get('/countries/{code}/under/{amount}', [IslandController::class, 'countryUnder'])->where('code', '[A-Za-z]{2}')->whereIn('amount', IslandController::BUDGETS)->name('islands.country-under');
     Route::get('/buy/under/{amount}', [IslandController::class, 'underBudget'])->whereIn('amount', IslandController::BUDGETS)->name('islands.under');
