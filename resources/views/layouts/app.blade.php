@@ -22,19 +22,20 @@
     <title>{{ isset($title) && $title ? $title.' · ' : '' }}{{ $site->site_name }}</title>
     <meta name="description" content="{{ $description ?? 'Buy or rent a private island anywhere in the world.' }}">
     @php $lang = in_array(request()->query('lang'), config('app.supported_locales'), true) && request()->query('lang') !== 'en' ? request()->query('lang') : null; @endphp
-    <link rel="canonical" href="{{ url()->current().($lang ? '?lang='.$lang : '') }}">
+    @php $address = \App\Support\Seo\PageAddress::base(request()); $canonical = \App\Support\Seo\PageAddress::in($address, $lang); @endphp
+    <link rel="canonical" href="{{ $canonical }}">
     @if (\App\Http\Middleware\SecurityHeaders::isPrivatePath(request()))<meta name="robots" content="noindex, nofollow">@endif
     <meta name="theme-color" content="{{ $site->color_navy }}">
     <link rel="manifest" href="/site.webmanifest">
     {{-- Each language has its own address (?lang=es); the plain address is English for search engines. --}}
-    @foreach (config('app.supported_locales') as $code)<link rel="alternate" hreflang="{{ $code }}" href="{{ url()->current().($code === 'en' ? '' : '?lang='.$code) }}">
+    @foreach (config('app.supported_locales') as $code)<link rel="alternate" hreflang="{{ \App\Support\Seo\PageAddress::hreflang($code) }}" href="{{ \App\Support\Seo\PageAddress::in($address, $code) }}">
     @endforeach
-    <link rel="alternate" hreflang="x-default" href="{{ url()->current() }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $address }}">
     <meta property="og:site_name" content="{{ $site->site_name }}">
     <meta property="og:title" content="{{ $title ?? $site->site_name }}">
     <meta property="og:description" content="{{ $description ?? '' }}">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ $canonical }}">
     @php $ogImage = ($image ?? null) ?: ($site->logo ?: null); @endphp
     @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
     <meta name="twitter:card" content="summary_large_image">

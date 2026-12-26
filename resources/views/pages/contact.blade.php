@@ -1,4 +1,4 @@
-<x-app-layout :title="__('Contact')">
+<x-app-layout description="Ask The Unique Island about buying, renting or listing a private island." :title="__('Contact')">
     <div class="mx-auto max-w-3xl px-4 py-10"><h1 class="text-4xl font-bold">{{ __('Contact') }}</h1><div class="gold-rule mt-3"></div>
         <div class="mt-8 space-y-4"><p>{{ __('Email') }} <a class="underline" href="mailto:{{ app(\App\Settings\SiteSettings::class)->contact_email }}">{{ app(\App\Settings\SiteSettings::class)->contact_email }}</a>.</p></div>
         <section class="mt-10" aria-label="{{ __('Request a call') }}"><h2 class="text-2xl font-semibold">{{ __('Prefer to talk? We will call you.') }}</h2>

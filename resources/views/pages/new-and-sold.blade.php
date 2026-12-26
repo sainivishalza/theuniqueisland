@@ -1,4 +1,4 @@
-<x-app-layout :title="__('New and sold islands, :month', ['month' => $from->translatedFormat('F Y')])">
+<x-app-layout description="Private islands newly listed and recently sold, month by month." :title="__('New and sold islands, :month', ['month' => $from->translatedFormat('F Y')])">
     <div class="mx-auto max-w-6xl px-4 py-12">
         <h1 class="text-3xl font-bold">{{ __('New and sold islands, :month', ['month' => $from->translatedFormat('F Y')]) }}</h1>
         <p class="mt-3 flex flex-wrap gap-6 text-sm">

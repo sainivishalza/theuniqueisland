@@ -11,6 +11,7 @@ use App\Models\Host;
 use App\Models\Island;
 use App\Models\Page;
 use App\Support\IslandVocab;
+use App\Support\Seo\PageAddress;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -82,7 +83,7 @@ class GenerateSitemap extends Command
         // Every address is also listed in each other language.
         foreach ($sitemap->getTags() as $tag) {
             foreach (array_diff(config('app.supported_locales'), ['en']) as $code) {
-                $tag->addAlternate($tag->url.'?lang='.$code, $code);
+                $tag->addAlternate(PageAddress::in($tag->url, $code), PageAddress::hreflang($code));
             }
         }
         $sitemap->writeToFile(public_path('sitemap.xml'));

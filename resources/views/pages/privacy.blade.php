@@ -1,4 +1,4 @@
-<x-app-layout title="Privacy">
+<x-app-layout description="How The Unique Island collects, uses and protects your personal information." title="Privacy">
     <div class="mx-auto max-w-3xl px-4 py-10"><h1 class="text-4xl font-bold">Privacy</h1><div class="gold-rule mt-3"></div>
         <p class="mt-4 rounded-xl bg-gold/10 p-3 text-sm">Working draft for review by a qualified lawyer before launch, including compliance with the Philippine Data Privacy Act of 2012 and, where relevant, the GDPR.</p>
         <div class="mt-8 space-y-4 [&_h2]:pt-4 [&_p]:max-w-[60ch]">

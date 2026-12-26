@@ -1,4 +1,4 @@
-<x-app-layout :title="__('Compare buying rules')">
+<x-app-layout description="Compare the rules for buying a private island in two countries, side by side." :title="__('Compare buying rules')">
     <div class="mx-auto max-w-4xl px-4 py-12">
         <h1 class="text-3xl font-bold">{{ __('Compare buying rules') }}</h1>
         <form method="get" class="mt-6 flex flex-wrap items-end gap-3" hx-boost="false">
