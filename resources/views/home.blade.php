@@ -172,7 +172,7 @@
                 @if ($destinations->isNotEmpty())
                     <section class="bg-sand py-16"><div class="mx-auto max-w-7xl px-4 sm:px-6"><h2 class="text-3xl">{{ __('Trending destinations') }}</h2><div class="gold-rule mt-3"></div>
                         <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">@foreach ($destinations as $c)
-                            <a href="{{ route('countries.show', strtolower($c->code)) }}" class="dest">@if ($destinationPhotos[$c->code] ?? null)<img src="{{ $destinationPhotos[$c->code] }}" alt="" loading="lazy">@endif<span class="dest-text"><span class="dest-name block">{{ $c->name }}</span><span class="dest-count block">{{ $c->islands_count }} {{ __('islands') }}</span></span></a>@endforeach</div></div></section>
+                            <a href="{{ route('countries.show', strtolower($c->code)) }}" class="dest">@if ($destinationPhotos[$c->code] ?? null)<img src="{{ $destinationPhotos[$c->code]['card'] }}" srcset="{{ $destinationPhotos[$c->code]['thumb'] }} 400w, {{ $destinationPhotos[$c->code]['card'] }} 800w" sizes="(min-width: 768px) 25vw, 50vw" width="800" height="600" alt="" loading="lazy" decoding="async">@endif<span class="dest-text"><span class="dest-name block">{{ $c->name }}</span><span class="dest-count block">{{ $c->islands_count }} {{ __('islands') }}</span></span></a>@endforeach</div></div></section>
                 @endif
                 @break
             @case('blocks')

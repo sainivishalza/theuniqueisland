@@ -31,7 +31,7 @@ class HomeController extends Controller
             // The hero shows a real listing photo (featured first); destination tiles show one photo per country.
             'heroIsland' => Island::live()->whereHas('media', fn ($q) => $q->where('collection_name', 'photos'))->with('media')->orderBy('is_demo')->orderByDesc('is_featured')->latest()->first(),
             // The newest listing with a photo in each country, so no destination is left blank however many listings there are.
-            'destinationPhotos' => Island::whereIn('id', Island::live()->whereHas('media', fn ($q) => $q->where('collection_name', 'photos'))->selectRaw('max(id)')->groupBy('country_code'))->with('media')->get()->mapWithKeys(fn (Island $i) => [$i->country_code => $i->getFirstMediaUrl('photos', 'card')])->all(),
+            'destinationPhotos' => Island::whereIn('id', Island::live()->whereHas('media', fn ($q) => $q->where('collection_name', 'photos'))->selectRaw('max(id)')->groupBy('country_code'))->with('media')->get()->mapWithKeys(fn (Island $i) => [$i->country_code => ['card' => $i->getFirstMediaUrl('photos', 'card'), 'thumb' => $i->getFirstMediaUrl('photos', 'thumb')]])->all(),
             'homeBlocks' => Page::where('slug', 'home')->where('is_published', true)->value('blocks'),
             'heroVideo' => $site->hero_video,
             'guides' => Page::where('kind', 'guide')->where('is_published', true)->latest()->take(3)->get(),
