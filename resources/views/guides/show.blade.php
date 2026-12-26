@@ -15,7 +15,7 @@
             @include('blocks.render', ['blocks' => $guide->blocks])
         </div>
         <p class="mt-10 rounded-xl bg-sand p-4 text-sm">{{ __('General information only, not legal advice. Laws change: confirm everything with an independent local lawyer before paying anything.') }}</p>
-        <p class="mt-6 flex flex-wrap gap-3 text-sm" data-guide-links>@foreach ($countries as $c)<a class="btn-ghost" href="{{ route('countries.show', strtolower($c->code)) }}">{{ __('Private islands in :country', ['country' => $c->name]) }}</a>@endforeach<a class="btn-ghost" href="{{ route('island-prices') }}">{{ __('What does a private island cost?') }}</a></p>
+        <p class="mt-6 flex flex-wrap gap-3 text-sm" data-guide-links>@foreach ($countries ?? [] as $c)<a class="btn-ghost" href="{{ route('countries.show', strtolower($c->code)) }}">{{ __('Private islands in :country', ['country' => $c->name]) }}</a>@endforeach<a class="btn-ghost" href="{{ route('island-prices') }}">{{ __('What does a private island cost?') }}</a></p>
     </article>
     @if (isset($related) && $related->isNotEmpty())
         <section class="mx-auto max-w-5xl px-4 pb-16" aria-label="{{ __('Related guides') }}"><h2 class="text-2xl">{{ __('Related guides') }}</h2>

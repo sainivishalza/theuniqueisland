@@ -46,6 +46,8 @@ class ManagePanels extends SettingsPage
                 Toggle::make('auto_first_reply')->label('Send a first reply to every enquiry')->helperText('A short receipt with the island link and the safety reminder, at most one a day to each address.'),
                 Toggle::make('enquiry_telegram')->label('Telegram me every new enquiry')->helperText('Uses the Telegram bot and your own chat ID from Admin, Integrations (morning message must be on).'),
                 Toggle::make('email_islands')->label('"Email me these islands" on saved and matched islands')->helperText('A visitor types an address and gets the list of islands they picked, nothing else.'),
+                Toggle::make('follow_up_series')->label('Follow up on day 2, 7 and 30')->helperText('Only for buyers who tick the box after this is switched on; the box then says at most three emails.'),
+                Toggle::make('weekly_newsletter_draft')->label('Prepare a weekly newsletter of new islands')->helperText('Saved as a draft in Newsletter campaigns every Monday. Nothing is sent until you send it.'),
                 Toggle::make('daily_social_post')->label('Post one island a day')->helperText('Schedules one listing a day on the connected channels (Facebook, Instagram, Pinterest).'),
             ]),
             Section::make('Visitors and buyers')->schema([

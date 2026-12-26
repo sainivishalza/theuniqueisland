@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Actions\Islands\SearchIslands;
 use App\Actions\Mail\BrokerMail;
 use App\Models\BuyerAlert;
+use App\Models\Enquiry;
 use App\Models\Task;
 use App\Settings\SiteSettings;
 use Illuminate\Console\Command;
@@ -39,6 +40,13 @@ class DailyReminders extends Command
                 }
             }
             $alert->update(['checked_at' => now()]);
+        }
+
+        // Buyers nobody has answered: told to the team every morning until the enquiry moves on.
+        $waiting = Enquiry::with('island')->where('status', 'new')->where('type', '!=', 'report')->where('created_at', '<=', now()->subDay())->where('created_at', '>', now()->subDays(60))->orderBy('created_at')->limit(30)->get();
+        if ($waiting->isNotEmpty() && $site->contact_email) {
+            Mail::raw("Buyers still waiting for an answer:\n\n".$waiting->map(fn (Enquiry $e) => '- '.$e->created_at->format('j M').': '.$e->name.', '.$e->island?->getTranslation('title', 'en'))->implode("\n")."\n\n".url('/admin/enquiries'),
+                fn ($m) => $m->to($site->contact_email)->subject($waiting->count().' buyer(s) waiting for an answer'));
         }
 
         $due = Task::whereNull('done_at')->whereDate('due_on', '<=', now())->orderBy('due_on')->limit(50)->get();

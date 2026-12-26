@@ -48,6 +48,9 @@ class SubmitEnquiry
             $data['ref'] = session('ref');
         }
 
+        // The server, not the browser, records which consent wording the person saw.
+        $data['follow_up_series'] = ! empty($data['follow_up_consent']) && app(PanelSettings::class)->follow_up_series;
+
         $isReport = ($data['type'] ?? null) === 'report';
         $held = ! $isReport && $this->screening->flagged((string) ($data['message'] ?? ''));
 

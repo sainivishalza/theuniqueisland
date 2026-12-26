@@ -97,6 +97,10 @@ class PanelSettings extends Settings
 
     public bool $email_islands = false;
 
+    public bool $follow_up_series = false;
+
+    public bool $weekly_newsletter_draft = false;
+
     public static function group(): string
     {
         return 'panels';

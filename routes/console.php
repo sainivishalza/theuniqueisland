@@ -52,6 +52,7 @@ Schedule::command('deals:ask-outcome')->dailyAt('07:40');
 Schedule::command('feeds:sync')->dailyAt('02:20');
 Schedule::command('photos:alt')->dailyAt('02:50');
 Schedule::command('summary:daily')->dailyAt('08:00')->timezone(config('agent.summary_timezone', 'Asia/Kolkata'));
+Schedule::command('newsletter:draft-weekly')->weeklyOn(1, '06:15');
 Schedule::command('newsletter:draft-monthly')->monthlyOn(1, '06:00');
 Schedule::command('brokers:chase')->dailyAt('10:00');
 Schedule::command('summary:weekly')->weeklyOn(1, '07:00');

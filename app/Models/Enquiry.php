@@ -23,7 +23,7 @@ class Enquiry extends Model
 
     protected $fillable = [
         'ref',
-        'review_invited_at', 'follow_up_consent', 'follow_up_sent_at', 'post_stay_sent_at',
+        'review_invited_at', 'follow_up_consent', 'follow_up_series', 'follow_up_sent_at', 'follow_up_early_at', 'follow_up_late_at', 'post_stay_sent_at',
         'island_id', 'user_id', 'type', 'name', 'email', 'phone',
         'message', 'check_in', 'check_out', 'guests', 'status', 'offer_amount',
         'offer_currency', 'chased_at', 'escalated_at', 'budget_band', 'buyer_timeline', 'funding',
