@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Actions\Mail\KeepOwnerMailInSiteMailbox;
 use App\Actions\Mail\RecordSentMail;
 use App\Actions\Media\StripImageMetadata;
 use App\Actions\Media\WatermarkPhoto;
@@ -29,6 +30,7 @@ use Filament\Tables\Table;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -107,6 +109,7 @@ class AppServiceProvider extends ServiceProvider
             $model::deleted($clear);
         }
         Event::listen(SettingsSaved::class, $clear);
+        Event::listen(MessageSending::class, [KeepOwnerMailInSiteMailbox::class, 'handle']);
         Event::listen(MessageSent::class, [RecordSentMail::class, 'handle']);
 
         // API docs (/docs/api): open outside production, admins only in production.

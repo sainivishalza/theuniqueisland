@@ -14,6 +14,9 @@ class DealNeedsYou extends Notification implements ShouldQueue
 {
     use Queueable;
 
+    /** A draft dropped before the mail goes out needs no mail, and is not a failed job. */
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(public AgentDraft $draft) {}
 
     public function via(object $notifiable): array

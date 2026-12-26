@@ -139,6 +139,11 @@ class BrokerMail
             $host->update(['permission_status' => 'replied']);
         }
 
+        // Password reset and signed links act as their owner, so a copy of our own mail never keeps them.
+        if (strcasecmp($from, (string) config('mail.from.address')) === 0) {
+            $body = (string) preg_replace('~https?://[^\s<>()"\']*(signature=|/reset-password/)[^\s<>()"\']*~', '[private link]', $body);
+        }
+
         return MailMessage::create([
             'host_id' => $host?->id, 'attachments' => $files ?: null, 'direction' => 'in', 'email' => Str::limit(Str::lower($from), 158, ''), 'name' => Str::limit((string) $name, 158, ''),
             'subject' => Str::limit($subject, 250, ''), 'body' => Str::limit($body, 20000, ''), 'message_id' => $messageId, 'sent_at' => $date,
