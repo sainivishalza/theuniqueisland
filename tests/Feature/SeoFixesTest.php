@@ -6,10 +6,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('lets search crawlers in, Perplexity included, and still keeps training crawlers out', function () {
+it('lets search and the main AI assistant crawlers in, and still keeps other training crawlers out', function () {
     $robots = file_get_contents(public_path('robots.txt'));
 
-    expect($robots)->not->toContain('PerplexityBot')->toContain('GPTBot')->toContain('Disallow: /admin');
+    expect($robots)->not->toContain('PerplexityBot')->not->toContain('User-agent: GPTBot')->not->toContain('User-agent: ClaudeBot')->not->toContain('User-agent: Google-Extended')
+        ->toContain('User-agent: CCBot')->toContain('Disallow: /admin');
 });
 
 it('points canonical, og:url and each language at the same page, keeping the country filter', function () {
