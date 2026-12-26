@@ -7,6 +7,7 @@ use App\Models\Host;
 use App\Models\Island;
 use App\Models\MailMessage;
 use App\Models\NewsletterSubscriber;
+use App\Models\Page;
 use App\Models\QaSignup;
 use App\Models\User;
 use App\Models\WantedPost;
@@ -18,6 +19,7 @@ use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
+use Spatie\ResponseCache\Facades\ResponseCache;
 
 uses(RefreshDatabase::class);
 
@@ -67,6 +69,14 @@ it('shows the investor, press and trip planner pages and llms.txt', function () 
     $this->get('/trip-planner?island=coral-key')->assertOk()->assertSee('Puerto Princesa')->assertSee('Book a viewing time');
     $this->get('/trip-planner?island=nope')->assertOk()->assertDontSee('Book a viewing time');
     $this->get('/llms.txt')->assertOk()->assertHeader('Content-Type', 'text/plain; charset=UTF-8')->assertSee('# The Unique Island')->assertSee('Philippines');
+
+    Page::create(['slug' => 'can-you-buy', 'kind' => 'guide', 'is_published' => true, 'title' => ['en' => 'Can you buy an island'], 'blocks' => []]);
+    Island::factory()->create(['status' => 'live', 'country_code' => 'FJ', 'is_demo' => true]);
+    $this->app['cache']->flush();
+    ResponseCache::clear();
+    $here = Island::live()->where('country_code', 'PH')->where('is_demo', false);
+    $ph = '/ph): '.(clone $here)->whereIn('listing_type', ['sale', 'both'])->count().' for sale, '.(clone $here)->whereIn('listing_type', ['rent', 'both'])->count().' to rent';
+    $this->get('/llms.txt')->assertSee('Can you buy an island')->assertSee($ph)->assertSee('how-we-verify')->assertDontSee('countries/fj');
 });
 
 it('shows the best offers date, building rules, WhatsApp share and checklist links on an island page', function () {
