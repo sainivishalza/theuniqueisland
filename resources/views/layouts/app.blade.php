@@ -19,6 +19,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @if ($site->google_verification)<meta name="google-site-verification" content="{{ $site->google_verification }}">@endif
+    @if ($site->bing_verification)<meta name="msvalidate.01" content="{{ $site->bing_verification }}">@endif
     <title>{{ isset($title) && $title ? $title.' · ' : '' }}{{ $site->site_name }}</title>
     <meta name="description" content="{{ $description ?? 'Buy or rent a private island anywhere in the world.' }}">
     @php $lang = in_array(request()->query('lang'), config('app.supported_locales'), true) && request()->query('lang') !== 'en' ? request()->query('lang') : null; @endphp

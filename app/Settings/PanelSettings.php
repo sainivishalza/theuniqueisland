@@ -89,6 +89,12 @@ class PanelSettings extends Settings
 
     public ?string $away_text;
 
+    public bool $auto_first_reply = false;
+
+    public bool $enquiry_telegram = false;
+
+    public bool $daily_social_post = false;
+
     public static function group(): string
     {
         return 'panels';

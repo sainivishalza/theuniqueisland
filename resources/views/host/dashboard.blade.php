@@ -21,6 +21,12 @@
             <p class="mt-1 text-navy/70">{{ __('Share this link. When they apply through it we note that you sent them (:total so far, :approved approved).', ['total' => $referral['total'], 'approved' => $referral['approved']]) }}</p>
             <p class="mt-2 break-all rounded-xl bg-sand p-3"><code>{{ $referral['url'] }}</code></p></section>
 
+        @if ($buyerLinks->isNotEmpty())
+            <section class="mt-8 card p-5 text-sm" aria-label="{{ __('Buyer links for your listings') }}"><h2 class="text-lg font-semibold">{{ __('Buyer links for your listings') }}</h2>
+                <p class="mt-1 text-navy/70">{{ __('Send these to your own buyers. Enquiries through them are marked as yours.') }}</p>
+                <ul class="mt-2 space-y-2">@foreach ($buyerLinks as $name => $link)<li class="break-all rounded-xl bg-sand p-3"><span class="block font-semibold">{{ $name }}</span><code>{{ $link }}</code></li>@endforeach</ul></section>
+        @endif
+
         @if ($wanted > 0)
             <section class="mt-8 card flex flex-wrap items-center justify-between gap-4 p-5 text-sm" aria-label="{{ __('Buyers looking for islands like yours') }}">
                 <div><h2 class="text-lg font-semibold">{{ __('Buyers looking for islands like yours') }}</h2><p class="text-navy/70">{{ trans_choice(':count buyer on the island wanted board is looking in your countries.|:count buyers on the island wanted board are looking in your countries.', $wanted, ['count' => $wanted]) }}</p></div>

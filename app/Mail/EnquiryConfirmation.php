@@ -15,7 +15,7 @@ class EnquiryConfirmation extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public Enquiry $enquiry) {}
+    public function __construct(public Enquiry $enquiry, public bool $nameless = false) {}
 
     public function envelope(): Envelope
     {

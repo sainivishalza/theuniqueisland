@@ -468,7 +468,6 @@
  "How you get there (e.g. 40 min by boat from the pier)": "Paano pumunta (hal. 40 min sa bangka mula sa pier)",
  "I am a broker listing islands for owners. We agree commission terms in writing before any sale.": "Broker ako na naglilista ng isla para sa mga may-ari. Napagkakasunduan nang nakasulat ang komisyon bago ang anumang bentahan.",
  "I am allowed to offer this island and to share these photos, and The Unique Island may show them.": "May pahintulot akong ialok ang islang ito at ibahagi ang mga larawang ito, at maaaring ipakita ng The Unique Island ang mga ito.",
- "I am interested in :title…": "Interesado ako sa :title…",
  "I am open to buying together with other buyers (group buy)": "Bukas ako sa pagbili kasama ang iba pang mamimili (group buy)",
  "I confirm I am entitled to list this island and the details are accurate.": "Kinukumpirma kong may karapatan akong ilista ang islang ito at tama ang mga detalye.",
  "I found one, close it": "Nakahanap na ako, isara ito",
@@ -1423,5 +1422,10 @@
  "Sold": "Nabenta",
  "None this month.": "Wala ngayong buwan.",
  "A badge for your website": "Badge para sa iyong website",
- "List your private island for sale or rent, free": "Ilista nang libre ang pribadong isla mo para ibenta o paupahan"
+ "List your private island for sale or rent, free": "Ilista nang libre ang pribadong isla mo para ibenta o paupahan",
+ "I am interested in :title. Please send me more details.": "Interesado ako sa :title. Pakipadalhan ako ng karagdagang detalye.",
+ "What is the asking price of :title? Please send me more details.": "Magkano ang hinihinging presyo ng :title? Pakipadalhan ako ng karagdagang detalye.",
+ "Ask for the price": "Itanong ang presyo",
+ "Buyer links for your listings": "Mga link para sa mamimili ng iyong mga listing",
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "Ipadala ang mga ito sa sarili mong mamimili. Ang mga tanong na dumaan dito ay nakapangalan sa iyo."
 }

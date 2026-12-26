@@ -11,7 +11,9 @@ use App\Models\User;
 use App\Settings\PanelSettings;
 use App\Settings\SiteSettings;
 use App\Support\EnquiryScreening;
+use App\Support\Integrations;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -57,11 +59,19 @@ class SubmitEnquiry
         }
 
         $this->hotBuyer->enquiry($enquiry);
+        $panels = app(PanelSettings::class);
+        if ($panels->enquiry_telegram && ! $isReport && ! $held) {
+            app(Integrations::class)->tellOwner('New enquiry on '.$island->getTranslation('title', 'en').' from '.$enquiry->name."\n".url('/admin/enquiries'), []);
+        }
 
         // A receipt goes ONLY to a signed-in person, at the address on their own account. Anonymous visitors could type
         // anybody's address, which would let the site be used to send mail to strangers; they see the on-page confirmation instead.
         if (! $isReport && ! $held && $user && strcasecmp($user->email, $enquiry->email) === 0 && ! $this->isOwnerOrAdmin($island, $user->email)) {
             Mail::to($user->email)->queue(new EnquiryConfirmation($enquiry));
+        } elseif ($panels->auto_first_reply && ! $isReport && ! $held && ! request()->is('api/*') && ! $this->isOwnerOrAdmin($island, $enquiry->email)
+            && Cache::add('first-reply:'.sha1(strtolower($enquiry->email)), true, now()->addDay())) {
+            // Switched on by the owner. The address is typed by a visitor, so the letter repeats nothing they wrote.
+            Mail::to($enquiry->email)->queue(new EnquiryConfirmation($enquiry, nameless: true));
         }
 
         return $enquiry;

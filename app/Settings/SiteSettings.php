@@ -42,6 +42,10 @@ class SiteSettings extends Settings
 
     public ?string $analytics_id;
 
+    public ?string $google_verification = null;
+
+    public ?string $bing_verification = null;
+
     /** Site domain registered with Plausible (cookie-free analytics, no consent banner needed), e.g. theuniqueisland.com. */
     public ?string $plausible_domain = null;
 

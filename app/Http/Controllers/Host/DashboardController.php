@@ -45,6 +45,8 @@ class DashboardController extends Controller
                 'Submit a listing for review' => $islands->contains(fn ($i) => in_array($i->status, ['pending', 'live', 'paused', 'sold', 'expired'], true)),
             ],
             'islands' => $islands,
+            // A link each broker can give their own buyers; an enquiry through it is marked as theirs.
+            'buyerLinks' => $islands->where('status', 'live')->mapWithKeys(fn ($i) => [$i->getTranslation('title', app()->getLocale()) => route('islands.show', ['slug' => $i->slug, 'ref' => 'host-'.$host->id])]),
             'stats' => [
                 'views' => $islands->sum('views'),
                 'enquiries' => $islands->sum('enquiries_count'),

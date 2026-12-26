@@ -468,7 +468,6 @@
  "How you get there (e.g. 40 min by boat from the pier)": "Как добраться (например, 40 минут на лодке от пирса)",
  "I am a broker listing islands for owners. We agree commission terms in writing before any sale.": "Я брокер и размещаю острова от имени владельцев. Мы письменно согласуем условия комиссии до любой продажи.",
  "I am allowed to offer this island and to share these photos, and The Unique Island may show them.": "Я вправе предлагать этот остров и делиться этими фото, и The Unique Island может их показывать.",
- "I am interested in :title…": "Меня интересует :title…",
  "I am open to buying together with other buyers (group buy)": "Я готов купить вместе с другими покупателями (совместная покупка)",
  "I confirm I am entitled to list this island and the details are accurate.": "Я подтверждаю, что вправе разместить этот остров и что сведения точны.",
  "I found one, close it": "Я нашёл(-ла), закрыть",
@@ -1423,5 +1422,10 @@
  "Sold": "Проданные",
  "None this month.": "В этом месяце нет.",
  "A badge for your website": "Значок для вашего сайта",
- "List your private island for sale or rent, free": "Бесплатно разместите свой частный остров на продажу или в аренду"
+ "List your private island for sale or rent, free": "Бесплатно разместите свой частный остров на продажу или в аренду",
+ "I am interested in :title. Please send me more details.": "Меня интересует :title. Пришлите, пожалуйста, подробности.",
+ "What is the asking price of :title? Please send me more details.": "Какая цена у :title? Пришлите, пожалуйста, подробности.",
+ "Ask for the price": "Узнать цену",
+ "Buyer links for your listings": "Ссылки для покупателей на ваши объявления",
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "Отправьте их своим покупателям. Запросы по ним отмечаются как ваши."
 }

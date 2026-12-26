@@ -468,7 +468,6 @@
  "How you get there (e.g. 40 min by boat from the pier)": "طريقة الوصول (مثل: 40 دقيقة بالقارب من الرصيف)",
  "I am a broker listing islands for owners. We agree commission terms in writing before any sale.": "أنا وسيط أعرض جزراً لمالكيها. نتفق على العمولة كتابياً قبل أي بيع.",
  "I am allowed to offer this island and to share these photos, and The Unique Island may show them.": "يحق لي عرض هذه الجزيرة ومشاركة هذه الصور، ويمكن لـ The Unique Island عرضها.",
- "I am interested in :title…": "أنا مهتم بـ :title…",
  "I am open to buying together with other buyers (group buy)": "أنا منفتح على الشراء مع مشترين آخرين (شراء جماعي)",
  "I confirm I am entitled to list this island and the details are accurate.": "أؤكد أنه يحق لي عرض هذه الجزيرة وأن التفاصيل دقيقة.",
  "I found one, close it": "وجدت واحدة، أغلقه",
@@ -1423,5 +1422,10 @@
  "Sold": "المباعة",
  "None this month.": "لا شيء هذا الشهر.",
  "A badge for your website": "شارة لموقعك",
- "List your private island for sale or rent, free": "أدرج جزيرتك الخاصة للبيع أو الإيجار مجانًا"
+ "List your private island for sale or rent, free": "أدرج جزيرتك الخاصة للبيع أو الإيجار مجانًا",
+ "I am interested in :title. Please send me more details.": "أنا مهتم بـ :title. يرجى إرسال المزيد من التفاصيل.",
+ "What is the asking price of :title? Please send me more details.": "ما السعر المطلوب لـ :title؟ يرجى إرسال المزيد من التفاصيل.",
+ "Ask for the price": "اسأل عن السعر",
+ "Buyer links for your listings": "روابط المشترين لإعلاناتك",
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "أرسلها إلى المشترين لديك. الاستفسارات الواردة عبرها تُسجَّل باسمك."
 }

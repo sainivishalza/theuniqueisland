@@ -227,6 +227,7 @@
                             @if ($island->offers_by && $island->offers_by->isFuture())<p class="mt-1 text-sm font-semibold">{{ __('Best offers by :date', ['date' => $island->offers_by->format('j M Y')]) }}
                                 <span x-data="{ end: {{ $island->offers_by->copy()->endOfDay()->getTimestamp() * 1000 }}, left: '', tick() { const s = Math.max(0, Math.floor((this.end - Date.now()) / 1000)); this.left = Math.floor(s / 86400) + @js(__('d')) + ' ' + Math.floor(s % 86400 / 3600) + @js(__('h')) + ' ' + Math.floor(s % 3600 / 60) + @js(__('m')) } }"
                                       x-init="tick(); setInterval(() => tick(), 60000)" class="font-normal text-navy/70" x-text="'(' + left + ' ' + @js(__('left')) + ')'"></span></p>@endif
+                            @unless ($island->sale_price)<a href="#enquire" class="btn-primary mt-3 w-full" data-ask-price>{{ __('Ask for the price') }}</a>@endunless
                             <p class="mt-1 text-xs"><a class="underline" href="{{ route('cost-calculator', ['price' => (int) $island->sale_price]) }}">{{ __('Estimate the total cost of owning it') }}</a> · <a class="underline" href="{{ route('due-diligence', ['island' => $island->slug]) }}">{{ __('Checklist for this island') }}</a> · <a class="underline" href="{{ route('trip-planner', ['island' => $island->slug]) }}">{{ __('Plan a viewing trip') }}</a></p>
                             @if ($valuation)
                                 @php($scopeText = str_starts_with($valuation['scope'], 'similar') ? __('similar :type islands in this country', ['type' => mb_strtolower(__(ucfirst((string) $island->island_type)))]) : __('islands in this country'))
@@ -251,10 +252,9 @@
                                 @auth @if ($panelSettings->abandoned_reminder)<div x-data x-init="$el.closest('form').addEventListener('input', () => fetch(@js(route('islands.started', $island->slug)), { method: 'POST', headers: { 'X-CSRF-TOKEN': @js(csrf_token()) } }), { once: true })"></div>@endif @endauth
                                 <x-field name="name" :label="__('Your name')" required autocomplete="name" :when="old('type') === 'buy'" :value="auth()->user()?->name" />
                                 <x-field name="email" :label="__('Email')" type="email" required autocomplete="email" :when="old('type') === 'buy'" :value="auth()->user()?->email" />
-                                <x-field name="phone" :label="__('Phone (optional)')" type="tel" autocomplete="tel" :when="old('type') === 'buy'" />
-                                <x-field name="message" :label="__('Message')" rows="3" required minlength="10" :when="old('type') === 'buy'" :placeholder="__('I am interested in :title…', ['title' => $title])" />
+                                <x-field name="message" :label="__('Message')" rows="3" required minlength="10" :when="old('type') === 'buy'" :value="$island->sale_price ? __('I am interested in :title. Please send me more details.', ['title' => $title]) : __('What is the asking price of :title? Please send me more details.', ['title' => $title])" />
                                 @include('islands.partials.dictate')
-                                @include('islands.partials.qualify')
+                                @include('islands.partials.qualify', ['phoneField' => true])
                                 @if ($panelSettings->voice_notes)@include('islands.partials.voice-note')@endif
                                 <label class="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" name="follow_up_consent" value="1" class="h-5 w-5">{{ __('Email me one follow-up about this enquiry') }}</label>
                                 @if ($panelSettings->enquiry_similar && $similar->isNotEmpty())
@@ -301,7 +301,7 @@
         </div>
 
         <div class="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 p-3 shadow-2xl backdrop-blur lg:hidden">
-            <div class="flex items-center gap-3">@if ($isSale && $island->sale_price)<p class="font-display text-lg font-semibold leading-tight">{{ Currency::format((float) $island->sale_price, $island->sale_currency) }}</p>@endif<a href="#enquire" class="btn-primary ms-auto flex-1 sm:flex-none">{{ $isRent && ! $isSale ? __('Request to book') : __('Send enquiry') }}</a></div></div>
+            <div class="flex items-center gap-3">@if ($isSale && $island->sale_price)<p class="font-display text-lg font-semibold leading-tight">{{ Currency::format((float) $island->sale_price, $island->sale_currency) }}</p>@endif@if ($site->whatsapp)<a href="https://wa.me/{{ preg_replace('/\D/', '', $site->whatsapp) }}?text={{ urlencode('Hello, I am interested in '.$title.' '.route('islands.show', $island->slug)) }}" class="btn-ghost ms-auto shrink-0" rel="noopener" target="_blank" data-sticky-whatsapp>WhatsApp</a>@endif<a href="#enquire" class="btn-primary flex-1 sm:flex-none {{ $site->whatsapp ? '' : 'ms-auto' }}">{{ $isRent && ! $isSale ? __('Request to book') : ($isSale && ! $island->sale_price ? __('Ask for the price') : __('Send enquiry')) }}</a></div></div>
 
         @if ($similar->isNotEmpty())
             <section class="mt-16"><h2 class="text-2xl font-semibold">{{ __('Similar islands') }}</h2><div class="gold-rule my-3"></div>

@@ -468,7 +468,6 @@
  "How you get there (e.g. 40 min by boat from the pier)": "Comment venir (ex. 40 min en bateau depuis le ponton)",
  "I am a broker listing islands for owners. We agree commission terms in writing before any sale.": "Je suis courtier et j’annonce des îles pour des propriétaires. La commission est convenue par écrit avant toute vente.",
  "I am allowed to offer this island and to share these photos, and The Unique Island may show them.": "J'ai le droit de proposer cette île et de partager ces photos, et The Unique Island peut les afficher.",
- "I am interested in :title…": "Je suis intéressé par :title…",
  "I am open to buying together with other buyers (group buy)": "Je suis prêt à acheter avec d'autres acheteurs (achat groupé)",
  "I confirm I am entitled to list this island and the details are accurate.": "Je confirme avoir le droit d’annoncer cette île et que les informations sont exactes.",
  "I found one, close it": "J'en ai trouvé une, fermer",
@@ -1423,5 +1422,10 @@
  "Sold": "Vendues",
  "None this month.": "Aucune ce mois-ci.",
  "A badge for your website": "Un badge pour votre site",
- "List your private island for sale or rent, free": "Publiez gratuitement votre île privée à vendre ou à louer"
+ "List your private island for sale or rent, free": "Publiez gratuitement votre île privée à vendre ou à louer",
+ "I am interested in :title. Please send me more details.": "Je suis intéressé par :title. Merci de m’envoyer plus de détails.",
+ "What is the asking price of :title? Please send me more details.": "Quel est le prix demandé pour :title ? Merci de m’envoyer plus de détails.",
+ "Ask for the price": "Demander le prix",
+ "Buyer links for your listings": "Liens acheteurs pour vos annonces",
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "Envoyez-les à vos acheteurs. Les demandes reçues par ces liens sont notées à votre nom."
 }

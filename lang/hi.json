@@ -468,7 +468,6 @@
  "How you get there (e.g. 40 min by boat from the pier)": "आप वहाँ कैसे पहुँचेंगे (जैसे जेटी से नाव से 40 मिनट)",
  "I am a broker listing islands for owners. We agree commission terms in writing before any sale.": "मैं एक ब्रोकर हूँ जो मालिकों के लिए द्वीप लिस्ट करता है। किसी भी बिक्री से पहले हम कमीशन की शर्तें लिखित में तय करते हैं।",
  "I am allowed to offer this island and to share these photos, and The Unique Island may show them.": "मुझे यह द्वीप पेश करने और ये फ़ोटो शेयर करने की अनुमति है, और The Unique Island इन्हें दिखा सकता है।",
- "I am interested in :title…": "मेरी :title में रुचि है…",
  "I am open to buying together with other buyers (group buy)": "मैं दूसरे खरीदारों के साथ मिलकर खरीदने के लिए तैयार हूँ (ग्रुप बाय)",
  "I confirm I am entitled to list this island and the details are accurate.": "मैं पुष्टि करता/करती हूँ कि मुझे यह द्वीप लिस्ट करने का अधिकार है और जानकारी सही है।",
  "I found one, close it": "मुझे मिल गया, इसे बंद करें",
@@ -1423,5 +1422,10 @@
  "Sold": "बिके हुए",
  "None this month.": "इस महीने कोई नहीं।",
  "A badge for your website": "आपकी वेबसाइट के लिए बैज",
- "List your private island for sale or rent, free": "अपना निजी द्वीप बिक्री या किराये के लिए मुफ़्त में सूचीबद्ध करें"
+ "List your private island for sale or rent, free": "अपना निजी द्वीप बिक्री या किराये के लिए मुफ़्त में सूचीबद्ध करें",
+ "I am interested in :title. Please send me more details.": "मुझे :title में रुचि है। कृपया और जानकारी भेजें।",
+ "What is the asking price of :title? Please send me more details.": ":title की माँगी गई कीमत क्या है? कृपया और जानकारी भेजें।",
+ "Ask for the price": "कीमत पूछें",
+ "Buyer links for your listings": "आपकी लिस्टिंग के बायर लिंक",
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "ये अपने बायर को भेजें। इनसे आई पूछताछ आपके नाम दर्ज होगी।"
 }

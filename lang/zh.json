@@ -468,7 +468,6 @@
  "How you get there (e.g. 40 min by boat from the pier)": "前往方式（如：从码头乘船 40 分钟）",
  "I am a broker listing islands for owners. We agree commission terms in writing before any sale.": "我是为岛主发布房源的经纪人。任何交易前我们以书面约定佣金。",
  "I am allowed to offer this island and to share these photos, and The Unique Island may show them.": "我有权出售或出租这座岛屿并分享这些照片，The Unique Island 可以展示它们。",
- "I am interested in :title…": "我对 :title 感兴趣…",
  "I am open to buying together with other buyers (group buy)": "我愿意与其他买家一起购买（团购）",
  "I confirm I am entitled to list this island and the details are accurate.": "我确认有权发布此岛，且信息准确。",
  "I found one, close it": "我已找到，关闭",
@@ -1423,5 +1422,10 @@
  "Sold": "已售",
  "None this month.": "本月无。",
  "A badge for your website": "用于您网站的徽章",
- "List your private island for sale or rent, free": "免费发布您的私人岛屿出售或出租信息"
+ "List your private island for sale or rent, free": "免费发布您的私人岛屿出售或出租信息",
+ "I am interested in :title. Please send me more details.": "我对 :title 感兴趣。请发给我更多信息。",
+ "What is the asking price of :title? Please send me more details.": ":title 的要价是多少？请发给我更多信息。",
+ "Ask for the price": "询问价格",
+ "Buyer links for your listings": "您房源的买家链接",
+ "Send these to your own buyers. Enquiries through them are marked as yours.": "把这些链接发给您的买家。通过链接来的咨询会记在您名下。"
 }

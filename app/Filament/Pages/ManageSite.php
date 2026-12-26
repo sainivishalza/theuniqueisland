@@ -80,6 +80,10 @@ class ManageSite extends SettingsPage
                 TagsInput::make('booking_times')->placeholder('10:00'),
                 Select::make('booking_timezone')->options(fn () => array_combine(timezone_identifiers_list(), timezone_identifiers_list()))->searchable()->required(),
             ])->columns(2),
+            Section::make('Search engines')->description('Paste the code from the "HTML tag" option of each tool, then press Verify there.')->schema([
+                TextInput::make('google_verification')->label('Google Search Console code')->maxLength(120)->regex('/^[A-Za-z0-9_-]+$/'),
+                TextInput::make('bing_verification')->label('Bing Webmaster code')->maxLength(120)->regex('/^[A-Za-z0-9_-]+$/'),
+            ])->columns(2),
             Section::make('Brand')->schema([
                 TextInput::make('site_name')->required(),
                 TextInput::make('logo')->helperText('Path or URL'),
